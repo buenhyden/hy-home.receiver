@@ -1,5 +1,8 @@
 //! What more than one test file needs.
 
+// Not every test file needs all of it.
+#![allow(dead_code)]
+
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;

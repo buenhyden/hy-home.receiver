@@ -6,4 +6,5 @@ pub mod lock;
 pub mod note;
 pub mod place;
 mod report;
+pub mod signal;
 mod text;

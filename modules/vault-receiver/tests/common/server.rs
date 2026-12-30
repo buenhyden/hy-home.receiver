@@ -1,10 +1,14 @@
 //! A server that speaks HTTPS on this PC and gives the answers it was told, one per connection.
 
+// Not every test file needs all of it.
+#![allow(dead_code)]
+
 use rcgen::{CertificateParams, KeyPair};
 use rustls::pki_types::PrivatePkcs8KeyDer;
 use rustls::{ServerConfig, ServerConnection, Stream};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
@@ -15,6 +19,8 @@ pub enum Reply {
     Bytes(Vec<u8>),
     /// The first bytes at once, then the others one by one, 50 ms apart.
     Slowly(Vec<u8>, Vec<u8>),
+    /// These bytes once the test allows it.
+    Held(Arc<AtomicBool>, Vec<u8>),
 }
 
 /// A whole answer with a JSON body.
@@ -123,6 +129,12 @@ fn answer(stream: &mut Stream<ServerConnection, TcpStream>, reply: &Reply) {
     // The other side may stop to listen.
     match reply {
         Reply::Bytes(bytes) => drop(stream.write_all(bytes).and_then(|()| stream.flush())),
+        Reply::Held(allowed, bytes) => {
+            while !allowed.load(Ordering::SeqCst) {
+                thread::sleep(Duration::from_millis(5));
+            }
+            drop(stream.write_all(bytes).and_then(|()| stream.flush()));
+        }
         Reply::Slowly(first, bytes) => {
             if stream.write_all(first).is_err() {
                 return;
