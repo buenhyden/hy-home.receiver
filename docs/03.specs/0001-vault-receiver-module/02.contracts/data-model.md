@@ -1,6 +1,6 @@
 ---
 title: "Vault Receiver Contracts"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/data-model"
 status: "approved"
 owner: "Backend Engineer"
@@ -118,7 +118,7 @@ The effects below are those of queue requests and files. Signals follow the rule
 | `BUNDLE_MISSING`, `UNSAFE_PATH` | The bundle folder does not exist; a folder is a link or has another letter case; the lock cannot be created for another reason than a holder | Item stays in the queue, or ends the run at the lock |
 | `ROUND_MOVED`, `STATE_INVALID` | The record names another path; it cannot be read | Item stays in the queue |
 | `FIRST_RUN_MISSING`, `PARSE_FAILED` | The note of the first run was never written; no item could be read | Item stays in the queue |
-| `BLOCK_CHANGED`, `NOTE_EXISTS`, `FRONTMATTER_CHANGED`, `NOTE_BUSY` | A person changed the block; a foreign file has the name; `updated` is not there exactly once; the note changed during the write | Item stays in the queue |
+| `BLOCK_CHANGED`, `NOTE_EXISTS`, `FRONTMATTER_CHANGED`, `NOTE_BUSY` | A person changed the block; a foreign file has the name; the front matter has no end, does not hold `updated` exactly once, or holds a part of the block; the note changed during the write | Item stays in the queue |
 | `FILESYSTEM` | Any other file error | Item stays in the queue, or ends the run outside an item |
 | `CONFIG_PATH`, `CONFIG_URL`, `CONFIG_TOKEN`, `CONFIG_INVALID`, `VAULT_MISSING` | A setting breaks its rule | No run |
 

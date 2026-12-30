@@ -6,7 +6,7 @@ use regex::Regex;
 use sha2::{Digest, Sha256};
 use std::sync::LazyLock;
 
-const RESOURCES: &str = "30_PARA/33_Resources";
+pub(crate) const RESOURCES: &str = "30_PARA/33_Resources";
 const TEMPLATE: &str = "00_System/Templates/Vault/Bundles/Resource/resource-report.md";
 const PERSON_HEADING: &str = "## 내 메모";
 
@@ -88,6 +88,8 @@ fn is_time(text: &str) -> bool {
 
 /// What the note says about its bundle.
 pub struct Bundle<'a> {
+    /// The name of its folder in the Vault, which is also its name in the queue.
+    pub folder: &'a str,
     pub research_id: &'a str,
     pub title: &'a str,
 }
@@ -267,6 +269,8 @@ pub fn insert_block(text: &str, block: &str, today: &str, repeat: u32) -> Option
         LazyLock::new(|| Regex::new(r"<!-- sync:end(?: r([0-9]+))? -->").unwrap());
     read_block(text, 1)?;
     let (head, body) = with_day(text, today)?;
+    // In the front matter it is no block that a person sees.
+    read_block(body, 1)?;
     let before = ENDS.captures_iter(body).filter(|c| {
         // A number too large to read belongs to no run before this one.
         c.get(1)

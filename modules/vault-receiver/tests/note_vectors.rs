@@ -15,6 +15,7 @@ fn every_step_gives_the_published_note() {
     let vectors: Value =
         serde_json::from_str(include_str!("data/note-output-v1.vectors.json")).unwrap();
     let bundle = Bundle {
+        folder: text(&vectors, "bundle"),
         research_id: text(&vectors["research"], "research_id"),
         title: text(&vectors["research"], "title"),
     };
@@ -134,6 +135,9 @@ fn a_note_that_a_person_changed_is_refused() {
     );
     assert!(has_marks("<!-- sync:start -->", 1) && has_marks("<!-- sync:end r2 -->", 2));
     assert!(!has_marks(note, 2));
+    // The block of the first run begins in what is left of the front matter.
+    let open = "---\nupdated: a\n<!-- sync:start -->\n---\n<!-- sync:end -->\n";
+    assert_eq!(insert_block(open, "b", "2026-12-25", 2), None);
     for broken in [
         // The closing line of the front matter is gone, so the block stands before the next rule.
         "---\nupdated: a\n<!-- sync:start -->\n<!-- sync:end -->\n---\nx".to_owned(),

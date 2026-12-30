@@ -3,9 +3,12 @@
 // `ended` waits for each of its processes.
 #![allow(clippy::zombie_processes)]
 
+mod common;
+
+use common::Folder;
 use serde_json::{Value, json};
 use std::fs::{self, File};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Child, Command};
 use std::time::{Duration, SystemTime};
 use vault_receiver::lock::Lock;
@@ -15,37 +18,13 @@ const RECOVERY: &str = ".hermes-layout-recovery.lock";
 /// The System process: it always runs, and no one may open it.
 const SYSTEM: u32 = 4;
 
-/// An empty folder that is gone after the test.
-struct Folder(PathBuf);
-
 impl Folder {
-    fn new() -> Self {
-        let path = std::env::temp_dir().join(format!("vault-receiver-{}", uuid::Uuid::new_v4()));
-        fs::create_dir(&path).unwrap();
-        // The temporary folder of a runner can have a short name or stand behind a link.
-        Self(PathBuf::from(
-            fs::canonicalize(path)
-                .unwrap()
-                .to_str()
-                .unwrap()
-                .trim_start_matches(r"\\?\"),
-        ))
-    }
-    fn file(&self, name: &str) -> PathBuf {
-        self.0.join(name)
-    }
     fn owned_by(&self, pid: u32) {
         let owner = json!({"pid": pid, "nonce": "n"}).to_string();
         fs::write(self.file(LOCK), owner).unwrap();
     }
     fn refused(&self) -> &'static str {
         Lock::acquire(&self.0).unwrap_err()
-    }
-}
-
-impl Drop for Folder {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
     }
 }
 
@@ -154,12 +133,7 @@ fn a_link_or_a_missing_folder_is_refused() {
     let folder = Folder::new();
     fs::create_dir(folder.file("real")).unwrap();
     let link = folder.file("link");
-    let made = Command::new("cmd")
-        .args(["/c", "mklink", "/J"])
-        .args([&link, &folder.file("real")])
-        .output()
-        .unwrap();
-    assert!(made.status.success());
+    folder.junction("link", "real");
     for path in [link.clone(), link.join("inner"), folder.file("missing")] {
         assert_eq!(Lock::acquire(&path).err(), Some("UNSAFE_PATH"), "{path:?}");
     }
