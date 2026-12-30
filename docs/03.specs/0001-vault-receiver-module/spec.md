@@ -1,8 +1,8 @@
 ---
 title: "Vault Receiver Module"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/spec"
-status: "draft"
+status: "approved"
 owner: "Backend Engineer"
 updated: "2026-12-30"
 layer: "specs"

@@ -1,8 +1,8 @@
 ---
 title: "Vault Receiver Contracts"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/data-model"
-status: "draft"
+status: "approved"
 owner: "Backend Engineer"
 updated: "2026-12-30"
 layer: "specs"
