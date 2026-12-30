@@ -1,10 +1,10 @@
 ---
 title: "Project-Template"
-version: "3.1.11"
+version: "3.1.12"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-29"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template", "layer": "product"}
 ---
 # Project-Template
@@ -32,6 +32,21 @@ governed autonomous SDLC workspace입니다. 애플리케이션 스택 대신 �
 | `dev` | `main`을 위한 개발과 유지보수 | 템플릿의 기능을 고도화하고 유지보수하며, 그 기록과 검사를 갖습니다. 검증한 배포본으로만 `main`에 갑니다. |
 
 새 프로젝트는 `main`에서 시작합니다. product와 stack intake를 완료한 뒤 Stage 01 요구사항부터 씁니다.
+
+#### hy-home.receiver
+
+Windows에서 개인 지식 Wiki를 보고 검토하기 위한 데스크톱 앱입니다. 아직 구현은 없습니다.
+
+##### 결정
+
+- 배포된 웹을 여는 얇은 Tauri v2 앱으로 만듭니다. 화면은 웹이 소유하고, 이 저장소에는 화면의 코드를 두지 않습니다.
+- 앱이 여는 주소는 빌드할 때 넣습니다. 저장소, 이슈, 기록에 적지 않습니다.
+- 앱은 토큰이나 비밀번호를 저장하지 않습니다. 로그인은 웹의 것을 씁니다.
+- 웹 페이지에는 Tauri의 명령을 허용하지 않고 시작합니다. 필요해지면 명령 하나씩, 정확한 주소 하나에만 허용합니다.
+
+##### 시작 조건
+
+웹이 배포되고, 트레이, 전역 단축키, 알림처럼 브라우저의 설치된 앱으로 할 수 없는 일이 하나 이상 정해졌을 때 시작합니다.
 
 #### Boundaries
 
