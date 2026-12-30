@@ -144,6 +144,22 @@ fn is_plain_host(host: &str) -> bool {
     (0..s.len()).all(|i| plain(i) && !is_active(&s, i, false))
 }
 
+fn without_numeric_entities(text: &str) -> String {
+    static ENTITY: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"&#(?:[xX]([0-9A-Fa-f]{1,6})|([0-9]{1,7}));").unwrap());
+    let decoded = ENTITY.replace_all(text, |found: &regex::Captures| {
+        let code = match (found.get(1), found.get(2)) {
+            (Some(hex), _) => u32::from_str_radix(hex.as_str(), 16).ok(),
+            (_, Some(digits)) => digits.as_str().parse().ok(),
+            _ => None,
+        };
+        code.and_then(char::from_u32)
+            .unwrap_or('\u{fffd}')
+            .to_string()
+    });
+    decoded.into_owned()
+}
+
 /// A link named by its host, or `None` for an address with credentials, a sensitive parameter or a
 /// host that is not plain.
 fn web_link(raw: &str) -> Option<String> {
@@ -159,11 +175,22 @@ fn web_link(raw: &str) -> Option<String> {
         ))
         .unwrap()
     });
+    // Markdown reads an HTML entity in an address, so a name can begin behind one, as in
+    // `&amp;token=`, or be written with some.
+    let is_sensitive = |url: &Url| {
+        url.query_pairs()
+            .any(|(key, _)| SENSITIVE.is_match(key.rsplit(';').next().unwrap_or(&key)))
+    };
     let url = Url::parse(raw).ok()?;
+    if Url::parse(&without_numeric_entities(raw)).is_ok_and(|url| is_sensitive(&url))
+        && !is_sensitive(&url)
+    {
+        return None;
+    }
     let plain = matches!(url.scheme(), "http" | "https")
         && url.username().is_empty()
         && url.password().is_none_or(str::is_empty);
-    let (host, href) = if plain && !url.query_pairs().any(|(key, _)| SENSITIVE.is_match(&key)) {
+    let (host, href) = if plain && !is_sensitive(&url) {
         let host = url.host_str().filter(|host| is_plain_host(host))?;
         let port = url.port().map(|p| format!(":{p}")).unwrap_or_default();
         (format!("{host}{port}"), url.as_str())
@@ -173,13 +200,14 @@ fn web_link(raw: &str) -> Option<String> {
         (host.as_str().to_owned(), raw)
     };
     // These would still be read inside an address: table, link, code, formula, block ID,
-    // Obsidian comment (`%%`) and Dataview field (`::`).
+    // Obsidian comment (`%%`), Dataview field (`::`) and template variable. A backslash at the end
+    // would keep the address open.
     let mut safe = String::with_capacity(href.len());
     let mut before = None;
     for (i, c) in href.char_indices() {
         let hex = |at: usize| href.as_bytes().get(at).is_some_and(u8::is_ascii_hexdigit);
         let read = match c {
-            '|' | '[' | ']' | '`' | '$' | '^' => true,
+            '|' | '[' | ']' | '`' | '$' | '^' | '{' | '}' | '\\' => true,
             '%' => !(hex(i + 1) && hex(i + 2)),
             ':' => before == Some(':'),
             _ => false,
@@ -514,6 +542,44 @@ mod tests {
             let link = format!("이름 ([{name}](<https://{name}/y>))");
             assert_eq!(inline(&format!("[이름](https://{host}/y)"), false), link);
         }
+    }
+
+    /// The earlier receiver leaves these as they are.
+    #[test]
+    fn an_address_keeps_no_template_and_no_open_end() {
+        for (end, safe) in [
+            ("?q={{date}}", "?q=%7B%7Bdate%7D%7D"),
+            ("#{{date}}", "#%7B%7Bdate%7D%7D"),
+            (r"?q=\", "?q=%5C"),
+            (r"#a\", "#a%5C"),
+        ] {
+            let line = format!("[이름](https://example.com/{end}) 뒤 >)");
+            let link = format!("이름 ([example.com](<https://example.com/{safe}>)) 뒤 >)");
+            assert_eq!(inline(&line, false), link);
+        }
+    }
+
+    /// Markdown reads an HTML entity in an address, so `&amp;token=` opens as `&token=`.
+    #[test]
+    fn an_entity_hides_no_sensitive_parameter() {
+        for end in [
+            "?id=1&amp;token=a",
+            "?id=1&&#116;oken=a",
+            "?id=1&&#x74;oken=a",
+            "&#63;token=a",
+            "?api&lowbar;key=a",
+        ] {
+            let line = format!("[이름](https://example.com/{end})");
+            assert_eq!(inline(&line, false), "이름");
+        }
+        assert_eq!(
+            inline("[이름](https://example.com/?a=1&amp;b=2;c)", false),
+            "이름 ([example.com](<https://example.com/?a=1&amp;b=2;c>))"
+        );
+        assert_eq!(
+            inline("https://example.com/a&#39;", false),
+            "[example.com](<https://example.com/a&#39;>)"
+        );
     }
 
     #[test]
