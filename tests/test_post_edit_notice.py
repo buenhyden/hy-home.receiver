@@ -93,6 +93,25 @@ class PostEditNotice(unittest.TestCase):
         self.assertEqual(sorted(named), sorted(done.stdout.split()))
 
     @unittest.skipUnless(shutil.which("uvx"), "uv is not installed")
+    def test_it_names_a_secret_and_never_repeats_it(self):
+        # Built from parts, so that this file holds no key.
+        key = "AKIA" + "Q3ZX7LMN2PVR8TKD"
+        found = self.told("notes/메모.md", f'한글\naws = "{key}"\n')
+        self.assertEqual(len(found), 1)
+        self.assertIn("AWS Access Key", found[0])
+        self.assertNotIn(key, found[0])
+        self.assertEqual(self.told("notes/메모.md", "한글\n"), [])
+
+    def test_the_tests_of_the_screen_are_linted_too(self):
+        def linted(name: str) -> bool:
+            return notice.oxlint(ROOT / name, ROOT) is not None
+
+        there = (ROOT / "frontend" / notice.OXLINT_BIN).is_file()
+        self.assertEqual(linted("frontend/src/a.ts"), there)
+        self.assertEqual(linted("frontend/tests/a.test.ts"), there)
+        self.assertFalse(linted("frontend/tests/fixtures/wrong.ts"))
+
+    @unittest.skipUnless(shutil.which("uvx"), "uv is not installed")
     def test_it_asks_ruff_with_the_settings_of_this_checkout(self):
         found = self.told("scripts/a.py", "def f(x=[]):\n    return  x\n")
         self.assertEqual([line.split(" ")[0] for line in found], CHECKS)

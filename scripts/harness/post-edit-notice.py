@@ -13,13 +13,16 @@ checkout's own tools, and settings of that worktree are read only where they are
 data.
 """
 
+import importlib.util
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
@@ -39,6 +42,8 @@ OXFMT_TYPES = (".ts", ".tsx", ".js", ".mjs", ".css", ".html", ".json")
 OXLINT = ".oxlintrc.json"
 OXLINT_BIN = "node_modules/oxlint/bin/oxlint"
 OXLINT_TYPES = (".ts", ".tsx")
+CHECKS = "scripts/project/checks.py"
+BASELINE = ".secrets.baseline"
 BINDING = ".agents/config/stack-profile-bindings.json"
 RUFF_SETTINGS = "ruff.toml"
 RUSTFMT_SETTINGS = "src-tauri/rustfmt.toml"
@@ -119,7 +124,9 @@ def oxlint(path: Path, root: Path) -> tuple[list[str], Path] | None:
         if not package.is_relative_to(ROOT):
             break
         if (package / OXLINT).is_file() and (package / OXLINT_BIN).is_file():
-            if path.is_relative_to(package / "src"):
+            # The fixtures are wrong on purpose.
+            mine = path.relative_to(package).parts
+            if mine[0] in ("src", "tests") and "fixtures" not in mine:
                 own = ["-c", OXLINT, "--disable-nested-config"]
                 return ["node", OXLINT_BIN, *own], package
             break
@@ -152,6 +159,24 @@ def project_checks(path: Path, root: Path) -> dict[str, list[str]]:
     return found
 
 
+def secrets(path: Path, relative: str, end: float) -> str:
+    """What the secret scan of the commit says. It names the kind and the line only."""
+    spec = importlib.util.spec_from_file_location("checks", ROOT / CHECKS)
+    assert spec and spec.loader
+    checks = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checks)
+    if checks.scan_excluded(relative) or checks.scan_accepted(
+        relative, path.read_bytes
+    ):
+        return ""
+    with tempfile.TemporaryDirectory() as folder:
+        # The scanner can write into its baseline, and it passes a file of that name.
+        baseline = shutil.copy(ROOT / BASELINE, folder)
+        args = [*checks.SECRET_SCANNER, "--baseline", baseline, "--", str(path)]
+        code, out = run(args, ROOT, end)
+    return out if code else ""
+
+
 def notices(path: Path, root: Path, end: float) -> list[str]:
     """What each quick check of the file says, empty when it passes."""
     relative, found = path.relative_to(root).as_posix(), []
@@ -177,10 +202,14 @@ def notices(path: Path, root: Path, end: float) -> list[str]:
     # and the workflow linters may read beside the file is data.
     for name, tool in project_checks(path, root).items():
         checks.append((name, [*tool, str(path)], ROOT))
-    for name, args, cwd in checks:
-        code, out = run(args, cwd, end)
-        if code:
-            found.append(f"{name} ({relative}):\n{out[:MAX_TEXT]}".rstrip())
+    # At the same time, so that an edit waits only for the slowest one.
+    with ThreadPoolExecutor() as pool:
+        scan = pool.submit(secrets, path, relative, end)
+        results = pool.map(lambda check: run(check[1], check[2], end), checks)
+        said = [(check[0], out) for check, (code, out) in zip(checks, results) if code]
+        said += [("secret-scan", scan.result())] if scan.result() else []
+    for name, out in said:
+        found.append(f"{name} ({relative}):\n{out[:MAX_TEXT]}".rstrip())
     return found
 
 
