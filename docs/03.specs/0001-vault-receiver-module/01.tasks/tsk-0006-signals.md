@@ -1,8 +1,8 @@
 ---
 title: "Signals"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0001-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-30"
@@ -45,6 +45,7 @@ The Backend Engineer owns this Task.
 - 2026-12-30: `signal` with `Signals::send_run` and `Signals::send_backup`. The tests came first and failed against functions that send nothing.
 - 2026-12-30: The tests use a collector on this PC. No real collector, token or signal was used.
 - 2026-12-30: The independent review passed. It found that a slow machine could make one test fail or check nothing, so the test now decides when the collector answers.
+- 2026-12-30: Pull request 11 merged into `main` as `6c618c1` after the review and the checks.
 
 ### Blockers and Decisions
 
@@ -62,6 +63,7 @@ The Backend Engineer owns this Task.
 | EVD-0001 | AC-0008 | WU6 | automated | The tests with functions that send nothing | cargo 1.100.1 | `cargo test -p vault-receiver --test signal` | 101 | FAIL | `modules/vault-receiver/tests/signal.rs`, 6 of 6 | true | none |
 | EVD-0002 | AC-0008 | WU6 | automated | This change | cargo 1.100.1 | `cargo test -p vault-receiver` | 0 | PASS | `modules/vault-receiver/tests/signal.rs` | true | EVD-0001 |
 | EVD-0003 | AC-0008 | WU6 | review | `d8f8c2b` with `b77268e` | independent read-only code reviewer | review | n/a | PASS | no blocking finding | true | none |
+| EVD-0004 | AC-0008 | WU6 | automated | Pull request 11 at `f22d397` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the scan tests | 0 | PASS | Checks (windows) of pull request 11 | true | none |
 
 ### Resolution Links
 
@@ -73,11 +75,11 @@ EVD-0002 resolves the failure that the tests showed before the code existed.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0008 | undecided | pending | EVD-0002, EVD-0003 | The names, the values and the deletion are proven; the run belongs to WU7 | none | Backend Engineer | SPEC-0001-TSK-0007 |
+| AC-0008 | undecided | pending | EVD-0002, EVD-0003, EVD-0004 | The names, the values and the deletion are proven; the run belongs to WU7 | none | Backend Engineer | SPEC-0001-TSK-0007 |
 
 ### Remaining Conditions
 
-The hosted checks.
+None here. SPEC-0001-TSK-0007 decides AC-0008.
 
 ## Handoff
 
@@ -87,4 +89,4 @@ This Task promotes nothing.
 
 ### Next Owner
 
-The Backend Engineer goes on with WU7, the whole run.
+The Backend Engineer goes on with SPEC-0001-TSK-0007.

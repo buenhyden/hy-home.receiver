@@ -1,6 +1,6 @@
 ---
 title: "Whole Run"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 initial_authorization: "SPEC-0001-TSK-0001"
@@ -52,13 +52,13 @@ The Backend Engineer owns this Task. The Product Manager and the System Architec
 ### Blockers and Decisions
 
 - `check_config` returns every setting that breaks its rule, with its name and code and without its value. `run` takes only settings that passed.
-- The rule for a bundle is stricter than the contract document 1.0.1 said, because the folder name becomes a part of a path. Version 1.0.2 states it, and the operator has to approve it before the merge.
+- The rule for a bundle is stricter than the contract document 1.0.1 said, because the folder name becomes a part of a path. Version 1.0.2 states it.
 - The volume is the drive of the real path. That is enough, because the settings refuse links, and a volume in a folder is one.
 - A file that a stopped run left and that cannot be deleted now waits for the next run. The earlier receiver ended the run.
 - A line of the log that ends early has all counts, also when they are zero.
 - The code reads no environment variable at all, and a test holds that. So the variables of the earlier receiver need no test of their own.
 - The app has to call `check_config` before each run, because folders can change. It must keep `ureq` and `ureq_proto` out of any log at the levels DEBUG and TRACE, because they write the host there, and at TRACE the token. SPEC-0002 has to say both.
-- The list is read twice only when it holds a repeated run. Spec 1.3.3 says so, and names the places of the evidence for AC-0004 and AC-0008. The operator has to approve it before the merge.
+- The list is read twice only when it holds a repeated run. Spec 1.3.3 says so, and names the places of the evidence for AC-0004 and AC-0008. The operator approved both documents on 2026-12-30 with "승인", in answer to the question that named Spec 1.3.2 and 1.3.3, the contract document 1.0.2 and the merge of pull request 10.
 - When both runs of a round arrive between the two readings, the repeated one counts as `FIRST_RUN_MISSING` once, and the next run takes both.
 - A signal token of a wrong form refuses the settings, so nothing is received. The earlier receiver read that token only to send, and received anyway.
 - No test covers a drive of the network, a short name and a replaced drive letter, because they would change the PC.
@@ -90,18 +90,18 @@ EVD-0002 resolves the failure that the tests showed before the code existed, EVD
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0004 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
-| AC-0005 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
-| AC-0006 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
-| AC-0008 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
-| AC-0009 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
-| AC-0010 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
-| AC-0011 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
-| AC-0012 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
+| AC-0004 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
+| AC-0005 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
+| AC-0006 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
+| AC-0008 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
+| AC-0009 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
+| AC-0010 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
+| AC-0011 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
+| AC-0012 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
 
 ### Remaining Conditions
 
-The hosted checks, and the operator's approval of the contract document 1.0.2 and of Spec 1.3.3.
+The hosted checks.
 
 ## Handoff
 
