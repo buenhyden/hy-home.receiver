@@ -1,8 +1,8 @@
 ---
 title: "Whole Run"
-version: "0.4.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0001-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-30"
@@ -31,6 +31,8 @@ WU7 of the [Plan](../plan.md): one run from the settings to the signals. It prov
 #### Ownership
 
 The Backend Engineer owns this Task. The Product Manager and the System Architect own the lines about the implementation in the requirement and the architecture.
+
+Final candidate: `eade7122f92978e38bbebaccfd0bd0df52f0e885`, the verified head of pull request 12. The changes after `4bab90c`, the reviewed commit, are the test that the review proposed, two blank lines and records.
 
 | Input | Required state | Source |
 | --- | --- | --- |
@@ -79,6 +81,7 @@ The Backend Engineer owns this Task. The Product Manager and the System Architec
 | EVD-0007 | AC-0004 | WU7 | automated | The test for two readings on the code that read once | cargo 1.100.1 | `cargo test -p vault-receiver --test run` | 101 | FAIL | `a_repeated_run_waits_for_the_first_one` | true | none |
 | EVD-0008 | AC-0004, AC-0005, AC-0006, AC-0008, AC-0009, AC-0010, AC-0011, AC-0012 | WU7 | automated | This change | cargo 1.100.1 | `cargo test -p vault-receiver` | 0 | PASS | `modules/vault-receiver/tests/` | true | EVD-0007 |
 | EVD-0009 | AC-0004, AC-0005, AC-0006, AC-0008, AC-0009, AC-0010, AC-0011, AC-0012 | WU7 | review | `4bab90c` | independent read-only code reviewer | review | n/a | PASS | no blocking finding; a proposed test is added | true | EVD-0006 |
+| EVD-0010 | AC-0004, AC-0005, AC-0006, AC-0008, AC-0009, AC-0010, AC-0011, AC-0012 | WU7 | automated | Pull request 12 at `eade712` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the scan tests | 0 | PASS | Checks (windows) of pull request 12 | true | none |
 
 ### Resolution Links
 
@@ -90,24 +93,26 @@ EVD-0002 resolves the failure that the tests showed before the code existed, EVD
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0004 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
-| AC-0005 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
-| AC-0006 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
-| AC-0008 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
-| AC-0009 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
-| AC-0010 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
-| AC-0011 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
-| AC-0012 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks | none | Backend Engineer | none |
+| AC-0004 | accept | accepted | EVD-0008, EVD-0009, EVD-0010 | Every such report stays with its code, and the next one is taken | QA Inspector | Backend Engineer | none |
+| AC-0005 | accept | accepted | EVD-0008, EVD-0009, EVD-0010 | A removed note or block is acknowledged and not made again, and a repeated run waits | QA Inspector | Backend Engineer | none |
+| AC-0006 | accept | accepted | EVD-0008, EVD-0009, EVD-0010 | After a stop behind each step the next run ends with one note and the acknowledgement | QA Inspector | Backend Engineer | none |
+| AC-0008 | accept | accepted | EVD-0008, EVD-0009, EVD-0010 and SPEC-0001-TSK-0006 | With SPEC-0001-TSK-0006, names, values, deletion and the behavior of a run are proven | QA Inspector | Backend Engineer | none |
+| AC-0009 | accept | accepted | EVD-0008, EVD-0009, EVD-0010 | No marked item appears in the log, the result or an error, and old logs go | QA Inspector | Backend Engineer | none |
+| AC-0010 | accept | accepted | EVD-0008, EVD-0009, EVD-0010 | No environment variable is read, and the module depends on neither Tauri nor another module | QA Inspector | Backend Engineer | none |
+| AC-0011 | accept | accepted | EVD-0008, EVD-0009, EVD-0010 | Such a report is acknowledged only after its text can be read | QA Inspector | Backend Engineer | none |
+| AC-0012 | accept | accepted | EVD-0008, EVD-0009, EVD-0010 | Every rule gives the name and the code of the setting | QA Inspector | Backend Engineer | none |
 
 ### Remaining Conditions
 
-The hosted checks.
+None. The owner accepted beforehand on the conditions that the [first Task](tsk-0001-module-and-item-ids.md) records under Integration Authorization, and both are met.
 
 ## Handoff
 
 ### Promotion Receipt
 
-PRM-0001 is written in the architecture. Its receipt follows with the acceptance.
+| Promotion ID | Durable contract | Promoted to | Where | Target Commit | Consumer Updated | Verification Result | Accepted By | Residual |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PRM-0001 | The border of the module and its two public functions | `docs/02.architecture/01.descriptions/0001-desktop-receiver.md` | Adoption Boundaries | `eade7122f92978e38bbebaccfd0bd0df52f0e885` | yes | PASS | System Architect | none |
 
 ### Next Owner
 
