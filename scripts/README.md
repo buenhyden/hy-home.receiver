@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.10.38"
+version: "3.10.39"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -149,6 +149,7 @@ bash scripts/ws.sh help
 | :------------ | :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | active-ws | `lib/release_inventory.py` | Basis: ws consumer. 파생 skeleton이 남기는 README·라우터와 bootstrap reset·release preview가 비우는 폴더 목록의 유일한 정본이며 검증·QA 코드를 import하지 않습니다. |
 | active-ws | `lib/retired_roots.py` | Basis: ws consumer. 워크스페이스에 남으면 안 되는 퇴역 루트 목록의 유일한 정본이며, bootstrap은 변경 전에 이를 확인합니다. |
+| active-ws | `lib/json_layout.py` | Basis: ws consumer. 패키지를 설치하기 전에 JSON을 쓰는 bootstrap과 역할 투영 스크립트가 import하는 direct helper. 포매터를 부를 수 없는 때에 같은 모양으로 쓰게 하는 유일한 함수입니다. |
 | active-direct | `lib/runtime_json.py` | Basis: documented direct governance use. memory_lifecycle.py(memory-store.py)가 import하는 direct helper. 배포 runtime이 쓰는 엄격한 JSON 읽기(UTF-8, 중복 키·비유한 상수 거절)이며 검증·QA 코드를 import하지 않습니다. |
 | active-direct | `lib/workspace_platform.py` | Basis: documented direct governance use. 기억·capture·brief·identity가 import하는 direct helper. 운영체제 차이(디렉터리 기준 열기, 잠금, SQLite 고정, 프로세스 tree 종료)를 하나로 모으고, POSIX에서는 기존 호출 그대로, Windows에서는 검증된 경로로 동작하며 보장할 수 없는 작업은 거절합니다. |
 | active-direct | `lib/platform_scheduler.py` | Basis: documented direct governance use. `session-analysis.py install-timer`가 import하는 direct helper. systemd user timer, macOS LaunchAgent, Windows Task Scheduler에 같은 설치·상태·1회 실행·중지·제거를 제공하고 자기 작업만 다룹니다. |
@@ -234,7 +235,7 @@ bash scripts/ws.sh help
 | active-direct | `lib/work_units.py` | Basis: documented direct governance use. parallel-dispatch.py가 import하는 작업 단위 계약 direct helper. 단위의 자원 budget 축소·자체 argv 검사 목록을 확인하고 retired `provider` 단위를 거절하며, 자격 증명 없는 허용 목록 환경에서 검사를 실행합니다. 모델 작업은 세션의 native 하위 작업자가 맡습니다. |
 | active-direct | `lib/memory_retrieval.py` | Basis: documented direct governance use. memory_store_support.py가 import하는 direct helper. 실제 Task 범위, 기준선·유효 기간·자격·출처 상태와 미해결 충돌에 따른 기본 조회·검색 제외, 재생성 가능한 검색 투영, 한글·혼합 문자 검색어, cursor와 응답 제한을 담당합니다. 출처 current/changed/unavailable/content_expired를 구분하며 기억 본문의 별도 정본을 만들지 않습니다. |
 | active-direct | `harness/folder-router-context.py`            | Basis: documented direct governance use and provider hook consumer. Codex `.codex/hooks.json`의 `PreToolUse`·`PostCompact`·`SubagentStart` hook이 호출하는 direct command(직접 명령)로, 도구가 건드리는 경로의 가장 가까운 폴더 `AGENTS.md`를 같은 내용은 세션에서 중복을 억제하고 변경된 내용은 `additionalContext`로 다시 전달합니다. `PostCompact`와 `SubagentStart`에서는 그 세션의 전달 기록을 지웁니다. 도구를 막거나 추적 파일을 바꾸지 않고 전달 기록만 무시되는 `.workspace/diagnostics/hooks/folder-routers/`에 둡니다. |
-| active-direct | `harness/post-edit-notice.py` | Basis: documented direct governance use and provider hook consumer. Claude와 Codex의 `PostToolUse` hook이 편집 뒤에 호출하는 direct command(직접 명령)로, 고친 파일의 구문, 형식, 린트와 문서 계약을 읽기 전용으로 검사해 문제가 있을 때만 `additionalContext`로 알립니다. 파일을 바꾸거나 도구를 막지 않습니다. |
+| active-direct | `harness/post-edit-notice.py` | Basis: documented direct governance use and provider hook consumer. Claude와 Codex의 `PostToolUse` hook이 편집 뒤에 호출하는 direct command(직접 명령)로, 고친 파일의 구문, 형식(화면 파일은 `frontend/`의 Oxfmt), 린트와 문서 계약을 읽기 전용으로 검사해 문제가 있을 때만 `additionalContext`로 알립니다. 파일을 바꾸거나 도구를 막지 않습니다. |
 | active-ws     | `lib/document_contracts.py`                  | Basis: ws consumer. type, binding, registry, frontmatter, repository, flow, validation 모듈을 재노출하는 공개 문서 계약 서페이스입니다. |
 | active-ws     | `lib/document_contract_types.py`             | Basis: ws consumer. 공유되는 불변 문서, Registry, 라이프사이클, 진단 타입과 폐쇄된 계약 값입니다. |
 | active-ws     | `lib/spec_plan_authority.py`                | Basis: ws consumer. 현재 Registry 계약을 확인하고 Task 소유 실행 상태를 읽기 전용으로 투영합니다. |

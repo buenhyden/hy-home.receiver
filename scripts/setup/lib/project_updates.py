@@ -15,6 +15,9 @@ from typing import Any
 
 import project_strategy
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+import json_layout  # noqa: E402 - scripts/lib module
+
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
 
@@ -123,17 +126,6 @@ def _entry(manager: str, folder: str, branch: str | None, private: bool) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _json(value: dict[str, Any]) -> str:
-    """JSON with short lists on one line, as the formatters of a project write it."""
-
-    def join(found: re.Match[str]) -> str:
-        line = found[1] + "[" + re.sub(r"\s*\n\s*", " ", found[2]).strip() + "]"
-        return line if len(line) < 80 else found[0]
-
-    text = json.dumps(value, indent=2)
-    return re.sub(r"^(.*)\[(\n[^][{}]*)\]", join, text, flags=re.M) + "\n"
-
-
 def current(root: Path) -> dict[str, str]:
     """The text of each of the two files that the project has."""
     return {
@@ -202,4 +194,4 @@ def settings(
     # The template's release bot does not exist here, and its claim on `release/`
     # branches would refuse a person's release branch.
     policy["bots"] = {BOT: policy["bots"][BOT] | {"base": [base], "paths": paths}}
-    return {CONFIG: text, POLICY: _json(policy)}
+    return {CONFIG: text, POLICY: json_layout.layout(policy)}

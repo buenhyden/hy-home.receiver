@@ -3,12 +3,7 @@
     "typeAware": true,
     "denyWarnings": true
   },
-  "plugins": [
-    "eslint",
-    "typescript",
-    "react",
-    "jsx-a11y"
-  ],
+  "plugins": ["eslint", "typescript", "react", "jsx-a11y"],
   "categories": {
     "correctness": "error"
   },
@@ -73,8 +68,5 @@
     "typescript/unified-signatures": "error",
     "typescript/use-unknown-in-catch-callback-variable": "error"
   },
-  "ignorePatterns": [
-    "dist/**",
-    "coverage/**"
-  ]
+  "ignorePatterns": ["dist/**", "coverage/**"]
 }

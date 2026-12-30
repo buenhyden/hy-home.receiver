@@ -1,10 +1,10 @@
 ---
 title: "Platform Engineer"
-version: "2.1.2"
+version: "2.1.3"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-25"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Platform Engineer
@@ -32,8 +32,7 @@ enforced by an executable check rather than by reading.
 
 - `scripts/**` and the quality tool configuration set: the hook and lint configuration,
   `.markdownlint-cli2.yaml`, `.yamllint`, `.shellcheckrc`,
-  `.editorconfig`, `.prettierrc.json`, `.prettierignore`,
-  `.gitleaks.toml` and `.secrets.baseline`;
+  `.editorconfig`, `.gitleaks.toml` and `.secrets.baseline`;
 - The provider runtime: `.claude/hooks/**`, `.codex/hooks.json`, `.agents/hooks.json`,
   each provider's `role-projections.json` and the adapters rendered from it. A model or
   effort route follows Model Policy. Hook entries of `.claude/settings.json` are

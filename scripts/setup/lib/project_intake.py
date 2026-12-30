@@ -38,6 +38,9 @@ import project_updates  # noqa: E402 - sibling module
 from project_runner import runner_text  # noqa: E402 - sibling module
 from project_security import PUBLIC_CHANNEL  # noqa: E402 - sibling module
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+import json_layout  # noqa: E402 - scripts/lib module
+
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
 
@@ -513,7 +516,7 @@ def plan_stack(intake: dict, root: Path) -> tuple[dict[str, str | bytes], list[d
                     selected = catalog["formatters"][stack["formatter"]]
                     dev[selected["package"]] = selected["version"]
                     data["devDependencies"] = dict(sorted(dev.items()))
-                body = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+                body = json_layout.layout(data)
             elif "png" in spec:
                 own[_fill(path, values)] = _png(**spec["png"])
                 continue
@@ -526,8 +529,8 @@ def plan_stack(intake: dict, root: Path) -> tuple[dict[str, str | bytes], list[d
         for node_root in recipe["node_roots"]:
             selected = catalog["formatters"][stack["formatter"]]
             prefix = "" if node_root == "." else f"{node_root}/"
-            own[prefix + selected["config"]] = (
-                json.dumps(selected["config_json"], indent=2) + "\n"
+            own[prefix + selected["config"]] = json_layout.layout(
+                selected["config_json"]
             )
             for name, body in selected["extra_files"].items():
                 own[prefix + name] = body

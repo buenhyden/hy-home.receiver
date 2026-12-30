@@ -19,6 +19,7 @@ SOURCE_TREES = ("scripts/lib",)
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 import antigravity_models  # noqa: E402
+import json_layout  # noqa: E402
 from common_document import native_payload  # noqa: E402
 from task_agents import projected_agents, task_lines as _task_lines  # noqa: E402,F401
 
@@ -34,6 +35,8 @@ PROVIDER_SCHEMAS = {
     provider: f"../docs/99.templates/01.contracts/{provider}-role-projections.schema.json"
     for provider in PROVIDER_MANIFESTS
 }
+# The line width of the committed manifests.
+WIDTH = 100
 MODEL_CLASSES = frozenset({"reasoning", "operations", "implementation", "bounded"})
 PROVIDER_DIRECTORIES = {
     "claude": Path(".claude/agents"),
@@ -711,34 +714,11 @@ def derive_intake(root: Path) -> None:
             "classes": {class_name: {} for class_name in native["classes"]},
             "model_policy": {},
         }
-        path.write_text(_prettier_json(projected), encoding="utf-8")
+        path.write_text(json_layout.layout(projected, WIDTH), encoding="utf-8")
     path = _regular_path(root, root / ANTIGRAVITY_MANIFEST)
     native = _load_json_object(path, "antigravity projection")
-    path.write_text(_prettier_json(antigravity_models.intake(native)), encoding="utf-8")
+    path.write_text(json_layout.layout(antigravity_models.intake(native), WIDTH), encoding="utf-8")
     load_projection_manifests(root)
-
-
-_SCALAR_ARRAY = re.compile(
-    r'^(?P<head>[^\n]*)\[\n(?P<body>(?: +(?:"(?:[^"\\]|\\.)*"|[-0-9.eE+]+|true|false|null),?\n)+) *\](?P<tail>,?)$',
-    re.MULTILINE,
-)
-
-
-def _prettier_json(value: object) -> str:
-    """Serialize JSON the way the pinned Prettier lays it out (printWidth 100).
-
-    ponytail: only arrays of ASCII scalars match Prettier; nested arrays,
-    numeric fills and wide characters do not. The derived projections hold
-    only schema-bound ASCII `tools` arrays.
-    """
-
-    def collapse(match: re.Match[str]) -> str:
-        items = [line.strip().rstrip(",") for line in match["body"].splitlines()]
-        line = f"{match['head']}[{', '.join(items)}]{match['tail']}"
-        return line if len(line) <= 100 else match[0]
-
-    text = json.dumps(value, indent=2, ensure_ascii=False)
-    return _SCALAR_ARRAY.sub(collapse, text) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
