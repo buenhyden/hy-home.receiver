@@ -1,8 +1,8 @@
 ---
 title: "Features as Separate Cargo Crates"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "System Architect"
 updated: "2026-12-30"
 layer: "architecture"
@@ -43,7 +43,7 @@ A crate outside the workspace folder is less common, so its `Cargo.toml` carries
 
 ### Authority and Effect
 
-The user asked for modules on 2026-12-30. The layout is proposed and takes effect when the user accepts this record.
+The user asked for modules on 2026-12-30. The user accepted this layout on 2026-12-30; pull request 4 quotes the approval.
 
 ## Consequences
 
