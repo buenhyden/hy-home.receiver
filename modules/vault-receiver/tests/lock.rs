@@ -1,9 +1,12 @@
 //! The lock file, its recovery and its release.
 
+// `ended` waits for each of its processes.
+#![allow(clippy::zombie_processes)]
+
 use serde_json::{Value, json};
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Child, Command};
 use std::time::{Duration, SystemTime};
 use vault_receiver::lock::Lock;
 
@@ -46,11 +49,11 @@ impl Drop for Folder {
     }
 }
 
-/// The ID of a process that has ended.
-fn ended() -> u32 {
+/// A process that has ended. Windows gives its ID to no other one while this value lives.
+fn ended() -> Child {
     let mut child = Command::new("cmd").args(["/c", "exit"]).spawn().unwrap();
     child.wait().unwrap();
-    child.id()
+    child
 }
 
 fn age(file: &Path) {
@@ -77,7 +80,8 @@ fn one_holder_at_a_time() {
 #[test]
 fn a_stale_lock_is_recovered() {
     let folder = Folder::new();
-    folder.owned_by(ended());
+    let gone = ended();
+    folder.owned_by(gone.id());
     drop(Lock::acquire(&folder.0).unwrap());
     // Its process ID was given to another process after a restart of the PC.
     folder.owned_by(SYSTEM);
@@ -101,7 +105,8 @@ fn the_lock_of_a_living_process_stays() {
 #[test]
 fn a_lock_of_another_form_is_never_recovered() {
     let folder = Folder::new();
-    let pid = ended();
+    let gone = ended();
+    let pid = gone.id();
     for owner in [
         String::new(),
         "{".to_owned(),
@@ -125,21 +130,23 @@ fn a_lock_of_another_form_is_never_recovered() {
 #[test]
 fn a_recovery_by_another_run_stops_this_one() {
     let folder = Folder::new();
-    folder.owned_by(ended());
+    let gone = ended();
+    folder.owned_by(gone.id());
     fs::write(folder.file(RECOVERY), "").unwrap();
     assert_eq!(folder.refused(), "ALREADY_RUNNING");
     assert!(folder.file(LOCK).exists() && folder.file(RECOVERY).exists());
 }
 
+/// Else the earlier receiver could take a living lock for a stale one after a change of the clock.
 #[test]
-fn a_release_leaves_the_file_of_another_run() {
+fn no_one_can_delete_a_held_lock() {
     let folder = Folder::new();
     let lock = Lock::acquire(&folder.0).unwrap();
-    fs::rename(folder.file(LOCK), folder.file("moved")).unwrap();
-    folder.owned_by(SYSTEM);
+    assert!(fs::remove_file(folder.file(LOCK)).is_err());
+    assert!(fs::rename(folder.file(LOCK), folder.file("moved")).is_err());
+    assert!(!fs::read(folder.file(LOCK)).unwrap().is_empty());
     drop(lock);
-    assert!(folder.file(LOCK).exists());
-    assert!(!folder.file("moved").exists());
+    assert!(!folder.file(LOCK).exists());
 }
 
 #[test]
@@ -163,8 +170,9 @@ fn a_link_or_a_missing_folder_is_refused() {
 #[test]
 fn only_one_of_many_recovers() {
     let folder = Folder::new();
+    let gone = ended();
     for _ in 0..50 {
-        folder.owned_by(ended_once());
+        folder.owned_by(gone.id());
         let start = std::sync::Barrier::new(8);
         let taken: Vec<_> = std::thread::scope(|scope| {
             let runs: Vec<_> = (0..8)
@@ -178,18 +186,12 @@ fn only_one_of_many_recovers() {
             runs.into_iter().map(|run| run.join().unwrap()).collect()
         });
         // Every lock is still held here.
-        assert!(taken.iter().filter(|lock| lock.is_ok()).count() <= 1);
+        assert_eq!(taken.iter().filter(|lock| lock.is_ok()).count(), 1);
         for refused in taken.iter().filter_map(|lock| lock.as_ref().err()) {
             assert_eq!(*refused, "ALREADY_RUNNING");
         }
         drop(taken);
-        let _ = fs::remove_file(folder.file(LOCK));
     }
-}
-
-fn ended_once() -> u32 {
-    static PID: std::sync::LazyLock<u32> = std::sync::LazyLock::new(ended);
-    *PID
 }
 
 /// Runs in a process of its own for the test below.
@@ -219,5 +221,6 @@ fn a_killed_process_leaves_no_lock() {
     child.kill().unwrap();
     child.wait().unwrap();
     assert!(held);
+    assert!(!folder.file(LOCK).exists());
     drop(Lock::acquire(&folder.0).unwrap());
 }

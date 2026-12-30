@@ -15,7 +15,7 @@ use windows_sys::Win32::Foundation::{
     CloseHandle, ERROR_INVALID_PARAMETER, GENERIC_READ, GENERIC_WRITE, GetLastError, WAIT_OBJECT_0,
 };
 use windows_sys::Win32::Storage::FileSystem::{
-    DELETE, FILE_DISPOSITION_INFO, FILE_FLAG_DELETE_ON_CLOSE, FileDispositionInfo,
+    DELETE, FILE_DISPOSITION_INFO, FILE_FLAG_DELETE_ON_CLOSE, FILE_SHARE_READ, FileDispositionInfo,
     SetFileInformationByHandle,
 };
 use windows_sys::Win32::System::SystemInformation::GetTickCount64;
@@ -67,7 +67,8 @@ fn no_link(path: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// A new file that is deleted when it is closed, or `None` when there is one already.
+/// A new file that is deleted when it is closed, or `None` when there is one already. Others may
+/// read it to judge it, but not delete it: after a change of the clock a living lock looks stale.
 fn create(path: &Path) -> io::Result<Option<File>> {
     let mut tries = 0;
     loop {
@@ -76,6 +77,7 @@ fn create(path: &Path) -> io::Result<Option<File>> {
                 .write(true)
                 .access_mode(GENERIC_WRITE | DELETE)
                 .create_new(true)
+                .share_mode(FILE_SHARE_READ)
                 .custom_flags(FILE_FLAG_DELETE_ON_CLOSE)
                 .open(path)
         });
@@ -127,7 +129,8 @@ fn recover(path: &Path) -> Result<(), &'static str> {
             size_of_val(&delete) as u32,
         )
     };
-    if deleted == 0 { Err(UNSAFE) } else { Ok(()) }
+    // It fails when its holder has just deleted it.
+    if deleted == 0 { Err(BUSY) } else { Ok(()) }
 }
 
 /// The process of a complete lock; a lock of another form belongs to no one we can judge.
