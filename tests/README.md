@@ -1,6 +1,6 @@
 ---
 title: "Project Test Surface"
-version: "1.3.4"
+version: "1.3.5"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -30,7 +30,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 - `test_secret_scan.py`: `scripts/project/checks.py`의 비밀값 검사가 한글 파일, 나중에 지운 비밀값, 다른
   브랜치의 커밋을 놓치지 않는지 확인하는 시험. `python -m unittest discover -s tests`로 실행합니다.
 - `test_json_layout.py`: 포매터 없이 쓰는 JSON이 Oxfmt의 모양과 같은지 확인하는 시험. 실행 방법은 위와 같습니다.
-- `test_post_edit_notice.py`: 편집 뒤의 알림이 흐트러진 화면 파일을 실제로 알리는지 확인하는 시험. 화면 패키지가
+- `test_post_edit_notice.py`: 편집 뒤의 알림이 흐트러진 화면 파일과 Python 파일을 실제로 알리는지 확인하는 시험. 화면 패키지가
   설치되어 있지 않으면 건너뜁니다.
 
 프로덕션 코드는 어느 테스트 트리도 임포트해서는 안 됩니다.

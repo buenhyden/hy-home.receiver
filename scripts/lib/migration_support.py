@@ -146,14 +146,14 @@ def snapshot(db: sqlite3.Connection) -> dict:
     ]
     out = {}
     for table in tables:
-        info = db.execute(f'PRAGMA table_info("{table}")').fetchall()  # nosec B608
+        info = db.execute(f'PRAGMA table_info("{table}")').fetchall()
         columns = [c[1] for c in info if c[1] not in SURFACE_COLUMNS]  # compared apart
         keys = [c[1] for c in sorted(info, key=lambda c: c[5]) if c[5]] or ["rowid"]
         rows = [
             _normal(table, r, columns)
-            for r in db.execute(f'SELECT {",".join(columns)} FROM "{table}"')  # nosec B608
+            for r in db.execute(f'SELECT {",".join(columns)} FROM "{table}"')  # noqa: S608
         ]
-        key_rows = db.execute(f'SELECT {",".join(keys)} FROM "{table}"').fetchall()  # nosec B608
+        key_rows = db.execute(f'SELECT {",".join(keys)} FROM "{table}"').fetchall()  # noqa: S608
         out[table] = {
             "rows": len(rows),
             "keys": _digest(key_rows),
@@ -166,7 +166,7 @@ def populate_surface(db: sqlite3.Connection) -> int:
     """Add the three provenance columns to a candidate's event table and fill them
     from each event's own detail; NULL where it does not say (never invented)."""
     for column in SURFACE_COLUMNS:
-        db.execute(f"ALTER TABLE event ADD COLUMN {column} TEXT")  # nosec B608 - fixed names
+        db.execute(f"ALTER TABLE event ADD COLUMN {column} TEXT")
     filled = 0
     for event_id, provider, detail in db.execute("SELECT event_id, provider, detail FROM event").fetchall():  # fmt: skip
         values = surface_values(provider, detail)

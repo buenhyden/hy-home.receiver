@@ -214,7 +214,7 @@ def _history_state(
         "rev-parse",
         "--verify",
         "--end-of-options",
-        f"{_horizon_revision(base, path, revision)}^{{commit}}",
+        f"{_horizon_revision(base, path, revision)}^{{commit}}",  # ty: ignore[invalid-argument-type]
     )
     if context is None or horizon is None:
         return None

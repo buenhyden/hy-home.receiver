@@ -4,6 +4,7 @@
 holds only the pure, provider-facing reading of a hook payload.
 """
 
+from typing import Any
 import hashlib
 import json
 import os
@@ -156,16 +157,18 @@ def surface_values(provider: str | None, detail: str | None) -> tuple:
     )
 
 
-def insert_event(db, row: tuple) -> object:
+def insert_event(db, row: tuple) -> Any:
     """Store one event once (the 13 legacy columns, in table order).
 
     A store of the new layout also gets its three provenance columns."""
     names = [c[1] for c in db.execute("PRAGMA table_info(event)")]
     if names[-3:] != list(SURFACE_COLUMNS):
-        return db.execute(f"INSERT OR IGNORE INTO event VALUES({','.join('?' * 13)})", row)  # nosec B608 - fixed count  # fmt: skip
+        return db.execute(
+            f"INSERT OR IGNORE INTO event VALUES({','.join('?' * 13)})", row
+        )
     marks = ",".join("?" * (13 + len(SURFACE_COLUMNS)))
     return db.execute(
-        f"INSERT OR IGNORE INTO event VALUES({marks})",  # nosec B608 - fixed count
+        f"INSERT OR IGNORE INTO event VALUES({marks})",
         (*row, *surface_values(row[1], row[9])),
     )
 

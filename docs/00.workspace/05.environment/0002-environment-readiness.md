@@ -1,6 +1,6 @@
 ---
 title: "Environment Readiness"
-version: "4.17.17"
+version: "4.17.18"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -76,7 +76,8 @@ The base template provides these reusable assets:
 | Selected-profile validation runtime | `detect-secrets-hook` 1.5.0 | Validation profiles that include the governed secret scan | A missing command blocks only a profile whose registered leaves require it |
 | Review and publishing | `gh` | Local PR creation, PR inspection, and CI status review | Missing `gh` blocks local GitHub workflow actions only; it does not make the template invalid. |
 | Documentation and lint | Node.js 26 for `markdownlint-cli2`, `yamllint`, `shellcheck`, `actionlint`, `mkdocs` with the theme `mkdocs.yml` declares | Optional local linting or docs-site build/serve (`actionlint` 1.7.12 is the pinned version) | Missing tools downgrade to skip/warn unless the task explicitly requires that check. The site build needs both the command and the configured theme, so `ws setup` reports them separately; the command alone is not the prerequisite. |
-| Security and dependency audit | `bandit` (`bandit[toml]==1.9.4`), `pip-audit`, `gitleaks`, `trivy`, `zizmor` (`1.33.1`) | Explicit local security validation, workflow security linting (`zizmor` 1.33.1 is the pinned version), Python SAST (`bandit[toml]` 1.9.4 is the pinned version), or active stack manifests | Missing tools may warn locally, but CI must fail closed when an active declared stack or selected workflow/Python security check requires the scanner. |
+| Project scripts | `uv` 0.14.0, which runs Ruff 0.17.8 (lint, format and security rules) and ty 1.5.0 (types) at the versions the binding pins | Every change to a Python script | A missing `uvx` fails the commit and pull request checks of the scripts |
+| Security and dependency audit | `gitleaks`, `trivy`, `zizmor` (`1.33.1`) | Explicit local security validation, workflow security linting (`zizmor` 1.33.1 is the pinned version), or active stack manifests | Missing tools may warn locally, but CI must fail closed when an active declared stack or selected workflow/Python security check requires the scanner. |
 | Derived stack runtime | Any language, framework, package manager, emulator, SDK, database, or deployment tool declared by intake | Only after a derived project adopts the corresponding stack | Missing tools block only stack-specific tasks and must be tied to declared intake or manifests. |
 
 `.python-version` and `.nvmrc`, where a repository has them, name the runtime lines (3.14 and 26 here).

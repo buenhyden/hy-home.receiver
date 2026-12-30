@@ -26,9 +26,9 @@ def require_shape(manifest: dict[str, Any], class_names: Set[str]) -> None:
         or "model" in manifest
         or manifest.get("output") != ".agents/agents"
         or not all(isinstance(part, dict) for part in parts)
-        or set(parts[0]) != {"read_only", "writing"}
-        or set(parts[1]) != set(class_names)
-        or not isinstance(parts[2].get("write_tool"), str)
+        or set(parts[0]) != {"read_only", "writing"}  # ty: ignore[invalid-argument-type]
+        or set(parts[1]) != set(class_names)  # ty: ignore[invalid-argument-type]
+        or not isinstance(parts[2].get("write_tool"), str)  # ty: ignore[missing-union-attribute]
     ):
         raise ValueError("antigravity projection manifest is invalid")
 

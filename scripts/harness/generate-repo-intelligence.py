@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Generate deterministic offline repository intelligence artifacts."""
 
+from typing import Any
 import json
 import shutil
-import subprocess  # nosec B404: fixed git invocation, no shell, no user input
+import subprocess  # fixed git invocation, no shell, no user input
 from collections import defaultdict
 from pathlib import Path
 
@@ -64,7 +65,7 @@ def git_ls_files() -> list[Path]:
         check=True,
         text=True,
         capture_output=True,
-    )  # nosec B603: command arguments are static and shell=False by default
+    )  # command arguments are static and shell=False by default
     files: list[Path] = []
     for line in result.stdout.splitlines():
         if not line or line.startswith(EXCLUDED_PREFIXES):
@@ -95,8 +96,8 @@ def count_lines(path: Path) -> int:
         return 0
 
 
-def build_repo_map(files: list[Path]) -> dict[str, object]:
-    groups: dict[str, dict[str, object]] = defaultdict(
+def build_repo_map(files: list[Path]) -> dict[str, Any]:
+    groups: dict[str, dict[str, Any]] = defaultdict(
         lambda: {"files": 0, "lines": 0, "examples": []}
     )
     suffixes: dict[str, int] = defaultdict(int)
@@ -131,7 +132,7 @@ def project_label() -> str:
     return name if isinstance(name, str) and name else REPO_ROOT.name
 
 
-def write_mermaid(repo_map: dict[str, object]) -> None:
+def write_mermaid(repo_map: dict[str, Any]) -> None:
     groups = repo_map["groups"]
     assert isinstance(groups, dict)
     project = repo_map.get("project", {})
@@ -150,7 +151,7 @@ def write_mermaid(repo_map: dict[str, object]) -> None:
     )
 
 
-def write_summary(repo_map: dict[str, object]) -> None:
+def write_summary(repo_map: dict[str, Any]) -> None:
     groups = repo_map["groups"]
     assert isinstance(groups, dict)
     lines = [

@@ -53,6 +53,6 @@ def repeated(root: Path, since: datetime, moment: datetime) -> dict[str, list[st
             continue
         for row in ROW.finditer(text):
             for key in sorted(set(KEY.findall(row[0]))):
-                ref = f"finding:{day[1]}T00:00:00Z:{task[1]}:{row[1]}"
+                ref = f"finding:{day[1]}T00:00:00Z:{task[1]}:{row[1]}"  # ty: ignore[not-subscriptable]
                 named.setdefault(key, []).append(ref)
     return {key: refs for key, refs in sorted(named.items()) if len(refs) > 1}

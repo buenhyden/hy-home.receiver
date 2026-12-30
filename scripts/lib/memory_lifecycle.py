@@ -1,5 +1,6 @@
 """Canonical requests, atomic results and contentless shared-memory tombstones."""
 
+from typing import Any
 from datetime import UTC, datetime
 from functools import lru_cache
 import hashlib
@@ -134,7 +135,7 @@ def install(db: sqlite3.Connection) -> None:
 def migrate_requests(db: sqlite3.Connection, error_type) -> None:
     for table in ("revision", "conflict"):
         rows = db.execute(
-            f"SELECT envelope, idempotency_key"
+            "SELECT envelope, idempotency_key"  # noqa: S608
             + (",expected_revision,current_revision" if table == "conflict" else "")
             + f" FROM {table} WHERE idempotency_key IS NOT NULL"
         ).fetchall()
@@ -186,12 +187,12 @@ def owner_module(filename: str):
     spec = importlib.util.spec_from_file_location(
         "memory_owner_" + filename.replace("-", "_"), path
     )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = importlib.util.module_from_spec(spec)  # ty: ignore[invalid-argument-type]
+    spec.loader.exec_module(module)  # ty: ignore[missing-union-attribute]
     return module
 
 
-def validate_refs(refs: object, sources: list[str], error_type) -> list[dict]:
+def validate_refs(refs: Any, sources: list[str], error_type) -> list[dict]:
     if not isinstance(refs, list) or not refs:
         raise error_type("MEMORY_SCHEMA", "at least one source snapshot is required")
     copied = load_strict_json_bytes(canonical(refs).encode("utf-8"))

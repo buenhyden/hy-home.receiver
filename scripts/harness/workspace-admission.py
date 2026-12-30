@@ -20,6 +20,7 @@ Usage: workspace-admission.py hook --provider <claude|codex|antigravity>
        workspace-admission.py usage
 """
 
+from typing import Any
 import argparse
 import hashlib
 import json
@@ -27,6 +28,9 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+payload_cwd: Any
+providers: Any
+ledger: Any
 try:  # a missing module must still print a refusal, never a traceback
     import payload_cwd
     import providers

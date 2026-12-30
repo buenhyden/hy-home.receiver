@@ -1,5 +1,6 @@
 """Bind a common document form and its TemplateDefinition from one profile."""
 
+from typing import Any
 from dataclasses import dataclass
 import hashlib
 import json
@@ -95,7 +96,7 @@ def _form_sections(
 
 
 def _profile_form_contract(
-    data: dict[str, object], arrays: dict[str, tuple[str, ...]]
+    data: dict[str, Any], arrays: dict[str, tuple[str, ...]]
 ) -> tuple[tuple[str, str] | None, tuple[FormSection, ...]] | Rejection:
     """Bind a common form contract; its H2 titles must equal the section lists."""
 
@@ -211,7 +212,7 @@ def _table_attributes_valid(table: dict) -> bool:
     )
 
 
-def _condition_valid(condition: dict[str, object]) -> bool:
+def _condition_valid(condition: dict[str, Any]) -> bool:
     keys = set(condition)
     basis = condition.get("basis")
     if not isinstance(basis, str) or not basis.strip():
@@ -231,11 +232,11 @@ def _condition_valid(condition: dict[str, object]) -> bool:
 
 
 def _profile_template_definition(
-    data: dict[str, object],
+    data: dict[str, Any],
     form_contract: tuple[str, str] | None,
     *,
     legacy_local_edition: bool = False,
-) -> dict[str, object] | None | Rejection:
+) -> dict[str, Any] | None | Rejection:
     declared = data.get("template_definition")
     if declared is None:
         return None

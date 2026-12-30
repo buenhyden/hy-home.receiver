@@ -12,6 +12,7 @@ explicit command that needs the network; no hook or CI job runs it. n counts
 the workflow runs read, and nothing is called a p95.
 """
 
+from typing import Any
 import argparse
 import json
 import re
@@ -115,7 +116,7 @@ def compare(runs: list[dict], base: dict) -> list[dict]:
     return rows
 
 
-def _gh(*args: str) -> object:
+def _gh(*args: str) -> Any:
     out = subprocess.run(
         ["gh", *args], capture_output=True, text=True, timeout=60, check=True
     ).stdout

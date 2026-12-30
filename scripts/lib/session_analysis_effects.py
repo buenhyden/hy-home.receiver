@@ -112,7 +112,7 @@ def report(db: sqlite3.Connection, root: Path) -> dict:
         chains.append(chain)
     reasons: dict[str, int] = {}
     for chain in chains:
-        reason = chain["effect"]["reason"]
+        reason = chain["effect"]["reason"]  # ty: ignore[not-subscriptable]
         reasons[reason] = reasons.get(reason, 0) + 1
     return {
         "runs": _runs(db),

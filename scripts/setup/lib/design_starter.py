@@ -16,17 +16,17 @@ import io
 import json
 import os
 import re
-import subprocess  # nosec B404: fixed git invocations, no shell
+import subprocess  # fixed git invocations, no shell
 import sys
 import tarfile
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from project_design import PACKAGES, VERSION  # noqa: E402 - sibling module
+from project_design import PACKAGES, VERSION
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
-import json_layout  # noqa: E402 - scripts/lib module
+import json_layout
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -188,7 +188,7 @@ def _git(arguments: list[str], cwd: str) -> bytes:
     environment = {k: v for k, v in os.environ.items() if k not in CALLER_REPOSITORY}
     environment |= {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
     try:
-        done = subprocess.run(  # nosec B603 B607
+        done = subprocess.run(
             # The user's line-ending setting would change what `archive` returns.
             ["git", "-c", "core.autocrlf=false", *arguments],
             cwd=cwd,
@@ -231,7 +231,7 @@ def fetch(
             path = member.name.removeprefix(prefix)
             if not member.isreg() or path == member.name or ".." in path.split("/"):
                 raise StarterError(f"the starter holds an unexpected entry {path!r}")
-            files[path] = tar.extractfile(member).read()  # type: ignore[union-attr]
+            files[path] = tar.extractfile(member).read()  # ty: ignore[missing-union-attribute]
     if "package.json" not in files:
         raise StarterError(f"the starter {platform!r} holds no package.json")
     return files

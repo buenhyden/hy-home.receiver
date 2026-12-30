@@ -6,6 +6,7 @@ never Task status or approval. Source digests use the caller's worktree. A moved
 main worktree requires approved reconnection; SQLite uses a rollback journal.
 """
 
+from typing import Any
 import argparse
 import json
 import os
@@ -137,7 +138,7 @@ def _tune(db: sqlite3.Connection) -> sqlite3.Connection:
     return db
 
 
-def _refused(error: Exception) -> StoreError:
+def _refused(error: Any) -> StoreError:
     """Map an entry or state refusal to its content-free code."""
     busy = getattr(error, "code", "") == purpose.BUSY
     return StoreError(
@@ -620,7 +621,7 @@ def query(
         domain=domain,
         limit=limit,
         cursor=cursor,
-        task_ref=task_ref,
+        task_ref=task_ref,  # ty: ignore[invalid-argument-type]
         open_store=_open_read,
         git=_git,
         source_status=_source_status,

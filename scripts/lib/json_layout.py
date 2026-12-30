@@ -14,7 +14,7 @@ import re
 SOURCE_TREES = ()
 
 PLAIN_LIST = re.compile(
-    r'^(?P<head>[^\n]*)\[\n'
+    r"^(?P<head>[^\n]*)\[\n"
     r'(?P<body>(?: +(?:"(?:[^"\\]|\\.)*"|[-0-9.eE+]+|true|false|null),?\n)+)'
     r" *\](?P<tail>,?)$",
     re.MULTILINE,

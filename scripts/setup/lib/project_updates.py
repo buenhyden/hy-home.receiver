@@ -16,7 +16,7 @@ from typing import Any
 import project_strategy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
-import json_layout  # noqa: E402 - scripts/lib module
+import json_layout
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

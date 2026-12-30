@@ -536,11 +536,11 @@ def run(cmd: list[str], *args: Any, **kwargs: Any) -> subprocess.CompletedProces
             continue
         # File content is never a listing; only pre-conversion reads convert.
         blob_read = True
-        applicable = _applicable(root, revision)
+        applicable = _applicable(root, revision)  # ty: ignore[invalid-argument-type]
         if not applicable:
             continue
-        former = _former_at(root, revision, path)
-        if former != path and not _quiet(root, "cat-file", "-e", value):
+        former = _former_at(root, revision, path)  # ty: ignore[invalid-argument-type]
+        if former != path and not _quiet(root, "cat-file", "-e", value):  # ty: ignore[invalid-argument-type]
             cmd[index] = f"{revision}:{former}"
         # Each later conversion applies in order, as each one wrote the file;
         # a former path named directly still reads as the conversions wrote it.

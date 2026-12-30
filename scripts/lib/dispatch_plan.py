@@ -1,5 +1,6 @@
 """Parse and bound a parallel-dispatch plan (split out of parallel-dispatch.py)."""
 
+from typing import Any
 import graphlib
 import json
 import math
@@ -19,7 +20,7 @@ class PlanError(ValueError):
     pass
 
 
-def bounded_number(value: object, name: str, maximum: int, integer=False) -> float:
+def bounded_number(value: Any, name: str, maximum: int, integer=False) -> float:
     try:
         number = float(value)
     except TypeError, ValueError, OverflowError:

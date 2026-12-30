@@ -12,9 +12,9 @@ except ImportError:  # pragma: no cover - direct scripts/lib import mode
     from form_generation_nine import generation8_view
     from form_generations import generation7_view
 try:
-    from .task_resolution import historical_regular_blob  # noqa: F401
+    from .task_resolution import historical_regular_blob
 except ImportError:  # pragma: no cover - direct scripts/lib import mode
-    from task_resolution import historical_regular_blob  # noqa: F401
+    from task_resolution import historical_regular_blob
 
 
 STATES = frozenset(
@@ -64,7 +64,7 @@ def _rows(
             lines = []
     if lines:
         runs.append(lines)
-    cells = lambda line: [cell.strip() for cell in line.strip().strip("|").split("|")]
+    cells = lambda line: [cell.strip() for cell in line.strip().strip("|").split("|")]  # noqa: E731
     matching = [run for run in runs if run and tuple(cells(run[0])) == columns]
     if len(matching) != 1 or (not allow_other_tables and len(runs) != 1):
         return [], False
@@ -126,4 +126,4 @@ def effective_task(
 try:
     from .task_history import had_retained_execution_start
 except ImportError:
-    from task_history import had_retained_execution_start  # noqa: F401
+    from task_history import had_retained_execution_start

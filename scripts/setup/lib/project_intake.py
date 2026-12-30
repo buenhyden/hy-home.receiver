@@ -13,33 +13,32 @@ import datetime as dt
 import json
 import re
 import struct
-import subprocess  # nosec B404: only its error type is named here
+import subprocess  # only its error type is named here
 import sys
 import unicodedata
 import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from project_ci import (  # noqa: E402 - sibling module
+from project_ci import (
     RUNNER,
-    SAFE_TOKEN,
     WorkflowError,
     release_workflow_text,
     workflow_text,
 )
-import design_local  # noqa: E402 - sibling module
-import design_starter  # noqa: E402 - sibling module
-import project_design  # noqa: E402 - sibling module
-import project_plugin  # noqa: E402 - sibling module
-import project_purpose  # noqa: E402 - sibling module
-import project_security  # noqa: E402 - sibling module
-import project_strategy  # noqa: E402 - sibling module
-import project_updates  # noqa: E402 - sibling module
-from project_runner import runner_text  # noqa: E402 - sibling module
-from project_security import PUBLIC_CHANNEL  # noqa: E402 - sibling module
+import design_local
+import design_starter
+import project_design
+import project_plugin
+import project_purpose
+import project_security
+import project_strategy
+import project_updates
+from project_runner import runner_text
+from project_security import PUBLIC_CHANNEL
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
-import json_layout  # noqa: E402 - scripts/lib module
+import json_layout
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

@@ -87,7 +87,7 @@ def _inline_leading_offsets(
             while cursor < line_end and segment.text[cursor] in " \t":
                 cursor += 1
             if cursor < line_end and offsets[cursor] is not None:
-                leading.add(offsets[cursor])
+                leading.add(offsets[cursor])  # ty: ignore[invalid-argument-type]
             line_start = line_end + 1
     return frozenset(leading)
 

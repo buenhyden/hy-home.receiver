@@ -125,12 +125,13 @@ def table_rows_v7(
     if any(row is None or len(row) != len(columns) for row in parsed):
         return [], False
     assert all(row is not None for row in parsed)
-    if tuple(parsed[0]) != columns or not all(
-        re.fullmatch(r":?-{3,}:?", cell) for cell in parsed[1]
+    if tuple(parsed[0]) != columns or not all(  # ty: ignore[invalid-argument-type]
+        re.fullmatch(r":?-{3,}:?", cell)
+        for cell in parsed[1]  # ty: ignore[not-iterable]
     ):
         return [], False
     rows = parsed[2:]
-    return rows, all(all(cell for cell in row) for row in rows)
+    return rows, all(all(cell for cell in row) for row in rows)  # ty: ignore[invalid-explicit-return, not-iterable]
 
 
 def spec_criteria_rows_v7(section: str | None) -> tuple[list[list[str]], bool]:
@@ -164,4 +165,4 @@ def promotion_rows_v7(task_source: str) -> tuple[list[tuple[str, str, str]], boo
     rows, valid = table_rows_v7(
         section_h3(parsed.body, "Review and Completion", "Promotion"), PROMOTION_COLUMNS
     )
-    return [tuple(row) for row in rows], valid
+    return [tuple(row) for row in rows], valid  # ty: ignore[invalid-explicit-return]

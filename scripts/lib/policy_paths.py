@@ -53,7 +53,7 @@ RELOCATED = {
         for name, folder in _CURRENT.items()
     },
     **{
-        f"{WORKSPACE_POLICY_ROOT}{_FIRST[name]}/{name}.md": (
+        f"{WORKSPACE_POLICY_ROOT}{_FIRST[name]}/{name}.md": (  # ty: ignore[invalid-argument-type]
             f"{WORKSPACE_POLICY_ROOT}{folder}/{name}.md"
         )
         for name, folder in _CURRENT.items()

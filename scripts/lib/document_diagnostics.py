@@ -1,5 +1,6 @@
 """Build document diagnostics and resolve the shared identity resolver."""
 
+from typing import Any
 from pathlib import Path
 
 try:
@@ -9,10 +10,10 @@ except ImportError:  # pragma: no cover - direct scripts/lib import mode
 
 
 _IDENTITY_MODULE_NAME = "_document_identity_shared"
-_identity_module: object | None = None
+_identity_module: Any = None
 
 
-def _document_identity_module() -> object:
+def _document_identity_module() -> Any:
     """Load the shared resolver when this module is imported in isolation."""
 
     global _identity_module
@@ -42,10 +43,10 @@ def _document_identity_module() -> object:
     return module
 
 
-def _resolve_document_identity(*args: object, **kwargs: object) -> object:
+def _resolve_document_identity(*args: object, **kwargs: object) -> Any:
     """Compatibility forwarding hook for the shared document identity resolver."""
 
-    resolver = getattr(_document_identity_module(), "resolve_document_identity")
+    resolver = _document_identity_module().resolve_document_identity
     return resolver(*args, **kwargs)
 
 
@@ -78,7 +79,7 @@ def _document_diagnostic(
 
 def _identity_diagnostic(
     registry: DocumentRegistry,
-    diagnostic: object,
+    diagnostic: Any,
 ) -> Diagnostic:
     """Adapt shared identity failures to the document-validator result shape."""
 

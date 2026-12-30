@@ -556,8 +556,8 @@ def generation7_view(body: str) -> str:
     for path, text in leaves:
         if added.get(path) == text.strip():
             continue
-        if path in added and text.rstrip().endswith(added[path]):
-            text = text.rstrip()[: -len(added[path])].rstrip() + "\n\n"
+        if path in added and text.rstrip().endswith(added[path]):  # ty: ignore[invalid-argument-type]
+            text = text.rstrip()[: -len(added[path])].rstrip() + "\n\n"  # ty: ignore[invalid-argument-type]
         target = _translate(path, pairs, forward=False)
         if target is None:
             continue

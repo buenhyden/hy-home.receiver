@@ -14,7 +14,7 @@ from pathlib import Path
 SOURCE_TREES = ()
 
 try:
-    from .memory_retrieval import (  # noqa: E402,F401
+    from .memory_retrieval import (
         BASELINE_ID,
         HANGUL,
         INDEX_SCHEMA,
@@ -46,7 +46,7 @@ try:
         validate_scope,
     )
 except ImportError:  # direct scripts/lib import mode
-    from memory_retrieval import (  # noqa: E402,F401
+    from memory_retrieval import (
         BASELINE_ID,
         HANGUL,
         INDEX_SCHEMA,
@@ -290,7 +290,7 @@ def fence_backup(
             yield
             return
         access = platform.PATH if original_mode == 0 else os.O_RDONLY
-        descriptor = platform.open_at(directory, name, access | platform.NONBLOCK)
+        descriptor = platform.open_at(directory, name, access | platform.NONBLOCK)  # ty: ignore[unsupported-operator]
         held = os.fstat(descriptor)
         if (
             not stat.S_ISREG(held.st_mode)
@@ -318,7 +318,7 @@ def fence_backup(
                 is None
             ):
                 if not temporary_matches(directory, name, descriptor):
-                    raise OSError("fixed backup changed before rollback")
+                    raise OSError("fixed backup changed before rollback")  # noqa: B904
                 platform.restrict(descriptor, original_mode, required=True)
                 os.fsync(descriptor)
             raise

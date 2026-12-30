@@ -1,5 +1,6 @@
 """Profile-selected document validation."""
 
+from typing import Any
 from dataclasses import replace
 from pathlib import Path
 import json
@@ -167,7 +168,7 @@ def _validate_document(
     *,
     path: str,
     text: str,
-    identity: object | None = None,
+    identity: Any = None,
     root: Path | None = None,
 ) -> list[Diagnostic]:
     """Preserve the identity-aware private list-returning API."""
@@ -184,7 +185,7 @@ def _validate_document_result(
     *,
     path: str,
     text: str,
-    identity: object | None = None,
+    identity: Any = None,
     root: Path | None = None,
 ) -> DocumentValidationResult:
     """Validate one generated governed Markdown document."""

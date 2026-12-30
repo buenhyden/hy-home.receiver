@@ -172,7 +172,7 @@ def generation8_view(body: str) -> str:
         opening = _FENCE.match(line)
         if fence or opening:
             if fence is None:
-                fence = opening.group(1)
+                fence = opening.group(1)  # ty: ignore[missing-union-attribute]
             elif (
                 opening
                 and opening.group(1)[0] == fence[0]
@@ -192,7 +192,7 @@ def generation8_view(body: str) -> str:
             table, position = None, 0
             out.append(line)
             continue
-        old, new = GENERATION9_COLUMNS[key]
+        old, new = GENERATION9_COLUMNS[key]  # ty: ignore[invalid-argument-type]
         cells = _row_cells(line)
         position += 1
         if position == 1:

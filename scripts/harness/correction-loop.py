@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
-import workspace_platform as platform  # noqa: E402
+import workspace_platform as platform
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ("scripts", "tests")
@@ -438,7 +438,7 @@ def observe(args: argparse.Namespace) -> int:
     if state["guards"] and guard_digest(state["guards"]) != state["guard_digest"]:
         return _publish_observation(args.loop, claim, None, "guarded-path-changed")
     try:
-        completed = subprocess.run(  # nosec B602 - operator-supplied check command
+        completed = subprocess.run(  # noqa: S602 - operator-supplied check command
             args.check,
             shell=True,
             cwd=ROOT,

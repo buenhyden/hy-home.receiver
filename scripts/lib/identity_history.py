@@ -133,7 +133,7 @@ def _committed_identity(
     namespace = baseline_namespace(controls)
     if namespace is None:
         return None
-    raw_high_water = controls.get("issued_high_water", {})
+    raw_high_water = controls.get("issued_high_water", {})  # ty: ignore[missing-union-attribute]
     if not isinstance(raw_high_water, dict) or not all(
         isinstance(prefix, str)
         and isinstance(number, int)
@@ -233,7 +233,7 @@ def validate_issued_identity_history(
         # A new namespace: nothing committed counts as issued in it.
         issued, previous = set(), {}
 
-    owner_parser = getattr(_document_identity_module(), "owner_artifact_identity")
+    owner_parser = _document_identity_module().owner_artifact_identity
     candidates: dict[str, dict[int, list[ParsedDocument]]] = {}
     for document in documents:
         if document.path.startswith(f"{_ARCHIVE_ROOT}/"):

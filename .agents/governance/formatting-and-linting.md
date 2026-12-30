@@ -1,6 +1,6 @@
 ---
 title: "Formatting and Linting Ownership"
-version: "3.1.6"
+version: "3.1.7"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -183,8 +183,9 @@ states which schemes and why.
 Run the checks the project's selected stack provides.
 Check each formatter against its declared scope:
 Oxfmt claims the `frontend/` files its check names and refuses Markdown,
-while read-only Ruff checks the Python files its hook claims and explicit
-manual formatting writes only requested inputs. Confirm that claimed
+Ruff claims every Python script and ty checks their types, both at the version the
+binding pins, rustfmt claims Rust, and `checks.py format` writes what the checks ask for.
+The notice after an agent's edit runs the same tools read-only. Confirm that claimed
 types reach a formatting fixed point and that fixture exclusions resolve to
 current files. A formatter run over the selected hooks attempts every one and
 returns nonzero when any hook reports a change or failure. A run missing an

@@ -12,6 +12,7 @@ a disposable copy. A writer re-checks identity, file identity and the state
 gate right before every commit.
 """
 
+from typing import Any
 import contextlib
 import os
 import re
@@ -57,7 +58,7 @@ class EntryError(Exception):
         self.code = code
 
 
-def refusal_code(error: Exception, prefix: str) -> str:
+def refusal_code(error: Any, prefix: str) -> str:
     """A store's own error code for an entry or state refusal."""
     code = error.code
     if code in (UNSUPPORTED_SCHEMA, PURPOSE_MISMATCH, WORKSPACE_MISMATCH):

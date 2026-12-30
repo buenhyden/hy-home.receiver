@@ -44,7 +44,7 @@ def normalize_titles(text: str) -> str:
         if match and english_title(match[2]) != match[2]:
             raw[index] = re.sub(
                 r"^( {0,3}#{1,6}[ \t]+).*?((?:[ \t]+#+)?[ \t]*)(\r?\n?)$",
-                lambda m: m[1] + english_title(match[2]) + m[2] + m[3],
+                lambda m: m[1] + english_title(match[2]) + m[2] + m[3],  # ty: ignore[not-subscriptable]  # noqa: B023
                 raw[index],
                 count=1,
             )

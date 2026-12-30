@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 import stat
 import tempfile
-from typing import Literal
+from typing import Any, Literal
 from collections.abc import Generator
 import unicodedata
 
@@ -49,8 +49,8 @@ class _ManifestSnapshot:
     inode: int
 
 
-def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    result: dict[str, object] = {}
+def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
             raise ValueError(f"duplicate identity field: {key}")
@@ -227,9 +227,9 @@ def _parse_identity(content: bytes, *, path: Path) -> WorkspaceIdentity:
         visibility = _validate_visibility(payload[VISIBILITY_KEY], mode=workspace_mode)
     return WorkspaceIdentity(
         schema_version=schema_version,
-        workspace_mode=workspace_mode,  # type: ignore[arg-type]
+        workspace_mode=workspace_mode,  # ty: ignore[invalid-argument-type]
         project_name=project_name,
-        repository_visibility=visibility,  # type: ignore[arg-type]
+        repository_visibility=visibility,  # ty: ignore[invalid-argument-type]
     )
 
 
@@ -363,7 +363,7 @@ def transition_identity(
             if not replaced and prepared is not None:
                 try:
                     observed = _read_manifest_snapshot(root_descriptor, path=manifest)
-                except BaseException:
+                except BaseException:  # noqa: BLE001
                     observed = None
                 if observed is not None and _same_manifest(prepared, observed):
                     replaced = True

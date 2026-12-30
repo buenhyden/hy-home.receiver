@@ -447,7 +447,7 @@ def _qualified_evidence(
             or parsed.fields["artifact_id"].value != match.group(1)
         ):
             continue
-        live_units = live_work_units_v7(source)
+        live_units = live_work_units_v7(source)  # ty: ignore[invalid-argument-type]
         if live_units is None:
             return None
         rows, valid = evidence_rows_v7(parsed.body)
@@ -757,7 +757,7 @@ def effective_task_v7(
 
             def observed(ref: str) -> EvidenceRow | None:
                 return (
-                    _qualified_evidence(ref, decision.criterion, root, path, revision)
+                    _qualified_evidence(ref, decision.criterion, root, path, revision)  # noqa: B023
                     if "::" in ref
                     else by_id.get(ref)
                 )

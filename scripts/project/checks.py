@@ -30,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 BINDING = ROOT / ".agents/config/stack-profile-bindings.json"
@@ -59,7 +60,7 @@ HOST_ONLY = {}
 SECRET_SCAN = True
 # A plugin's version files ([path, format]), tag prefix, manifest schemas
 # ([manifest, schema]) and release build; None for any other purpose.
-PLUGIN = None
+PLUGIN: Any = None
 PLUGIN_STAGES = ("commit", "pr")
 # The oldest JDK Gradle itself runs on (`checks.py jdk`, private runners).
 JDK_MINIMUM = 17
@@ -95,7 +96,7 @@ DESIGN_CHECK = ["scripts/setup/lib/project_design.py", "check"]
 # The package folder and platform the design system's guard checks; None without
 # a starter. It runs from the installed package, never through npx: npx would
 # download a stranger's package of that name when this one is not installed.
-DESIGN_GUARD = None
+DESIGN_GUARD: Any = None
 DESIGN_GUARD_STAGES = ("commit", "pr")
 DESIGN_PACKAGES = ("@buenhyden/design-tokens", "@buenhyden/design-system")
 DESIGN_GUARD_FILE = "node_modules/@buenhyden/design-system/bin/hy-ds-guard.mjs"
@@ -243,7 +244,7 @@ def pushed_secret_scan() -> int:
                 files = []
                 for number, name in enumerate(names):
                     blob = read("cat-file", "blob", f"{commit}:{name}")
-                    if scan_accepted(name, lambda: blob):
+                    if scan_accepted(name, lambda: blob):  # noqa: B023
                         continue
                     # A name from a commit is never a path here: it could leave the folder or
                     # meet another name. The last part stays, because the scanner reads its type.
@@ -541,8 +542,10 @@ def main(argv: list[str]) -> int:
             continue
         if args.command == "format":
             for check in profile["checks"]:
-                if check["check_id"].endswith("-format") and check["argv"][0] == "node":
-                    argv = [part for part in check["argv"] if part != "--check"] + ["--write"]
+                if check["check_id"].endswith("-format"):
+                    # Oxfmt, Biome and Prettier write on request; the others by default.
+                    write = ["--write"] if check["argv"][0] == "node" else []
+                    argv = [part for part in check["argv"] if part != "--check"] + write
                     code = call(argv, ROOT / check["cwd"], check["timeout_seconds"])
                     print(f"format {pid} exit={code}")
                     status = status or code

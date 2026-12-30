@@ -5,6 +5,7 @@ duplicate object key and a non-finite constant are refused. It imports nothing
 from validation or QA code, so it ships on `main` with the runtime.
 """
 
+from typing import Any
 import json
 
 
@@ -18,7 +19,7 @@ def unique_json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
-def load_strict_json_bytes(raw: bytes) -> object:
+def load_strict_json_bytes(raw: bytes) -> Any:
     """Decode strict UTF-8 JSON while rejecting duplicates and constants."""
 
     def reject_constant(value: str) -> object:

@@ -20,6 +20,7 @@ it, after the old file is kept under `backups/` until activation. Refusals are
 content-free codes and leave the refused source untouched.
 """
 
+from typing import Any
 import argparse
 import contextlib
 import json
@@ -107,6 +108,7 @@ def plan(root: Path, request: str | None = None) -> dict:
         "unmapped": {},
         "run_events": None,
     }
+    entry: dict[str, Any]
     for name, contract, dir_attr, db_attr in STORES:
         entry = report["sources"][name] = {"purpose": contract.purpose}
         directory, file = getattr(old, dir_attr), getattr(old, db_attr)
@@ -503,7 +505,7 @@ def _install(root: Path, request: str) -> dict:
         _publish(root, manifest["workspace_id"], manifest["new_generation"], "fenced")
     manifest["phase"] = "installed"
     _save(directory, manifest)
-    return {"state": state.read_identity(root)["state"], "generation": manifest["new_generation"], "stores": [n for n, *_ in wanted]}  # fmt: skip
+    return {"state": state.read_identity(root)["state"], "generation": manifest["new_generation"], "stores": [n for n, *_ in wanted]}  # fmt: skip  # ty: ignore[not-subscriptable]
 
 
 def abort(root: Path, request: str) -> dict:
@@ -616,7 +618,7 @@ def _checks(root: Path, manifest: dict) -> dict:
             "owner": f"memory-migrate:{manifest['request_id']}",
         }
         token = _token(generation, contract.purpose, time.time() + TOKEN_SECONDS, **bound)  # fmt: skip
-        opener = lambda: purpose.open_write(new.memory_dir, file, contract, str(root))  # noqa: E731
+        opener = lambda: purpose.open_write(new.memory_dir, file, contract, str(root))  # noqa: B023, E731
         _need(_refused(opener, state.STATE_DISALLOWED), "normal writer admitted")
         wrong = _token(generation + 1, contract.purpose, time.time() + TOKEN_SECONDS, **bound)  # fmt: skip
         expired = _token(generation, contract.purpose, time.time() - 1, **bound)
@@ -672,7 +674,7 @@ def _cleanup(root: Path, manifest: dict, directory: Path, request: str) -> dict:
         record = {"removed": [], "kept": []}
     (new.memory_dir / "locks" / "migration.json").unlink(missing_ok=True)
     legacy = []
-    for name, contract, dir_attr, db_attr in STORES:
+    for name, contract, dir_attr, db_attr in STORES:  # noqa: B007
         if name != "memory" and name in manifest["sources"]:
             legacy.append((getattr(old, dir_attr) / getattr(old, db_attr), manifest["sources"][name]["sha256"], None))  # fmt: skip
         if manifest["sources"].get(name, {}).get("backup_sha256"):
@@ -775,7 +777,7 @@ def main(argv: list[str] | None = None) -> int:
             "abort": abort,
             "init": lambda root, _request: init(root, args.check),
         }
-        result = commands[args.command](root, getattr(args, "request", None))
+        result = commands[args.command](root, getattr(args, "request", None))  # ty: ignore[invalid-argument-type]
     except (
         MigrationError,
         layout.LayoutError,

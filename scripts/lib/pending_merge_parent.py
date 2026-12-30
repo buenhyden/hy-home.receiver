@@ -16,7 +16,7 @@ from pathlib import Path
 def _git(root: Path, *args: str) -> bytes | None:
     try:
         result = git_lineage.run(
-            ("git", "--no-optional-locks", *args),
+            ("git", "--no-optional-locks", *args),  # ty: ignore[invalid-argument-type]
             cwd=root,
             env={
                 **{

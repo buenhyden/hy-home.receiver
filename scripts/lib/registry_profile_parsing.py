@@ -1,5 +1,6 @@
 """Parse one Registry profile object into a typed profile or a named rejection."""
 
+from typing import Any
 import re
 
 try:
@@ -128,7 +129,7 @@ def _reject_identity_forms(keys: tuple[str, ...], forms: object) -> Rejection | 
     return None
 
 
-def _reject_profile_scalars(data: dict[str, object]) -> Rejection | None:
+def _reject_profile_scalars(data: dict[str, Any]) -> Rejection | None:
     for field in PROFILE_STRING_FIELDS:
         if not isinstance(data.get(field), str):
             return Rejection(field, "string")
@@ -149,7 +150,7 @@ def _reject_profile_scalars(data: dict[str, object]) -> Rejection | None:
     return None
 
 
-def _profile_section_rules(data: dict[str, object]) -> dict[str, bool] | Rejection:
+def _profile_section_rules(data: dict[str, Any]) -> dict[str, bool] | Rejection:
     rules = data.get("section_rules", {})
     if not isinstance(rules, dict) or (
         "section_rules" in data and set(rules) != {"ordered", "substantive"}
@@ -161,7 +162,7 @@ def _profile_section_rules(data: dict[str, object]) -> dict[str, bool] | Rejecti
 
 
 def _profile_arrays(
-    data: dict[str, object],
+    data: dict[str, Any],
 ) -> dict[str, tuple[str, ...]] | Rejection:
     values: dict[str, tuple[str, ...]] = {}
     for field in PROFILE_ARRAY_FIELDS:
@@ -172,7 +173,7 @@ def _profile_arrays(
     return values
 
 
-def _profile_scalar_formats(data: dict[str, object]) -> dict[str, str] | Rejection:
+def _profile_scalar_formats(data: dict[str, Any]) -> dict[str, str] | Rejection:
     formats = data.get("scalar_formats")
     if not isinstance(formats, dict) or not all(
         isinstance(key, str) and isinstance(value, str)
@@ -183,7 +184,7 @@ def _profile_scalar_formats(data: dict[str, object]) -> dict[str, str] | Rejecti
 
 
 def _profile_transitions(
-    data: dict[str, object],
+    data: dict[str, Any],
 ) -> dict[str, tuple[str, ...]] | Rejection:
     transitions = data.get("transitions")
     if not isinstance(transitions, dict):
@@ -198,7 +199,7 @@ def _profile_transitions(
 
 
 def _profile_conditional_keys(
-    data: dict[str, object],
+    data: dict[str, Any],
 ) -> dict[str, tuple[str, ...]] | Rejection:
     conditional = data.get("required_keys_by_status", {})
     if not isinstance(conditional, dict):
@@ -220,7 +221,7 @@ def _profile_conditional_keys(
     return values
 
 
-def _reject_key_conditions(data: dict[str, object]) -> Rejection | None:
+def _reject_key_conditions(data: dict[str, Any]) -> Rejection | None:
     """A key condition states when an optional key applies."""
 
     conditions = data.get("key_conditions", {})
@@ -236,7 +237,7 @@ def _reject_key_conditions(data: dict[str, object]) -> Rejection | None:
 
 
 def _profile_stable_identity(
-    data: dict[str, object],
+    data: dict[str, Any],
 ) -> StableIdentity | Rejection:
     identity = data.get("stable_identity")
     if not isinstance(identity, dict):
@@ -386,7 +387,7 @@ def _reject_supersession_shape(data: object) -> Rejection | None:
 
 
 def _reject_supersession_bindings(
-    data: dict[str, object],
+    data: dict[str, Any],
     *,
     profile_id: str,
     identity_keys: tuple[str, ...],
@@ -438,7 +439,7 @@ def _reject_supersession_bindings(
 
 
 def _profile_supersession(
-    data: dict[str, object],
+    data: dict[str, Any],
     *,
     identity_keys: tuple[str, ...],
     arrays: dict[str, tuple[str, ...]],
@@ -487,7 +488,7 @@ def _profile_supersession(
 
 
 def profile_from_data(
-    data: dict[str, object],
+    data: dict[str, Any],
     *,
     family_contract: str = REGISTRY_CONTRACT,
     schema_version: str = CURRENT_GENERATION,

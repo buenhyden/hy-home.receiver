@@ -16,16 +16,16 @@ import os
 import re
 import shlex
 import signal
-import subprocess  # nosec B404
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import workspace_platform  # noqa: E402
-from design_starter import ADD, CALLER_REPOSITORY, REPOSITORY  # noqa: E402
-from project_ci import DESIGN_REGISTRY  # noqa: E402
-from project_design import CONFIG, PACKAGES, VERSION  # noqa: E402
+import workspace_platform
+from design_starter import ADD, CALLER_REPOSITORY, REPOSITORY
+from project_ci import DESIGN_REGISTRY
+from project_design import CONFIG, PACKAGES, VERSION
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -64,7 +64,7 @@ def _run(
         if k not in WITHHELD and (k != READER or command[0] == "npm")
     } | {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
     try:
-        process = subprocess.Popen(  # nosec B603
+        process = subprocess.Popen(
             command,
             cwd=cwd,
             env=environment,
@@ -388,7 +388,7 @@ def _put_back(root: Path, before: dict[Path, bytes | None]) -> str:
 def _listen(handler: object) -> None:
     for name in ("SIGINT", "SIGTERM", "SIGHUP"):
         if hasattr(signal, name):
-            signal.signal(getattr(signal, name), handler)
+            signal.signal(getattr(signal, name), handler)  # ty: ignore[invalid-argument-type]
 
 
 def _stop(number: int, _frame: object) -> None:

@@ -62,6 +62,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 BINDING = ROOT / ".agents/config/stack-profile-bindings.json"
@@ -72,7 +73,7 @@ HOST_ONLY = @HOST_ONLY@
 SECRET_SCAN = @SECRET_SCAN@
 # A plugin's version files ([path, format]), tag prefix, manifest schemas
 # ([manifest, schema]) and release build; None for any other purpose.
-PLUGIN = @PLUGIN@
+PLUGIN: Any = @PLUGIN@
 PLUGIN_STAGES = ("commit", "pr")
 # The oldest JDK Gradle itself runs on (`checks.py jdk`, private runners).
 JDK_MINIMUM = 17
@@ -101,7 +102,7 @@ DESIGN_CHECK = @DESIGN_CHECK@
 # The package folder and platform the design system's guard checks; None without
 # a starter. It runs from the installed package, never through npx: npx would
 # download a stranger's package of that name when this one is not installed.
-DESIGN_GUARD = @DESIGN_GUARD@
+DESIGN_GUARD: Any = @DESIGN_GUARD@
 DESIGN_GUARD_STAGES = ("commit", "pr")
 DESIGN_PACKAGES = ("@buenhyden/design-tokens", "@buenhyden/design-system")
 DESIGN_GUARD_FILE = "node_modules/@buenhyden/design-system/bin/hy-ds-guard.mjs"
@@ -464,8 +465,10 @@ def main(argv: list[str]) -> int:
             continue
         if args.command == "format":
             for check in profile["checks"]:
-                if check["check_id"].endswith("-format") and check["argv"][0] == "node":
-                    argv = [part for part in check["argv"] if part != "--check"] + ["--write"]
+                if check["check_id"].endswith("-format"):
+                    # Oxfmt, Biome and Prettier write on request; the others by default.
+                    write = ["--write"] if check["argv"][0] == "node" else []
+                    argv = [part for part in check["argv"] if part != "--check"] + write
                     code = call(argv, ROOT / check["cwd"], check["timeout_seconds"])
                     print(f"format {pid} exit={code}")
                     status = status or code

@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
-import json_layout  # noqa: E402 - scripts/lib module
+import json_layout
 
 
 class JsonLayout(unittest.TestCase):
