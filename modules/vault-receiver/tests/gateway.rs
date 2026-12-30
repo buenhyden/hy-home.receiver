@@ -115,6 +115,8 @@ fn a_passing_failure_is_tried_three_times() {
     let body = "HTTP/1.1 200 X\r\nContent-Length: 99\r\n\r\n{\"items\"";
     let broken = vec![cut(""), cut("HTTP/1.1 200"), cut(body), empty()];
     assert_eq!(list(broken), (Err("OFFLINE"), 3));
+    let chunk = "HTTP/1.1 200 X\r\nTransfer-Encoding: chunked\r\n\r\n99\r\n{\"items\"";
+    assert_eq!(list(vec![cut(chunk), empty()]), (Ok(0), 2));
 }
 
 #[test]
@@ -131,6 +133,16 @@ fn a_lasting_failure_is_not_tried_again() {
         assert_eq!(list(vec![reply.clone(), empty()]), (Err(code), 1), "{code}");
         assert_eq!(ack(vec![reply, done()]), (Err(code), 1), "{code}");
     }
+}
+
+#[test]
+fn the_status_decides() {
+    let created = json(201, r#"{"items":[],"next_after":null}"#);
+    assert_eq!(list(vec![created]), (Err("UNEXPECTED_STATUS"), 1));
+    // An interim answer comes before the real one.
+    let Reply::Bytes(last) = done() else { panic!() };
+    let interim = [b"HTTP/1.1 103 X\r\n\r\n".to_vec(), last].concat();
+    assert_eq!(ack(vec![Reply::Bytes(interim)]), (Ok(()), 1));
 }
 
 #[test]
@@ -243,18 +255,20 @@ fn an_answer_over_its_limit_is_refused() {
 
 #[test]
 fn the_time_limit_covers_the_whole_request() {
+    let (head, body) = (
+        "HTTP/1.1 200 X\r\nContent-Length: 40\r\n\r\n",
+        "x".repeat(40),
+    );
+    let limit = Duration::from_millis(400);
     // Each byte comes soon after the last one, but the whole takes some seconds.
-    let slow = || {
-        Reply::Slowly(
-            b"HTTP/1.1 200 X\r\nContent-Length: 30\r\n\r\n{\"items\":[],\"next_after\":null}"
-                .to_vec(),
-        )
-    };
-    let server = Server::new(vec![slow(), slow(), slow()]);
-    let client = Client::new(Some(server.ca.as_bytes()), Duration::from_millis(400)).unwrap();
-    let start = Instant::now();
-    assert_eq!(at(&server, &client).list(0).err(), Some("TIMEOUT"));
-    assert!(start.elapsed() >= Duration::from_millis(1200));
+    for (first, slow) in [("", format!("{head}{body}")), (head, body)] {
+        let slow = Reply::Slowly(first.into(), slow.into());
+        let server = Server::new(vec![slow; 3]);
+        let client = Client::new(Some(server.ca.as_bytes()), limit).unwrap();
+        let start = Instant::now();
+        assert_eq!(at(&server, &client).list(0).err(), Some("TIMEOUT"));
+        assert!(start.elapsed() >= 3 * limit);
+    }
 }
 
 #[test]
@@ -300,15 +314,23 @@ fn a_server_without_tls_gets_no_token() {
 }
 
 #[test]
-fn nobody_listens() {
+fn a_connection_that_breaks_before_the_answer() {
     let mut server = Server::new(vec![]);
     let client = client(&server);
-    let free = TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap();
-    server.address = format!("https://{free}");
+    // Nothing listens on this port of an old service.
+    server.address = "https://127.0.0.1:1".to_owned();
     assert_eq!(at(&server, &client).list(0).err(), Some("OFFLINE"));
+    // The other side leaves during the handshake, which says nothing about its certificate.
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    server.address = format!("https://{}", listener.local_addr().unwrap());
+    let tries = thread::spawn(move || {
+        for _ in 0..3 {
+            let (mut socket, _) = listener.accept().unwrap();
+            let _ = socket.read(&mut [0; 4096]).unwrap();
+        }
+    });
+    assert_eq!(at(&server, &client).list(0).err(), Some("OFFLINE"));
+    tries.join().unwrap();
 }
 
 #[test]
@@ -317,6 +339,16 @@ fn a_file_without_a_whole_certificate_is_refused() {
     let cut = &server.ca[..server.ca.len() / 2];
     let broken = "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n";
     for text in ["", "x", cut, broken, &format!("{}{broken}", server.ca)] {
+        let refused = Client::new(Some(text.as_bytes()), LIMIT).err();
+        assert_eq!(refused, Some("CONFIG_INVALID"), "{text}");
+    }
+    // What a reader of such files leaves out without a word.
+    let key = rcgen::KeyPair::generate().unwrap().serialize_pem();
+    let other = server.ca.replace("CERTIFICATE", "TRUSTED CERTIFICATE");
+    let sealed = key.replace("PRIVATE KEY", "ENCRYPTED PRIVATE KEY");
+    let marked = format!("\u{feff}{}", server.ca);
+    for text in [&key, &other, &sealed, &marked] {
+        let text = format!("{text}{}", server.ca);
         let refused = Client::new(Some(text.as_bytes()), LIMIT).err();
         assert_eq!(refused, Some("CONFIG_INVALID"), "{text}");
     }

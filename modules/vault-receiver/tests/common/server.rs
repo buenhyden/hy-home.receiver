@@ -13,8 +13,8 @@ use std::time::Duration;
 pub enum Reply {
     /// These bytes, then the end of the connection.
     Bytes(Vec<u8>),
-    /// These bytes one after the other, 50 ms apart.
-    Slowly(Vec<u8>),
+    /// The first bytes at once, then the others one by one, 50 ms apart.
+    Slowly(Vec<u8>, Vec<u8>),
 }
 
 /// A whole answer with a JSON body.
@@ -123,7 +123,10 @@ fn answer(stream: &mut Stream<ServerConnection, TcpStream>, reply: &Reply) {
     // The other side may stop to listen.
     match reply {
         Reply::Bytes(bytes) => drop(stream.write_all(bytes).and_then(|()| stream.flush())),
-        Reply::Slowly(bytes) => {
+        Reply::Slowly(first, bytes) => {
+            if stream.write_all(first).is_err() {
+                return;
+            }
             for byte in bytes {
                 if stream
                     .write_all(&[*byte])

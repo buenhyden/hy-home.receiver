@@ -17,7 +17,7 @@ const LIMIT: u64 = 64 * 1024;
 /// The waits before the second and the third try of a queue request.
 pub const RETRY_DELAYS: [Duration; 2] = [Duration::from_secs(30), Duration::from_secs(120)];
 
-/// Speaks HTTPS and nothing else. It reads no environment variable.
+/// Speaks HTTPS and nothing else. No environment variable has a say.
 pub struct Client(Agent);
 
 pub(crate) struct Answer {
@@ -45,7 +45,10 @@ impl Client {
                     Ok(certificate)
                 });
                 let certificates = certificates.collect::<Result<Vec<_>, _>>()?;
-                if certificates.is_empty() {
+                // The reader skips a part that it does not know, and an authority with it.
+                const BEGIN: &[u8] = b"-----BEGIN ";
+                let parts = text.windows(BEGIN.len()).filter(|part| *part == BEGIN);
+                if certificates.is_empty() || certificates.len() != parts.count() {
                     return Err("CONFIG_INVALID");
                 }
                 RootCerts::from(certificates)
