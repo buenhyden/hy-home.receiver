@@ -1,0 +1,101 @@
+//! What the screen is told, and what it may save. No answer holds a token.
+
+use super::receiver::Receiver;
+use super::settings::{Settings, Token, leaves_records, problems};
+use serde::Serialize;
+use std::time::UNIX_EPOCH;
+use vault_receiver::run::Counts;
+
+#[derive(Serialize)]
+pub struct Screen {
+    pub settings: Settings,
+    /// Why the settings of the file could not be read. The screen shows the defaults then.
+    pub settings_error: Option<&'static str>,
+    pub tokens: Present,
+    pub problems: Vec<Reason>,
+    pub running: bool,
+    /// `None` while no run follows.
+    pub next_seconds: Option<u64>,
+    pub last: Option<LastRun>,
+}
+
+/// `set`, `missing`, or the code of the store.
+#[derive(Serialize)]
+pub struct Present {
+    pub read: &'static str,
+    pub ack: &'static str,
+    pub signal: &'static str,
+}
+
+#[derive(Serialize)]
+pub struct Reason {
+    pub setting: &'static str,
+    pub code: &'static str,
+}
+
+#[derive(Serialize)]
+pub struct LastRun {
+    pub ended_ms: u64,
+    pub counts: Counts,
+    pub failed: Option<&'static str>,
+    pub log_failed: bool,
+}
+
+pub fn screen(receiver: &Receiver) -> Screen {
+    let (settings, settings_error) = match receiver.settings().load() {
+        Ok(found) => (found.unwrap_or_default(), None),
+        Err(code) => (Settings::default(), Some(code)),
+    };
+    let tokens = receiver.tokens();
+    let problems = problems(&settings, &tokens).into_iter();
+    let status = receiver.status();
+    // The schedule sees a switch that went off only when it looks again.
+    let on = settings.receiver && settings.queue;
+    Screen {
+        settings_error,
+        tokens: Present {
+            read: present(&tokens.read),
+            ack: present(&tokens.ack),
+            signal: present(&tokens.signal),
+        },
+        problems: problems
+            .map(|problem| Reason {
+                setting: problem.setting,
+                code: problem.code,
+            })
+            .collect(),
+        running: status.running,
+        next_seconds: status.next.filter(|_| on).map(|next| next.as_secs()),
+        last: status.last.map(|last| LastRun {
+            ended_ms: last
+                .ended
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, |time| time.as_millis() as u64),
+            counts: last.summary.counts,
+            failed: last.summary.failed,
+            log_failed: last.summary.log_failed,
+        }),
+        settings,
+    }
+}
+
+fn present(token: &Token) -> &'static str {
+    match token {
+        Ok(Some(_)) => "set",
+        Ok(None) => "missing",
+        Err(code) => code,
+    }
+}
+
+/// Saves what the screen holds. `CONFIRM_RECORDS` asks for a yes of the person first.
+pub fn save(receiver: &Receiver, new: &Settings, confirmed: bool) -> Result<(), &'static str> {
+    if let Ok(Some(old)) = receiver.settings().load()
+        && !confirmed
+        && leaves_records(&old, new)
+    {
+        return Err("CONFIRM_RECORDS");
+    }
+    receiver.settings().save(new)?;
+    receiver.wake();
+    Ok(())
+}

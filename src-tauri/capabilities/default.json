@@ -4,6 +4,16 @@
     "main"
   ],
   "permissions": [
-    "core:default"
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-set-background-color",
+    "allow-read-state",
+    "allow-save-settings",
+    "allow-set-autostart",
+    "allow-save-token",
+    "allow-delete-token",
+    "allow-pick-path",
+    "allow-import-settings",
+    "allow-receive-now"
   ]
 }

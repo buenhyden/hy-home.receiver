@@ -1,0 +1,219 @@
+//! What the window may ask for, where it may go, and what it is told.
+
+mod common;
+
+use common::Folder;
+use hy_home_receiver::domain::receiver::Receiver;
+use hy_home_receiver::domain::screen::{save, screen};
+use hy_home_receiver::domain::settings::{Settings, SettingsStore, Tokens};
+use hy_home_receiver::domain::tokens::Kind;
+use hy_home_receiver::window::is_own;
+use serde_json::{Value, json};
+use std::fs;
+use std::path::Path;
+use std::time::Instant;
+use tauri::Url;
+use vault_receiver::config::Ready;
+use vault_receiver::run::Summary;
+
+const COMMANDS: [&str; 8] = [
+    "delete_token",
+    "import_settings",
+    "pick_path",
+    "read_state",
+    "receive_now",
+    "save_settings",
+    "save_token",
+    "set_autostart",
+];
+
+fn source(name: &str) -> String {
+    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(name)).unwrap()
+}
+
+fn sorted(mut names: Vec<String>) -> Vec<String> {
+    names.sort();
+    names
+}
+
+#[test]
+fn the_window_may_call_the_listed_commands_only() {
+    let build = source("build.rs");
+    let declared = build.split('"').skip(1).step_by(2);
+    let declared = declared.filter(|name| COMMANDS.contains(name) || name.contains('_'));
+    assert_eq!(sorted(declared.map(Into::into).collect()), COMMANDS);
+
+    let code = source("src/commands/mod.rs");
+    let written = code.split("#[tauri::command").skip(1).map(|part| {
+        let name = part.split_once("fn ").unwrap().1;
+        name[..name.find(['(', '<']).unwrap()].to_owned()
+    });
+    assert_eq!(sorted(written.collect()), COMMANDS);
+
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("capabilities");
+    assert_eq!(fs::read_dir(folder).unwrap().count(), 1);
+    let allowed: Value = serde_json::from_str(&source("capabilities/default.json")).unwrap();
+    assert_eq!(allowed["windows"], json!(["main"]));
+    assert!(allowed.get("remote").is_none());
+    let names = allowed["permissions"].as_array().unwrap().iter();
+    let mut expected: Vec<String> = COMMANDS
+        .iter()
+        .map(|name| format!("allow-{}", name.replace('_', "-")))
+        .collect();
+    expected.extend(
+        [
+            "core:event:allow-listen",
+            "core:event:allow-unlisten",
+            "core:window:allow-set-background-color",
+        ]
+        .map(Into::into),
+    );
+    let names = names
+        .map(|name| name.as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(sorted(names), sorted(expected));
+}
+
+#[test]
+fn the_window_stays_inside_the_app() {
+    for (address, own) in [
+        ("http://tauri.localhost/", true),
+        ("http://tauri.localhost/index.html#settings", true),
+        ("https://tauri.localhost/", false),
+        ("http://tauri.localhost:8080/", false),
+        ("http://tauri.localhost.example.com/", false),
+        ("http://user@tauri.localhost/", false),
+        ("https://example.com/", false),
+        ("file:///C:/Windows/win.ini", false),
+        ("data:text/html,x", false),
+        ("about:blank", false),
+    ] {
+        assert_eq!(is_own(&Url::parse(address).unwrap()), own, "{address}");
+    }
+}
+
+fn world(folder: &Folder, tokens: fn() -> Tokens) -> Receiver {
+    let summary = |_: &Ready| Summary::default();
+    Receiver::new(SettingsStore::new(folder.0.join("app")), tokens, summary)
+}
+
+fn marked() -> Tokens {
+    let token = |name| Ok(Some(format!("marked-synthetic-{name}-token")));
+    Tokens {
+        read: token("read"),
+        ack: token("ack"),
+        signal: token("signal"),
+    }
+}
+
+fn answer(receiver: &Receiver) -> Value {
+    serde_json::to_value(screen(receiver)).unwrap()
+}
+
+#[test]
+fn an_answer_tells_that_a_token_is_there_and_never_the_token() {
+    let folder = Folder::new();
+    let receiver = world(&folder, marked);
+    let found = answer(&receiver);
+    assert!(!found.to_string().contains("marked"));
+    assert_eq!(
+        found["tokens"],
+        json!({"read": "set", "ack": "set", "signal": "set"})
+    );
+    let receiver = world(&folder, || Tokens {
+        read: Ok(None),
+        ack: Err("TOKEN_STORE"),
+        signal: Ok(None),
+    });
+    let found = answer(&receiver);
+    assert_eq!(
+        found["tokens"],
+        json!({"read": "missing", "ack": "TOKEN_STORE", "signal": "missing"})
+    );
+    let problems = found["problems"].as_array().unwrap();
+    assert!(problems.contains(&json!({"setting": "read_token", "code": "TOKEN_MISSING"})));
+}
+
+#[test]
+fn a_kind_of_token_that_does_not_exist_is_not_repeated() {
+    assert_eq!(Kind::parse("read"), Ok(Kind::Read));
+    assert_eq!(Kind::parse("ack"), Ok(Kind::Ack));
+    assert_eq!(Kind::parse("signal"), Ok(Kind::Signal));
+    assert_eq!(Kind::parse("marked"), Err("TOKEN_KIND"));
+}
+
+#[test]
+fn a_new_app_shows_defaults_and_a_damaged_file_shows_its_code() {
+    let folder = Folder::new();
+    let receiver = world(&folder, marked);
+    let found = answer(&receiver);
+    assert_eq!(found["settings_error"], Value::Null);
+    assert_eq!(found["settings"]["timeout_seconds"], 30);
+    assert_eq!(found["last"], Value::Null);
+    assert_eq!(found["next_seconds"], Value::Null);
+    assert_eq!(found["running"], false);
+    fs::create_dir_all(folder.0.join("app")).unwrap();
+    fs::write(folder.0.join("app/settings.json"), "{marked").unwrap();
+    let found = answer(&receiver);
+    assert_eq!(found["settings_error"], "SETTINGS_DAMAGED");
+    assert!(!found.to_string().contains("marked"));
+}
+
+/// Complete settings, and what the last run tells: counts and codes.
+#[test]
+fn the_last_run_holds_no_address_path_or_title() {
+    let folder = Folder::new();
+    fs::create_dir_all(folder.0.join("vault/30_PARA/33_Resources/R-Synthetic")).unwrap();
+    let receiver = world(&folder, marked);
+    let settings = Settings {
+        receiver: true,
+        queue: true,
+        gateway: "https://127.0.0.1:9".into(),
+        vault: folder.text("vault"),
+        staging: folder.text("staging"),
+        state: folder.text("state"),
+        bundles: vec![hy_home_receiver::domain::settings::Bundle {
+            folder: "R-Synthetic".into(),
+            research_id: "synthetic".into(),
+            title: "합성 묶음".into(),
+        }],
+        ..Settings::default()
+    };
+    save(&receiver, &settings, false).unwrap();
+    assert_eq!(answer(&receiver)["problems"], json!([]));
+    receiver.step(Instant::now());
+    let found = answer(&receiver);
+    let last = found["last"].as_object().unwrap();
+    let names: Vec<&str> = last.keys().map(String::as_str).collect();
+    assert_eq!(names, ["counts", "ended_ms", "failed", "log_failed"]);
+    assert!(last["ended_ms"].as_u64().unwrap() > 1_700_000_000_000);
+    assert!(found["next_seconds"].as_u64().unwrap() > 890);
+
+    // Off is shown at once, also while the schedule has not looked yet.
+    let off = Settings {
+        queue: false,
+        ..settings
+    };
+    save(&receiver, &off, false).unwrap();
+    assert_eq!(answer(&receiver)["next_seconds"], Value::Null);
+}
+
+#[test]
+fn leaving_a_folder_with_records_needs_a_yes() {
+    let folder = Folder::new();
+    let receiver = world(&folder, marked);
+    let old = Settings {
+        state: folder.text("state"),
+        ..Settings::default()
+    };
+    save(&receiver, &old, false).unwrap();
+    fs::create_dir_all(folder.0.join("state/rounds")).unwrap();
+    let new = Settings {
+        state: folder.text("other"),
+        ..Settings::default()
+    };
+    assert_eq!(save(&receiver, &new, false), Err("CONFIRM_RECORDS"));
+    assert_eq!(receiver.settings().load().unwrap(), Some(old));
+    save(&receiver, &new, true).unwrap();
+    assert_eq!(receiver.settings().load().unwrap(), Some(new));
+}

@@ -53,6 +53,23 @@ impl Server {
     }
 
     pub fn with(certificate: CertificateParams, replies: Vec<Reply>) -> Self {
+        Self::start(
+            certificate,
+            replies.into_iter().map(|reply| move |_: &str| reply),
+        )
+    }
+
+    /// Answers every request for as long as the program runs.
+    pub fn answering(answer: impl Fn(&str) -> Reply + Clone + Send + 'static) -> Self {
+        let certificate = CertificateParams::new(["127.0.0.1".to_owned()]).unwrap();
+        Self::start(certificate, std::iter::repeat(answer))
+    }
+
+    /// Takes one answer for each connection.
+    fn start<A: FnOnce(&str) -> Reply>(
+        certificate: CertificateParams,
+        answers: impl Iterator<Item = A> + Send + 'static,
+    ) -> Self {
         let key = KeyPair::generate().unwrap();
         let certificate = certificate.self_signed(&key).unwrap();
         let ca = certificate.pem();
@@ -77,12 +94,13 @@ impl Server {
         };
         let (requests, connections) = (server.requests.clone(), server.connections.clone());
         thread::spawn(move || {
-            for reply in replies {
+            for reply in answers {
                 let (mut socket, _) = listener.accept().unwrap();
                 *connections.lock().unwrap() += 1;
                 let mut tls = ServerConnection::new(config.clone()).unwrap();
                 let mut stream = Stream::new(&mut tls, &mut socket);
                 if let Some(request) = request(&mut stream) {
+                    let reply = reply(&request);
                     requests.lock().unwrap().push(request);
                     answer(&mut stream, &reply);
                 }

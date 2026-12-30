@@ -1,10 +1,16 @@
 //! The only tests that touch the Credential Manager of the PC. It loses changes that come at the
 //! same time, so they run one behind the other, and each one shows that it left nothing.
 
-use hy_home_receiver::domain::settings::Tokens;
+mod common;
+
+use hy_home_receiver::domain::receiver::Receiver;
+use hy_home_receiver::domain::screen::screen;
+use hy_home_receiver::domain::settings::{SettingsStore, Tokens};
 use hy_home_receiver::domain::tokens::{Kind, TokenStore};
 use std::sync::{Mutex, MutexGuard};
 use std::thread;
+use vault_receiver::config::Ready;
+use vault_receiver::run::Summary;
 use windows_sys::Win32::Security::Credentials::{
     CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC, CREDENTIALW, CredWriteW,
 };
@@ -101,6 +107,29 @@ fn each_token_has_its_own_place_and_its_own_fault() {
     assert_eq!(tokens.read, Ok(Some("synthetic-Read".into())));
     assert_eq!(tokens.ack, Ok(Some("synthetic-Ack".into())));
     assert_eq!(tokens.signal, Err("TOKEN_STORE"));
+}
+
+/// The app as it runs: the screen follows the store, and no answer or file has the token.
+#[test]
+fn the_screen_follows_the_store_without_the_token() {
+    let credentials = Credentials::new();
+    let folder = common::Folder::new();
+    let store = TokenStore::new(&credentials.name);
+    let receiver = Receiver::new(
+        SettingsStore::new(folder.0.clone()),
+        move || Tokens::load(&store),
+        |_: &Ready| Summary::default(),
+    );
+    receiver.settings().open(None).unwrap();
+    assert_eq!(screen(&receiver).tokens.read, "missing");
+    let token = "synthetic-marked-token";
+    credentials.store.save(Kind::Read, token).unwrap();
+    assert_eq!(screen(&receiver).tokens.read, "set");
+    let answer = serde_json::to_string(&screen(&receiver)).unwrap();
+    let file = std::fs::read_to_string(folder.0.join("settings.json")).unwrap();
+    assert!(!answer.contains("marked") && !file.contains("marked"));
+    credentials.store.delete(Kind::Read).unwrap();
+    assert_eq!(screen(&receiver).tokens.read, "missing");
 }
 
 /// Without the turns of the store some of these are lost.

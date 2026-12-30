@@ -1,11 +1,11 @@
 ---
 title: "Settings and Tokens"
-version: "0.3.1"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0002-TSK-0001"
 owner: "Backend Engineer"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "specs"
 artifact_id: "SPEC-0002-TSK-0001"
 parent_ids: ["SPEC-0002-PLAN-0001"]
@@ -69,6 +69,7 @@ The standing instruction that [the first Task of SPEC-0001](../../0001-vault-rec
 - 2026-12-30: The independent review asked for two changes. Two saves at once could leave a broken file, so one waits for the other now. The copy of a damaged file is written down to the disk before the file is replaced. A token that cannot be read is now a problem of its own and does not hide the others.
 - 2026-12-30: The tests of the next work unit failed now and then, because a stored token was missing. The cause is the Credential Manager: it loses changes that come at the same time. With 40 changes from four threads, five stored tokens were gone and up to eight deleted ones came back. One behind the other, none was. The store now takes turns inside the app and reads a token again after it stored it.
 - 2026-12-30: The earlier tests and a measurement had left 701 test credentials on the PC of the owner, until Windows refused to store any more. All of them were deleted by their test name, and storing works again. The earlier check for leftovers read a list that did not show them. Now only `tests/tokens.rs` uses the Credential Manager, one test at a time, and each test shows that it left nothing.
+- 2026-12-30: Pull request 14 merged into `main` as `dbe2c59` after the review and the checks.
 
 ### Blockers and Decisions
 
@@ -97,6 +98,7 @@ The standing instruction that [the first Task of SPEC-0001](../../0001-vault-rec
 | EVD-0010 | AC-0004 | WU1 | automated | Changes at the same time, without turns | cargo 1.100.1 | `cargo test -p hy_home_receiver --test tokens` | 101 | FAIL | `src-tauri/tests/tokens.rs` | true | none |
 | EVD-0011 | AC-0001, AC-0002, AC-0004, AC-0011 | WU1 | automated | This change | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `src-tauri/tests/` | true | EVD-0010 |
 | EVD-0012 | AC-0004 | WU1 | review | The change of the token store at `6b19423` | independent read-only code reviewer | review | n/a | PASS | pull request 14 | true | none |
+| EVD-0013 | AC-0001, AC-0002, AC-0004, AC-0011 | WU1 | automated | Pull request 14 at `6b19423` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the script tests | 0 | PASS | Checks (windows) of pull request 14 | true | none |
 
 ### Resolution Links
 
@@ -115,7 +117,7 @@ EVD-0003 confirms the corrections of the documents. EVD-0005 resolves the failur
 
 ### Remaining Conditions
 
-The hosted checks and the merge of pull request 14.
+None here. SPEC-0002-TSK-0003 and SPEC-0002-TSK-0005 decide the criteria.
 
 ## Handoff
 

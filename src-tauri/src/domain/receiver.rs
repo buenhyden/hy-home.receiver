@@ -65,10 +65,17 @@ impl Receiver {
         &self.settings
     }
 
+    /// The tokens of this moment. The caller must not keep them.
+    pub fn tokens(&self) -> Tokens {
+        (self.tokens)()
+    }
+
     /// Receives for as long as the app lives. Only one thread calls it, so no two runs overlap.
-    pub fn work(&self) -> ! {
+    /// `looked` follows every look at the settings, and so every run.
+    pub fn work(&self, looked: impl Fn()) -> ! {
         loop {
             self.step(Instant::now());
+            looked();
             self.wait(Instant::now);
         }
     }
@@ -164,7 +171,7 @@ impl Receiver {
         if !settings.receiver || !settings.queue {
             return None;
         }
-        let tokens = (self.tokens)();
+        let tokens = self.tokens();
         problems(&settings, &tokens)
             .is_empty()
             .then_some((settings, tokens))

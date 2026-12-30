@@ -25,6 +25,18 @@ pub enum Kind {
     Signal,
 }
 
+impl Kind {
+    /// The name that the screen uses.
+    pub fn parse(name: &str) -> Result<Kind, &'static str> {
+        match name {
+            "read" => Ok(Kind::Read),
+            "ack" => Ok(Kind::Ack),
+            "signal" => Ok(Kind::Signal),
+            _ => Err("TOKEN_KIND"),
+        }
+    }
+}
+
 /// The credentials of one app. A development build has another name, and so other tokens.
 pub struct TokenStore {
     app: String,
