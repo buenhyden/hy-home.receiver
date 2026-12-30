@@ -1,13 +1,15 @@
 //! The app receives by its schedule, from a Gateway on this PC into a temporary Vault.
 
 mod common;
+#[path = "common/gateway.rs"]
+mod gateway;
 #[path = "../../modules/vault-receiver/tests/common/server.rs"]
 mod server;
 
 use common::Folder;
+use gateway::{acked, page};
 use hy_home_receiver::domain::receiver::Receiver;
 use hy_home_receiver::domain::settings::{Bundle, Settings, SettingsStore, Tokens};
-use serde_json::{Value, json as value};
 use server::{Reply, Server, json};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -16,13 +18,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
-use vault_receiver::note::{Run, sha256};
+use vault_receiver::note::Run;
 use vault_receiver::run::{Counts, Options, Summary, run};
 
 const FIRST: &str = "it-20261224-0700-am";
 const SECOND: &str = "it-20261224-1900-pm";
-const TEXT: &str = "### 기사\n출처: https://example.com/a\n\n본문\n";
-const ID: &str = "00000000-0000-4000-8000-000000000000";
 const LATER: Duration = Duration::from_secs(15 * 60);
 
 struct World {
@@ -97,27 +97,6 @@ impl World {
     fn last(&self) -> Option<Summary> {
         self.receiver.status().last.map(|last| last.summary)
     }
-}
-
-fn page(run_ids: &[&str]) -> Reply {
-    let item = |run_id: &&str| {
-        value!({
-            "id": ID, "run_id": run_id, "bundle": "R-Synthetic", "doc_id": "synthetic-doc",
-            "doc_modified": "2026-12-24T01:02:03.456Z", "sha256": sha256(TEXT),
-            "source_url": "https://docs.google.com/document/d/synthetic-doc",
-            "content": TEXT, "received_at": "2026-12-24T01:02:03.456Z",
-        })
-    };
-    let items: Vec<Value> = run_ids.iter().map(item).collect();
-    json(
-        200,
-        &value!({"items": items, "next_after": null}).to_string(),
-    )
-}
-
-fn acked() -> Reply {
-    let body = value!({"id": ID, "state": "written", "duplicate": false});
-    json(200, &body.to_string())
 }
 
 fn placed() -> Option<Summary> {
@@ -276,7 +255,7 @@ fn a_run_goes_on_when_the_switch_goes_off_and_no_other_one_starts() {
     let server = Server::new(vec![Reply::Held(allowed.clone(), first), acked()]);
     let world = World::new(&server);
     let receiver = world.receiver.clone();
-    thread::spawn(move || receiver.work());
+    thread::spawn(move || receiver.work(|| ()));
     until(|| server.requests().len() == 1);
     assert!(world.receiver.status().running);
     assert_eq!(world.receiver.receive_now(), Err("ALREADY_RUNNING"));
@@ -300,7 +279,8 @@ fn the_waiting_app_notices_a_change_and_a_person() {
     });
     world.save(|settings| settings.queue = false);
     let receiver = world.receiver.clone();
-    thread::spawn(move || receiver.work());
+    // A fault in what follows a look must not end the schedule.
+    thread::spawn(move || receiver.work(|| panic!("synthetic fault")));
     thread::sleep(Duration::from_millis(100));
     assert_eq!(count.load(Ordering::SeqCst), 0);
     world.save(|_| {});

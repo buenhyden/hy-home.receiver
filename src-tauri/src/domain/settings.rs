@@ -6,7 +6,7 @@ use std::fs::{self, File};
 use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use vault_receiver::config::{Config, Problem, Signal, check_config};
+use vault_receiver::config::{Config, Problem, Signal, check_config, on_a_drive};
 use vault_receiver::note;
 
 const FILE: &str = "settings.json";
@@ -140,7 +140,7 @@ pub fn leaves_records(old: &Settings, new: &Settings) -> bool {
     let moved = old.vault != new.vault || old.state != new.state;
     let rounds = Path::new(&old.state).join("rounds");
     // Records that cannot be seen may be there.
-    moved && !old.state.is_empty() && rounds.try_exists().unwrap_or(true)
+    moved && on_a_drive(&rounds) && rounds.try_exists().unwrap_or(true)
 }
 
 /// The tokens of one run or one check. Nothing keeps them.
