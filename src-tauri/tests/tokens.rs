@@ -1,7 +1,7 @@
 mod common;
 
 use common::Credentials;
-use hy_home_receiver::domain::tokens::{Kind, TokenStore};
+use hy_home_receiver::domain::tokens::Kind;
 
 #[test]
 fn a_token_is_stored_replaced_and_deleted() {
@@ -37,5 +37,4 @@ fn another_app_has_other_tokens() {
     let (one, two) = (Credentials::new(), Credentials::new());
     one.0.save(Kind::Read, "synthetic-one").unwrap();
     assert_eq!(two.0.load(Kind::Read), Ok(None));
-    let _: &TokenStore = &two.0;
 }

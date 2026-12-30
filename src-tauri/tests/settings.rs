@@ -36,7 +36,7 @@ fn good(folder: &Folder) -> Settings {
 }
 
 fn found(settings: &Settings, store: &Credentials) -> Vec<(&'static str, &'static str)> {
-    let tokens = Tokens::load(&store.0).unwrap();
+    let tokens = Tokens::load(&store.0);
     let list = problems(settings, &tokens);
     list.iter().map(|p| (p.setting, p.code)).collect()
 }
@@ -108,6 +108,27 @@ fn a_file_that_cannot_be_read_or_replaced_gives_a_code() {
     let changed = good(&folder);
     assert_eq!(store.save(&changed), Err("SETTINGS_FILE"));
     assert_eq!(store.load(), Ok(Some(Settings::default())));
+}
+
+#[test]
+fn two_saves_at_once_leave_one_whole_file() {
+    let folder = Folder::new();
+    let store = SettingsStore::new(folder.0.clone());
+    let one = good(&folder);
+    let mut two = one.clone();
+    two.bundles = vec![bundle(&"long".repeat(2000)); 9];
+    std::thread::scope(|scope| {
+        for settings in [&one, &two] {
+            let store = &store;
+            scope.spawn(move || {
+                for _ in 0..50 {
+                    assert_eq!(store.save(settings), Ok(()));
+                }
+            });
+        }
+    });
+    let last = store.load().unwrap().unwrap();
+    assert!(last == one || last == two);
 }
 
 #[test]
@@ -186,6 +207,23 @@ fn problems_name_the_setting_and_tell_a_missing_token() {
     }
 }
 
+/// A credential that another program changed must not hide which one is bad.
+#[test]
+fn a_token_that_cannot_be_read_is_a_problem_of_its_own() {
+    let folder = Folder::new();
+    let store = Credentials::new();
+    for kind in [Kind::Read, Kind::Ack] {
+        store.0.save(kind, TOKEN).unwrap();
+    }
+    store.break_token(Kind::Signal);
+    let mut settings = good(&folder);
+    assert_eq!(found(&settings, &store), []);
+    settings.signals = true;
+    settings.signal_address = "https://collector.invalid".into();
+    settings.signal_service = "synthetic-service".into();
+    assert_eq!(found(&settings, &store), [("signal_token", "TOKEN_STORE")]);
+}
+
 #[test]
 fn the_module_gets_what_the_settings_say() {
     let folder = Folder::new();
@@ -193,7 +231,7 @@ fn the_module_gets_what_the_settings_say() {
     for kind in [Kind::Read, Kind::Ack, Kind::Signal] {
         store.0.save(kind, &format!("{TOKEN}-{kind:?}")).unwrap();
     }
-    let tokens = Tokens::load(&store.0).unwrap();
+    let tokens = Tokens::load(&store.0);
     let mut settings = good(&folder);
     settings.ca_file = folder.text("ca.crt");
     settings.timeout_seconds = 7;

@@ -42,15 +42,16 @@ impl TokenStore {
         }
         let mut target = self.target(kind);
         let mut user = wide(&self.app);
-        // SAFETY: a zeroed CREDENTIALW is valid; null pointers mean that a field is not used.
-        let mut credential: CREDENTIALW = unsafe { std::mem::zeroed() };
-        credential.Type = CRED_TYPE_GENERIC;
-        credential.TargetName = target.as_mut_ptr();
-        credential.UserName = user.as_mut_ptr();
-        credential.CredentialBlobSize = token.len() as u32;
-        // Windows only reads the token through this pointer.
-        credential.CredentialBlob = token.as_ptr().cast_mut();
-        credential.Persist = CRED_PERSIST_LOCAL_MACHINE;
+        let credential = CREDENTIALW {
+            Type: CRED_TYPE_GENERIC,
+            TargetName: target.as_mut_ptr(),
+            UserName: user.as_mut_ptr(),
+            CredentialBlobSize: token.len() as u32,
+            // Windows only reads the token through this pointer.
+            CredentialBlob: token.as_ptr().cast_mut(),
+            Persist: CRED_PERSIST_LOCAL_MACHINE,
+            ..CREDENTIALW::default()
+        };
         // SAFETY: every pointer lives until the call returns, and both names end with a zero.
         let good = unsafe { CredWriteW(&credential, 0) };
         (good != 0).then_some(()).ok_or(FAILED)

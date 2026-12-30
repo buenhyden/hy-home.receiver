@@ -1,8 +1,8 @@
 ---
 title: "Settings and Tokens"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 initial_authorization: "SPEC-0002-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-30"
@@ -18,7 +18,7 @@ lifecycle: "draft"
 
 ### Objective and Parent
 
-WU1 of the [Plan](../plan.md): the app stores its settings and tokens and reads the earlier settings file. It decides AC-0002 without its screen part, and proves the parts of AC-0001, AC-0004 and AC-0011 that need no window.
+WU1 of the [Plan](../plan.md): the app stores its settings and tokens and reads the earlier settings file. It proves AC-0002 without its screen part, and the parts of AC-0001, AC-0004 and AC-0011 that need no window.
 
 #### Related Documents
 
@@ -63,11 +63,18 @@ The standing instruction that [the first Task of SPEC-0001](../../0001-vault-rec
 
 ### Work Performed
 
-- 2026-12-30: Spec and Plan written, reviewed twice and approved.
+- 2026-12-30: Spec and Plan written, reviewed twice and approved. Pull request 13 merged them into `main` as `fa1fa52`.
+- 2026-12-30: The settings file, the token store and the import, in `src-tauri/src/domain/`. The tests came first and failed against empty functions. The scaffold function `greet` is gone.
+- 2026-12-30: The code was broken in 15 places, one at a time. The tests noticed 14. The last one is a guard for an empty state folder, which matters only when the working folder of the program holds a folder `rounds`.
+- 2026-12-30: The independent review asked for two changes. Two saves at once could leave a broken file, so one waits for the other now. The copy of a damaged file is written down to the disk before the file is replaced. A token that cannot be read is now a problem of its own and does not hide the others.
 
 ### Blockers and Decisions
 
-None yet.
+- The tests use credentials and folders with a new name each time and delete them. A test that is killed can leave one behind, with the name `hy-home-receiver-test-…`.
+- `register` for the start at sign-in is a function that the caller gives. WU3 connects it to Windows.
+- When the app stops between the first settings file and the registration, the start at sign-in stays off, and the person can switch it on.
+- `Settings` can be printed for tests. WU2 and WU3 must not put it into an error, a log or a result, because it holds addresses and paths.
+- No test cuts the power, so the order of the writes to the disk is shown by the code only.
 
 ## Verification Evidence
 
@@ -77,10 +84,16 @@ None yet.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | none | WU1 | review | The first draft of the Spec and the Plan | independent read-only reviewer | review | n/a | FAIL | this Task | true | none |
 | EVD-0002 | none | WU1 | review | The corrected draft | independent read-only reviewer | review | n/a | FAIL | one finding with its correction | true | none |
+| EVD-0003 | none | WU1 | review | Spec, Plan and this Task at `0e05b23` | independent read-only reviewer | review | n/a | PASS | this Task | true | EVD-0001, EVD-0002 |
+| EVD-0004 | AC-0001, AC-0002, AC-0004, AC-0011 | WU1 | automated | The tests with empty functions | cargo 1.100.1 | `cargo test -p hy_home_receiver --test tokens --test settings` | 101 | FAIL | `src-tauri/tests/`, 13 of 14 | true | none |
+| EVD-0005 | AC-0001, AC-0002, AC-0004, AC-0011 | WU1 | automated | This change | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `src-tauri/tests/` | true | EVD-0004 |
+| EVD-0006 | AC-0001, AC-0004 | WU1 | review | The first version of the code | independent read-only code reviewer | review | n/a | FAIL | two findings to correct | true | none |
+| EVD-0007 | AC-0001, AC-0004 | WU1 | automated | The added tests on the first version | cargo 1.100.1 | `cargo test -p hy_home_receiver --test settings` | 101 | FAIL | two saves at once, a token that cannot be read | true | none |
+| EVD-0008 | AC-0001, AC-0002, AC-0004, AC-0011 | WU1 | automated | This change | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `src-tauri/tests/` | true | EVD-0007 |
 
 ### Resolution Links
 
-The approved version has the correction of EVD-0002 as the reviewer worded it. The review of the pull request confirms it.
+EVD-0003 confirms the corrections of the documents. EVD-0005 resolves the failure that the tests showed before the code existed, and EVD-0008 that of the added ones. EVD-0006 waits for the next review.
 
 ## Acceptance Decision
 
@@ -88,11 +101,14 @@ The approved version has the correction of EVD-0002 as the reviewer worded it. T
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0002 | undecided | pending | none | Not implemented yet | none | Backend Engineer | none |
+| AC-0001 | undecided | pending | EVD-0008 | The file and the problems are proven; the screen belongs to WU5 | none | Backend Engineer | SPEC-0002-TSK-0005 |
+| AC-0002 | undecided | pending | EVD-0008 | The import is proven; the screen belongs to WU5 | none | Backend Engineer | SPEC-0002-TSK-0005 |
+| AC-0004 | undecided | pending | EVD-0008 | The store is proven; the answers of the commands belong to WU3 | none | Backend Engineer | SPEC-0002-TSK-0003 |
+| AC-0011 | undecided | pending | EVD-0008 | The rule is proven; Windows and the switch belong to WU3 | none | Backend Engineer | SPEC-0002-TSK-0003 |
 
 ### Remaining Conditions
 
-The implementation, its tests, the review and the hosted checks.
+The next review and the hosted checks.
 
 ## Handoff
 
@@ -102,4 +118,4 @@ This Task promotes nothing.
 
 ### Next Owner
 
-The Backend Engineer implements WU1.
+The Backend Engineer goes on with WU2, the schedule.

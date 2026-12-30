@@ -3,8 +3,9 @@
 use super::tokens::{Kind, TokenStore};
 use serde::{Deserialize, Serialize};
 use std::fs::{self, File};
-use std::io::{ErrorKind, Write};
+use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use vault_receiver::config::{Config, Problem, Signal, check_config};
 use vault_receiver::note;
 
@@ -58,14 +59,18 @@ impl Default for Settings {
     }
 }
 
-/// The folder of the app that holds the settings file.
+/// The folder of the app that holds the settings file. The app has one store.
 pub struct SettingsStore {
     folder: PathBuf,
+    saving: Mutex<()>,
 }
 
 impl SettingsStore {
     pub fn new(folder: PathBuf) -> Self {
-        SettingsStore { folder }
+        SettingsStore {
+            folder,
+            saving: Mutex::new(()),
+        }
     }
 
     /// Reads the settings when the app starts. Only a first run, which has no file yet, writes the
@@ -95,6 +100,11 @@ impl SettingsStore {
 
     /// Replaces the file in one step. A damaged file is copied to a new name first.
     pub fn save(&self, settings: &Settings) -> Result<(), &'static str> {
+        // Two saves at once would write into the same temporary file.
+        let _one = self
+            .saving
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
         match self.load() {
             Err("SETTINGS_DAMAGED") => self.keep_damaged()?,
             other => {
@@ -105,40 +115,51 @@ impl SettingsStore {
         let part = self.folder.join("settings.json.part");
         fs::create_dir_all(&self.folder)
             .and_then(|()| File::create(&part))
-            .and_then(|mut file| file.write_all(&text).and_then(|()| file.sync_all()))
+            .and_then(|file| write(file, &text))
             .and_then(|()| fs::rename(&part, self.folder.join(FILE)))
             .or(Err("SETTINGS_FILE"))
     }
 
     fn keep_damaged(&self) -> Result<(), &'static str> {
         let name = format!("settings.damaged-{}.json", uuid::Uuid::new_v4());
-        fs::copy(self.folder.join(FILE), self.folder.join(name))
-            .and(Ok(()))
+        fs::read(self.folder.join(FILE))
+            .and_then(|bytes| write(File::create_new(self.folder.join(name))?, &bytes))
             .or(Err("SETTINGS_FILE"))
     }
+}
+
+/// Writes a file down to the disk.
+fn write(mut file: File, bytes: &[u8]) -> io::Result<()> {
+    file.write_all(bytes)?;
+    file.sync_all()
 }
 
 /// Whether the new settings leave a Vault or a state folder that was received into. Without its
 /// records a note that a person removed could come back, so the screen asks first.
 pub fn leaves_records(old: &Settings, new: &Settings) -> bool {
     let moved = old.vault != new.vault || old.state != new.state;
-    moved && !old.state.is_empty() && Path::new(&old.state).join("rounds").exists()
+    let rounds = Path::new(&old.state).join("rounds");
+    // Records that cannot be seen may be there.
+    moved && !old.state.is_empty() && rounds.try_exists().unwrap_or(true)
 }
 
 /// The tokens of one run or one check. Nothing keeps them.
 pub struct Tokens {
-    read: Option<String>,
-    ack: Option<String>,
-    signal: Option<String>,
+    read: Token,
+    ack: Token,
+    signal: Token,
 }
 
+/// `None` when there is no token, or the code of the store.
+type Token = Result<Option<String>, &'static str>;
+
 impl Tokens {
-    pub fn load(store: &TokenStore) -> Result<Tokens, &'static str> {
-        Ok(Tokens {
-            read: store.load(Kind::Read)?,
-            ack: store.load(Kind::Ack)?,
-            signal: store.load(Kind::Signal)?,
-        })
+    pub fn load(store: &TokenStore) -> Tokens {
+        Tokens {
+            read: store.load(Kind::Read),
+            ack: store.load(Kind::Ack),
+            signal: store.load(Kind::Signal),
+        }
     }
 }
 
@@ -159,16 +180,11 @@ pub fn with_config<T>(
         .collect();
     let path = |text: &'_ String| (!text.is_empty()).then(|| PathBuf::from(text));
     let (ca_file, backup_file) = (path(&settings.ca_file), path(&settings.backup_file));
-    let token = |token: &'_ Option<String>| token.clone().unwrap_or_default();
-    let (read, ack, signal) = (
-        token(&tokens.read),
-        token(&tokens.ack),
-        token(&tokens.signal),
-    );
+
     use_it(&Config {
         gateway: &settings.gateway,
-        read_token: &read,
-        ack_token: &ack,
+        read_token: text(&tokens.read),
+        ack_token: text(&tokens.ack),
         vault: Path::new(&settings.vault),
         staging: Path::new(&settings.staging),
         state: Path::new(&settings.state),
@@ -177,27 +193,39 @@ pub fn with_config<T>(
         timeout_seconds: settings.timeout_seconds,
         signal: settings.signals.then_some(Signal {
             address: &settings.signal_address,
-            token: &signal,
+            token: text(&tokens.signal),
             service: &settings.signal_service,
         }),
         backup_file: backup_file.as_deref().filter(|_| settings.signals),
     })
 }
 
+/// The module refuses an empty token.
+fn text(token: &Token) -> &str {
+    token.as_ref().ok().and_then(|t| t.as_deref()).unwrap_or("")
+}
+
 /// Every setting that keeps the app from receiving. The module judges the values; the app only
-/// tells a token that is not there from one of a wrong form.
+/// tells a token that is not there, or that cannot be read, from one of a wrong form.
 pub fn problems(settings: &Settings, tokens: &Tokens) -> Vec<Problem> {
     let found = with_config(settings, tokens, |config| check_config(config).err());
-    let missing = |setting| match setting {
-        "read_token" => tokens.read.is_none(),
-        "ack_token" => tokens.ack.is_none(),
-        "signal_token" => tokens.signal.is_none(),
-        _ => false,
+    let without = |setting| {
+        let token = match setting {
+            "read_token" => &tokens.read,
+            "ack_token" => &tokens.ack,
+            "signal_token" => &tokens.signal,
+            _ => return None,
+        };
+        match token {
+            Ok(Some(_)) => None,
+            Ok(None) => Some("TOKEN_MISSING"),
+            Err(code) => Some(*code),
+        }
     };
     let mut found = found.unwrap_or_default();
     for problem in &mut found {
-        if missing(problem.setting) {
-            problem.code = "TOKEN_MISSING";
+        if let Some(code) = without(problem.setting) {
+            problem.code = code;
         }
     }
     found
