@@ -150,8 +150,6 @@ def template_changelog(root: Path) -> bool:
 
 def origin(root: Path) -> dict[str, str]:
     """The lineage record, when the template carried a manifest."""
-    # Read here only: a project's design check borrows the intake module without it.
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
     import template_manifest
 
     record = template_manifest.lineage(root)

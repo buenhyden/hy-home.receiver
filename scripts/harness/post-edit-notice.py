@@ -64,6 +64,8 @@ def run(args: list[str], cwd: Path, end: float) -> tuple[int, str]:
     # by this script and by every program it starts.
     search = os.environ.get("PATH", "").split(os.pathsep)
     search = os.pathsep.join(filter(os.path.isabs, search))
+    # Windows looks in the current folder first, also here, unless this is set.
+    os.environ["NoDefaultCurrentDirectoryInExePath"] = "1"
     tool = shutil.which(args[0], path=search)
     if left <= 0 or not tool:
         return 0, ""

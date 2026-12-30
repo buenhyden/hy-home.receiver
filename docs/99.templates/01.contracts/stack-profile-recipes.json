@@ -191,7 +191,7 @@
           },
           "files": {
             "index.html": {
-              "text": "<!doctype html>\n<html lang=\"en\">\n  <head><meta charset=\"UTF-8\" /><title>{{name_html}}</title></head>\n  <body><script type=\"module\" src=\"/src/index.ts\"></script></body>\n</html>\n"
+              "text": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>{{name_html}}</title>\n  </head>\n  <body>\n    <script type=\"module\" src=\"/src/index.ts\"></script>\n  </body>\n</html>\n"
             }
           }
         },

@@ -25,6 +25,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from project_design import PACKAGES, VERSION  # noqa: E402 - sibling module
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+import json_layout  # noqa: E402 - scripts/lib module
+
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
 
@@ -305,20 +308,17 @@ def combine(
     combined = {
         **planned,
         **{f"{prefix}{path}": text for path, text in texts.items()},
-        f"{prefix}package.json": json.dumps(merged, indent=2, ensure_ascii=False)
-        + "\n",
+        f"{prefix}package.json": json_layout.layout(merged),
     }
     if f"{prefix}biome.json" in planned:
         # The starter's stylesheets use Tailwind directives.
         biome = json.loads(planned[f"{prefix}biome.json"])
         biome["css"] = {"parser": {"tailwindDirectives": True}}
-        combined[f"{prefix}biome.json"] = json.dumps(biome, indent=2) + "\n"
+        combined[f"{prefix}biome.json"] = json_layout.layout(biome)
     if platform == "mobile":
         app = json.loads(planned[f"{prefix}app.json"])
         app["expo"]["userInterfaceStyle"] = "automatic"
-        combined[f"{prefix}app.json"] = (
-            json.dumps(app, indent=2, ensure_ascii=False) + "\n"
-        )
+        combined[f"{prefix}app.json"] = json_layout.layout(app)
     return combined
 
 

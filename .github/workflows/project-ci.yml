@@ -82,6 +82,7 @@ jobs:
         run: python scripts/project/checks.py run --stage pr
       # After the checks, which install the packages one of these tests needs.
       - name: Script tests
+        if: ${{ !cancelled() }}
         run: python -m unittest discover -s tests
   merge-build:
     name: Merge Build (Build Once)
