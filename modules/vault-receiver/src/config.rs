@@ -5,7 +5,7 @@ use crate::lock::no_link;
 use crate::note::{Bundle, RESOURCES};
 use std::collections::HashSet;
 use std::fs;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Component, Path, PathBuf, Prefix};
 use std::time::Duration;
 use url::Url;
 
@@ -155,7 +155,12 @@ fn local(path: &Path) -> Result<PathBuf, &'static str> {
         let rest = path.strip_prefix(known).ok()?;
         Some(fs::canonicalize(known).ok()?.join(rest))
     });
-    real.ok_or("CONFIG_PATH")
+    let on_disk = |real: &PathBuf| {
+        // Not a share of the network behind a drive letter.
+        let first = real.components().next();
+        matches!(first, Some(Component::Prefix(p)) if matches!(p.kind(), Prefix::VerbatimDisk(_)))
+    };
+    real.filter(on_disk).ok_or("CONFIG_PATH")
 }
 
 fn vault(path: &Path) -> Result<PathBuf, &'static str> {
@@ -176,6 +181,22 @@ fn outside(path: &Path, vault: Option<&Path>) -> Result<(), &'static str> {
     (apart && !git).then_some(()).ok_or("CONFIG_PATH")
 }
 
+/// Windows keeps these names for devices, also with an ending.
+fn is_device(name: &str) -> bool {
+    let stem = name.split('.').next().unwrap_or_default().trim_end();
+    let stem = stem.to_ascii_uppercase();
+    let port = stem.strip_prefix("COM").or(stem.strip_prefix("LPT"));
+    let number = |rest: &str| {
+        let mut chars = rest.chars();
+        let first = chars
+            .next()
+            .is_some_and(|c| c.is_ascii_digit() || "¹²³".contains(c));
+        first && chars.next().is_none()
+    };
+    matches!(&*stem, "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$")
+        || port.is_some_and(number)
+}
+
 fn are_bundles(bundles: &[Bundle]) -> bool {
     let mut seen = HashSet::new();
     let good = |bundle: &Bundle| {
@@ -190,6 +211,7 @@ fn are_bundles(bundles: &[Bundle]) -> bool {
             && !folder.contains(['/', '\\', ':', '*', '?', '"', '<', '>', '|'])
             && !folder.starts_with(' ')
             && !folder.ends_with(['.', ' '])
+            && !is_device(folder)
             && line(research_id)
             && line(title)
             && seen.insert(folder.to_lowercase())

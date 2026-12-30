@@ -48,6 +48,7 @@ struct World {
     folder: Folder,
     signal: bool,
     backup: bool,
+    held: usize,
 }
 
 impl World {
@@ -58,6 +59,7 @@ impl World {
             folder,
             signal: false,
             backup: false,
+            held: 1 << 20,
         }
     }
 
@@ -105,6 +107,7 @@ impl World {
         let options = Options {
             now: &now,
             delays: [Duration::ZERO; 2],
+            held: self.held,
             after,
         };
         run(&check_config(&config).ok().unwrap(), &options)
@@ -121,6 +124,16 @@ impl World {
 
     fn record_file(&self, run_id: &str) -> PathBuf {
         self.folder.file(&format!("state/rounds/{run_id}.json"))
+    }
+
+    /// What a backup leaves that could not send its signal.
+    fn leave_backup(&self) {
+        let backup = value!({
+            "blog_receiver_backup_stalled_notes": 0,
+            "blog_receiver_backup_last_run_timestamp_seconds": 5,
+            "blog_receiver_backup_last_outcome": 0,
+        });
+        fs::write(self.folder.file("backup-signal.json"), backup.to_string()).unwrap();
     }
 
     /// The lines of the log of the day.
@@ -505,12 +518,7 @@ fn a_replaced_report_is_no_error_and_a_refused_token_ends_the_run() {
 fn behind_the_lock_of_another_only_the_backup_signal_goes_out() {
     let mut world = World::new();
     (world.signal, world.backup) = (true, true);
-    let backup = value!({
-        "blog_receiver_backup_stalled_notes": 0,
-        "blog_receiver_backup_last_run_timestamp_seconds": 5,
-        "blog_receiver_backup_last_outcome": 0,
-    });
-    fs::write(world.folder.file("backup-signal.json"), backup.to_string()).unwrap();
+    world.leave_backup();
     let _lock = Lock::acquire(&world.folder.file("vault/30_PARA/33_Resources")).unwrap();
     let (summary, requests) = world.run(vec![json(200, "{}")]);
     assert_eq!(summary.failed, Some("ALREADY_RUNNING"));
@@ -525,9 +533,7 @@ fn behind_the_lock_of_another_only_the_backup_signal_goes_out() {
 }
 
 #[test]
-fn the_run_signal_tells_the_result_and_never_changes_it() {
-    let mut world = World::new();
-    world.signal = true;
+fn the_signals_tell_the_result_and_never_change_it() {
     let list = |content| page(&[item(FIRST, content)], None);
     let runs = [
         (vec![list(TEXT), acked(FIRST)], "1.0", None),
@@ -535,24 +541,63 @@ fn the_run_signal_tells_the_result_and_never_changes_it() {
         (vec![json(403, "{}")], "-1.0", Some("AUTH")),
     ];
     for (mut replies, outcome, failed) in runs {
-        let world = World {
-            folder: World::new().folder,
-            ..world
-        };
+        let mut world = World::new();
+        (world.signal, world.backup) = (true, true);
+        world.leave_backup();
         let quiet = World::new().run(replies.clone()).0;
-        replies.push(json(500, "{}"));
+        replies.extend([json(500, "{}"), json(401, "{}")]);
         let (summary, requests) = world.run(replies);
         assert_eq!(summary, quiet);
         assert_eq!(summary.failed, failed);
-        let signal = requests.last().unwrap();
+        let [.., signal, backup] = &requests[..] else {
+            panic!()
+        };
         assert!(signal.starts_with("POST /SECRET-path/v1/metrics "));
         let (_, body) = signal.split_once("\r\n\r\n").unwrap();
         assert!(body.contains(&format!("\"asDouble\":{outcome}")), "{body}");
+        assert!(backup.contains("blog_receiver_backup_last_outcome"));
+        assert!(world.folder.file("backup-signal.json").exists());
         let log = world.log();
-        assert_eq!(log.len(), 2);
-        assert_eq!(log[1]["status"], "signal_failed");
-        assert_eq!(log[1]["code"], "UNEXPECTED_STATUS");
+        assert_eq!(log.len(), 3);
+        for (line, status, code) in [
+            (&log[1], "signal_failed", "UNEXPECTED_STATUS"),
+            (&log[2], "backup_signal_failed", "AUTH"),
+        ] {
+            assert_eq!(
+                (&line["status"], &line["code"]),
+                (&status.into(), &code.into())
+            );
+        }
     }
+}
+
+#[test]
+fn without_an_address_no_signal_is_sent() {
+    let mut world = World::new();
+    world.backup = true;
+    world.leave_backup();
+    let (summary, requests) = world.run(vec![page(&[], None), json(200, "{}")]);
+    assert_eq!((summary, requests.len()), (Summary::default(), 1));
+    assert!(world.folder.file("backup-signal.json").exists());
+}
+
+#[test]
+fn repeated_runs_beyond_the_limit_wait_for_the_next_run() {
+    let mut world = World::new();
+    let third = "it-20261224-0700-am-r3";
+    let items = [item(AGAIN, LATER), item(third, LATER), item(FIRST, TEXT)];
+    // Room for one of them.
+    world.held = items[0].to_string().len() * 3 / 2;
+    let (summary, requests) = world.run(vec![page(&items, None), acked(FIRST), acked(AGAIN)]);
+    let counts = Counts {
+        placed: 1,
+        added: 1,
+        acked: 2,
+        ..Counts::default()
+    };
+    assert_eq!((summary, requests.len()), (done(counts), 3));
+    let (summary, _) = world.run(vec![page(&items[1..2], None), acked(third)]);
+    assert_eq!((summary.counts.added, summary.counts.acked), (1, 1));
 }
 
 #[test]
@@ -574,14 +619,17 @@ fn neither_the_log_nor_the_result_holds_a_secret() {
     (world.signal, world.backup) = (true, true);
     fs::write(world.folder.file("backup-signal.json"), "SECRET").unwrap();
     let secret = "### SECRET 제목\n출처: https://example.com/SECRET\n\nSECRET 본문\n";
+    let other = "it-20261224-0700-pm";
     let items = [
+        with(item(other, secret), "bundle", "SECRET-bundle"),
+        with(item(other, secret), "run_id", "SECRET-run"),
         item(FIRST, secret),
-        with(item(AGAIN, secret), "bundle", "SECRET-bundle"),
-        with(item(AGAIN, secret), "run_id", "SECRET-run"),
     ];
     let error = json(400, r#"{"error":"SECRET"}"#);
     let (summary, _) = world.run(vec![page(&items, None), error.clone(), error]);
     assert_eq!(summary.failed, Some("UNEXPECTED_STATUS"));
+    let codes = [("INVALID_EXPORT", 1), ("UNKNOWN_BUNDLE", 1)];
+    assert_eq!(summary.counts.codes, codes.into());
     let log = files(&world.folder.file("state/logs"));
     let log = String::from_utf8(log.into_values().next().unwrap()).unwrap();
     let folder = world.folder.0.file_name().unwrap().to_str().unwrap();
@@ -622,7 +670,7 @@ fn logs_go_after_14_days_and_what_a_stop_left_goes_at_once() {
     file("state/logs/notes.txt", 90 * DAY);
     let left = "0aceb6b1-3c1f-4e55-9c38-6a4a9a1f8a10.part";
     let kept = [
-        "0ACEB6B1-3C1F-4E55-9C38-6A4A9A1F8A10.part2",
+        "0ACEB6B1-3C1F-4E55-9C38-6A4A9A1F8A11.part",
         "0aceb6b1-3c1f-4e55-9c38-6a4a9a1f8a1.part",
         "0aceb6b1-3c1f-4e55-9c38-6a4a9a1f8a1g.part",
         "mine.part",
@@ -659,7 +707,11 @@ fn staging_on_another_volume_ends_the_run() {
     let own = world.folder.0.to_str().unwrap()[..1].to_uppercase();
     let drives = ('C'..='Z').map(|letter| format!(r"{letter}:\"));
     let mut others = drives.filter(|drive| !drive.starts_with(&own));
-    let Some(drive) = others.find(|drive| fs::read_dir(drive).is_ok()) else {
+    let Some(drive) = others.find(|drive| {
+        // Not a drive of the network, which the settings refuse.
+        let real = fs::canonicalize(drive).unwrap_or_default();
+        real.to_str() == Some(&format!(r"\\?\{drive}"))
+    }) else {
         return;
     };
     let server = Server::new(vec![]);

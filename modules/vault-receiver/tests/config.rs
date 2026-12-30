@@ -74,6 +74,10 @@ fn refused(config: Config, problems: &[(&str, &str)]) {
 fn good_settings_pass() {
     let place = Place::new();
     let config = place.config();
+    for folder in ["R-Synthetic", "R.1", "한글 묶음", "Console", "COM", "COM10"] {
+        let bundles = &[bundle(folder)];
+        refused(Config { bundles, ..config }, &[]);
+    }
     refused(config, &[]);
     refused(
         Config {
@@ -214,6 +218,8 @@ fn the_vault() {
         r"\\server\share\vault",
         r"\\?\C:\vault",
         r"C:vault",
+        r"C:\a\..\vault",
+        r"C:\vault:stream",
         r"\vault",
     ] {
         let vault = Path::new(vault);
@@ -295,7 +301,7 @@ fn bundles_and_the_time_limit() {
     let config = place.config();
     let folders = [
         "", ".", "..", "a/b", r"a\b", "a:b", "a*", "a?", "a\"", "a<", "a>", "a|", "a\n", "a.",
-        "a ", " a",
+        "a ", " a", "NUL", "con", "aux.x", "Com1", "lpt² .x", "CONIN$",
     ];
     for folder in folders {
         let bundles = &[bundle(folder)];

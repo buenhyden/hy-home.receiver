@@ -87,7 +87,7 @@ An editor that saves a note in the moment between the last check and the rename 
 
 ### Adoption Boundaries
 
-`modules/vault-receiver` is implemented under SPEC-0001. The app calls two functions: `check_config` checks the settings before each run, and `run` receives once and returns counts and codes. The core, the commands and the screens are not implemented yet. The Specs that implement them name this document.
+`modules/vault-receiver` is implemented under SPEC-0001. The app will call two functions: `check_config` checks the settings before each run, and `run` receives once and returns counts and codes. The core, the commands and the screens are not implemented yet. The Specs that implement them name this document.
 
 | Requirement | Owner |
 | --- | --- |

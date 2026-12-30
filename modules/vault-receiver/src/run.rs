@@ -20,6 +20,8 @@ use time::{OffsetDateTime, UtcOffset};
 pub struct Options<'a> {
     pub now: &'a dyn Fn() -> SystemTime,
     pub delays: [Duration; 2],
+    /// How many bytes of repeated runs may wait in memory for their first runs.
+    pub held: usize,
     /// Called behind each step of a note. An error stops there.
     pub after: &'a dyn Fn(Step) -> Result<(), &'static str>,
 }
@@ -29,6 +31,7 @@ impl Default for Options<'_> {
         Self {
             now: &SystemTime::now,
             delays: RETRY_DELAYS,
+            held: 64 * 1024 * 1024,
             after: &|_| Ok(()),
         }
     }
@@ -70,8 +73,7 @@ pub fn run(ready: &Ready, options: &Options) -> Summary {
     };
 
     let mut log = |mut line: Value| {
-        let time = OffsetDateTime::from((options.now)());
-        summary.log_failed |= write_log(config.state, time, &mut line).is_err();
+        summary.log_failed |= write_log(config.state, (options.now)(), &mut line).is_err();
     };
     let mut line = json!(summary.counts);
     line["status"] = json!("completed");
@@ -145,14 +147,22 @@ fn receive(ready: &Ready, options: &Options, counts: &mut Counts) -> Result<(), 
         counts,
     };
     // A repeated run can stand in the list before the run whose note it needs.
+    // Beyond the limit they stay in the queue, and the next run takes them.
     let mut repeated = Vec::new();
+    let mut held = 0;
     let mut next = Some(0);
     while let Some(after) = next {
         let page = intake.gateway.list(after)?;
         for item in page.items {
             let run = item["run_id"].as_str().and_then(Run::parse);
             match run {
-                Some(run) if run.repeat > 1 => repeated.push(item),
+                Some(run) if run.repeat > 1 => {
+                    let size = item.to_string().len();
+                    if held + size <= options.held {
+                        held += size;
+                        repeated.push(item);
+                    }
+                }
                 _ => intake.take(&item)?,
             }
         }
@@ -231,7 +241,7 @@ fn remove_parts(staging: &Path) {
 const KEPT: Duration = Duration::from_secs(14 * 24 * 60 * 60);
 
 /// Adds one line to the log of the day and removes the logs that are too old.
-fn write_log(state: &Path, now: OffsetDateTime, line: &mut Value) -> io::Result<()> {
+fn write_log(state: &Path, now: SystemTime, line: &mut Value) -> io::Result<()> {
     let folder = state.join("logs");
     fs::create_dir_all(&folder)?;
     let is_log = |name: &str| {
@@ -241,11 +251,13 @@ fn write_log(state: &Path, now: OffsetDateTime, line: &mut Value) -> io::Result<
     };
     for entry in fs::read_dir(&folder)?.flatten() {
         let changed = entry.metadata().and_then(|found| found.modified());
-        let old = changed.is_ok_and(|changed| now - OffsetDateTime::from(changed) > KEPT);
+        let age = changed.map(|changed| now.duration_since(changed));
+        let old = age.is_ok_and(|age| age.is_ok_and(|age| age > KEPT));
         if old && entry.file_name().to_str().is_some_and(is_log) {
             let _ = fs::remove_file(entry.path());
         }
     }
+    let now = OffsetDateTime::from(now);
     let (date, (hour, minute, second, milli)) = (now.date(), now.to_hms_milli());
     line["time"] = json!(format!(
         "{date}T{hour:02}:{minute:02}:{second:02}.{milli:03}Z"
