@@ -1,10 +1,10 @@
 ---
 title: "Scripts & Utilities"
-version: "3.10.40"
+version: "3.10.42"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "Project-Template", "layer": "workspace"}
 ---
 # Scripts & Utilities
@@ -111,7 +111,7 @@ bash scripts/ws.sh help
 
 | Command            | Purpose                                                                        |
 | :----------------- | :----------------------------------------------------------------------------- |
-| `setup`            | 도구를 설치하거나 파일을 쓰지 않고, 핵심·선택된 프로파일 검증·명시적 워크플로·선택적·스택 프로파일 조건부 로컬 전제 조건과 `.env`에서 누락된 `.env.example` 키를 보고합니다. |
+| `setup`            | 도구를 설치하거나 파일을 쓰지 않고, 이 프로젝트의 검사와 빌드에 필요한 도구가 있는지 보고합니다. |
 | `check`            | 초기화한 프로젝트에서 생성된 `scripts/project/checks.py run`을 실행합니다. 기본은 `--stage pr`이고, 인자를 주면 그대로 전달합니다. |
 | `test`             | 초기화한 프로젝트에서 `scripts/project/checks.py run --stage push`로 시험을 실행합니다. |
 | `docs`             | 문서를 빌드하거나 서빙(serve)합니다. `derived`는 `package.json`의 `scripts["qa:docs"]`가 비어 있지 않은 문자열로 선언돼 있으면 그것을(`build`만, `serve`는 오류, npm이 없으면 127) 우선 실행하고, 없으면 `mkdocs.yml`을 씁니다. 둘 다 없거나 `package.json`을 읽을 수 없으면(깨진 JSON, 객체가 아닌 최상위나 `scripts`) 종료 코드 2입니다. python3가 없으면 127입니다. |
@@ -235,7 +235,7 @@ bash scripts/ws.sh help
 | active-direct | `lib/work_units.py` | Basis: documented direct governance use. parallel-dispatch.py가 import하는 작업 단위 계약 direct helper. 단위의 자원 budget 축소·자체 argv 검사 목록을 확인하고 retired `provider` 단위를 거절하며, 자격 증명 없는 허용 목록 환경에서 검사를 실행합니다. 모델 작업은 세션의 native 하위 작업자가 맡습니다. |
 | active-direct | `lib/memory_retrieval.py` | Basis: documented direct governance use. memory_store_support.py가 import하는 direct helper. 실제 Task 범위, 기준선·유효 기간·자격·출처 상태와 미해결 충돌에 따른 기본 조회·검색 제외, 재생성 가능한 검색 투영, 한글·혼합 문자 검색어, cursor와 응답 제한을 담당합니다. 출처 current/changed/unavailable/content_expired를 구분하며 기억 본문의 별도 정본을 만들지 않습니다. |
 | active-direct | `harness/folder-router-context.py`            | Basis: documented direct governance use and provider hook consumer. Codex `.codex/hooks.json`의 `PreToolUse`·`PostCompact`·`SubagentStart` hook이 호출하는 direct command(직접 명령)로, 도구가 건드리는 경로의 가장 가까운 폴더 `AGENTS.md`를 같은 내용은 세션에서 중복을 억제하고 변경된 내용은 `additionalContext`로 다시 전달합니다. `PostCompact`와 `SubagentStart`에서는 그 세션의 전달 기록을 지웁니다. 도구를 막거나 추적 파일을 바꾸지 않고 전달 기록만 무시되는 `.workspace/diagnostics/hooks/folder-routers/`에 둡니다. |
-| active-direct | `harness/post-edit-notice.py` | Basis: documented direct governance use and provider hook consumer. Claude와 Codex의 `PostToolUse` hook이 편집 뒤에 호출하는 direct command(직접 명령)로, 고친 파일의 구문, 형식과 린트(화면은 `frontend/`의 Oxfmt와 Oxlint, Python은 검사 목록이 정한 판본의 Ruff와 ty, Rust는 rustfmt), 그리고 문서 계약을 읽기 전용으로 검사해 문제가 있을 때만 `additionalContext`로 알립니다. 파일을 바꾸거나 도구를 막지 않습니다. |
+| active-direct | `harness/post-edit-notice.py` | Basis: documented direct governance use and provider hook consumer. Claude와 Codex의 `PostToolUse` hook이 편집 뒤에 호출하는 direct command(직접 명령)로, 고친 파일의 구문, 형식과 린트(화면은 `frontend/`의 Oxfmt와 Oxlint, Python은 검사 목록이 정한 판본의 Ruff와 ty, Rust는 rustfmt, 셸은 ShellCheck, YAML은 yamllint, 워크플로는 actionlint와 zizmor)를 읽기 전용으로 검사해 문제가 있을 때만 `additionalContext`로 알립니다. 파일을 바꾸거나 도구를 막지 않습니다. |
 | active-ws     | `lib/document_contracts.py`                  | Basis: ws consumer. type, binding, registry, frontmatter, repository, flow, validation 모듈을 재노출하는 공개 문서 계약 서페이스입니다. |
 | active-ws     | `lib/document_contract_types.py`             | Basis: ws consumer. 공유되는 불변 문서, Registry, 라이프사이클, 진단 타입과 폐쇄된 계약 값입니다. |
 | active-ws     | `lib/spec_plan_authority.py`                | Basis: ws consumer. 현재 Registry 계약을 확인하고 Task 소유 실행 상태를 읽기 전용으로 투영합니다. |

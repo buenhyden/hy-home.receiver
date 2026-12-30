@@ -1,10 +1,10 @@
 ---
 title: "Infra DevOps"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-22"
+updated: "2026-12-31"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Infra DevOps
@@ -25,7 +25,7 @@ Own approved infrastructure, CI/CD, deployment, and operational-readiness change
 
 ## Allowed Changes
 
-- Project-declared `infra/**`, `.github/**`, `.env.example`, `.gitignore`, and
+- Project-declared `infra/**`, `.github/**`, `.gitignore`, and
   `.gitattributes`.
 - Infrastructure-owned files in the governing `docs/03.specs/*/` package.
 

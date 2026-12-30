@@ -1,10 +1,10 @@
 ---
 title: "Agent Environment"
-version: "1.4.6"
+version: "1.4.7"
 type: "governance/rule"
 status: "active"
 owner: "Infra DevOps"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ENV-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -183,8 +183,8 @@ not block). Only `PreToolUse` can block, through `{"decision": "deny"}`;
 no context, so the notice after an edit is missing there.
 
 The notice after an edit runs a tool only where the checkout configures it. In another
-worktree it runs no code of that worktree: this checkout's validator checks the
-document contract there, and the tools that load configuration as code are left out.
+worktree it runs no code of that worktree: this checkout's own tools check the file,
+and Oxlint, ty and rustfmt are left out.
 
 | Event | Matcher | Script | Timeout | Meaning |
 | --- | --- | --- | --- | --- |

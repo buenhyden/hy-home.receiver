@@ -15,15 +15,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO_ROOT / ".workspace" / "intelligence" / "repository"
 EXCLUDED_PREFIXES = (
     ".git/",
-    ".history/",
-    ".mypy_cache/",
-    ".pytest_cache/",
     ".ruff_cache/",
     ".venv/",
     "node_modules/",
     "dist/",
     "coverage/",
-    "storybook-static/",
     "graphify-out/cache/",
 )
 TEXT_SUFFIXES = {

@@ -92,7 +92,6 @@ SECRET_SCAN_STAGES = ("commit", "push", "pr", "merge")
 SCAN_EXCLUDED = (
     ".secrets.baseline",
     ".env.example",
-    ".gitleaks.toml",
     "uv.lock",
     ".agents/config/project-intake.json",
 )
