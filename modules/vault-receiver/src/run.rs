@@ -35,7 +35,7 @@ impl Default for Options<'_> {
 }
 
 /// How many reports ended how. It holds no ID, address, path, title or text.
-#[derive(Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Counts {
     pub placed: u32,
     pub added: u32,
@@ -49,7 +49,7 @@ pub struct Counts {
     pub codes: BTreeMap<&'static str, u32>,
 }
 
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Summary {
     pub counts: Counts,
     /// The code that ended the run early.

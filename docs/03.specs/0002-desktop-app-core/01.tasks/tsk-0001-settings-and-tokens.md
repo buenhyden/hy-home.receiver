@@ -1,6 +1,6 @@
 ---
 title: "Settings and Tokens"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "in-progress"
 initial_authorization: "SPEC-0002-TSK-0001"
@@ -73,7 +73,7 @@ The standing instruction that [the first Task of SPEC-0001](../../0001-vault-rec
 ### Blockers and Decisions
 
 - The tests use credentials and folders with a new name each time and delete them. A test that is killed can leave one behind, with the name `hy-home-receiver-test-…`.
-- The turns hold inside one app. When another program changes its credentials at the same moment, a token can still be lost. The app sees that when it reads the token again after storing it, or shows it as missing later.
+- The turns hold inside one app. When another program changes its credentials at the same moment, a token can still be lost, or a deleted one can come back. The app sees a lost one when it reads the token again after storing it, or shows it as missing later. WU3 takes "set" or "none" from the store each time and not from the answer of a deletion.
 - `register` for the start at sign-in is a function that the caller gives. WU3 connects it to Windows.
 - When the app stops between the first settings file and the registration, the start at sign-in stays off, and the person can switch it on.
 - `Settings` can be printed for tests. WU2 and WU3 must not put it into an error, a log or a result, because it holds addresses and paths.
@@ -96,10 +96,11 @@ The standing instruction that [the first Task of SPEC-0001](../../0001-vault-rec
 | EVD-0009 | AC-0001, AC-0004 | WU1 | review | The code at `91f8bb0` | independent read-only code reviewer | review | n/a | PASS | pull request 14 | true | EVD-0006 |
 | EVD-0010 | AC-0004 | WU1 | automated | Changes at the same time, without turns | cargo 1.100.1 | `cargo test -p hy_home_receiver --test tokens` | 101 | FAIL | `src-tauri/tests/tokens.rs` | true | none |
 | EVD-0011 | AC-0001, AC-0002, AC-0004, AC-0011 | WU1 | automated | This change | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `src-tauri/tests/` | true | EVD-0010 |
+| EVD-0012 | AC-0004 | WU1 | review | The change of the token store at `6b19423` | independent read-only code reviewer | review | n/a | PASS | pull request 14 | true | none |
 
 ### Resolution Links
 
-EVD-0003 confirms the corrections of the documents. EVD-0005 resolves the failure that the tests showed before the code existed, and EVD-0008 that of the added ones. EVD-0009 confirms the corrections that EVD-0006 asked for, and EVD-0011 resolves the lost tokens. The change behind EVD-0009 gets a review of its own.
+EVD-0003 confirms the corrections of the documents. EVD-0005 resolves the failure that the tests showed before the code existed, and EVD-0008 that of the added ones. EVD-0009 confirms the corrections that EVD-0006 asked for, and EVD-0011 resolves the lost tokens. EVD-0012 is the review of that last change.
 
 ## Acceptance Decision
 
@@ -114,7 +115,7 @@ EVD-0003 confirms the corrections of the documents. EVD-0005 resolves the failur
 
 ### Remaining Conditions
 
-The review of the last change and the hosted checks.
+The hosted checks and the merge of pull request 14.
 
 ## Handoff
 

@@ -62,18 +62,21 @@ impl TokenStore {
             Persist: CRED_PERSIST_LOCAL_MACHINE,
             ..CREDENTIALW::default()
         };
-        let good = {
-            let _one = one();
-            // SAFETY: every pointer lives until the call returns, and both names end with a zero.
-            unsafe { CredWriteW(&credential, 0) != 0 }
-        };
-        let stored = good && self.load(kind)?.as_deref() == Some(token);
+        let _one = one();
+        // SAFETY: every pointer lives until the call returns, and both names end with a zero.
+        let good = unsafe { CredWriteW(&credential, 0) != 0 };
+        let stored = good && self.read(kind)?.as_deref() == Some(token);
         stored.then_some(()).ok_or(FAILED)
     }
 
     /// `None` when there is no token.
     pub fn load(&self, kind: Kind) -> Result<Option<String>, &'static str> {
         let _one = one();
+        self.read(kind)
+    }
+
+    /// Only the one whose turn it is calls this.
+    fn read(&self, kind: Kind) -> Result<Option<String>, &'static str> {
         let target = self.target(kind);
         let mut found: *mut CREDENTIALW = null_mut();
         // SAFETY: the name ends with a zero, and `found` is a valid place for the result.
