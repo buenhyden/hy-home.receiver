@@ -1,6 +1,6 @@
 ---
 title: "Tray, Window and Commands"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "in-progress"
 initial_authorization: "SPEC-0002-TSK-0001"
@@ -52,9 +52,9 @@ The standing instruction in SPEC-0002-TSK-0001 covers the commits, the push, the
 - 2026-12-31: The development app was tried with it on the PC of the owner. The report became a note. The app started without a window, a second start opened the window of the first and ended, the closed window left the app running, and it opened again. Nothing was registered for the sign-in. Without a window the app held 24 MB.
 - 2026-12-31: The real window was asked from inside, over a debugging port that only this try had. The commands of the Spec answered. The commands of the plugins and other Tauri commands were refused, a move to another address and a new window did not happen, and no answer held a token.
 - 2026-12-31: The settings, tokens and folders of these tries were deleted.
-- 2026-12-31: The independent review passed at `bd956b8` with proposals. A test now shows that the window asks the border and that the settings make no other window. A fault in the notice to the screen can no longer end the schedule or cost a run. The test for the first failed before; the second is shown by the code only. The screen gets its notice only when something changed, and no longer every 30 seconds while the app is not ready. `set_autostart` looks at Windows afterwards, because an entry that an administrator made for the whole PC stays.
+- 2026-12-31: The independent review passed at `bd956b8` with proposals; it read the same change as `1f6fa35`, before the branch moved onto the new `main`. A test now shows that the window asks the border and that the settings make no other window. A fault in the notice to the screen can no longer end the schedule or cost a run. The test for the first failed before; the second is shown by the code only. The screen gets its notice only when something changed, and no longer every 30 seconds while the app is not ready. `set_autostart` looks at Windows afterwards, because an entry that an administrator made for the whole PC stays.
 - 2026-12-31: The development app was tried again after these changes, with the same results.
-- 2026-12-31: An automated security review of the push named two points. A save looked for records in the earlier state folder also when that was a path of a network, and Windows would have signed in there. The save now uses the path rule of the module first; the test failed before. The second point, a changed window that saves another address and gets the stored tokens sent there, is the remaining risk that the Spec names.
+- 2026-12-31: An automated security review of the push named two points. A save looked for records in the earlier state folder also when that was a path of a network, and Windows would have signed in there. The save now uses the path rule of the module first, which became public as `on_a_drive`; the test failed before. So the app no longer asks when a person leaves a state folder that is not on a drive, also when the earlier receiver kept records there. The module never receives into such a folder. The second point, a changed window that saves another address and gets the stored tokens sent there, is the remaining risk that the Spec names.
 
 ### Blockers and Decisions
 
@@ -81,6 +81,7 @@ The standing instruction in SPEC-0002-TSK-0001 covers the commits, the push, the
 | EVD-0006 | AC-0004, AC-0007, AC-0011 | WU3 | review | The changes after `bd956b8` | independent read-only code reviewer | review | n/a | PASS | four proposals, none blocking | true | none |
 | EVD-0007 | AC-0007 | WU3 | automated | A state folder with a device path that holds records | cargo 1.100.1 | `cargo test --test settings` | 101 | FAIL | `src-tauri/tests/settings.rs` | true | none |
 | EVD-0008 | AC-0004, AC-0007, AC-0011 | WU3 | automated | The change after the security review | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `src-tauri/tests/` | true | EVD-0007 |
+| EVD-0009 | AC-0004, AC-0007, AC-0011 | WU3 | review | `798fbb9` | independent read-only code reviewer | review | n/a | PASS | three proposals, none blocking | true | none |
 
 ### Resolution Links
 

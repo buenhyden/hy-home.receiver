@@ -136,8 +136,9 @@ fn token(text: &str) -> Result<(), &'static str> {
     good.then_some(()).ok_or("CONFIG_TOKEN")
 }
 
-/// Whether the path starts at the letter of a drive. Other paths, such as those of a network, are
-/// never opened: Windows would sign in to the computer that they name.
+/// Whether the path starts at the letter of a drive. Nothing opens another path, because Windows
+/// would sign in to the computer that a network path names. A mapped letter or a link can still
+/// lead to a network; `local` refuses those.
 pub fn on_a_drive(path: &Path) -> bool {
     path.to_str().is_some_and(|text| {
         let bytes = text.as_bytes();
