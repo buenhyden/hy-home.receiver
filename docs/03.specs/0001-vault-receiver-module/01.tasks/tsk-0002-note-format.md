@@ -1,8 +1,8 @@
 ---
 title: "Note Format"
-version: "0.5.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0001-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-30"
@@ -46,6 +46,7 @@ The Backend Engineer owns this Task.
 - 2026-12-30: The comparison was tested with five rules broken on purpose; it found each of them.
 - 2026-12-30: The independent review of pull request 7 passed with corrections, and an automated security review found that the host of an address became the name of a link unescaped. New tests failed first, then the corrections followed. The comparison ran again on the corrected code.
 - 2026-12-30: The review of these corrections found the same kind of gap behind the `?` and `#` of an address, and sensitive names behind an HTML entity. New tests failed first, then the corrections followed. The comparison showed that a first form of the entity rule was too wide, so it judged the decoded address then. An automated security review found that named entities still passed. Now every entity but `&amp;` is written as text, and the link opens the address that was checked.
+- 2026-12-30: Pull request 7 merged into `main` as `7305b70` after the review, the checks and the approval.
 
 ### Blockers and Decisions
 
@@ -58,7 +59,7 @@ The Backend Engineer owns this Task.
 - Known differences that stay, none of which a report is expected to hold:
   - The `url` package reads a path segment such as `C:` or `C|` before `..` in another way and refuses a host such as `xn--a.com`, which is no valid encoding. This changes the item ID and the link.
   - The `regex` package knows Unicode 16 and the earlier receiver Unicode 17, so a `#` or bold beside a character that is new in 17 is written differently.
-- The operator approved Spec 1.1.0 and Plan 1.0.1 on 2026-12-30 with "승인", in answer to the question that named both. Spec 1.3.1 adds the rules for `{`, `}`, a backslash and entities, and `insert_block`; the operator has to approve it before the merge.
+- The operator approved Spec 1.1.0 and Plan 1.0.1 on 2026-12-30 with "승인", in answer to the question that named both. Spec 1.3.1 adds the rules for `{`, `}`, a backslash and entities, and `insert_block`; the operator approved it on 2026-12-30 with "승인", in answer to the question that named Spec 1.3.1 and the merge of pull request 7.
 - `source_url` and `doc_modified` go into the note as they are. The contract document fixes their form, and the code that receives an item has to check it before it builds an `Export`.
 
 ## Verification Evidence
@@ -89,6 +90,7 @@ The Backend Engineer owns this Task.
 | EVD-0020 | AC-0002, AC-0013 | WU2 | automated | All tests of the module on this change | cargo 1.100.1 | `cargo test -p vault-receiver` | 0 | PASS | `modules/vault-receiver/` | true | EVD-0018, EVD-0019 |
 | EVD-0021 | AC-0013 | WU2 | automated | 1,306,608 inputs on this change | Node 26.15.1 and a release build | comparison program with seeds 12, 123, 1234 and 12345 | 0 | PASS | this PC only; 84,036 differ, each only by a rule that AC-0013 names | true | none |
 | EVD-0022 | AC-0013 | WU2 | review | Pull request 7 at `c3d644b` | independent read-only code reviewer | review | n/a | PASS | pull request 7; the wording of AC-0013 follows its finding | true | EVD-0014 |
+| EVD-0023 | AC-0002, AC-0013 | WU2 | automated | Pull request 7 at `990a81c` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the scan tests | 0 | PASS | Checks (windows) of pull request 7 | true | none |
 
 ### Resolution Links
 
@@ -100,11 +102,11 @@ EVD-0002 resolves the failure that the tests showed before the code existed. EVD
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0013 | undecided | pending | EVD-0003, EVD-0004, EVD-0006, EVD-0008 to EVD-0022 | Await the approval of Spec 1.3.1 | none | Backend Engineer | none |
+| AC-0013 | accept | accepted | EVD-0003, EVD-0004, EVD-0006, EVD-0008 to EVD-0023 | Every difference is one that AC-0013 names | QA Inspector | Backend Engineer | none |
 
 ### Remaining Conditions
 
-The operator's approval of Spec 1.3.1. WU4 gives a code to the refusal of a note whose front matter has lost its end; the contract document describes `FRONTMATTER_CHANGED` more narrowly. The Task that reads the items of the queue checks `source_url` and `doc_modified` against the contract document before a note is made. WU4 decides AC-0002 with the state records.
+None for this Task. WU4 adds a block only when the body holds the whole block of the first run. WU4 gives a code to the refusal of a note whose front matter has lost its end; the contract document describes `FRONTMATTER_CHANGED` more narrowly. The Task that reads the items of the queue checks `source_url` and `doc_modified` against the contract document before a note is made. WU4 decides AC-0002 with the state records.
 
 ## Handoff
 
@@ -114,4 +116,4 @@ This Task promotes nothing.
 
 ### Next Owner
 
-The Backend Engineer goes on with WU3, the lock.
+The Backend Engineer goes on with SPEC-0001-TSK-0003.
