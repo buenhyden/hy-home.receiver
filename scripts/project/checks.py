@@ -175,11 +175,55 @@ def staged_files() -> list[str] | None:
         return None
     listed = subprocess.run(
         [git, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"],
-        cwd=ROOT, capture_output=True, text=True, check=False,
+        cwd=ROOT, capture_output=True, encoding="utf-8", check=False,
     )
     if listed.returncode:
         return None
     return [f for f in listed.stdout.split("\0") if f]
+
+
+def scan_files(files: list[str], cwd: Path) -> int:
+    """Scan files under cwd; detect-secrets passes a file it cannot find, so that fails here."""
+    missing = [f for f in files if not os.path.lexists(cwd / f)]
+    if missing:
+        print(f"SECRET_SCAN_FAILED: not on disk: {', '.join(missing[:5])}", file=sys.stderr)
+        return 1
+    status = 0
+    for batch in batches(files, ARGV_BUDGET):
+        code = call(["detect-secrets-hook", "--baseline", str(ROOT / ".secrets.baseline"), *batch], cwd, INSTALL_TIMEOUT)
+        status = status or code
+    return status
+
+
+def pushed_secret_scan() -> int:
+    """Scan each commit no remote has yet: a secret deleted by a later commit is still pushed."""
+    git = shutil.which("git")
+    if git is None:
+        print("TOOL_MISSING: git is not on PATH", file=sys.stderr)
+        return 127
+
+    def read(*args: str) -> bytes:
+        return subprocess.run([git, *args], cwd=ROOT, capture_output=True, check=True).stdout
+
+    try:
+        tip = os.environ.get("PRE_COMMIT_TO_REF") or "HEAD"
+        status = 0
+        for commit in read("rev-list", tip, "--not", "--remotes").decode().split():
+            changed = read("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-m", "-z", "--diff-filter=ACMR", commit)
+            files = sorted({f for f in changed.decode("utf-8").split("\0") if f and not scan_excluded(f)})
+            with tempfile.TemporaryDirectory() as folder:
+                for name in files:
+                    target = Path(folder, name)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(read("cat-file", "blob", f"{commit}:{name}"))
+                code = scan_files(files, Path(folder))
+            if code:
+                print(f"SECRET_SCAN_FAILED: commit {commit[:12]}", file=sys.stderr)
+            status = status or code
+        return status
+    except (subprocess.CalledProcessError, OSError, UnicodeDecodeError) as error:
+        print(f"SECRET_SCAN_FAILED: cannot read the pushed commits: {error}", file=sys.stderr)
+        return 1
 
 
 def secret_scan(*, staged_only: bool = False) -> int:
@@ -193,17 +237,12 @@ def secret_scan(*, staged_only: bool = False) -> int:
             print("SECRET_SCAN_FAILED: cannot list staged files", file=sys.stderr)
             return 1
     else:
-        listed = subprocess.run([git, "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=False)
+        listed = subprocess.run([git, "ls-files", "-z"], cwd=ROOT, capture_output=True, encoding="utf-8", check=False)
         if listed.returncode:
             print("SECRET_SCAN_FAILED: cannot list tracked files", file=sys.stderr)
             return 1
         raw = [f for f in listed.stdout.split("\0") if f]
-    files = [f for f in raw if not scan_excluded(f)]
-    status = 0
-    for batch in batches(files, ARGV_BUDGET):
-        code = call(["detect-secrets-hook", "--baseline", ".secrets.baseline", *batch], ROOT, INSTALL_TIMEOUT)
-        status = status or code
-    return status
+    return scan_files([f for f in raw if not scan_excluded(f)], ROOT)
 
 
 def pr_triage() -> int:
@@ -424,6 +463,10 @@ def main(argv: list[str]) -> int:
     if args.command == "run" and SECRET_SCAN and args.stage in SECRET_SCAN_STAGES:
         code = secret_scan(staged_only=bool(args.staged and args.stage == "commit"))
         print(f"check secret-scan exit={code} required=true")
+        status = 1 if code else status
+    if args.command == "run" and SECRET_SCAN and args.stage == "push":
+        code = pushed_secret_scan()
+        print(f"check pushed-secret-scan exit={code} required=true")
         status = 1 if code else status
     if args.command == "run" and args.stage in SECRET_SCAN_STAGES:
         code = call([sys.executable, *DESIGN_CHECK], ROOT, INSTALL_TIMEOUT)
