@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.10.42"
+version: "3.10.43"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -60,7 +60,7 @@ scope: {"subject": "Project-Template", "layer": "workspace"}
 | [ws.sh](./ws.sh)           | 유일한 워크스페이스 진입점(entry point).                                                          |
 | [lib/](./lib/)            | 공유 모듈. 진입점이 아니며, 직접 호출되지 않습니다.                                                  |
 | [setup/](./setup/)          | 워크스페이스 라이프사이클: 환경 설정, 부트스트랩, 릴리스 준비.                                    |
-| [docs/](./docs/)           | 문서 색인 유지 보수와 격리된 MkDocs 소스 준비.                                                    |
+| [docs/](./docs/)           | 문서 색인 유지 보수.                                                    |
 | [harness/](./harness/)        | 에이전트 런타임 디스패치와 그것이 소비하는 아티팩트.                                              |
 
 ### Classification
@@ -89,12 +89,10 @@ scope: {"subject": "Project-Template", "layer": "workspace"}
 #### 명령 오류와 모드
 
 알 수 없는 명령이나 지원되지 않는 인자는 어떤 대상도 실행하기 전에 종료 코드
-2로 종료합니다. `ws docs`는 기본으로 `build`를 실행합니다. `serve`는 유일한 다른
-모드입니다. 포매팅은 검사 옵션을 받지 않고 파일을 수정합니다. 읽기 전용 검사는
-선택된 스택의 검사를 사용합니다. `ws check`, `ws test`는 먼저, `ws docs`는 인자를 확인한 뒤
+2로 종료합니다. 포매팅은 검사 옵션을 받지 않고 파일을 수정합니다. 읽기 전용 검사는
+선택된 스택의 검사를 사용합니다. `ws check`, `ws test`는 먼저
 `.project-template.json`의 `workspace_mode`를 읽습니다. 모드가 없거나 알 수 없으면,
-`derived`에서 `scripts/project/checks.py`나 문서 실행기(`package.json`의 `qa:docs`,
-`mkdocs.yml`)가 없으면 통과로 넘기지 않고 오류 메시지와 함께 0이 아닌
+`derived`에서 `scripts/project/checks.py`가 없으면 통과로 넘기지 않고 오류 메시지와 함께 0이 아닌
 코드로 종료합니다. `template` 분기는 `dev`에만 있어 `main`의 `ws.sh`는 그 경로를
 부르지 않고, `main`에서 `template` 모드로 실행하면 종료 코드 2로 거부합니다.
 
@@ -114,7 +112,6 @@ bash scripts/ws.sh help
 | `setup`            | 도구를 설치하거나 파일을 쓰지 않고, 이 프로젝트의 검사와 빌드에 필요한 도구가 있는지 보고합니다. |
 | `check`            | 초기화한 프로젝트에서 생성된 `scripts/project/checks.py run`을 실행합니다. 기본은 `--stage pr`이고, 인자를 주면 그대로 전달합니다. |
 | `test`             | 초기화한 프로젝트에서 `scripts/project/checks.py run --stage push`로 시험을 실행합니다. |
-| `docs`             | 문서를 빌드하거나 서빙(serve)합니다. `derived`는 `package.json`의 `scripts["qa:docs"]`가 비어 있지 않은 문자열로 선언돼 있으면 그것을(`build`만, `serve`는 오류, npm이 없으면 127) 우선 실행하고, 없으면 `mkdocs.yml`을 씁니다. 둘 다 없거나 `package.json`을 읽을 수 없으면(깨진 JSON, 객체가 아닌 최상위나 `scripts`) 종료 코드 2입니다. python3가 없으면 127입니다. |
 | `verify-bootstrap` | 초기화가 적은 파생 작업 공간의 정체성을 확인합니다. |
 | `lineage`          | 프로젝트가 시작한 템플릿 판을 보여 주거나 다른 판과 비교합니다. 파일을 바꾸지 않습니다. |
 | `design`           | 쓰는 디자인 시스템 판을 배포된 판과 비교하거나(`status`) 새 판으로 올립니다(`upgrade`). 올린 변경은 커밋하지 않고 검토하게 둡니다. |
@@ -195,7 +192,6 @@ bash scripts/ws.sh help
 | active-ws     | `setup/lib/project_updates.py`            | Basis: ws consumer. 인테이크가 고른 스택의 패키지 관리자마다 `.github/dependabot.yml`의 갱신 항목을 만들고, 봇이 바꿀 수 있는 파일을 `.github/dependency-policy.json`에 적습니다. 사용자가 이미 고친 파일은 그대로 둡니다. |
 | active-ws     | `setup/lib/project_strategy.py`           | Basis: ws consumer. 파생 프로젝트(`workspace_mode: derived`)의 Git 전략(`git-flow-lite` 기본·`github-flow`·`trunk-based`), 배포 승격 모드(`deploy_environment`), 비중복 pre-commit 훅 설정, 전략별 PR 템플릿, `CODEOWNERS` 경로, `CONTRIBUTING.md` 브랜치·리뷰 섹션, 그리고 5단계 비중복 `project-ci.yml` 잡 구성을 생성합니다. |
 | active-ws     | `setup/project-template-identity.py`      | Basis: ws consumer. 워크스페이스 아이덴티티 조회, 이름 검증, 원자적 전환을 위해 setup이 소유하는 공개 인자 파서입니다. |
-| active-ws     | `docs/build-docs.sh`                     | Basis: ws consumer; derived-project conditional value. `ws docs`로 저장소 서페이스 전반의 Registry 선택 Markdown과 범위가 한정된 추적 네이티브 문서, GitHub 구성을 빌드하거나 서빙합니다. 숨김 소스 포함 여부는 선택된 경로에서 도출하고, 명시적인 파생 `docs_dir`은 보존합니다. 보유된 Archive 본문은 사이트 소스가 아니며, Archive 루트는 카탈로그를 선언하는 Registry 프로파일에서 읽고, 카탈로그와 경로 처분은 선택된 상태로 유지됩니다. 구성이 없으면 N/A이고, 구성된 사이트에 MkDocs가 없으면 NOT_RUN(종료 코드 2, 차단)입니다. 기본 출력은 `.workspace/previews/docs-site/`이며, 임시 소스는 종료 후 제거됩니다. 보유된 출력은 워크스페이스 QA와 공존하며 다른 검사의 결과를 바꾸지 않습니다. |
 | active-direct | `lib/diagnostic_secrets.py`             | Basis: documented direct governance use. capture_events.py(session capture)가 import하는 direct helper. 워크스페이스 검증과 로컬 진단 편집이 공유하는 정규 자격 증명 패턴 레지스트리입니다. |
 | active-direct | `harness/validate-handoff.py` | Basis: documented direct governance use. direct command(직접 명령)로 현재 Spec Task의 명시적 assignment 및 승인 영수증과 Git·파일 해시를 비교하여 일시적 handoff 생성·수락을 검사합니다. 수신자의 현재 인간 승인 비교는 별도 확인입니다. |
 | active-direct | `harness/native-request-brief.py` | Basis: documented direct governance use and provider hook consumer. UserPromptSubmit이 호출하는 direct command(직접 명령)로 두 공급자 입력을 기존 4필드 현재 요청에 매핑하고 private 파일과 공용 브리핑 절차를 context로 전달합니다. 원문 저장·표시 완료·승인 판정은 하지 않습니다. |

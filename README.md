@@ -1,10 +1,10 @@
 ---
 title: "hy-home.receiver"
-version: "3.1.12"
+version: "3.1.13"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
 ---
 # hy-home.receiver
@@ -83,7 +83,7 @@ database, deployment platform, 사용자 전역 설정과 credential은 범위 �
 
 
 프로젝트가 선택한 스택의 검사를 실행합니다. `bash scripts/ws.sh check`와 `bash scripts/ws.sh test`는
-`.project-template.json`의 workspace 모드에 맞는 검사를, `bash scripts/ws.sh docs build`는 문서 빌드를 실행합니다.
+`.project-template.json`의 workspace 모드에 맞는 검사를 실행합니다.
 스택도 시크릿 스캔도 고르지 않은 프로젝트에는 `check`와 `test`가 실행할 검사가 없습니다.
 
 `setup`은 사전 요건을 보고하며 도구를 설치하지 않습니다.

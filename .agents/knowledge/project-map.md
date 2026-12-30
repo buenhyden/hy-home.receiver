@@ -1,10 +1,10 @@
 ---
 title: "Project Map"
-version: "2.0.12"
+version: "2.0.13"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Project Map
@@ -76,7 +76,7 @@ regenerate; a rendered adapter is never the place to make a change.
 | Need | Route |
 | --- | --- |
 | Prerequisite status without installing | `bash scripts/ws.sh setup` |
-| The workspace-mode checks, tests and documentation build | `bash scripts/ws.sh check`, `bash scripts/ws.sh test`, `bash scripts/ws.sh docs build` |
+| The workspace-mode checks and tests | `bash scripts/ws.sh check`, `bash scripts/ws.sh test` |
 | Adapter drift without writing | `python3 scripts/harness/render-provider-projections.py --check` |
 
 The aggregate route already composes the focused checks. Running the whole

@@ -1,10 +1,10 @@
 ---
 title: "Document Links"
-version: "1.4.6"
+version: "1.4.7"
 type: "governance/rule"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0004"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -128,9 +128,6 @@ relationships are:
   section rules, metadata, kind and payload mapping. The local binding enumerates actual
   profiles and targets and is not an arbitrary Stage 99 file selector. Native output
   extraction grants no new setting or permission.
-- Tracked contract JSON files actually selected by `scripts/docs/build-docs.sh` for
-  documentation publication: publication inputs only, not runtime instruction
-  authority or citation permission.
 
 Other relationships require review at the Documentation Protocol owner before use. No
 Stage 99 wildcard, matching extension, sibling file or arbitrary Markdown reference

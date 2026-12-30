@@ -435,7 +435,6 @@
             "gcc",
             ".agents/skills/agent-instruction-surface/scripts/surface-inventory.sh",
             ".claude/hooks/session-start.sh",
-            "scripts/docs/build-docs.sh",
             "scripts/docs/update-doc-readme-index.sh",
             "scripts/harness/dispatch-subagent.sh",
             "scripts/harness/install-push-guard.sh",

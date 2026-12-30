@@ -1,10 +1,10 @@
 ---
 title: "검증·격리 환경과 전달"
-version: "1.0.2"
+version: "1.0.3"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0004"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -42,7 +42,7 @@ created: "2026-12-30"
 
 | 구성 요소 | 위치 | 책임과 소유자 |
 | --- | --- | --- |
-| 워크스페이스 CLI 진입점 | `scripts/ws.sh` | `setup`, `verify-bootstrap`, `check`, `test`, `docs`, `tmp`, `lineage`, `design`, `intelligence`, `dispatch`, `bootstrap` 등의 정규 진입점 (Platform Engineer) |
+| 워크스페이스 CLI 진입점 | `scripts/ws.sh` | `setup`, `verify-bootstrap`, `check`, `test`, `tmp`, `lineage`, `design`, `intelligence`, `dispatch`, `bootstrap` 등의 정규 진입점 (Platform Engineer) |
 | 공유 자원 승인 풀 | `scripts/lib/execution_resources.py` | 동시 실행 상한(2), CPU·메모리 cgroup 한도, 소유 디스크 감시와 고아 프로세스 복구 (Infra DevOps / Platform Engineer) |
 | Git 커밋·푸시 훅 체인 | `.git/hooks/` (`pre-commit`, `commit-msg`, `pre-push`), `scripts/harness/protected-branch-push.py` | 스테이징 인덱스 검증, `.cz.toml` 커밋 문법 검사, 모든 ref 대상 보호 브랜치·강제 푸시·삭제 차단 (Platform Engineer) |
 
