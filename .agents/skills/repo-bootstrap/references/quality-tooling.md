@@ -1,6 +1,6 @@
 ---
 title: "Quality Tooling Policy"
-version: "1.0.3"
+version: "1.0.4"
 type: "governance/skill-reference"
 status: "active"
 owner: "Platform Engineer"
@@ -38,8 +38,8 @@ Stack details: stack/*.md. Placement by purpose: purpose/*.md.
 
 #### ESLint vs Biome (TS)
 - Choose ESLint when the framework ships a config (Next.js `eslint-config-next`, Expo `eslint-config-expo`)
-  or when you need type-aware rules. Choose Biome for Vite, Node, libraries and Tauri frontends when speed
-  and a single dependency matter more.
+  or when you need type-aware rules. Choose Biome for Vite, Node and libraries when speed
+  and a single dependency matter more. A Tauri frontend uses Oxlint with type-aware rules on TS 7.
 - ESLint 10 reads only flat config. Use `defineConfig` and `globalIgnores` from `eslint/config` [Q8].
 - With Prettier, add `eslint-config-prettier/flat`. Do not use `eslint-plugin-prettier` [Q9].
 - TS 7 caveat: typescript-eslint still needs the TS 6 API. Next documents an alias setup [Q3].

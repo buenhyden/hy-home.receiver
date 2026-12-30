@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.5.0",
+  "catalog_version": "1.6.0",
   "binding_contract_version": "1.2.0",
   "description": "Stack recipes a derived project's bootstrap generates from. A framework outside a recipe's `frameworks` is refused, and a framework with `purposes` is refused for any other project purpose. `profiles` are stack-profile-contract 1.2.0 entries except for three generator tokens: an argv item `@formatter` expands to the selected formatter's argv, an argv `@build` to the selected framework's build argv (the check is dropped when the framework has none), and a toolchain value `@toolchain.<key>` to the intake's stack.toolchain value or 'unpinned'. A framework's `package_json` is merged into the recipe's package.json, and its `produces` names what its own build writes instead of the recipe's. A recipe's `host_only` names checks that run only on the listed host OS; the generated runner plans them only there and intake refuses a supported-OS list without that host. A recipe's `gitignore` lines are appended to the root .gitignore when missing. A lock command `@gradle-wrapper <version>` writes the Gradle wrapper, pinned to the distribution checksum the generated runner records for that version, with a host Gradle run in an empty build. A file given as `png` is written as a square PNG of that size in one RGBA color, and one given as `ico` as an ICO wrapping that PNG. File text substitutes {{name}}, {{name_html}}, {{package}}, {{module}}, {{crate}}, {{crate_ident}}, {{bundle_id}}, {{xcode}}, {{jvm_package}}, {{jvm_package_path}}, {{owner}}, {{plugin_host}}, {{min_host_version}}, {{entry_point_group}} {{python_dependencies}} and {{python_dev_dependencies}}.",
   "formatters": {
@@ -749,12 +749,12 @@
                 "frontend/tests/**",
                 "frontend/package.json",
                 "frontend/package-lock.json",
-                "frontend/eslint.config.mjs",
+                "frontend/.oxlintrc.json",
                 "frontend/tsconfig.json",
                 "frontend/biome.json",
                 "frontend/.prettierrc.json"
               ],
-              "argv": ["node", "node_modules/eslint/bin/eslint.js", "src/"],
+              "argv": ["node", "node_modules/oxlint/bin/oxlint", "src/"],
               "cwd": "frontend",
               "timeout_seconds": 300,
               "required": true,
@@ -768,7 +768,7 @@
                 "frontend/tests/**",
                 "frontend/package.json",
                 "frontend/package-lock.json",
-                "frontend/eslint.config.mjs",
+                "frontend/.oxlintrc.json",
                 "frontend/tsconfig.json",
                 "frontend/biome.json",
                 "frontend/.prettierrc.json"
@@ -787,7 +787,7 @@
                 "frontend/tests/**",
                 "frontend/package.json",
                 "frontend/package-lock.json",
-                "frontend/eslint.config.mjs",
+                "frontend/.oxlintrc.json",
                 "frontend/tsconfig.json",
                 "frontend/biome.json",
                 "frontend/.prettierrc.json"
@@ -806,7 +806,7 @@
                 "frontend/tests/**",
                 "frontend/package.json",
                 "frontend/package-lock.json",
-                "frontend/eslint.config.mjs",
+                "frontend/.oxlintrc.json",
                 "frontend/tsconfig.json",
                 "frontend/biome.json",
                 "frontend/.prettierrc.json"
@@ -825,7 +825,7 @@
                 "frontend/tests/**",
                 "frontend/package.json",
                 "frontend/package-lock.json",
-                "frontend/eslint.config.mjs",
+                "frontend/.oxlintrc.json",
                 "frontend/tsconfig.json",
                 "frontend/biome.json",
                 "frontend/.prettierrc.json"
@@ -932,16 +932,21 @@
             "private": true,
             "type": "module",
             "devDependencies": {
-              "eslint": "^10.0.0",
-              "@eslint/js": "^10.0.0",
+              "oxlint": "^1.99.0",
+              "oxlint-tsgolint": "^7.1.2000",
               "vitest": "^5.0.0",
-              "typescript": "~6.0.0",
-              "typescript-eslint": "^8.76.0"
+              "typescript": "~7.1.0"
             }
           }
         },
-        "frontend/eslint.config.mjs": {
-          "text": "import js from \"@eslint/js\";\nimport { defineConfig, globalIgnores } from \"eslint/config\";\nimport tseslint from \"typescript-eslint\";\n\nexport default defineConfig([\n  globalIgnores([\"dist/**\", \"coverage/**\"]),\n  {\n    files: [\"**/*.{ts,tsx}\"],\n    extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],\n    languageOptions: {\n      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },\n    },\n  },\n]);\n"
+        "frontend/.oxlintrc.json": {
+          "text": "{\n  \"options\": {\n    \"typeAware\": true,\n    \"denyWarnings\": true\n  },\n  \"plugins\": [\n    \"eslint\",\n    \"typescript\",\n    \"react\",\n    \"jsx-a11y\"\n  ],\n  \"categories\": {\n    \"correctness\": \"error\"\n  },\n  \"rules\": {\n    \"no-array-constructor\": \"error\",\n    \"no-case-declarations\": \"error\",\n    \"no-empty\": \"error\",\n    \"no-fallthrough\": \"error\",\n    \"no-prototype-builtins\": \"error\",\n    \"no-regex-spaces\": \"error\",\n    \"no-unexpected-multiline\": \"error\",\n    \"no-useless-assignment\": \"error\",\n    \"no-useless-constructor\": \"error\",\n    \"no-var\": \"error\",\n    \"prefer-const\": \"error\",\n    \"prefer-rest-params\": \"error\",\n    \"prefer-spread\": \"error\",\n    \"preserve-caught-error\": \"error\",\n    \"react/exhaustive-deps\": \"error\",\n    \"typescript/ban-ts-comment\": \"error\",\n    \"typescript/no-confusing-void-expression\": \"error\",\n    \"typescript/no-deprecated\": \"error\",\n    \"typescript/no-dynamic-delete\": \"error\",\n    \"typescript/no-empty-object-type\": \"error\",\n    \"typescript/no-explicit-any\": \"error\",\n    \"typescript/no-extraneous-class\": \"error\",\n    \"typescript/no-generated-empty-object-type\": \"error\",\n    \"typescript/no-invalid-void-type\": \"error\",\n    \"typescript/no-misused-promises\": \"error\",\n    \"typescript/no-mixed-enums\": \"error\",\n    \"typescript/no-namespace\": \"error\",\n    \"typescript/no-non-null-asserted-nullish-coalescing\": \"error\",\n    \"typescript/no-non-null-assertion\": \"error\",\n    \"typescript/no-require-imports\": \"error\",\n    \"typescript/no-unnecessary-boolean-literal-compare\": \"error\",\n    \"typescript/no-unnecessary-condition\": \"error\",\n    \"typescript/no-unnecessary-template-expression\": \"error\",\n    \"typescript/no-unnecessary-type-arguments\": \"error\",\n    \"typescript/no-unnecessary-type-assertion\": \"error\",\n    \"typescript/no-unnecessary-type-constraint\": \"error\",\n    \"typescript/no-unnecessary-type-conversion\": \"error\",\n    \"typescript/no-unnecessary-type-parameters\": \"error\",\n    \"typescript/no-unsafe-argument\": \"error\",\n    \"typescript/no-unsafe-assignment\": \"error\",\n    \"typescript/no-unsafe-call\": \"error\",\n    \"typescript/no-unsafe-class-instance-assignment\": \"error\",\n    \"typescript/no-unsafe-enum-assignment\": \"error\",\n    \"typescript/no-unsafe-enum-comparison\": \"error\",\n    \"typescript/no-unsafe-function-type\": \"error\",\n    \"typescript/no-unsafe-member-access\": \"error\",\n    \"typescript/no-unsafe-return\": \"error\",\n    \"typescript/only-throw-error\": \"error\",\n    \"typescript/prefer-literal-enum-member\": \"error\",\n    \"typescript/prefer-promise-reject-errors\": \"error\",\n    \"typescript/prefer-reduce-type-parameter\": \"error\",\n    \"typescript/prefer-return-this-type\": \"error\",\n    \"typescript/related-getter-setter-pairs\": \"error\",\n    \"typescript/require-await\": \"error\",\n    \"typescript/restrict-plus-operands\": \"error\",\n    \"typescript/return-await\": \"error\",\n    \"typescript/switch-exhaustiveness-check\": \"error\",\n    \"typescript/unified-signatures\": \"error\",\n    \"typescript/use-unknown-in-catch-callback-variable\": \"error\"\n  },\n  \"ignorePatterns\": [\n    \"dist/**\",\n    \"coverage/**\"\n  ]\n}\n"
+        },
+        "frontend/tests/fixtures/wrong.ts": {
+          "text": "// Wrong on purpose: lint.test.mjs expects one finding for each line that names a rule.\nasync function save(): Promise<void> {\n  await Promise.resolve();\n}\n\nexport function wrong(kind: \"a\" | \"b\", given: unknown): void {\n  save(); // typescript(no-floating-promises)\n  const loose = given as any; // typescript(no-explicit-any)\n  loose.call(); // typescript(no-unsafe-call)\n  // typescript(switch-exhaustiveness-check)\n  switch (kind) {\n    case \"a\":\n      break;\n  }\n}\n"
+        },
+        "frontend/tests/lint.test.mjs": {
+          "text": "import { spawnSync } from \"node:child_process\";\nimport { readFileSync } from \"node:fs\";\nimport { expect, test } from \"vitest\";\n\n// A linter that stops reading types still passes clean code, so wrong code must fail.\ntest(\"the linter reports every rule the wrong file names\", () => {\n  const file = \"tests/fixtures/wrong.ts\";\n  const { status, stdout } = spawnSync(\n    process.execPath,\n    [\"node_modules/oxlint/bin/oxlint\", \"-f\", \"unix\", file],\n    { encoding: \"utf8\" },\n  );\n  const named = readFileSync(file, \"utf8\").match(/typescript\\([a-z-]+\\)/g);\n  expect(status).toBe(1);\n  for (const rule of named) expect(stdout).toContain(rule);\n});\n"
         },
         "frontend/tsconfig.json": {
           "text": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2025\",\n    \"module\": \"preserve\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"isolatedModules\": true,\n    \"noEmit\": true,\n    \"skipLibCheck\": true,\n    \"jsx\": \"preserve\"\n  },\n  \"include\": [\n    \"src\",\n    \"tests\"\n  ]\n}\n"

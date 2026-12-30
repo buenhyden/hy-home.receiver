@@ -1,6 +1,6 @@
 ---
 title: "Purpose Reference: Desktop Application"
-version: "1.0.3"
+version: "1.0.4"
 type: "governance/skill-reference"
 status: "active"
 owner: "Platform Engineer"
@@ -51,7 +51,7 @@ domain crates free of Tauri so you can test them without a webview.
 - E2E: WebDriver via `tauri-driver` on CI runners for each OS.
 
 ### Config, lint, format
-- Two toolchains, two configs. The frontend uses Biome or ESLint and Prettier (stack/typescript.md).
+- Two toolchains, two configs. The frontend uses Oxlint with type-aware rules, and Biome or Prettier as its formatter (stack/typescript.md).
   `src-tauri` uses rustfmt and clippy (stack/rust.md). Put a root `rustfmt.toml` and `[workspace.lints]`
   in the workspace if there is one.
 - Check `gen/schemas` handling and git-ignore generated mobile projects unless you commit them on purpose.
@@ -66,7 +66,7 @@ domain crates free of Tauri so you can test them without a webview.
 | Concern | TypeScript | Python | Rust |
 | --- | --- | --- | --- |
 | Role | frontend in `src/` (Vite SPA) | not used in Tauri. Python desktop (Qt/PySide, Toga) follows the cli.md core rule with a `ui/` layer | `src-tauri/` core, commands, plugins |
-| Lint/format | Biome or ESLint+Prettier | Ruff (if a PySide app) | rustfmt + clippy -D warnings |
+| Lint/format | Oxlint (type-aware) + Biome or Prettier | Ruff (if a PySide app) | rustfmt + clippy -D warnings |
 | Tests | Vitest + WebDriver e2e | pytest + pytest-qt | inline + `tests/` |
 | Alternative | Electron (main/preload/renderer split, same layering idea) | PySide6 | egui/iced (pure Rust UI) |
 

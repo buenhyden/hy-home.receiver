@@ -1,6 +1,6 @@
 ---
 title: "Stack Reference: TypeScript and JavaScript"
-version: "1.0.6"
+version: "1.0.7"
 type: "governance/skill-reference"
 status: "active"
 owner: "Platform Engineer"
@@ -67,7 +67,10 @@ TypeScript 7.0 removes the deprecated options [S1].
 
 Decision rule:
 - Next.js or Expo app: use ESLint with the framework config. It is the path the vendor supports.
-- Vite SPA, Node service, library or Tauri frontend: Biome by default. Pick ESLint +
+- Tauri frontend: Oxlint with `options.typeAware` and `oxlint-tsgolint`, which reads types through TS 7, and
+  Biome or Prettier as the formatter. Keep a test on wrong code: a linter that stopped reading types still
+  passes clean code.
+- Vite SPA, Node service or library: Biome by default. Pick ESLint +
   typescript-eslint `strictTypeChecked` if type-aware bug rules matter
   (`no-floating-promises`, `no-misused-promises`).
 - Pick one formatter per repo, never both. With ESLint, add `eslint-config-prettier/flat`
@@ -80,7 +83,7 @@ Decision rule:
 typescript-eslint does not yet run on the TS 7 native compiler. The Next.js docs tell you
 to alias `typescript` to `@typescript/typescript6@6.0.2` and install
 `@typescript/native` (TS 7) next to it [S6]. If you use typed ESLint, pin TS 6 for
-linting until typescript-eslint issue #10940 is resolved. Biome-only projects can use TS 7 directly.
+linting until typescript-eslint issue #10940 is resolved. Projects on Biome or Oxlint can use TS 7 directly.
 
 #### Typed ESLint skeleton
 
