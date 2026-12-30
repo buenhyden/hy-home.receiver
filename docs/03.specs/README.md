@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.163"
+version: "8.0.164"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -41,6 +41,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | --- | --- |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [0001-vault-receiver-module/spec.md](./0001-vault-receiver-module/spec.md) | Vault Receiver Module |
+| [0002-desktop-app-core/spec.md](./0002-desktop-app-core/spec.md) | Desktop App Core |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
 #### Classification
