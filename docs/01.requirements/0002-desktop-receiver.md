@@ -1,6 +1,6 @@
 ---
 title: "Desktop Receiver"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
@@ -118,7 +118,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 | Requirement | Architecture owner | 구현 증거 |
 | --- | --- | --- |
-| REQ-0002-FR-0001 ~ FR-0004, FR-0007, FR-0010, FR-0011, NFR-0003 | `modules/vault-receiver`, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 아직 구현하지 않았습니다 |
+| REQ-0002-FR-0001 ~ FR-0004, FR-0007, FR-0010, FR-0011, NFR-0003 | `modules/vault-receiver`, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 모듈은 `modules/vault-receiver/tests/`가 확인합니다. 앱은 아직 부르지 않으며, 15분 간격은 구현하지 않았습니다 |
 | REQ-0002-FR-0005, FR-0006, FR-0008, FR-0009 | `src-tauri/` 공통부, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 아직 구현하지 않았습니다 |
-| REQ-0002-NFR-0001, NFR-0002 | `modules/vault-receiver`와 `src-tauri/` 공통부, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 아직 구현하지 않았습니다 |
+| REQ-0002-NFR-0001, NFR-0002 | `modules/vault-receiver`와 `src-tauri/` 공통부, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 모듈의 TLS와 로그는 `modules/vault-receiver/tests/`의 `gateway.rs`와 `run.rs`가 확인합니다. 토큰 보관은 구현하지 않았습니다 |
 | REQ-0002-NFR-0004 | `frontend/`, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 아직 구현하지 않았습니다 |
