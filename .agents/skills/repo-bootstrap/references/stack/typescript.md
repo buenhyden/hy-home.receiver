@@ -76,7 +76,7 @@ Decision rule:
 - Vite SPA, Node service or library: Biome by default. Pick ESLint +
   typescript-eslint `strictTypeChecked` if type-aware bug rules matter
   (`no-floating-promises`, `no-misused-promises`).
-- Pick one formatter per repo, never both. With ESLint, add `eslint-config-prettier/flat`
+- Pick one formatter per repo. With ESLint, add `eslint-config-prettier/flat`
   to turn off conflicting rules [S6] [S11]. Prettier discourages `eslint-plugin-prettier`
   (it is slower and adds editor noise) [S11]. Expo's guide still shows that plugin [S10].
   Prefer the Prettier recommendation.

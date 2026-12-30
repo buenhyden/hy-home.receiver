@@ -51,7 +51,7 @@ domain crates free of Tauri so you can test them without a webview.
 - E2E: WebDriver via `tauri-driver` on CI runners for each OS.
 
 ### Config, lint, format
-- Two toolchains, two configs. The frontend uses Oxlint with type-aware rules, and one formatter, Oxfmt by default (stack/typescript.md).
+- Two toolchains, two configs. The frontend uses Oxlint with type-aware rules, and one formatter, Oxfmt recommended (stack/typescript.md).
   `src-tauri` uses rustfmt and clippy (stack/rust.md). Put a root `rustfmt.toml` and `[workspace.lints]`
   in the workspace if there is one.
 - Check `gen/schemas` handling and git-ignore generated mobile projects unless you commit them on purpose.

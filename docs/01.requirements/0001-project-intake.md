@@ -83,7 +83,9 @@ The Product Manager judges each condition against the bootstrap output and the r
 
 ### Sources
 
-Source intake:
+Source intake, with the changes made since the initialization:
+
+- 2026-12-30: `stack.formatter` from `biome` to `oxfmt`, by the user's decision to use Oxlint and Oxfmt.
 
 > {
 >   "contract_version": "1.3.0",
