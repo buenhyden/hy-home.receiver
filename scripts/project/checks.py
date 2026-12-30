@@ -280,8 +280,12 @@ def secret_scan(*, staged_only: bool = False) -> int:
             print("SECRET_SCAN_FAILED: cannot list tracked files", file=sys.stderr)
             return 1
         raw = [f for f in listed.stdout.split("\0") if f]
+    def staged(name: str) -> bytes:
+        return subprocess.run([git, "cat-file", "blob", f":{name}"], cwd=ROOT, capture_output=True, check=False).stdout
+
     def accepted(name: str) -> bool:
-        return (ROOT / name).is_file() and scan_accepted(name, (ROOT / name).read_bytes)
+        # Both have to be the listed file: the commit takes the staged bytes, the scan reads the others.
+        return (ROOT / name).is_file() and scan_accepted(name, (ROOT / name).read_bytes) and scan_accepted(name, lambda: staged(name))
 
     return scan_files([f for f in raw if not scan_excluded(f) and not accepted(f)], ROOT)
 

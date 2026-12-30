@@ -37,7 +37,7 @@ class SecretScan(unittest.TestCase):
         self.commit({"문서.md": "# 한글 뷁\n"})
 
     def git(self, *args, stdin=None):
-        name = ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=", "-c", "core.protectNTFS=false")
+        name = ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=", "-c", "core.protectNTFS=false", "-c", "core.autocrlf=false")
         done = subprocess.run(["git", *name, *args], cwd=self.root, check=True, capture_output=True, input=stdin)
         return done.stdout.decode().strip()
 
@@ -143,6 +143,13 @@ class SecretScan(unittest.TestCase):
                 self.finds(checks.secret_scan, "Hex High Entropy String")
                 self.finds(checks.pushed_secret_scan, "Hex High Entropy String")
                 self.git("reset", "-q", "--hard", "HEAD~1")
+
+                # Staged with a change that the working tree no longer shows.
+                (self.root / folder / name).write_bytes(data + b"\n")
+                self.git("add", "-A")
+                (self.root / folder / name).write_bytes(data)
+                self.finds(lambda: checks.secret_scan(staged_only=True), "Hex High Entropy String")
+                self.git("reset", "-q", "--hard")
 
                 self.commit_bytes("other/" + name, data)
                 self.finds(checks.secret_scan, "Hex High Entropy String")

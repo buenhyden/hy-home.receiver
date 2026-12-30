@@ -1,6 +1,6 @@
 ---
 title: "Module Workspace and Item IDs"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 initial_authorization: "SPEC-0001-TSK-0001"
@@ -76,10 +76,13 @@ The owner gave this instruction beforehand. The question of 2026-12-30: "이 앱
 - 2026-12-30: Package `modules/vault-receiver` with `item_id`, in the workspace of `src-tauri`; versions and lints come from the workspace. Tests came first and failed against empty functions.
 - 2026-12-30: The two vector files copied without change, and the list `SCAN_ACCEPTED` in `scripts/project/checks.py`. Its test failed first.
 - 2026-12-30: `modules/` added to the paths of the stack profile, whose format, lint and test commands now reach the module. A badly formatted line in the module failed the format check, and a dependency on `tauri` failed the border test; both were removed again.
+- 2026-12-30: After the first review: the scan test no longer depends on the line-ending setting of the machine, and a listed file passes only when the staged bytes match as well.
 
 ### Blockers and Decisions
 
 `scripts/project/checks.py` is a generated file. A new render from the template drops the exception for the two vector files, and it has to be added again.
+
+Known difference: the `url` crate treats a path segment such as `C:` as a drive letter outside `file:` addresses too, so `https://example.com/C:/../b` gets another ID than in the earlier receiver. A web page with such an address is very unlikely. WU2 compares more addresses (AC-0013).
 
 ## Verification Evidence
 
@@ -94,10 +97,20 @@ The owner gave this instruction beforehand. The question of 2026-12-30: "이 앱
 | EVD-0005 | AC-0001, AC-0010 | WU1 | automated | The module of this change | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `modules/vault-receiver/tests/` | true | EVD-0004 |
 | EVD-0006 | AC-0014 | WU1 | automated | The new test with the scan before this change | detect-secrets 1.5.0 | `python -m unittest tests.test_secret_scan.SecretScan.test_accepted_files_pass_only_as_they_are` | 1 | FAIL | `tests/test_secret_scan.py` | true | none |
 | EVD-0007 | AC-0014 | WU1 | automated | The scan of this change, 11 tests | detect-secrets 1.5.0 | `python -m unittest discover -s tests` | 0 | PASS | `tests/test_secret_scan.py` | true | EVD-0006 |
+| EVD-0008 | AC-0010 | WU1 | automated | A dependency on `tauri` in the module | cargo 1.100.1 | `cargo test --offline -p vault-receiver --test borders` | 101 | FAIL | `modules/vault-receiver/tests/borders.rs` | false | none |
+| EVD-0009 | none | WU1 | automated | A badly formatted line in the module | rustfmt of 1.100.1 | `cargo fmt --check` | 1 | FAIL | `modules/vault-receiver/src/lib.rs` | false | none |
+| EVD-0010 | none | WU1 | automated | This change | rustfmt and clippy of 1.100.1 | `cargo fmt --check`, `cargo clippy --locked -- -D warnings` | 0 | PASS | `src-tauri`, `modules/vault-receiver` | true | EVD-0009 |
+| EVD-0011 | AC-0001, AC-0014 | WU1 | review | The first version of this change | independent read-only code reviewer | review | n/a | FAIL | this Task | true | none |
+| EVD-0012 | AC-0014 | WU1 | automated | The first version with `core.autocrlf=true`, and with a staged change that the working tree hides | detect-secrets 1.5.0 | `python -m unittest tests.test_secret_scan.SecretScan.test_accepted_files_pass_only_as_they_are` | 1 | FAIL | `tests/test_secret_scan.py` | true | none |
+| EVD-0013 | AC-0014 | WU1 | automated | The corrected scan and test, 11 tests in three parts | detect-secrets 1.5.0 | `python -m unittest` with the test names | 0 | PASS | `tests/test_secret_scan.py` | true | EVD-0012 |
 
 ### Resolution Links
 
 Two earlier review rounds asked for changes, which are in the reviewed versions. Three small remarks of the last round were corrected afterwards, as the reviewer proposed. EVD-0002 found them correct and asked for one change: this Task claimed the merge authority without a quotation. Version 0.2.0 quotes it. EVD-0003 confirms it.
+
+EVD-0008 and EVD-0009 are mistakes made on purpose, to show that the checks reach the module; EVD-0005 passes without the dependency.
+
+EVD-0011 asked for the correction that EVD-0013 shows. The review of the corrected change follows.
 
 EVD-0005 and EVD-0007 resolve the failures that the tests showed before the code existed.
 
