@@ -1,11 +1,10 @@
 mod common;
 
-use common::{Credentials, Folder};
+use common::Folder;
 use hy_home_receiver::domain::import::import;
 use hy_home_receiver::domain::settings::{
     Bundle, Settings, SettingsStore, Tokens, leaves_records, problems, with_config,
 };
-use hy_home_receiver::domain::tokens::Kind;
 use std::cell::Cell;
 use std::fs;
 use std::path::Path;
@@ -33,12 +32,6 @@ fn good(folder: &Folder) -> Settings {
         bundles: vec![bundle("synthetic")],
         ..Settings::default()
     }
-}
-
-fn found(settings: &Settings, store: &Credentials) -> Vec<(&'static str, &'static str)> {
-    let tokens = Tokens::load(&store.0);
-    let list = problems(settings, &tokens);
-    list.iter().map(|p| (p.setting, p.code)).collect()
 }
 
 #[test]
@@ -170,35 +163,53 @@ fn a_change_of_a_used_folder_is_noticed() {
     assert!(!leaves_records(&Settings::default(), &old));
 }
 
+/// Tokens as the store would give them.
+fn tokens(read: Option<&str>, ack: Option<&str>, signal: Option<&str>) -> Tokens {
+    let token = |text: Option<&str>| Ok(text.map(String::from));
+    Tokens {
+        read: token(read),
+        ack: token(ack),
+        signal: token(signal),
+    }
+}
+
+fn found(settings: &Settings, tokens: &Tokens) -> Vec<(&'static str, &'static str)> {
+    let list = problems(settings, tokens);
+    list.iter().map(|p| (p.setting, p.code)).collect()
+}
+
 #[test]
 fn problems_name_the_setting_and_tell_a_missing_token() {
     let folder = Folder::new();
-    let store = Credentials::new();
     let mut settings = good(&folder);
     let missing = [
         ("read_token", "TOKEN_MISSING"),
         ("ack_token", "TOKEN_MISSING"),
     ];
-    assert_eq!(found(&settings, &store), missing);
-    store.0.save(Kind::Read, "too short").unwrap();
-    store.0.save(Kind::Ack, TOKEN).unwrap();
-    assert_eq!(found(&settings, &store), [("read_token", "CONFIG_TOKEN")]);
-    store.0.save(Kind::Read, TOKEN).unwrap();
-    assert_eq!(found(&settings, &store), []);
+    assert_eq!(found(&settings, &tokens(None, None, None)), missing);
+    let short = tokens(Some("too short"), Some(TOKEN), None);
+    assert_eq!(found(&settings, &short), [("read_token", "CONFIG_TOKEN")]);
+    let mut stored = tokens(Some(TOKEN), Some(TOKEN), None);
+    assert_eq!(found(&settings, &stored), []);
 
     // The signals count only when they are on.
     settings.backup_file = "relative".into();
-    assert_eq!(found(&settings, &store), []);
+    assert_eq!(found(&settings, &stored), []);
     settings.signals = true;
-    let expected = [
-        ("backup_file", "CONFIG_PATH"),
-        ("signal_address", "CONFIG_URL"),
-        ("signal_token", "TOKEN_MISSING"),
-        ("signal_service", "CONFIG_INVALID"),
-    ];
-    assert_eq!(found(&settings, &store), expected);
+    let expected = |code| {
+        [
+            ("backup_file", "CONFIG_PATH"),
+            ("signal_address", "CONFIG_URL"),
+            ("signal_token", code),
+            ("signal_service", "CONFIG_INVALID"),
+        ]
+    };
+    assert_eq!(found(&settings, &stored), expected("TOKEN_MISSING"));
+    // A token that cannot be read does not hide the others.
+    stored.signal = Err("TOKEN_STORE");
+    assert_eq!(found(&settings, &stored), expected("TOKEN_STORE"));
 
-    let nothing = found(&Settings::default(), &store);
+    let nothing = found(&Settings::default(), &stored);
     for setting in ["gateway", "vault", "staging", "state", "bundles"] {
         assert!(
             nothing.iter().any(|(name, _)| *name == setting),
@@ -207,31 +218,10 @@ fn problems_name_the_setting_and_tell_a_missing_token() {
     }
 }
 
-/// A credential that another program changed must not hide which one is bad.
-#[test]
-fn a_token_that_cannot_be_read_is_a_problem_of_its_own() {
-    let folder = Folder::new();
-    let store = Credentials::new();
-    for kind in [Kind::Read, Kind::Ack] {
-        store.0.save(kind, TOKEN).unwrap();
-    }
-    store.break_token(Kind::Signal);
-    let mut settings = good(&folder);
-    assert_eq!(found(&settings, &store), []);
-    settings.signals = true;
-    settings.signal_address = "https://collector.invalid".into();
-    settings.signal_service = "synthetic-service".into();
-    assert_eq!(found(&settings, &store), [("signal_token", "TOKEN_STORE")]);
-}
-
 #[test]
 fn the_module_gets_what_the_settings_say() {
     let folder = Folder::new();
-    let store = Credentials::new();
-    for kind in [Kind::Read, Kind::Ack, Kind::Signal] {
-        store.0.save(kind, &format!("{TOKEN}-{kind:?}")).unwrap();
-    }
-    let tokens = Tokens::load(&store.0);
+    let tokens = tokens(Some("the-read"), Some("the-ack"), Some("the-signal"));
     let mut settings = good(&folder);
     settings.ca_file = folder.text("ca.crt");
     settings.timeout_seconds = 7;
@@ -240,8 +230,10 @@ fn the_module_gets_what_the_settings_say() {
     settings.backup_file = folder.text("backup.json");
     with_config(&settings, &tokens, |config| {
         assert_eq!(config.gateway, "https://gateway.invalid");
-        assert_eq!(config.read_token, format!("{TOKEN}-Read"));
-        assert_eq!(config.ack_token, format!("{TOKEN}-Ack"));
+        assert_eq!(
+            (config.read_token, config.ack_token),
+            ("the-read", "the-ack")
+        );
         assert_eq!(config.vault, folder.0.join("vault"));
         assert_eq!(config.staging, folder.0.join("staging"));
         assert_eq!(config.state, folder.0.join("state"));
@@ -257,24 +249,23 @@ fn the_module_gets_what_the_settings_say() {
     with_config(&settings, &tokens, |config| {
         let signal = config.signal.unwrap();
         assert_eq!(signal.address, "https://collector.invalid/v1/metrics");
-        assert_eq!(signal.token, format!("{TOKEN}-Signal"));
-        assert_eq!(signal.service, "synthetic-service");
+        assert_eq!(
+            (signal.token, signal.service),
+            ("the-signal", "synthetic-service")
+        );
         let backup = folder.0.join("backup.json");
         assert_eq!(config.backup_file, Some(backup.as_path()));
     });
 }
 
 #[test]
-fn no_token_is_in_the_settings_file() {
+fn the_settings_file_has_no_place_for_a_token() {
     let folder = Folder::new();
-    let store = Credentials::new();
-    store.0.save(Kind::Read, TOKEN).unwrap();
-    let settings = good(&folder);
-    assert_eq!(found(&settings, &store), [("ack_token", "TOKEN_MISSING")]);
-    let app = folder.0.join("app");
-    SettingsStore::new(app.clone()).save(&settings).unwrap();
-    let text = fs::read_to_string(app.join("settings.json")).unwrap();
-    assert!(!text.contains(TOKEN) && !text.contains("token"));
+    SettingsStore::new(folder.0.clone())
+        .save(&good(&folder))
+        .unwrap();
+    let text = fs::read_to_string(folder.0.join("settings.json")).unwrap();
+    assert!(!text.contains("token"));
 }
 
 const EARLIER: &str = r#"{

@@ -145,13 +145,13 @@ pub fn leaves_records(old: &Settings, new: &Settings) -> bool {
 
 /// The tokens of one run or one check. Nothing keeps them.
 pub struct Tokens {
-    read: Token,
-    ack: Token,
-    signal: Token,
+    pub read: Token,
+    pub ack: Token,
+    pub signal: Token,
 }
 
 /// `None` when there is no token, or the code of the store.
-type Token = Result<Option<String>, &'static str>;
+pub type Token = Result<Option<String>, &'static str>;
 
 impl Tokens {
     pub fn load(store: &TokenStore) -> Tokens {

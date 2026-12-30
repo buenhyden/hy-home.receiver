@@ -1,6 +1,7 @@
 //! The tokens, in the Windows Credential Manager and nowhere else.
 
 use std::ptr::null_mut;
+use std::sync::{Mutex, MutexGuard};
 use windows_sys::Win32::Foundation::{ERROR_NOT_FOUND, GetLastError};
 use windows_sys::Win32::Security::Credentials::{
     CRED_MAX_CREDENTIAL_BLOB_SIZE, CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC, CREDENTIALW,
@@ -8,6 +9,14 @@ use windows_sys::Win32::Security::Credentials::{
 };
 
 const FAILED: &str = "TOKEN_STORE";
+
+/// Windows loses changes that come at the same time: a stored credential is gone, or a deleted one
+/// is back. Every call of this app waits for the one before.
+static ONE: Mutex<()> = Mutex::new(());
+
+fn one() -> MutexGuard<'static, ()> {
+    ONE.lock().unwrap_or_else(|error| error.into_inner())
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -36,6 +45,7 @@ impl TokenStore {
     }
 
     /// Stores a token for this user on this PC. The credential does not roam to another one.
+    /// It is read again, because a change of another program can undo it.
     pub fn save(&self, kind: Kind, token: &str) -> Result<(), &'static str> {
         if token.is_empty() || token.len() > CRED_MAX_CREDENTIAL_BLOB_SIZE as usize {
             return Err("CONFIG_TOKEN");
@@ -52,13 +62,18 @@ impl TokenStore {
             Persist: CRED_PERSIST_LOCAL_MACHINE,
             ..CREDENTIALW::default()
         };
-        // SAFETY: every pointer lives until the call returns, and both names end with a zero.
-        let good = unsafe { CredWriteW(&credential, 0) };
-        (good != 0).then_some(()).ok_or(FAILED)
+        let good = {
+            let _one = one();
+            // SAFETY: every pointer lives until the call returns, and both names end with a zero.
+            unsafe { CredWriteW(&credential, 0) != 0 }
+        };
+        let stored = good && self.load(kind)?.as_deref() == Some(token);
+        stored.then_some(()).ok_or(FAILED)
     }
 
     /// `None` when there is no token.
     pub fn load(&self, kind: Kind) -> Result<Option<String>, &'static str> {
+        let _one = one();
         let target = self.target(kind);
         let mut found: *mut CREDENTIALW = null_mut();
         // SAFETY: the name ends with a zero, and `found` is a valid place for the result.
@@ -82,6 +97,7 @@ impl TokenStore {
 
     /// A token that is not there is deleted already.
     pub fn delete(&self, kind: Kind) -> Result<(), &'static str> {
+        let _one = one();
         let target = self.target(kind);
         // SAFETY: the name ends with a zero.
         let good = unsafe { CredDeleteW(target.as_ptr(), CRED_TYPE_GENERIC, 0) } != 0;
