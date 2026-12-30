@@ -7,6 +7,8 @@ use std::process::Command;
 fn no_tauri_and_no_local_package() {
     let output = Command::new(env!("CARGO"))
         .args(["metadata", "--locked", "--offline", "--format-version=1"])
+        // The packages of other systems are not on this PC.
+        .args(["--filter-platform", "x86_64-pc-windows-msvc"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();

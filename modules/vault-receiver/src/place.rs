@@ -180,6 +180,9 @@ impl Job<'_> {
         // Behind a link whose disk is away, a note would look removed.
         self.folder(false)?;
         let Some(note) = read(&self.target)? else {
+            if fs::symlink_metadata(&self.target).is_ok() {
+                return Err("UNSAFE_PATH");
+            }
             if written(&state) || written(&first) {
                 return Ok(Done::Absent);
             }
