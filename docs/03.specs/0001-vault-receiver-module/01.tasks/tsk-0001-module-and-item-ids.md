@@ -1,6 +1,6 @@
 ---
 title: "Module Workspace and Item IDs"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "ready"
 initial_authorization: "SPEC-0001-TSK-0001"
@@ -54,13 +54,19 @@ The nine decisions:
 2. The lock names, the Vault resources folder, API paths, metric names, the run ID pattern and the log statuses become public.
 3. The service name of the signals is a setting.
 4. The secret scan passes the two files by exact path and SHA-256.
-5. The packages `unicode-normalization`, `time`, `uuid` and `windows-sys`, and `rcgen` and `rustls` for tests.
-6. Without a CA file the bundled Mozilla list is trusted.
-7. The timeout covers a whole request.
+5. The packages `unicode-normalization`, `time`, `uuid` and `windows-sys`, and `rcgen` and `rustls` for tests. `ring` comes with `ureq`, as the Spec states.
+6. Without a CA file the bundled Mozilla list is trusted, not the certificate store of Windows.
+7. The timeout covers a whole request, at most 120 seconds. A large page on a slow link can fail.
 8. While queue reading is off, waiting backup signals are not sent.
 9. The mode that only counts is dropped.
 
-Git delivery follows the owner's standing delegation: commits, pushes of work branches, pull requests, and merges into `main` only when the checks and an independent review pass. Force pushes, direct pushes to `main`, tags, releases and the deletion of remote branches are not included.
+#### Integration Authorization
+
+The owner gave this instruction beforehand. The question of 2026-12-30: "이 앱 작업의 커밋, 작업 브랜치 push, PR 생성, `main` 병합을 매번 묻지 않고 맡기시겠습니까?" with the proposed answer "맡깁니다. 병합은 PR 검사와 독립 리뷰가 모두 통과했을 때만 합니다. 강제 push, `main` 직접 push, 태그, 릴리스, 원격 브랜치 삭제는 제외합니다." The owner answered "전부 예" the same day. Pull request 2 records it as well.
+
+- Package and pull requests: SPEC-0001, the approving pull request and the seven of the Plan. The approval request above named the approving pull request and its merge once review and checks pass.
+- Target branch: `main`.
+- Conditions: the checks of the pull request and an independent review both pass.
 
 ## Execution Log
 
@@ -79,10 +85,11 @@ Git delivery follows the owner's standing delegation: commits, pushes of work br
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | none | WU1 | review | Spec and Plan 0.3.0, contract document 0.2.0 | independent read-only reviewer | review | n/a | PASS | this Task | true | none |
+| EVD-0002 | none | WU1 | review | Spec, Plan and contract document 1.0.0, this Task 0.1.0 | independent read-only reviewer | review | n/a | FAIL | this Task | true | none |
 
 ### Resolution Links
 
-Two earlier review rounds asked for changes, which are in the reviewed versions. Three small remarks of the last round were corrected afterwards, as the reviewer proposed, without another review.
+Two earlier review rounds asked for changes, which are in the reviewed versions. Three small remarks of the last round were corrected afterwards, as the reviewer proposed. EVD-0002 found them correct and asked for one change: this Task claimed the merge authority without a quotation. Version 0.2.0 quotes it. The row that resolves EVD-0002 comes with the implementation, because a review cannot stand in the version it judges.
 
 ## Acceptance Decision
 
