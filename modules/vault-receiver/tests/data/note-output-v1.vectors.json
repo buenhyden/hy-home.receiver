@@ -1,0 +1,467 @@
+{
+  "description": "Notes of format 1. The steps of a case run one after another on an empty Vault. For each step: the text from the Gateway, and in `expected` the answer of the receiver, the whole note and its record in the state folder. Every receiver has to give these bytes. All texts are synthetic.",
+  "bundle": "R-Synthetic-Briefing",
+  "research": {
+    "research_id": "synthetic",
+    "title": "합성 보고서 묶음"
+  },
+  "source_url": "https://docs.google.com/document/d/synthetic",
+  "cases": [
+    {
+      "covers": "the first note of a round, with two items",
+      "steps": [
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "run_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n## 합성 보고서\n### 1. 국내\n#### 첫 기사\n출처: https://www.example.com/a?utm_source=x&b=2&a=1\n\n> 첫 문장.\n> 둘째 문장.\n\n#### 둘째 기사\n\n출처: [example.com](https://example.com/b/)\n\n> 인용한 한 문장\n\n### 정정 기록\n- 없음, 근거 미확인",
+          "expected": {
+            "sha256": "fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 2\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01`\n\n## 포함 항목\n\n- 첫 기사 · `it-20261224-0700-am:051029b6a13f` ([[#^051029b6a13f|본문]])\n- 둘째 기사 · `it-20261224-0700-am:d7fe568b31ae` ([[#^d7fe568b31ae|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\nrun_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n#### 합성 보고서\n\n##### 1. 국내\n\n###### 첫 기사 ^051029b6a13f\n\n출처: [www.example.com](<https://www.example.com/a?utm_source=x&b=2&a=1>)\n\n> 첫 문장.\n> 둘째 문장.\n\n###### 둘째 기사 ^d7fe568b31ae\n\n출처: example.com ([example.com](<https://example.com/b/>))\n\n> 인용한 한 문장\n\n##### 정정 기록\n\n- 없음, 근거 미확인\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01",
+                "block_sha256": "edc9a2544cc67deb551e064a891df8512021887976834b141cac0baff680c166"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "covers": "a correction, the same text again, and a second correction on a later day",
+      "steps": [
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "run_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n## 합성 보고서\n### 1. 국내\n#### 첫 기사\n출처: https://www.example.com/a?utm_source=x&b=2&a=1\n\n> 첫 문장.\n> 둘째 문장.\n\n#### 둘째 기사\n\n출처: [example.com](https://example.com/b/)\n\n> 인용한 한 문장\n\n### 정정 기록\n- 없음, 근거 미확인",
+          "expected": {
+            "sha256": "fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 2\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01`\n\n## 포함 항목\n\n- 첫 기사 · `it-20261224-0700-am:051029b6a13f` ([[#^051029b6a13f|본문]])\n- 둘째 기사 · `it-20261224-0700-am:d7fe568b31ae` ([[#^d7fe568b31ae|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\nrun_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n#### 합성 보고서\n\n##### 1. 국내\n\n###### 첫 기사 ^051029b6a13f\n\n출처: [www.example.com](<https://www.example.com/a?utm_source=x&b=2&a=1>)\n\n> 첫 문장.\n> 둘째 문장.\n\n###### 둘째 기사 ^d7fe568b31ae\n\n출처: example.com ([example.com](<https://example.com/b/>))\n\n> 인용한 한 문장\n\n##### 정정 기록\n\n- 없음, 근거 미확인\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01",
+                "block_sha256": "edc9a2544cc67deb551e064a891df8512021887976834b141cac0baff680c166"
+              },
+              "pending": null
+            }
+          }
+        },
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T02:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "run_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n## 합성 보고서\n### 1. 국내\n#### 첫 기사\n출처: https://www.example.com/a?utm_source=x&b=2&a=1\n\n> 고친 문장.\n> 둘째 문장.\n\n#### 둘째 기사\n\n출처: [example.com](https://example.com/b/)\n\n> 인용한 한 문장\n\n### 정정 기록\n- 없음, 근거 미확인",
+          "expected": {
+            "sha256": "3adb84f53ce952a58618f16ac13e173e0a14f168435a4e069606e9124545d41a",
+            "outcome": "updated",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 2\n- 판: 2\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T02:10:00.000Z\n- 원본 SHA-256: `3adb84f53ce952a58618f16ac13e173e0a14f168435a4e069606e9124545d41a`\n- 정정: 2026-12-24T02:10:00.000Z · 원 회차 · 판 2\n\n## 포함 항목\n\n- 첫 기사 · `it-20261224-0700-am:051029b6a13f` ([[#^051029b6a13f|본문]])\n- 둘째 기사 · `it-20261224-0700-am:d7fe568b31ae` ([[#^d7fe568b31ae|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\nrun_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n#### 합성 보고서\n\n##### 1. 국내\n\n###### 첫 기사 ^051029b6a13f\n\n출처: [www.example.com](<https://www.example.com/a?utm_source=x&b=2&a=1>)\n\n> 고친 문장.\n> 둘째 문장.\n\n###### 둘째 기사 ^d7fe568b31ae\n\n출처: example.com ([example.com](<https://example.com/b/>))\n\n> 인용한 한 문장\n\n##### 정정 기록\n\n- 없음, 근거 미확인\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 2,
+                "sha256": "3adb84f53ce952a58618f16ac13e173e0a14f168435a4e069606e9124545d41a",
+                "block_sha256": "58e07c80cd71866db2304cc4dbc10ea4975aef835ad8f9adb307ad10543ce7c3"
+              },
+              "pending": null
+            }
+          }
+        },
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T02:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "run_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n## 합성 보고서\n### 1. 국내\n#### 첫 기사\n출처: https://www.example.com/a?utm_source=x&b=2&a=1\n\n> 고친 문장.\n> 둘째 문장.\n\n#### 둘째 기사\n\n출처: [example.com](https://example.com/b/)\n\n> 인용한 한 문장\n\n### 정정 기록\n- 없음, 근거 미확인",
+          "expected": {
+            "sha256": "3adb84f53ce952a58618f16ac13e173e0a14f168435a4e069606e9124545d41a",
+            "outcome": "same",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 2\n- 판: 2\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T02:10:00.000Z\n- 원본 SHA-256: `3adb84f53ce952a58618f16ac13e173e0a14f168435a4e069606e9124545d41a`\n- 정정: 2026-12-24T02:10:00.000Z · 원 회차 · 판 2\n\n## 포함 항목\n\n- 첫 기사 · `it-20261224-0700-am:051029b6a13f` ([[#^051029b6a13f|본문]])\n- 둘째 기사 · `it-20261224-0700-am:d7fe568b31ae` ([[#^d7fe568b31ae|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\nrun_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n#### 합성 보고서\n\n##### 1. 국내\n\n###### 첫 기사 ^051029b6a13f\n\n출처: [www.example.com](<https://www.example.com/a?utm_source=x&b=2&a=1>)\n\n> 고친 문장.\n> 둘째 문장.\n\n###### 둘째 기사 ^d7fe568b31ae\n\n출처: example.com ([example.com](<https://example.com/b/>))\n\n> 인용한 한 문장\n\n##### 정정 기록\n\n- 없음, 근거 미확인\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 2,
+                "sha256": "3adb84f53ce952a58618f16ac13e173e0a14f168435a4e069606e9124545d41a",
+                "block_sha256": "58e07c80cd71866db2304cc4dbc10ea4975aef835ad8f9adb307ad10543ce7c3"
+              },
+              "pending": null
+            }
+          }
+        },
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T03:10:00.000Z",
+          "today": "2026-12-25",
+          "content": "run_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n## 합성 보고서\n### 1. 국내\n#### 첫 기사\n출처: https://www.example.com/a?utm_source=x&b=2&a=1\n\n> 다시 고친 문장.\n> 둘째 문장.\n\n#### 둘째 기사\n\n출처: [example.com](https://example.com/b/)\n\n> 인용한 한 문장\n\n### 정정 기록\n- 없음, 근거 미확인",
+          "expected": {
+            "sha256": "6bc7c68e997f760de9749b85e733be47330c5edf9d45ae51ac99e0634ce1f04f",
+            "outcome": "updated",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-25\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 2\n- 판: 3\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T03:10:00.000Z\n- 원본 SHA-256: `6bc7c68e997f760de9749b85e733be47330c5edf9d45ae51ac99e0634ce1f04f`\n- 정정: 2026-12-24T02:10:00.000Z · 원 회차 · 판 2\n- 정정: 2026-12-24T03:10:00.000Z · 원 회차 · 판 3\n\n## 포함 항목\n\n- 첫 기사 · `it-20261224-0700-am:051029b6a13f` ([[#^051029b6a13f|본문]])\n- 둘째 기사 · `it-20261224-0700-am:d7fe568b31ae` ([[#^d7fe568b31ae|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\nrun_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n#### 합성 보고서\n\n##### 1. 국내\n\n###### 첫 기사 ^051029b6a13f\n\n출처: [www.example.com](<https://www.example.com/a?utm_source=x&b=2&a=1>)\n\n> 다시 고친 문장.\n> 둘째 문장.\n\n###### 둘째 기사 ^d7fe568b31ae\n\n출처: example.com ([example.com](<https://example.com/b/>))\n\n> 인용한 한 문장\n\n##### 정정 기록\n\n- 없음, 근거 미확인\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 3,
+                "sha256": "6bc7c68e997f760de9749b85e733be47330c5edf9d45ae51ac99e0634ce1f04f",
+                "block_sha256": "daa2d5718c2a5250a137a5f7d3e1bbbacd96435d14f48cad11f11d03aea89da6"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "covers": "repeated runs in the order 3, 2, with one page that the first run holds too",
+      "steps": [
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "run_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n## 합성 보고서\n### 1. 국내\n#### 첫 기사\n출처: https://www.example.com/a?utm_source=x&b=2&a=1\n\n> 첫 문장.\n> 둘째 문장.\n\n#### 둘째 기사\n\n출처: [example.com](https://example.com/b/)\n\n> 인용한 한 문장\n\n### 정정 기록\n- 없음, 근거 미확인",
+          "expected": {
+            "sha256": "fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 2\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01`\n\n## 포함 항목\n\n- 첫 기사 · `it-20261224-0700-am:051029b6a13f` ([[#^051029b6a13f|본문]])\n- 둘째 기사 · `it-20261224-0700-am:d7fe568b31ae` ([[#^d7fe568b31ae|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\nrun_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n#### 합성 보고서\n\n##### 1. 국내\n\n###### 첫 기사 ^051029b6a13f\n\n출처: [www.example.com](<https://www.example.com/a?utm_source=x&b=2&a=1>)\n\n> 첫 문장.\n> 둘째 문장.\n\n###### 둘째 기사 ^d7fe568b31ae\n\n출처: example.com ([example.com](<https://example.com/b/>))\n\n> 인용한 한 문장\n\n##### 정정 기록\n\n- 없음, 근거 미확인\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01",
+                "block_sha256": "edc9a2544cc67deb551e064a891df8512021887976834b141cac0baff680c166"
+              },
+              "pending": null
+            }
+          }
+        },
+        {
+          "run_id": "it-20261224-0700-am-r3",
+          "doc_modified": "2026-12-24T03:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "#### 셋째 회차 기사\n출처: https://example.com/r3\n\n> 인용",
+          "expected": {
+            "sha256": "164d4d48ef3a7f9cc76f51d86328316e12b05727eb6eb5052ed0827affbb8ae9",
+            "outcome": "added",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 2\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01`\n\n## 포함 항목\n\n- 첫 기사 · `it-20261224-0700-am:051029b6a13f` ([[#^051029b6a13f|본문]])\n- 둘째 기사 · `it-20261224-0700-am:d7fe568b31ae` ([[#^d7fe568b31ae|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\nrun_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n#### 합성 보고서\n\n##### 1. 국내\n\n###### 첫 기사 ^051029b6a13f\n\n출처: [www.example.com](<https://www.example.com/a?utm_source=x&b=2&a=1>)\n\n> 첫 문장.\n> 둘째 문장.\n\n###### 둘째 기사 ^d7fe568b31ae\n\n출처: example.com ([example.com](<https://example.com/b/>))\n\n> 인용한 한 문장\n\n##### 정정 기록\n\n- 없음, 근거 미확인\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n<!-- sync:start r3 -->\n\n### 추가분 r3\n\n같은 구간을 다시 돌린 보고서이며, 앞 보고서에 없던 항목을 담습니다. 내용은 아무도 확인하지 않았습니다.\n\n- run ID: `it-20261224-0700-am-r3`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 1\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T03:10:00.000Z\n- 원본 SHA-256: `164d4d48ef3a7f9cc76f51d86328316e12b05727eb6eb5052ed0827affbb8ae9`\n\n포함 항목:\n\n- 셋째 회차 기사 · `it-20261224-0700-am:fd1a20ba3aad` ([[#^fd1a20ba3aad-r3|본문]])\n\n###### 셋째 회차 기사 ^fd1a20ba3aad-r3\n\n출처: [example.com](<https://example.com/r3>)\n\n> 인용\n\n<!-- sync:end r3 -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am-r3",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "164d4d48ef3a7f9cc76f51d86328316e12b05727eb6eb5052ed0827affbb8ae9",
+                "block_sha256": "99350b11795a406266ad536a89ff8363654b5c1e69b175058a95c979fb858935"
+              },
+              "pending": null
+            }
+          }
+        },
+        {
+          "run_id": "it-20261224-0700-am-r2",
+          "doc_modified": "2026-12-24T04:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "### 보충\n#### 첫 기사\n출처: https://example.com/a?a=1&b=2",
+          "expected": {
+            "sha256": "7ff870a5f70d682ea76845b6ea742fa176f6bee0902472f0256df0167957937e",
+            "outcome": "added",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 2\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01`\n\n## 포함 항목\n\n- 첫 기사 · `it-20261224-0700-am:051029b6a13f` ([[#^051029b6a13f|본문]])\n- 둘째 기사 · `it-20261224-0700-am:d7fe568b31ae` ([[#^d7fe568b31ae|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\nrun_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n#### 합성 보고서\n\n##### 1. 국내\n\n###### 첫 기사 ^051029b6a13f\n\n출처: [www.example.com](<https://www.example.com/a?utm_source=x&b=2&a=1>)\n\n> 첫 문장.\n> 둘째 문장.\n\n###### 둘째 기사 ^d7fe568b31ae\n\n출처: example.com ([example.com](<https://example.com/b/>))\n\n> 인용한 한 문장\n\n##### 정정 기록\n\n- 없음, 근거 미확인\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n<!-- sync:start r2 -->\n\n### 추가분 r2\n\n같은 구간을 다시 돌린 보고서이며, 앞 보고서에 없던 항목을 담습니다. 내용은 아무도 확인하지 않았습니다.\n\n- run ID: `it-20261224-0700-am-r2`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 1\n- 판: 1\n- 출처 확인: `none`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T04:10:00.000Z\n- 원본 SHA-256: `7ff870a5f70d682ea76845b6ea742fa176f6bee0902472f0256df0167957937e`\n\n포함 항목:\n\n- 첫 기사 · `it-20261224-0700-am:051029b6a13f` ([[#^051029b6a13f-r2|본문]])\n\n###### 보충\n\n###### 첫 기사 ^051029b6a13f-r2\n\n출처: [example.com](<https://example.com/a?a=1&b=2>)\n\n<!-- sync:end r2 -->\n\n<!-- sync:start r3 -->\n\n### 추가분 r3\n\n같은 구간을 다시 돌린 보고서이며, 앞 보고서에 없던 항목을 담습니다. 내용은 아무도 확인하지 않았습니다.\n\n- run ID: `it-20261224-0700-am-r3`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 1\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T03:10:00.000Z\n- 원본 SHA-256: `164d4d48ef3a7f9cc76f51d86328316e12b05727eb6eb5052ed0827affbb8ae9`\n\n포함 항목:\n\n- 셋째 회차 기사 · `it-20261224-0700-am:fd1a20ba3aad` ([[#^fd1a20ba3aad-r3|본문]])\n\n###### 셋째 회차 기사 ^fd1a20ba3aad-r3\n\n출처: [example.com](<https://example.com/r3>)\n\n> 인용\n\n<!-- sync:end r3 -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am-r2",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "7ff870a5f70d682ea76845b6ea742fa176f6bee0902472f0256df0167957937e",
+                "block_sha256": "e7640b92c87bb7a484de5d60e98f15ebf05621e364964ebea0af5d4da1448c4b"
+              },
+              "pending": null
+            }
+          }
+        },
+        {
+          "run_id": "it-20261224-0700-am-r2",
+          "doc_modified": "2026-12-24T05:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "### 보충\n#### 새 기사\n출처: https://example.com/c",
+          "expected": {
+            "sha256": "06b77e00c0a8f0bf13cfbf762fb771ae090d372c560382499bb10ce30e6196af",
+            "outcome": "updated",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 2\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `fe346528582730b21cbf1a1bb3ace02fb233fda3b59798d329e476f9ee4e5f01`\n\n## 포함 항목\n\n- 첫 기사 · `it-20261224-0700-am:051029b6a13f` ([[#^051029b6a13f|본문]])\n- 둘째 기사 · `it-20261224-0700-am:d7fe568b31ae` ([[#^d7fe568b31ae|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\nrun_id: it-20261224-0700-am\n실행 시각: 2026-12-24 07:05 KST\n\n#### 합성 보고서\n\n##### 1. 국내\n\n###### 첫 기사 ^051029b6a13f\n\n출처: [www.example.com](<https://www.example.com/a?utm_source=x&b=2&a=1>)\n\n> 첫 문장.\n> 둘째 문장.\n\n###### 둘째 기사 ^d7fe568b31ae\n\n출처: example.com ([example.com](<https://example.com/b/>))\n\n> 인용한 한 문장\n\n##### 정정 기록\n\n- 없음, 근거 미확인\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n<!-- sync:start r2 -->\n\n### 추가분 r2\n\n같은 구간을 다시 돌린 보고서이며, 앞 보고서에 없던 항목을 담습니다. 내용은 아무도 확인하지 않았습니다.\n\n- run ID: `it-20261224-0700-am-r2`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 1\n- 판: 2\n- 출처 확인: `none`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T05:10:00.000Z\n- 원본 SHA-256: `06b77e00c0a8f0bf13cfbf762fb771ae090d372c560382499bb10ce30e6196af`\n- 정정: 2026-12-24T05:10:00.000Z · 추가분 r2 · 판 2\n\n포함 항목:\n\n- 새 기사 · `it-20261224-0700-am:b67d422a6130` ([[#^b67d422a6130-r2|본문]])\n\n###### 보충\n\n###### 새 기사 ^b67d422a6130-r2\n\n출처: [example.com](<https://example.com/c>)\n\n<!-- sync:end r2 -->\n\n<!-- sync:start r3 -->\n\n### 추가분 r3\n\n같은 구간을 다시 돌린 보고서이며, 앞 보고서에 없던 항목을 담습니다. 내용은 아무도 확인하지 않았습니다.\n\n- run ID: `it-20261224-0700-am-r3`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 1\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T03:10:00.000Z\n- 원본 SHA-256: `164d4d48ef3a7f9cc76f51d86328316e12b05727eb6eb5052ed0827affbb8ae9`\n\n포함 항목:\n\n- 셋째 회차 기사 · `it-20261224-0700-am:fd1a20ba3aad` ([[#^fd1a20ba3aad-r3|본문]])\n\n###### 셋째 회차 기사 ^fd1a20ba3aad-r3\n\n출처: [example.com](<https://example.com/r3>)\n\n> 인용\n\n<!-- sync:end r3 -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am-r2",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 2,
+                "sha256": "06b77e00c0a8f0bf13cfbf762fb771ae090d372c560382499bb10ce30e6196af",
+                "block_sha256": "a99691f14f4908b0d12d4591ce59ba026aee65fc8d5c78b5c767580e8e0d034e"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "covers": "one page twice in a report",
+      "steps": [
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "### 기사\n출처: https://example.com/a\n### 같은 기사\n출처: http://www.EXAMPLE.com/a/",
+          "expected": {
+            "sha256": "c2abb37a7b6d706f801ebdf3fc9f216d7a627b53f0a566ac8cf8cef30fc8c800",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 2\n- 판: 1\n- 출처 확인: `none`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `c2abb37a7b6d706f801ebdf3fc9f216d7a627b53f0a566ac8cf8cef30fc8c800`\n\n## 포함 항목\n\n- 기사 · `it-20261224-0700-am:2dce0a4c5044` ([[#^2dce0a4c5044|본문]])\n- 같은 기사 · `it-20261224-0700-am:2dce0a4c5044` ([[#^2dce0a4c5044-2|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\n##### 기사 ^2dce0a4c5044\n\n출처: [example.com](<https://example.com/a>)\n\n##### 같은 기사 ^2dce0a4c5044-2\n\n출처: [www.example.com](<http://www.example.com/a/>)\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "c2abb37a7b6d706f801ebdf3fc9f216d7a627b53f0a566ac8cf8cef30fc8c800",
+                "block_sha256": "956290667637ee852e246e3939d130eaa0d67ea1cdbf4d2920ca6f24a375c931"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "covers": "the email job names a mail with its date, and an address in the line goes first",
+      "steps": [
+        {
+          "run_id": "mail-20261224-0730-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "#### 소식지의 한 글\n출처: 합성 소식지 12호 (2026-12-23)\n\n> 메일의 문장\n\n#### 주소가 있는 글\n출처: 합성 소식지 https://example.com/mail (2026-12-23)\n\n#### 없는 날짜\n출처: 합성 소식지 (2026-13-41)",
+          "expected": {
+            "sha256": "ca85188eebccab3d8e38d23b4ab522cadbb9a1559f23cde68ad81b0003d3769f",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/mail-20261224-0730-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:30 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:mail-20261224-0730-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:30 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `mail-20261224-0730-am`\n- 시간대: `am`\n- 묶음: `mail`\n- 항목 수: 2\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `ca85188eebccab3d8e38d23b4ab522cadbb9a1559f23cde68ad81b0003d3769f`\n\n## 포함 항목\n\n- 소식지의 한 글 · `mail-20261224-0730-am:fe95369b404a` ([[#^fe95369b404a|본문]])\n- 주소가 있는 글 · `mail-20261224-0730-am:ca1776c2a546` ([[#^ca1776c2a546|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\n###### 소식지의 한 글 ^fe95369b404a\n\n출처: 합성 소식지 12호 (2026-12-23)\n\n> 메일의 문장\n\n###### 주소가 있는 글 ^ca1776c2a546\n\n출처: 합성 소식지 [example.com](<https://example.com/mail>) (2026-12-23)\n\n###### 없는 날짜\n\n출처: 합성 소식지 (2026-13-41)\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "mail-20261224-0730-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/mail-20261224-0730-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "ca85188eebccab3d8e38d23b4ab522cadbb9a1559f23cde68ad81b0003d3769f",
+                "block_sha256": "c12b75051aa83c7320542fdf9c7bb2b580341089e757e36ff3486a39161da7ca"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "covers": "sources are named and no item can be read",
+      "steps": [
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "본문만 있는 글\n\n출처: 어느 신문\n\n> 인용",
+          "expected": {
+            "sha256": "b301c8861b539d8cf68ab60bb03fc24394ac2fcc5e107cf615268c3ed04fa10b",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 0\n- 파싱 실패: 출처 줄은 있지만 읽은 항목이 없습니다\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `b301c8861b539d8cf68ab60bb03fc24394ac2fcc5e107cf615268c3ed04fa10b`\n\n## 포함 항목\n\n출처가 표시된 항목이 없습니다.\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\n본문만 있는 글\n\n출처: 어느 신문\n\n> 인용\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "b301c8861b539d8cf68ab60bb03fc24394ac2fcc5e107cf615268c3ed04fa10b",
+                "block_sha256": "4b7003da9e79fdbcbd26c5a311db02c25d07e6904bc7199ced28c953e07adbb1"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "covers": "no source and no quote",
+      "steps": [
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "## 제목\n오늘은 새 항목이 없습니다.",
+          "expected": {
+            "sha256": "c3fc6a82068fb447fc7bb083d0223837379a1fc89a1248f2234ab4cb40ae3792",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 0\n- 판: 1\n- 출처 확인: `none`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `c3fc6a82068fb447fc7bb083d0223837379a1fc89a1248f2234ab4cb40ae3792`\n\n## 포함 항목\n\n출처가 표시된 항목이 없습니다.\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\n#### 제목\n\n오늘은 새 항목이 없습니다.\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "c3fc6a82068fb447fc7bb083d0223837379a1fc89a1248f2234ab4cb40ae3792",
+                "block_sha256": "53a655c0275f373e2b377c4775ba6b1c891dacd819ad0281180a5096f96bde7d"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "covers": "tables, lists, fences and rules",
+      "steps": [
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "| 키 | 값 |\n| :---- | ----: |\n| **굵게** | a \\| b |\n| [이름](https://example.com/t) | `코드` |\n\n- 항목 하나\n  - 안쪽 항목\n1. 번호\n2) 다른 번호\n\n```js\nconst a = `x`; // <!-- sync:end --> <% tp.x %>\n```\n\n~~~\n```\n~~~\n\n***\n제목처럼 보이는 줄\n===\n줄 끝 공백 두 개  \n다음 줄",
+          "expected": {
+            "sha256": "db93bd1d021bf92a73ad0bd9466c67b2fcbc0d66a5ff99884064ad64637a5463",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 0\n- 판: 1\n- 출처 확인: `none`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `db93bd1d021bf92a73ad0bd9466c67b2fcbc0d66a5ff99884064ad64637a5463`\n\n## 포함 항목\n\n출처가 표시된 항목이 없습니다.\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\n| 키 | 값 |\n| :---- | ----: |\n| **굵게** | a \\| b |\n| 이름 ([example.com](<https://example.com/t>)) | \\`코드\\` |\n\n- 항목 하나\n  - 안쪽 항목\n1. 번호\n2) 다른 번호\n\n```text\nconst a = `x`; // <⁠!-- sync:end --> <⁠% tp.x %>\n```\n\n````text\n```\n````\n\n---\n\n제목처럼 보이는 줄\n\\=\\=\\=\n줄 끝 공백 두 개  \n다음 줄\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "db93bd1d021bf92a73ad0bd9466c67b2fcbc0d66a5ff99884064ad64637a5463",
+                "block_sha256": "99764c7e76855bdd7f1bc20d98a5ae6f77d5c310556876b6f301ca5534aa0b5d"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "covers": "text that would do something in a note stays text",
+      "steps": [
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "<!-- sync:start --> <!-- sync:end r2 --> <script>x</script> <b>굵게</b>\n[[비공개 노트]] ![[그림]] ![[!note]] [!warning] $x^2$ ^abc123 %%주석%%\n<% tp.file.title %> {{title}} key:: 값 #태그 #1284 10~20 ~~취소~~ 12% [단독] run_id\n&lt; &#91; &amp;nbsp; a_b_c _기울임_ *기울임* 2 * 3 \\[그대로\\] \\_밑줄\\_\n[ ] 할 일처럼 보이는 줄\n\\# 제목처럼 보이는 줄\n\\> 인용처럼 보이는 줄\n[정의]: https://example.com/definition\n$1 $& $` 바꾸기 글자\n- run ID: `it-20261224-0700-am-r9`\n- 원본 SHA-256: `0000000000000000000000000000000000000000000000000000000000000000`",
+          "expected": {
+            "sha256": "9d5ee5ad4cbc0ffab27d23176bbb905962d7c41fa153c935930536fb9ac1a586",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 0\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `9d5ee5ad4cbc0ffab27d23176bbb905962d7c41fa153c935930536fb9ac1a586`\n\n## 포함 항목\n\n출처가 표시된 항목이 없습니다.\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\n<\\!-- sync:start --> <\\!-- sync:end r2 --> \\<script>x\\</script> \\<b>굵게\\</b>\n\\[\\[비공개 노트]] !\\[\\[그림]] !\\[\\[!note]] \\[!warning] \\$x\\^2\\$ \\^abc123 %\\%주석%\\%\n<\\% tp.file.title %> \\{\\{title}} key:\\: 값 \\#태그 #1284 10~20 \\~\\~취소\\~\\~ 12% [단독] run_id\n\\&lt; \\&#91; \\&amp;nbsp; a_b_c \\_기울임\\_ \\*기울임\\* 2 * 3 [그대로] \\_밑줄\\_\n\\[ ] 할 일처럼 보이는 줄\n\n### 제목처럼 보이는 줄\n\n> 인용처럼 보이는 줄\n[정의\\]: [example.com](<https://example.com/definition>)\n\\$1 \\$& \\$\\` 바꾸기 글자\n- run ID: \\`it-20261224-0700-am-r9\\`\n- 원본 SHA-256: \\`0000000000000000000000000000000000000000000000000000000000000000\\`\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "9d5ee5ad4cbc0ffab27d23176bbb905962d7c41fa153c935930536fb9ac1a586",
+                "block_sha256": "2b7f155620931adb79d724bf573cc2b688bef5aaf65d4136da997d8e595884c8"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "covers": "links: named, typed, escaped, unsafe, with credentials, and pictures",
+      "steps": [
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "[이름 있는 링크](https://example.com/path_(1)) 뒤의 글\n[제목이 있는 링크](https://example.com/x \"제목\")\nhttps\\://www\\.example.com/a\\_b 그리고 <https://example.com/c>\n[위험](javascript:alert) [토큰](https://example.com/?token=abc) http://user:pw@example.com/\nhttps://example.com/a|b https://example.com/%%x https://example.com/a::b\n![그림 설명](https://example.com/p.png) ![](data:image/png;base64,AAAA) ![참조][image1]\n**[공지]**가 붙은 글과 **굵은 [링크](https://example.com/bold)**\nhttps://www.busan.com/view/busan/view.php?code=2026122400000000001\nhttp://www.example.com/plain\n\n[image1]: <data:image/png;base64,AAAA>",
+          "expected": {
+            "sha256": "01cbb8386057a24fe916a271dd1ae7adc999dddce09623480c71f51db95b95e7",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 0\n- 판: 1\n- 출처 확인: `none`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `01cbb8386057a24fe916a271dd1ae7adc999dddce09623480c71f51db95b95e7`\n\n## 포함 항목\n\n출처가 표시된 항목이 없습니다.\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\n이름 있는 링크 ([example.com](<https://example.com/path_(1)>)) 뒤의 글\n제목이 있는 링크 ([example.com](<https://example.com/x>))\n[www.example.com](<https://www.example.com/a_b>) 그리고 [example.com](<https://example.com/c>)\n[위험\\](javascript:alert) 토큰 http⁠://user:pw@example.com/\n[example.com](<https://example.com/a>)|b [example.com](<https://example.com/%25%25x>) [example.com](<https://example.com/a:%3Ab>)\n그림 설명 (그림) (그림) 참조 (그림)\n**[공지]⁠**가 붙은 글과 **굵은 링크 ([example.com](<https://example.com/bold>))**\n[www.busan.com](<https://www.busan.com/view/busan/view.php?code=2026122400000000001>)\n[www.example.com](<http://www.example.com/plain>)\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "01cbb8386057a24fe916a271dd1ae7adc999dddce09623480c71f51db95b95e7",
+                "block_sha256": "11b070ca25ee86eee9afbf213cfeb62c2f2597a965e291f232f2a3f1cc4bbfd7"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "covers": "a byte order mark, CRLF, front matter and decomposed letters",
+      "steps": [
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "﻿---\r\ntitle: 합성\r\ntags:\r\n  - x\r\n---\r\n### 기사\r\n출처: https://example.com/crlf\r\n\r\n> 줄 하나\r\n\r\n\r\n\r\n끝\r\n가나\r",
+          "expected": {
+            "sha256": "ef2e752d2b9026ea729b9da35e1e06217d37304d4fbd5deb19b6e977436e3bfa",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 1\n- 판: 1\n- 출처 확인: `quoted`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `ef2e752d2b9026ea729b9da35e1e06217d37304d4fbd5deb19b6e977436e3bfa`\n\n## 포함 항목\n\n- 기사 · `it-20261224-0700-am:8a646b24d78c` ([[#^8a646b24d78c|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\n##### 기사 ^8a646b24d78c\n\n출처: [example.com](<https://example.com/crlf>)\n\n> 줄 하나\n\n끝\n가나\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "ef2e752d2b9026ea729b9da35e1e06217d37304d4fbd5deb19b6e977436e3bfa",
+                "block_sha256": "6d5cfbbacd48c5b8709f6d7b5273bddef6d8804e9742f40ed18a5ca5c25396b5"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "covers": "headings of every level, with and without a source",
+      "steps": [
+        {
+          "run_id": "it-20261224-0700-am",
+          "doc_modified": "2026-12-24T01:10:00.000Z",
+          "today": "2026-12-24",
+          "content": "# 단계 1\n출처: https://example.com/h1\n## 단계 2\n출처: https://example.com/h2\n### 단계 3\n출처: <https://example.com/h3>\n#### 단계 4\n출처: [글](https://example.com/h4) 뒤에 이어진 인용\n##### 단계 5\n출처: https://example.com/h5\n###### 단계 6\n\\### **굵은** 제목\n출처: https\\://example.com/escaped",
+          "expected": {
+            "sha256": "0b446500493ec381b3644255d5ef248eec65be4f9a59bbea1e866f32ccbae311",
+            "outcome": "placed",
+            "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+            "note": "---\ntitle: \"합성 보고서 묶음 2026-12-24 07:00 보고서\"\ntype: vault/resource/report\nstatus: draft\ncreated: \"2026-12-24\"\nupdated: \"2026-12-24\"\ntemplate: 00_System/Templates/Vault/Bundles/Resource/resource-report.md\nsource: \"drive-export:it-20261224-0700-am\"\ntopic: [\"drive-export\",\"synthetic\"]\nstack: []\n---\n\n# 합성 보고서 묶음 2026-12-24 07:00 보고서\n\n<!-- sync:start -->\n\n## 보고서 정보\n\n- run ID: `it-20261224-0700-am`\n- 시간대: `am`\n- 묶음: `it`\n- 항목 수: 4\n- 판: 1\n- 출처 확인: `none`\n- 원본 문서: [Google Docs](<https://docs.google.com/document/d/synthetic>)\n- 원본 수정 시각: 2026-12-24T01:10:00.000Z\n- 원본 SHA-256: `0b446500493ec381b3644255d5ef248eec65be4f9a59bbea1e866f32ccbae311`\n\n## 포함 항목\n\n- 단계 2 · `it-20261224-0700-am:53d81c9900ac` ([[#^53d81c9900ac|본문]])\n- 단계 3 · `it-20261224-0700-am:764156ae62db` ([[#^764156ae62db|본문]])\n- 단계 4 · `it-20261224-0700-am:c481b5c05023` ([[#^c481b5c05023|본문]])\n- **굵은** 제목 · `it-20261224-0700-am:f787817b94e4` ([[#^f787817b94e4|본문]])\n\n## 원본 보고서\n\nDrive의 보고서를 옮긴 글이며, 내용은 아무도 확인하지 않았습니다.\n\n### 단계 1\n\n출처: [example.com](<https://example.com/h1>)\n\n#### 단계 2 ^53d81c9900ac\n\n출처: [example.com](<https://example.com/h2>)\n\n##### 단계 3 ^764156ae62db\n\n출처: [example.com](<https://example.com/h3>)\n\n###### 단계 4 ^c481b5c05023\n\n출처: 글 ([example.com](<https://example.com/h4>)) 뒤에 이어진 인용\n\n###### 단계 5\n\n출처: [example.com](<https://example.com/h5>)\n\n###### 단계 6\n\n##### **굵은** 제목 ^f787817b94e4\n\n출처: [example.com](<https://example.com/escaped>)\n\n## 검토\n\n- 이 블록은 수신기가 바꿉니다. 메모는 아래 `내 메모`에 적습니다.\n- 분석은 `analyses/`에 새 노트로 작성합니다.\n\n<!-- sync:end -->\n\n## 내 메모\n",
+            "record": {
+              "round": "it-20261224-0700-am",
+              "path": "30_PARA/33_Resources/R-Synthetic-Briefing/reports/2026/12/it-20261224-0700-am.md",
+              "current": {
+                "revision": 1,
+                "sha256": "0b446500493ec381b3644255d5ef248eec65be4f9a59bbea1e866f32ccbae311",
+                "block_sha256": "da1e97ab6266e76f54d87d4c5fd5709b3d86b0644b979fa599a24153e12b34fc"
+              },
+              "pending": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

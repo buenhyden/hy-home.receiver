@@ -1,0 +1,41 @@
+use serde_json::Value;
+use std::collections::BTreeSet;
+use std::process::Command;
+
+/// A module needs neither the window nor another module (PROD-ADR-0001).
+#[test]
+fn no_tauri_and_no_local_package() {
+    let output = Command::new(env!("CARGO"))
+        .args(["metadata", "--locked", "--offline", "--format-version=1"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let metadata: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let find = |list: &Value, key: &str, value: &str| {
+        let found = list.as_array().unwrap().iter().find(|p| p[key] == value);
+        found.unwrap().clone()
+    };
+    let own = find(&metadata["packages"], "name", env!("CARGO_PKG_NAME"));
+    let own = own["id"].as_str().unwrap().to_owned();
+
+    let mut seen = BTreeSet::new();
+    let mut open = vec![own.clone()];
+    while let Some(id) = open.pop() {
+        if !seen.insert(id.clone()) {
+            continue;
+        }
+        let package = find(&metadata["packages"], "id", &id);
+        let name = package["name"].as_str().unwrap();
+        assert!(!name.starts_with("tauri"), "{name}");
+        assert!(id == own || !package["source"].is_null(), "{name} is local");
+        let node = find(&metadata["resolve"]["nodes"], "id", &id);
+        let needs = node["dependencies"].as_array().unwrap();
+        open.extend(needs.iter().map(|d| d.as_str().unwrap().to_owned()));
+    }
+    assert!(seen.len() > 1);
+}

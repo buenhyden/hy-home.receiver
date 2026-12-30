@@ -184,16 +184,19 @@
       ],
       "package_root": "src-tauri",
       "manifests": [
-        "src-tauri/Cargo.toml"
+        "src-tauri/Cargo.toml",
+        "modules/vault-receiver/Cargo.toml"
       ],
       "lockfiles": [
         "src-tauri/Cargo.lock"
       ],
       "source_paths": [
-        "src-tauri/src/"
+        "src-tauri/src/",
+        "modules/vault-receiver/src/"
       ],
       "test_paths": [
-        "src-tauri/tests/"
+        "src-tauri/tests/",
+        "modules/vault-receiver/tests/"
       ],
       "dependency_profile_ids": [
         "tauri-frontend"
@@ -218,6 +221,7 @@
           "impact_paths": [
             "src-tauri/src/**",
             "src-tauri/tests/**",
+            "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
             "src-tauri/rustfmt.toml"
@@ -240,6 +244,7 @@
           "impact_paths": [
             "src-tauri/src/**",
             "src-tauri/tests/**",
+            "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
             "src-tauri/rustfmt.toml"
@@ -266,6 +271,7 @@
           "impact_paths": [
             "src-tauri/src/**",
             "src-tauri/tests/**",
+            "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
             "src-tauri/rustfmt.toml"
@@ -289,6 +295,7 @@
           "impact_paths": [
             "src-tauri/src/**",
             "src-tauri/tests/**",
+            "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
             "src-tauri/rustfmt.toml"

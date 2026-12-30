@@ -37,7 +37,7 @@ class SecretScan(unittest.TestCase):
         self.commit({"문서.md": "# 한글 뷁\n"})
 
     def git(self, *args, stdin=None):
-        name = ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=", "-c", "core.protectNTFS=false")
+        name = ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=", "-c", "core.protectNTFS=false", "-c", "core.autocrlf=false")
         done = subprocess.run(["git", *name, *args], cwd=self.root, check=True, capture_output=True, input=stdin)
         return done.stdout.decode().strip()
 
@@ -122,6 +122,39 @@ class SecretScan(unittest.TestCase):
     def test_missing_file(self):
         (self.root / "문서.md").unlink()
         self.finds(checks.secret_scan, "not on disk")
+
+    def commit_bytes(self, name, data):
+        (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / name).write_bytes(data)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "x")
+
+    def test_accepted_files_pass_only_as_they_are(self):
+        # Synthetic hashes and a made-up account in two files that other receivers share.
+        folder = "modules/vault-receiver/tests/data/"
+        for name in ("item-id-v1.vectors.json", "note-output-v1.vectors.json"):
+            with self.subTest(name):
+                data = (REPO / folder / name).read_bytes()
+                self.commit_bytes(folder + name, data)
+                self.assertEqual(checks.secret_scan(), 0)
+                self.assertEqual(checks.pushed_secret_scan(), 0)
+
+                self.commit_bytes(folder + name, data + b"\n")
+                self.finds(checks.secret_scan, "Hex High Entropy String")
+                self.finds(checks.pushed_secret_scan, "Hex High Entropy String")
+                self.git("reset", "-q", "--hard", "HEAD~1")
+
+                # Staged with a change that the working tree no longer shows.
+                (self.root / folder / name).write_bytes(data + b"\n")
+                self.git("add", "-A")
+                (self.root / folder / name).write_bytes(data)
+                self.finds(lambda: checks.secret_scan(staged_only=True), "Hex High Entropy String")
+                self.git("reset", "-q", "--hard")
+
+                self.commit_bytes("other/" + name, data)
+                self.finds(checks.secret_scan, "Hex High Entropy String")
+                self.finds(checks.pushed_secret_scan, "Hex High Entropy String")
+                self.git("reset", "-q", "--hard", "HEAD~1")
 
 
 if __name__ == "__main__":

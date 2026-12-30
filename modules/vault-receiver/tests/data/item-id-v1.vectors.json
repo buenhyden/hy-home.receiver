@@ -1,0 +1,105 @@
+{
+  "description": "Item IDs of format 1: the address of an item, its normalized form and the first 12 hex digits of the SHA-256 of that form. Every receiver has to give these values.",
+  "vectors": [
+    {
+      "covers": "unchanged",
+      "address": "https://example.com/news/1",
+      "normalized": "https://example.com/news/1",
+      "hash": "3eaea8abd01c"
+    },
+    {
+      "covers": "scheme, www, case of the host, last slash",
+      "address": "http://www.Example.com/news/1/",
+      "normalized": "https://example.com/news/1",
+      "hash": "3eaea8abd01c"
+    },
+    {
+      "covers": "default port of https",
+      "address": "https://example.com:443/a",
+      "normalized": "https://example.com/a",
+      "hash": "2dce0a4c5044"
+    },
+    {
+      "covers": "default port of http",
+      "address": "http://example.com:80/a",
+      "normalized": "https://example.com/a",
+      "hash": "2dce0a4c5044"
+    },
+    {
+      "covers": "another port stays",
+      "address": "https://example.com:8443/a",
+      "normalized": "https://example.com:8443/a",
+      "hash": "be01f5935533"
+    },
+    {
+      "covers": "the root has no path",
+      "address": "https://example.com/",
+      "normalized": "https://example.com",
+      "hash": "100680ad546c"
+    },
+    {
+      "covers": "fragment",
+      "address": "https://example.com/a#part",
+      "normalized": "https://example.com/a",
+      "hash": "2dce0a4c5044"
+    },
+    {
+      "covers": "tracking parameters",
+      "address": "https://example.com/a?utm_source=x&id=7&utm_medium=y&fbclid=z",
+      "normalized": "https://example.com/a?id=7",
+      "hash": "c0ba1e9ccd88"
+    },
+    {
+      "covers": "nothing left of the query",
+      "address": "https://example.com/a?gclid=1&ouid=2&ref=3&source=4",
+      "normalized": "https://example.com/a",
+      "hash": "2dce0a4c5044"
+    },
+    {
+      "covers": "sorted by name, then by value",
+      "address": "https://example.com/a?b=2&a=9&b=1",
+      "normalized": "https://example.com/a?a=9&b=1&b=2",
+      "hash": "4ca0f5ca15d1"
+    },
+    {
+      "covers": "only the exact names go",
+      "address": "https://example.com/a?Ref=3&reference=4",
+      "normalized": "https://example.com/a?Ref=3&reference=4",
+      "hash": "c2e3771d542c"
+    },
+    {
+      "covers": "case and encoding of the path stay",
+      "address": "https://example.com/A/%EA%B0%80?q=%EA%B0%80",
+      "normalized": "https://example.com/A/%EA%B0%80?q=%EA%B0%80",
+      "hash": "37f237817c39"
+    },
+    {
+      "covers": "text outside ASCII is encoded as UTF-8",
+      "address": "https://example.com/가?q=나",
+      "normalized": "https://example.com/%EA%B0%80?q=%EB%82%98",
+      "hash": "c98d4a80eed4"
+    }
+  ],
+  "mail_description": "Only for the email job, when the source line has no web address: the first 12 hex digits of the SHA-256 of `mail:<source>`, a line feed and `<title>`. In both, backslash escapes and `**` are removed, the text is in Unicode form NFC, runs of white space are one space and the ends are trimmed.",
+  "mail": [
+    {
+      "covers": "subject and date",
+      "source": "주간 백엔드 소식 (2026-12-25)",
+      "title": "첫 항목",
+      "hash": "c5349cb5f0f5"
+    },
+    {
+      "covers": "white space and bold",
+      "source": "주간  백엔드 소식 (2026-12-25)",
+      "title": "**첫 항목**",
+      "hash": "c5349cb5f0f5"
+    },
+    {
+      "covers": "medium and date",
+      "source": "예시미디어 메일 (2026-12-25)",
+      "title": "둘째 항목",
+      "hash": "91a7909f9683"
+    }
+  ],
+  "refused": ["ftp://example.com/a", "https://user:secret@example.com/a", "not an address"]
+}
