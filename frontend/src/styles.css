@@ -1,0 +1,8 @@
+@import "@buenhyden/design-tokens/css/optical-typography.css";
+@import "tailwindcss";
+@import "@buenhyden/design-tokens/css/tailwind-theme.css";
+@import "@buenhyden/design-tokens/css/themes/console.css";
+@import "@buenhyden/design-system/styles/site-base.css";
+
+/* Tailwind skips node_modules, so the classes inside the package must be named here. */
+@source "../node_modules/@buenhyden/design-system/dist";

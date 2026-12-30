@@ -47,7 +47,8 @@
             "frontend/package-lock.json",
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/.oxfmtrc.json"
+            "frontend/.oxfmtrc.json",
+            "frontend/vite.config.ts"
           ],
           "argv": [
             "node",
@@ -57,7 +58,8 @@
             "--ignore-pattern",
             "tests/*.mjs",
             "src/",
-            "tests/"
+            "tests/",
+            "vite.config.ts"
           ],
           "cwd": "frontend",
           "timeout_seconds": 300,
@@ -79,7 +81,8 @@
             "frontend/.oxlintrc.json",
             "frontend/index.html",
             "frontend/tsconfig.json",
-            "frontend/.oxfmtrc.json"
+            "frontend/.oxfmtrc.json",
+            "frontend/vite.config.ts"
           ],
           "argv": [
             "node",
@@ -90,7 +93,8 @@
             "package.json",
             "tsconfig.json",
             "index.html",
-            ".oxlintrc.json"
+            ".oxlintrc.json",
+            "vite.config.ts"
           ],
           "cwd": "frontend",
           "timeout_seconds": 300,
@@ -134,7 +138,8 @@
             "frontend/package-lock.json",
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/.oxfmtrc.json"
+            "frontend/.oxfmtrc.json",
+            "frontend/vite.config.ts"
           ],
           "argv": [
             "node",
@@ -159,7 +164,8 @@
             "frontend/package-lock.json",
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/.oxfmtrc.json"
+            "frontend/.oxfmtrc.json",
+            "frontend/vite.config.ts"
           ],
           "argv": [
             "node",
