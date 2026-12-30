@@ -1,6 +1,6 @@
 ---
 title: "Note Format"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 initial_authorization: "SPEC-0001-TSK-0001"
@@ -45,7 +45,7 @@ The Backend Engineer owns this Task.
 - 2026-12-30: A comparison program outside the repository gave random synthetic reports, addresses and mail lines to both receivers. The reports hold white space and line ends of every kind, composed and decomposed Hangul, emoji and other characters above U+FFFF, tables, fences, links and lines around each bound.
 - 2026-12-30: The comparison was tested with five rules broken on purpose; it found each of them.
 - 2026-12-30: The independent review of pull request 7 passed with corrections, and an automated security review found that the host of an address became the name of a link unescaped. New tests failed first, then the corrections followed. The comparison ran again on the corrected code.
-- 2026-12-30: The review of these corrections found the same kind of gap behind the `?` and `#` of an address, and sensitive names behind an HTML entity. New tests failed first, then the corrections followed. The comparison showed that a first form of the entity rule was too wide, so it now judges the decoded address.
+- 2026-12-30: The review of these corrections found the same kind of gap behind the `?` and `#` of an address, and sensitive names behind an HTML entity. New tests failed first, then the corrections followed. The comparison showed that a first form of the entity rule was too wide, so it judged the decoded address then. An automated security review found that named entities still passed. Now every entity but `&amp;` is written as text, and the link opens the address that was checked.
 
 ### Blockers and Decisions
 
@@ -53,12 +53,12 @@ The Backend Engineer owns this Task.
 - Different on purpose, because the earlier receiver is unsafe there:
   - A host with characters such as a backtick, `$`, `{` or `*` would be active text as the name of a link. Only a plain host becomes a link; an IPv6 address stays text too.
   - An address keeps no `{`, `}` or backslash: `{{` is a template variable, and a backslash at the end keeps the address open.
-  - Markdown reads HTML entities in an address, so `&amp;token=` opens as `&token=`. Such an address becomes no link.
+  - Markdown reads HTML entities in an address, so `&amp;token=` opens as `&token=`. Such an address becomes no link, and every other entity in an address is written as text.
   - `replace_block` gives nothing when the block stands before the end of the front matter. The earlier receiver changes only the day there, and the correction would be lost. `insert_block` refuses such a note too, where the earlier receiver puts the block at the top.
 - Known differences that stay, none of which a report is expected to hold:
   - The `url` package reads a path segment such as `C:` or `C|` before `..` in another way and refuses a host such as `xn--a.com`, which is no valid encoding. This changes the item ID and the link.
   - The `regex` package knows Unicode 16 and the earlier receiver Unicode 17, so a `#` or bold beside a character that is new in 17 is written differently.
-- The operator approved Spec 1.1.0 and Plan 1.0.1 on 2026-12-30 with "승인", in answer to the question that named both. Spec 1.2.0 adds the rules for `{`, `}`, a backslash and entities, and `insert_block`; the operator has to approve it before the merge.
+- The operator approved Spec 1.1.0 and Plan 1.0.1 on 2026-12-30 with "승인", in answer to the question that named both. Spec 1.3.0 adds the rules for `{`, `}`, a backslash and entities, and `insert_block`; the operator has to approve it before the merge.
 - `source_url` and `doc_modified` go into the note as they are. The contract document fixes their form, and the code that receives an item has to check it before it builds an `Export`.
 
 ## Verification Evidence
@@ -84,10 +84,14 @@ The Backend Engineer owns this Task.
 | EVD-0015 | AC-0013 | WU2 | automated | The new tests for the address on the code of `02f4e2d` | cargo 1.100.1 | `cargo test -p vault-receiver` | 101 | FAIL | `modules/vault-receiver/src/text.rs` | true | none |
 | EVD-0016 | AC-0002, AC-0013 | WU2 | automated | All tests of the module on this change | cargo 1.100.1 | `cargo test -p vault-receiver` | 0 | PASS | `modules/vault-receiver/` | true | EVD-0013, EVD-0015 |
 | EVD-0017 | AC-0013 | WU2 | automated | 1,343,670 inputs on this change, now with addresses that hold `{`, `}` and a backslash | Node 26.15.1 and a release build | comparison program with seeds 9, 98, 987 and 9876 | 0 | PASS | this PC only; 85,537 differ, each only by a rule that AC-0013 names | true | none |
+| EVD-0018 | AC-0013 | WU2 | review | The code of `66d11db` | automated security review | review | n/a | FAIL | a named entity hid a sensitive parameter | true | none |
+| EVD-0019 | AC-0013 | WU2 | automated | The new test for entities on the code of `66d11db` | cargo 1.100.1 | `cargo test -p vault-receiver --lib` | 101 | FAIL | `modules/vault-receiver/src/text.rs` | true | none |
+| EVD-0020 | AC-0002, AC-0013 | WU2 | automated | All tests of the module on this change | cargo 1.100.1 | `cargo test -p vault-receiver` | 0 | PASS | `modules/vault-receiver/` | true | EVD-0018, EVD-0019 |
+| EVD-0021 | AC-0013 | WU2 | automated | 1,306,608 inputs on this change | Node 26.15.1 and a release build | comparison program with seeds 12, 123, 1234 and 12345 | 0 | PASS | this PC only; 84,036 differ, each only by a rule that AC-0013 names | true | none |
 
 ### Resolution Links
 
-EVD-0002 resolves the failure that the tests showed before the code existed. EVD-0008 resolves the failure of the tests that came with the corrections. EVD-0016 resolves the security review and the tests of the second corrections. EVD-0014 waits for the next review. EVD-0004 and EVD-0011 stay open as known differences.
+EVD-0002 resolves the failure that the tests showed before the code existed. EVD-0008 resolves the failure of the tests that came with the corrections. EVD-0016 resolves the security review and the tests of the second corrections. EVD-0020 resolves the finding on entities and its test. EVD-0014 waits for the next review. EVD-0004 and EVD-0011 stay open as known differences.
 
 ## Acceptance Decision
 
@@ -95,11 +99,11 @@ EVD-0002 resolves the failure that the tests showed before the code existed. EVD
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0013 | undecided | pending | EVD-0003, EVD-0004, EVD-0006, EVD-0008 to EVD-0017 | Await the review of the corrections and the approval of Spec 1.2.0 | none | Backend Engineer | none |
+| AC-0013 | undecided | pending | EVD-0003, EVD-0004, EVD-0006, EVD-0008 to EVD-0021 | Await the review of the corrections and the approval of Spec 1.3.0 | none | Backend Engineer | none |
 
 ### Remaining Conditions
 
-The independent review of the corrections, and the operator's approval of Spec 1.2.0. WU4 gives a code to the refusal of a note whose front matter has lost its end; the contract document describes `FRONTMATTER_CHANGED` more narrowly. The Task that reads the items of the queue checks `source_url` and `doc_modified` against the contract document before a note is made. WU4 decides AC-0002 with the state records.
+The independent review of the corrections, and the operator's approval of Spec 1.3.0. WU4 gives a code to the refusal of a note whose front matter has lost its end; the contract document describes `FRONTMATTER_CHANGED` more narrowly. The Task that reads the items of the queue checks `source_url` and `doc_modified` against the contract document before a note is made. WU4 decides AC-0002 with the state records.
 
 ## Handoff
 

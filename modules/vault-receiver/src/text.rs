@@ -144,22 +144,6 @@ fn is_plain_host(host: &str) -> bool {
     (0..s.len()).all(|i| plain(i) && !is_active(&s, i, false))
 }
 
-fn without_numeric_entities(text: &str) -> String {
-    static ENTITY: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"&#(?:[xX]([0-9A-Fa-f]{1,6})|([0-9]{1,7}));").unwrap());
-    let decoded = ENTITY.replace_all(text, |found: &regex::Captures| {
-        let code = match (found.get(1), found.get(2)) {
-            (Some(hex), _) => u32::from_str_radix(hex.as_str(), 16).ok(),
-            (_, Some(digits)) => digits.as_str().parse().ok(),
-            _ => None,
-        };
-        code.and_then(char::from_u32)
-            .unwrap_or('\u{fffd}')
-            .to_string()
-    });
-    decoded.into_owned()
-}
-
 /// A link named by its host, or `None` for an address with credentials, a sensitive parameter or a
 /// host that is not plain.
 fn web_link(raw: &str) -> Option<String> {
@@ -175,22 +159,13 @@ fn web_link(raw: &str) -> Option<String> {
         ))
         .unwrap()
     });
-    // Markdown reads an HTML entity in an address, so a name can begin behind one, as in
-    // `&amp;token=`, or be written with some.
-    let is_sensitive = |url: &Url| {
-        url.query_pairs()
-            .any(|(key, _)| SENSITIVE.is_match(key.rsplit(';').next().unwrap_or(&key)))
-    };
+    // `&amp;` stays in an address and Markdown reads it, so a name can begin behind one.
+    let is_sensitive = |key: &str| SENSITIVE.is_match(key.rsplit(';').next().unwrap_or(key));
     let url = Url::parse(raw).ok()?;
-    if Url::parse(&without_numeric_entities(raw)).is_ok_and(|url| is_sensitive(&url))
-        && !is_sensitive(&url)
-    {
-        return None;
-    }
     let plain = matches!(url.scheme(), "http" | "https")
         && url.username().is_empty()
         && url.password().is_none_or(str::is_empty);
-    let (host, href) = if plain && !is_sensitive(&url) {
+    let (host, href) = if plain && !url.query_pairs().any(|(key, _)| is_sensitive(&key)) {
         let host = url.host_str().filter(|host| is_plain_host(host))?;
         let port = url.port().map(|p| format!(":{p}")).unwrap_or_default();
         (format!("{host}{port}"), url.as_str())
@@ -199,6 +174,12 @@ fn web_link(raw: &str) -> Option<String> {
         let host = found.get(1).or(found.get(2))?;
         (host.as_str().to_owned(), raw)
     };
+    // Any other entity becomes text, so the link opens the address that was checked here.
+    static ENTITY: LazyLock<Regex> = LazyLock::new(|| Regex::new("&(#?[0-9A-Za-z]+;)").unwrap());
+    let href = ENTITY.replace_all(href, |found: &regex::Captures| match &found[1] {
+        "amp;" => found[0].to_owned(),
+        name => format!("&amp;{name}"),
+    });
     // These would still be read inside an address: table, link, code, formula, block ID,
     // Obsidian comment (`%%`), Dataview field (`::`) and template variable. A backslash at the end
     // would keep the address open.
@@ -559,27 +540,24 @@ mod tests {
         }
     }
 
-    /// Markdown reads an HTML entity in an address, so `&amp;token=` opens as `&token=`.
+    /// Markdown reads an HTML entity in an address. The link has to open the address that was
+    /// checked, so only `&amp;` stays one.
     #[test]
     fn an_entity_hides_no_sensitive_parameter() {
-        for end in [
-            "?id=1&amp;token=a",
-            "?id=1&&#116;oken=a",
-            "?id=1&&#x74;oken=a",
-            "&#63;token=a",
-            "?api&lowbar;key=a",
+        let link = |end: &str| inline(&format!("[이름](https://example.com/{end})"), false);
+        assert_eq!(link("?id=1&amp;token=a"), "이름");
+        assert_eq!(link("?api&lowbar;key=a"), "이름");
+        for (end, safe) in [
+            ("?a=1&amp;b=2;c", "?a=1&amp;b=2;c"),
+            ("&quest;token=a", "&amp;quest;token=a"),
+            ("&#63;token=a", "&amp;#63;token=a"),
+            ("?a=1&percnt;74oken=a", "?a=1&amp;percnt;74oken=a"),
+            ("?a=1&&#x74;oken=a", "?a=1&&amp;#x74;oken=a"),
+            ("?a=1&b=2", "?a=1&b=2"),
         ] {
-            let line = format!("[이름](https://example.com/{end})");
-            assert_eq!(inline(&line, false), "이름");
+            let expected = format!("이름 ([example.com](<https://example.com/{safe}>))");
+            assert_eq!(link(end), expected);
         }
-        assert_eq!(
-            inline("[이름](https://example.com/?a=1&amp;b=2;c)", false),
-            "이름 ([example.com](<https://example.com/?a=1&amp;b=2;c>))"
-        );
-        assert_eq!(
-            inline("https://example.com/a&#39;", false),
-            "[example.com](<https://example.com/a&#39;>)"
-        );
     }
 
     #[test]
