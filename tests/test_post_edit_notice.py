@@ -76,18 +76,21 @@ class PostEditNotice(unittest.TestCase):
 
         flow = ["yaml-lint", "workflow-lint", "workflow-security"]
         self.assertEqual(names(".github/workflows/project-ci.yml"), flow)
+        self.assertEqual(names(".github/dependabot.yml"), [flow[0], flow[2]])
         self.assertEqual(names("scripts/ws.sh"), ["shell-lint"])
+        self.assertEqual(names("scripts/harness/git-hooks/pre-push"), ["shell-lint"])
         self.assertEqual(names("ruff.toml"), [])
         argv = notice.project_checks(ROOT / "scripts/ws.sh", ROOT)["shell-lint"]
         self.assertEqual(argv[-1], "gcc")
 
     def test_the_shell_check_names_every_shell_script(self):
-        listed = ["git", "ls-files", "*.sh"]
+        listed = ["git", "ls-files", "*.sh", "scripts/harness/git-hooks/"]
         done = subprocess.run(listed, cwd=ROOT, capture_output=True, text=True)
         binding = json.loads((ROOT / notice.BINDING).read_text(encoding="utf-8"))
         checks = [c for p in binding["profiles"] for c in p["checks"]]
         argv = next(c["argv"] for c in checks if c["check_id"] == "shell-lint")
-        self.assertEqual([x for x in argv if x.endswith(".sh")], done.stdout.split())
+        named = argv[argv.index("gcc") + 1 :]
+        self.assertEqual(sorted(named), sorted(done.stdout.split()))
 
     @unittest.skipUnless(shutil.which("uvx"), "uv is not installed")
     def test_it_asks_ruff_with_the_settings_of_this_checkout(self):

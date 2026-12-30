@@ -9,7 +9,8 @@ their own pinned tools. Antigravity takes no context after a tool, so it has no 
 hook.
 
 No code of another checkout runs: a file in another worktree is checked by this
-checkout's own validator and by tools whose configuration is data.
+checkout's own tools, and settings of that worktree are read only where they are
+data.
 """
 
 import json
@@ -29,7 +30,6 @@ BUDGET = 8  # seconds for all checks; the hook's own timeout is 15
 MAX_FILES = 10
 MAX_TEXT = 1500  # characters per check, so that a long report does not fill the context
 PATCHED = re.compile(r"^\*\*\* (?:(?:Add|Update) File|Move to): (.+)$", re.M)
-DOCUMENTS = "scripts/validation/documents.py"
 MAX_SIZE = 1_000_000  # bytes; a larger file would outlast the budget while it is parsed
 # The formatter of a package. Its settings can name plugins, which are code, so only
 # the settings and the program of this checkout are used, also for another worktree.
@@ -173,18 +173,13 @@ def notices(path: Path, root: Path, end: float) -> list[str]:
         path, root
     ):  # it finds its type checker from the package's folder
         checks.append(("oxlint", [*linter[0], str(path)], linter[1]))
-    # A tool that starts here reads no settings of another checkout.
+    # These start here, so that no program of another checkout runs; what ShellCheck
+    # and the workflow linters may read beside the file is data.
     for name, tool in project_checks(path, root).items():
         checks.append((name, [*tool, str(path)], ROOT))
-    validator = str(ROOT / DOCUMENTS)
-    if path.suffix == ".md" and Path(validator).is_file():
-        contract = [sys.executable, "-IB", validator, "contracts", "--root", str(root)]
-        args = [*contract, "--mode", "paths", f"--path={relative}"]
-        checks.append(("document contract", args, root))
     for name, args, cwd in checks:
         code, out = run(args, cwd, end)
-        # The contract check exits 2 for a document no profile owns.
-        if code and not (validator in args and code == 2):
+        if code:
             found.append(f"{name} ({relative}):\n{out[:MAX_TEXT]}".rstrip())
     return found
 

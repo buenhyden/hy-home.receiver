@@ -1,10 +1,10 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.5.5"
+version: "1.5.6"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # GitHub Repository Surface
@@ -26,7 +26,7 @@ GitHub 동작을 evidence로 인용하기 전에 확인해야 하는 agent를 �
 
 ### Inputs and Outputs
 
-이곳이 소유하는 대상은 workflow, check helper, issue 및 pull request form, `CODEOWNERS`, security policy, workflow scanner 설정입니다.
+이곳이 소유하는 대상은 workflow, issue 및 pull request form, `CODEOWNERS`, security policy입니다.
 
 AI instruction layer는 이곳이 소유하지 않습니다. 공통 authority는 `.agents/`에
 있고, Claude와 Codex는 각자의 디렉터리에, Antigravity는 `.agents/` 안에
@@ -36,7 +36,7 @@ provider-native adapter를 둡니다.
 
 ### Current Items
 
-`workflows/`는 실행 topology를, `checks/`는 native helper를,
+`workflows/`는 실행 topology를,
 issue 및 PR form은 협업 입력을 제공합니다. 아래 Documents 표는 직접 구성 요소로
 안내하고 Workflow Inventory는 실제 workflow consumer와 연결됩니다.
 

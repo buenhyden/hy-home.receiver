@@ -1,10 +1,10 @@
 ---
 title: "Provider Support Matrix"
-version: "8.9.8"
+version: "8.9.9"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
+updated: "2026-12-31"
 scope: {"subject": "Project-Template provider support", "layer": "provider"}
 ---
 # Provider Support Matrix
@@ -210,7 +210,7 @@ no multiple-provider review is added to ordinary changes or CI events.
   supply that permission. Record native enforcement separately from projection.
 - `.claude/settings.json` denies destructive commands and reading or editing
   secret files (the gitignored `.env` files and `secrets/`, key files, SSH,
-  cloud and CLI credentials; the tracked `.env.example` stays readable),
+  cloud and CLI credentials),
   allows by default the Git delivery actions of the Git row in
   [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md) (commit, push, PR create,
   view, checks, list, status, diff, review and merge, workflow, run and the reads

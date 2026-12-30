@@ -421,6 +421,7 @@
           ],
           "impact_paths": [
             "scripts/**/*.sh",
+            "scripts/harness/git-hooks/*",
             ".claude/hooks/*.sh",
             ".agents/skills/**/*.sh",
             ".shellcheckrc"
@@ -448,7 +449,8 @@
             "scripts/setup/lib/bootstrap-transaction.sh",
             "scripts/setup/setup-environment.sh",
             "scripts/setup/verify-bootstrap.sh",
-            "scripts/ws.sh"
+            "scripts/ws.sh",
+            "scripts/harness/git-hooks/pre-push"
           ],
           "cwd": ".",
           "timeout_seconds": 300,
@@ -507,7 +509,7 @@
           ],
           "impact_paths": [
             ".github/workflows/*.yml",
-            ".github/dependabot.yml"
+            ".github/dependabot*.yml"
           ],
           "argv": [
             "uvx",

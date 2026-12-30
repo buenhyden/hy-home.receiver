@@ -73,9 +73,8 @@ WRAPPER_FILES = ("gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar", 
 # A direct push to an integration branch runs only the merge stage, and a
 # release runs the pr stage first, so each of these must scan on its own.
 SECRET_SCAN_STAGES = ("commit", "push", "pr", "merge")
-# The files the Template's own detect-secrets hook skips (placeholder names,
-# lock hashes, scanner configuration) and the intake record, which holds
-# intake choices, never secret values.
+# The scanner's own baseline and the intake record, which holds intake choices,
+# never secret values.
 SCAN_EXCLUDED = (
     ".secrets.baseline",
     ".agents/config/project-intake.json",
