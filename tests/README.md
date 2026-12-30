@@ -27,8 +27,8 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 - `application/`: 스택이 선언된 뒤 파생 프로젝트의 단위, 통합, 컴포넌트, 엔드투엔드
   테스트.
-- `test_secret_scan.py`: `scripts/project/checks.py`의 비밀값 검사가 읽지 못한 파일을 통과시키지
-  않는지 확인하는 시험. `python -m unittest discover -s tests`로 실행합니다.
+- `test_secret_scan.py`: `scripts/project/checks.py`의 비밀값 검사가 한글 파일, 나중에 지운 비밀값, 다른
+  브랜치의 커밋을 놓치지 않는지 확인하는 시험. `python -m unittest discover -s tests`로 실행합니다.
 
 프로덕션 코드는 어느 테스트 트리도 임포트해서는 안 됩니다.
 
