@@ -230,7 +230,7 @@ def normalize(intake: dict, root: Path) -> dict:
     uses_node = any(recipe["node_roots"] for recipe in chosen)
     if uses_node and "formatter" not in stack:
         problems.append(
-            "a JavaScript or TypeScript recipe needs --formatter biome or prettier"
+            "a JavaScript or TypeScript recipe needs --formatter biome, oxfmt or prettier"
             " (stack.formatter in an intake file)"
         )
     if not uses_node and "formatter" in stack:

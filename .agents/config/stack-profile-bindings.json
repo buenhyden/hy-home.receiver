@@ -47,8 +47,7 @@
             "frontend/package-lock.json",
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/biome.json",
-            "frontend/.prettierrc.json"
+            "frontend/.oxfmtrc.json"
           ],
           "argv": [
             "node",
@@ -74,13 +73,12 @@
             "frontend/package-lock.json",
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/biome.json",
-            "frontend/.prettierrc.json"
+            "frontend/.oxfmtrc.json"
           ],
           "argv": [
             "node",
-            "node_modules/@biomejs/biome/bin/biome",
-            "format",
+            "node_modules/oxfmt/bin/oxfmt",
+            "--check",
             "src/",
             "tests/"
           ],
@@ -102,8 +100,7 @@
             "frontend/package-lock.json",
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/biome.json",
-            "frontend/.prettierrc.json"
+            "frontend/.oxfmtrc.json"
           ],
           "argv": [
             "node",
@@ -127,8 +124,7 @@
             "frontend/package-lock.json",
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/biome.json",
-            "frontend/.prettierrc.json"
+            "frontend/.oxfmtrc.json"
           ],
           "argv": [
             "node",
@@ -153,8 +149,7 @@
             "frontend/package-lock.json",
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/biome.json",
-            "frontend/.prettierrc.json"
+            "frontend/.oxfmtrc.json"
           ],
           "argv": [
             "node",

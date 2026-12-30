@@ -1,6 +1,6 @@
 ---
 title: "Project Initialization Intake"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/requirement"
 status: "draft"
 owner: "Product Manager"
@@ -112,7 +112,7 @@ Source intake:
 >   },
 >   "stack": {
 >     "recipe_ids": ["tauri-application"],
->     "formatter": "biome",
+>     "formatter": "oxfmt",
 >     "supported_os": ["windows"],
 >     "toolchain": { "node": "26", "rust": "1.100.1", "tauri-cli": "2.13.1" },
 >     "app_type": "desktop application",

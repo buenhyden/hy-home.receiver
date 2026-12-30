@@ -34,7 +34,7 @@ It applies to `references/stack/*.md` (typescript, python, rust, java, kotlin), 
    version snapshot table, and its Refresh trigger lines.
 
 2. **Collect current versions from registries (primary, machine-readable).**
-   - npm: `npm view <pkg> version` for typescript, typescript-eslint, eslint, oxlint, oxlint-tsgolint, `@biomejs/biome`,
+   - npm: `npm view <pkg> version` for typescript, typescript-eslint, eslint, oxlint, oxlint-tsgolint, oxfmt, `@biomejs/biome`,
      prettier, vitest, jest, vite, next, expo, `@tauri-apps/cli`, pnpm, turbo, lefthook.
      Plugins: wxt, web-ext, `@types/chrome`, webextension-polyfill, `@crxjs/vite-plugin`, obsidian, esbuild,
      eslint-plugin-obsidianmd, `@modelcontextprotocol/server`, `@modelcontextprotocol/client`,
