@@ -1,8 +1,8 @@
 ---
 title: "Tray, Window and Commands"
-version: "0.3.1"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0002-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-31"
@@ -82,6 +82,7 @@ The standing instruction in SPEC-0002-TSK-0001 covers the commits, the push, the
 | EVD-0007 | AC-0007 | WU3 | automated | A state folder with a device path that holds records | cargo 1.100.1 | `cargo test --test settings` | 101 | FAIL | `src-tauri/tests/settings.rs` | true | none |
 | EVD-0008 | AC-0004, AC-0007, AC-0011 | WU3 | automated | The change after the security review | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `src-tauri/tests/` | true | EVD-0007 |
 | EVD-0009 | AC-0004, AC-0007, AC-0011 | WU3 | review | `798fbb9` | independent read-only code reviewer | review | n/a | PASS | three proposals, none blocking | true | none |
+| EVD-0010 | AC-0004, AC-0007, AC-0011 | WU3 | automated | `7361af5`, pull request 22 | GitHub Actions, Windows | Project CI | 0 | PASS | pull request 22 | true | none |
 
 ### Resolution Links
 
@@ -94,12 +95,12 @@ EVD-0002 resolves the failure that the test shows with the permissions of the sc
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0004 | undecided | pending | EVD-0002 to EVD-0005 | The answers are proven; the input of the screen belongs to WU5 | none | Backend Engineer | SPEC-0002-TSK-0005 |
-| AC-0007 | undecided | pending | EVD-0002 to EVD-0006 | Proven; waits for the hosted checks | none | Backend Engineer | none |
+| AC-0007 | accept | accepted | EVD-0002 to EVD-0010 | The window calls only its commands, stays in the app and learns no address, path or title from the last result | QA Inspector | Backend Engineer | none |
 | AC-0011 | undecided | pending | EVD-0002 to EVD-0005 | The rule and the development app are proven. The entry in Windows was not observed, neither made nor removed. SPEC-0002-TSK-0005 decides on the rule and names this open point for the Spec that installs the app | none | Backend Engineer | SPEC-0002-TSK-0005 |
 
 ### Remaining Conditions
 
-The hosted checks.
+None here. SPEC-0002-TSK-0005 decides AC-0004 and AC-0011.
 
 ## Handoff
 
@@ -109,4 +110,4 @@ This Task promotes nothing.
 
 ### Next Owner
 
-The Frontend Engineer goes on with WU4, the state screen, once the operator lets this repository read the design system packages.
+The Backend Engineer goes on with WU6, the question before a token goes to a new server.

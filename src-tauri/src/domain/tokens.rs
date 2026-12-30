@@ -125,6 +125,7 @@ fn not_found() -> bool {
     unsafe { GetLastError() == ERROR_NOT_FOUND }
 }
 
-fn wide(text: &str) -> Vec<u16> {
+/// The text as Windows takes it, with a zero at the end.
+pub(crate) fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
 }

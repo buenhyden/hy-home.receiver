@@ -122,6 +122,12 @@ fn address(text: &str) -> Result<Url, &'static str> {
     Url::parse(text).ok().filter(good).ok_or("CONFIG_URL")
 }
 
+/// The server that an address leads to, as `https://`, host and port. `None` when `check_config`
+/// refuses the address, so that no request can go there.
+pub fn server(text: &str) -> Option<String> {
+    Some(address(text).ok()?.origin().ascii_serialization())
+}
+
 /// The address without a `/` at its end, as the requests need it.
 fn origin(text: &str) -> Result<String, &'static str> {
     let url = address(text)?;

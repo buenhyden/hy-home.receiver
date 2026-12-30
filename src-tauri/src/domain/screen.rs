@@ -5,6 +5,7 @@ use super::settings::{Settings, Token, leaves_records, problems};
 use serde::Serialize;
 use std::sync::Mutex;
 use std::time::UNIX_EPOCH;
+use vault_receiver::config::server;
 use vault_receiver::run::Counts;
 
 #[derive(PartialEq, Serialize)]
@@ -103,13 +104,46 @@ fn present(token: &Token) -> &'static str {
     }
 }
 
-/// Saves what the screen holds. `CONFIRM_RECORDS` asks for a yes of the person first.
-pub fn save(receiver: &Receiver, new: &Settings, confirmed: bool) -> Result<(), &'static str> {
-    if let Ok(Some(old)) = receiver.settings().load()
-        && !confirmed
-        && leaves_records(&old, new)
-    {
+/// A server that would get a token from now on.
+#[derive(Debug)]
+pub struct NewServer {
+    pub setting: &'static str,
+    pub server: String,
+}
+
+fn new_servers(old: &Settings, new: &Settings) -> Vec<NewServer> {
+    let addresses = [
+        ("gateway", &old.gateway, &new.gateway),
+        ("signal_address", &old.signal_address, &new.signal_address),
+    ];
+    let changed = |(setting, old, new): (_, &String, &String)| {
+        let found = server(new)?;
+        let known = server(old).as_ref() == Some(&found);
+        (!known).then_some(NewServer {
+            setting,
+            server: found,
+        })
+    };
+    addresses.into_iter().filter_map(changed).collect()
+}
+
+/// Saves what the screen holds. `CONFIRM_RECORDS` asks for a yes of the person first. `accepts`
+/// asks the person outside the window, because its code could send the tokens somewhere else.
+pub fn save(
+    receiver: &Receiver,
+    new: &Settings,
+    confirmed: bool,
+    accepts: impl FnOnce(&[NewServer]) -> bool,
+) -> Result<(), &'static str> {
+    // Settings that cannot be read have accepted no server, and leave no folder that is known.
+    let old = receiver.settings().load().ok().flatten();
+    let old = old.unwrap_or_default();
+    if !confirmed && leaves_records(&old, new) {
         return Err("CONFIRM_RECORDS");
+    }
+    let servers = new_servers(&old, new);
+    if !servers.is_empty() && !accepts(&servers) {
+        return Err("ADDRESS_REFUSED");
     }
     receiver.settings().save(new)?;
     receiver.wake();

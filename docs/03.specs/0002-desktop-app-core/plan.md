@@ -1,10 +1,10 @@
 ---
 title: "Desktop App Core Plan"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "Backend Engineer"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "specs"
 artifact_id: "SPEC-0002-PLAN-0001"
 parent_ids: ["SPEC-0002"]
@@ -16,7 +16,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 ### Outcome
 
-[SPEC-0002](spec.md)를 PR 다섯 개로 만듭니다. 창이 없어도 시험할 수 있는 부분부터 만들고 화면을 나중에 붙입니다.
+[SPEC-0002](spec.md)를 PR 여섯 개로 만듭니다. 창이 없어도 시험할 수 있는 부분부터 만들고 화면을 나중에 붙입니다.
 
 #### Scope
 
@@ -57,7 +57,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 ### Shared Resources
 
-WU1 ~ WU3은 `src-tauri/Cargo.toml`과 `Cargo.lock`을, WU4와 WU5는 `frontend/package-lock.json`을 함께 쓰므로 하나씩 병합합니다. Backend Engineer의 범위 밖 파일은 소유 역할이 고치거나 리뷰합니다. 화면은 Frontend Engineer, 워크플로는 Infra DevOps, 목록과 번호는 Governance Architect와 Docs Governance, 요구사항은 Product Manager, 설계 문서는 System Architect입니다.
+WU1 ~ WU3과 WU6은 `src-tauri/Cargo.toml`과 `Cargo.lock`을, WU4와 WU5는 `frontend/package-lock.json`을 함께 쓰므로 하나씩 병합합니다. Backend Engineer의 범위 밖 파일은 소유 역할이 고치거나 리뷰합니다. 화면은 Frontend Engineer, 워크플로는 Infra DevOps, 목록과 번호는 Governance Architect와 Docs Governance, 요구사항은 Product Manager, 설계 문서는 System Architect입니다.
 
 ## Work Breakdown
 
@@ -66,7 +66,8 @@ WU1 ~ WU3은 `src-tauri/Cargo.toml`과 `Cargo.lock`을, WU4와 WU5는 `frontend/
 | WU1 | 설정과 토큰을 저장하고 이전 설정을 읽습니다 | none | Backend Engineer | `src-tauri/`, 새 package의 목록과 번호 | AC-0001, AC-0002, AC-0004 (저장), AC-0011 (정하는 규칙) | V-0002-01, V-0002-02, V-0002-04, V-0002-11 |
 | WU2 | 일정에 따라 모듈을 부릅니다 | WU1 | Backend Engineer | `src-tauri/` | AC-0003, AC-0005, AC-0006, AC-0008 (노트까지) | V-0002-03, V-0002-05, V-0002-06, V-0002-08 |
 | WU3 | 트레이, 창, 명령과 개발용 앱, 모의 Gateway가 있습니다 | WU2 | Backend Engineer | `src-tauri/` | AC-0004 (응답), AC-0007, AC-0011 (연결) | V-0002-04, V-0002-07, V-0002-11 |
-| WU4 | 디자인 시스템으로 상태 화면이 보입니다 | WU3 | Frontend Engineer, Infra DevOps | `frontend/`, 워크플로, 디자인 시스템 설정 | AC-0008 (화면) | V-0002-08, V-0002-10 |
+| WU6 | 토큰을 받을 서버가 바뀌면 Windows 창에서 묻습니다 | WU3 | Backend Engineer | `src-tauri/`, `modules/vault-receiver/src/config.rs`, Spec과 Plan | AC-0012 | V-0002-12 |
+| WU4 | 디자인 시스템으로 상태 화면이 보입니다 | WU6 | Frontend Engineer, Infra DevOps | `frontend/`, 워크플로, 디자인 시스템 설정 | AC-0008 (화면) | V-0002-08, V-0002-10 |
 | WU5 | 설정 화면이 있고 앱 전체를 확인합니다 | WU4 | Frontend Engineer, Product Manager, System Architect | `frontend/`, 구현 증거 | AC-0001 (화면), AC-0002 (화면), AC-0009, AC-0010 | V-0002-01, V-0002-02, V-0002-04, V-0002-09, V-0002-10 |
 
 ### Work Units
@@ -76,6 +77,7 @@ WU1 ~ WU3은 `src-tauri/Cargo.toml`과 `Cargo.lock`을, WU4와 WU5는 `frontend/
 | WU1 | SPEC-0002-TSK-0001 |
 | WU2 | SPEC-0002-TSK-0002 |
 | WU3 | SPEC-0002-TSK-0003 |
+| WU6 | SPEC-0002-TSK-0006 |
 | WU4 | SPEC-0002-TSK-0004 |
 | WU5 | SPEC-0002-TSK-0005 |
 
@@ -90,12 +92,13 @@ TSK-0001은 이 Spec과 Plan을 승인하는 PR에서 만들어 승인 기록을
 | WU1 | `modules/vault-receiver/src/config.rs`, SPEC-0001의 계약 문서 | 설정, 가져오기, 토큰 시험이 통과합니다 | 설정과 토큰을 읽고 쓰는 함수 | none |
 | WU2 | `modules/vault-receiver/src/run.rs`, `src-tauri/src/` | 모의 Gateway의 보고서가 일정대로 노트가 됩니다 | 일정과 마지막 결과 | none |
 | WU3 | `src-tauri/src/`, `src-tauri/build.rs`, `src-tauri/capabilities/`, `src-tauri/tauri.conf.json`, `modules/vault-receiver/tests/common/server.rs` | 명령의 허용 목록과 응답 시험이 통과하고, 개발용 앱이 모의 Gateway에서 받습니다 | 화면이 부를 명령 | none |
+| WU6 | `src-tauri/src/domain/screen.rs`, `src-tauri/src/commands/mod.rs` | 저장 시험이 통과하고, 개발용 앱에서 거절과 확인이 모두 맞게 동작합니다 | 거절을 알리는 코드 | none |
 | WU4 | `DESIGN.md`, `docs/00.workspace/04.quality/0003-design-system.md`, `docs/00.workspace/03.process/0001-ci-cd-workflow.md`, `src-tauri/src/commands/` | 상태 화면이 뜨고 GitHub 검사가 통과합니다 | 화면 틀 | none |
 | WU5 | `frontend/src/` | 운영자가 화면과 트레이를 확인합니다 | 설치 전의 앱 | none |
 
 ### Dependency Edges
 
-WU1에서 WU5까지 차례로 이어집니다.
+WU1, WU2, WU3, WU6, WU4, WU5의 차례로 이어집니다. WU6은 WU3의 보안 검토 뒤에 더했습니다.
 
 #### Change and Rollback
 
@@ -114,7 +117,7 @@ WU1에서 WU5까지 차례로 이어집니다.
 
 ### Evidence Plan
 
-포맷, 린트, 시험은 훅과 PR 검사가 돌립니다. Review risk는 WU1 ~ WU3이 high, WU4와 WU5가 medium이며 모두 독립 리뷰를 받습니다. 결과는 각 Task에 적습니다.
+포맷, 린트, 시험은 훅과 PR 검사가 돌립니다. Review risk는 WU1 ~ WU3과 WU6이 high, WU4와 WU5가 medium이며 모두 독립 리뷰를 받습니다. 결과는 각 Task에 적습니다.
 
 ## Promotion Map
 

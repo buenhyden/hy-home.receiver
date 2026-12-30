@@ -4,7 +4,7 @@ mod common;
 
 use common::Folder;
 use hy_home_receiver::domain::receiver::Receiver;
-use hy_home_receiver::domain::screen::{News, save, screen};
+use hy_home_receiver::domain::screen::{NewServer, News, save, screen};
 use hy_home_receiver::domain::settings::{Settings, SettingsStore, Tokens};
 use hy_home_receiver::domain::tokens::Kind;
 use hy_home_receiver::window::is_own;
@@ -26,6 +26,14 @@ const COMMANDS: [&str; 8] = [
     "save_token",
     "set_autostart",
 ];
+
+fn yes(_: &[NewServer]) -> bool {
+    true
+}
+
+fn unasked(servers: &[NewServer]) -> bool {
+    panic!("asked for {servers:?}")
+}
 
 fn source(name: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(name)).unwrap()
@@ -145,7 +153,7 @@ fn the_screen_is_told_only_of_a_change() {
         receiver: true,
         ..Settings::default()
     };
-    save(&receiver, &settings, false).unwrap();
+    save(&receiver, &settings, false, yes).unwrap();
     assert!(news.are(screen(&receiver)));
     let mut later = screen(&receiver);
     later.next_seconds = Some(900);
@@ -242,7 +250,7 @@ fn the_last_run_holds_no_address_path_or_title() {
         }],
         ..Settings::default()
     };
-    save(&receiver, &settings, false).unwrap();
+    save(&receiver, &settings, false, yes).unwrap();
     assert_eq!(answer(&receiver)["problems"], json!([]));
     receiver.step(Instant::now());
     let found = answer(&receiver);
@@ -257,7 +265,7 @@ fn the_last_run_holds_no_address_path_or_title() {
         queue: false,
         ..settings
     };
-    save(&receiver, &off, false).unwrap();
+    save(&receiver, &off, false, yes).unwrap();
     assert_eq!(answer(&receiver)["next_seconds"], Value::Null);
 }
 
@@ -269,14 +277,107 @@ fn leaving_a_folder_with_records_needs_a_yes() {
         state: folder.text("state"),
         ..Settings::default()
     };
-    save(&receiver, &old, false).unwrap();
+    save(&receiver, &old, false, yes).unwrap();
     fs::create_dir_all(folder.0.join("state/rounds")).unwrap();
     let new = Settings {
         state: folder.text("other"),
         ..Settings::default()
     };
-    assert_eq!(save(&receiver, &new, false), Err("CONFIRM_RECORDS"));
+    assert_eq!(
+        save(&receiver, &new, false, unasked),
+        Err("CONFIRM_RECORDS")
+    );
     assert_eq!(receiver.settings().load().unwrap(), Some(old));
-    save(&receiver, &new, true).unwrap();
+    save(&receiver, &new, true, unasked).unwrap();
     assert_eq!(receiver.settings().load().unwrap(), Some(new));
+}
+
+/// Settings with the two addresses that get a token.
+fn to(gateway: &str, signal: &str) -> Settings {
+    Settings {
+        gateway: gateway.into(),
+        signal_address: signal.into(),
+        ..Settings::default()
+    }
+}
+
+/// The servers that a save asks for. The person says no, so nothing may change.
+fn refused(receiver: &Receiver, new: &Settings) -> Vec<(&'static str, String)> {
+    let before = receiver.settings().load();
+    let mut asked = Vec::new();
+    let no = |servers: &[NewServer]| {
+        asked = servers
+            .iter()
+            .map(|s| (s.setting, s.server.clone()))
+            .collect();
+        false
+    };
+    assert_eq!(save(receiver, new, true, no), Err("ADDRESS_REFUSED"));
+    assert_eq!(receiver.settings().load(), before);
+    asked
+}
+
+#[test]
+fn a_token_goes_to_no_server_that_the_person_did_not_accept() {
+    let folder = Folder::new();
+    let receiver = world(&folder, marked);
+    let old = to("https://a.invalid", "https://s.invalid/one");
+    let gateway = |server: &str| ("gateway", server.to_owned());
+    let signal = |server: &str| ("signal_address", server.to_owned());
+
+    // The first address too: the tokens may be there before it.
+    let both = [gateway("https://a.invalid"), signal("https://s.invalid")];
+    assert_eq!(refused(&receiver, &old), both);
+    save(&receiver, &old, false, yes).unwrap();
+
+    // The same server with another path, letter case or default port needs no question.
+    let same = to("https://A.invalid:443/", "https://s.invalid/two");
+    save(&receiver, &same, false, unasked).unwrap();
+    save(&receiver, &old, false, unasked).unwrap();
+
+    for (new, server) in [
+        ("https://b.invalid", "https://b.invalid"),
+        ("https://a.invalid:8443", "https://a.invalid:8443"),
+        ("https://a.invalid.b.invalid", "https://a.invalid.b.invalid"),
+        // Letters that only look the same are shown as what they are.
+        ("https://\u{430}.invalid", "https://xn--80a.invalid"),
+    ] {
+        let new = to(new, "https://s.invalid/one");
+        assert_eq!(refused(&receiver, &new), [gateway(server)]);
+    }
+    let new = to("https://a.invalid", "https://b.invalid/one");
+    assert_eq!(refused(&receiver, &new), [signal("https://b.invalid")]);
+
+    // An address that nothing can use is saved, and is no way around the question.
+    for useless in [
+        "",
+        "http://b.invalid",
+        "https://user@b.invalid",
+        "b.invalid",
+    ] {
+        save(&receiver, &to(useless, ""), false, unasked).unwrap();
+        let new = to("https://b.invalid", "");
+        assert_eq!(refused(&receiver, &new), [gateway("https://b.invalid")]);
+    }
+}
+
+#[test]
+fn settings_that_cannot_be_read_accept_no_server() {
+    let folder = Folder::new();
+    let receiver = world(&folder, marked);
+    let old = to("https://a.invalid", "");
+    save(&receiver, &old, false, yes).unwrap();
+    fs::write(folder.0.join("app/settings.json"), "damaged").unwrap();
+    assert_eq!(refused(&receiver, &old).len(), 1);
+    save(&receiver, &old, false, yes).unwrap();
+}
+
+/// The window could answer its own question, so the command asks with a dialog of Windows.
+#[test]
+fn the_question_is_not_one_of_the_window() {
+    let commands = source("src/commands/mod.rs");
+    assert_eq!(commands.matches("accepts(&window, servers)").count(), 1);
+    // A key that was meant for another window must not say yes.
+    let safe = "MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2";
+    assert_eq!(commands.matches(safe).count(), 1);
 }
