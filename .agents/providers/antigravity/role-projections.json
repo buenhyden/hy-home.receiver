@@ -1,0 +1,20 @@
+{
+  "schema_version": "2.0.0",
+  "provider": "antigravity",
+  "model_selection": "intake",
+  "output": ".agents/agents",
+  "classes": {
+    "reasoning": {},
+    "operations": {},
+    "implementation": {},
+    "bounded": {}
+  },
+  "tools": {
+    "read_only": ["read_file"],
+    "writing": ["read_file", "write_file", "edit_file", "run_command"]
+  },
+  "writing_source": {
+    "provider": "claude",
+    "write_tool": "Write"
+  }
+}

@@ -1,0 +1,1835 @@
+{
+  "catalog_version": "1.5.0",
+  "binding_contract_version": "1.2.0",
+  "description": "Stack recipes a derived project's bootstrap generates from. A framework outside a recipe's `frameworks` is refused, and a framework with `purposes` is refused for any other project purpose. `profiles` are stack-profile-contract 1.2.0 entries except for three generator tokens: an argv item `@formatter` expands to the selected formatter's argv, an argv `@build` to the selected framework's build argv (the check is dropped when the framework has none), and a toolchain value `@toolchain.<key>` to the intake's stack.toolchain value or 'unpinned'. A framework's `package_json` is merged into the recipe's package.json, and its `produces` names what its own build writes instead of the recipe's. A recipe's `host_only` names checks that run only on the listed host OS; the generated runner plans them only there and intake refuses a supported-OS list without that host. A recipe's `gitignore` lines are appended to the root .gitignore when missing. A lock command `@gradle-wrapper <version>` writes the Gradle wrapper, pinned to the distribution checksum the generated runner records for that version, with a host Gradle run in an empty build. A file given as `png` is written as a square PNG of that size in one RGBA color, and one given as `ico` as an ICO wrapping that PNG. File text substitutes {{name}}, {{name_html}}, {{package}}, {{module}}, {{crate}}, {{crate_ident}}, {{bundle_id}}, {{xcode}}, {{jvm_package}}, {{jvm_package_path}}, {{owner}}, {{plugin_host}}, {{min_host_version}}, {{entry_point_group}} {{python_dependencies}} and {{python_dev_dependencies}}.",
+  "formatters": {
+    "biome": {
+      "argv": ["node", "node_modules/@biomejs/biome/bin/biome", "format"],
+      "package": "@biomejs/biome",
+      "version": "^2.6.0",
+      "config": "biome.json",
+      "config_json": {
+        "files": {
+          "includes": ["**", "!**/*.md"]
+        },
+        "formatter": {
+          "indentStyle": "space"
+        }
+      },
+      "extra_files": {}
+    },
+    "prettier": {
+      "argv": ["node", "node_modules/prettier/bin/prettier.cjs", "--check"],
+      "package": "prettier",
+      "version": "^3.6.0",
+      "config": ".prettierrc.json",
+      "config_json": {},
+      "extra_files": {
+        ".prettierignore": "**/*.md\n"
+      }
+    }
+  },
+  "lock_commands": {
+    "package-lock.json": ["npm", "install", "--package-lock-only", "--ignore-scripts"],
+    "uv.lock": ["uv", "lock"],
+    "Cargo.lock": ["cargo", "generate-lockfile"],
+    "gradle-wrapper.jar": ["@gradle-wrapper", "9.9.4"]
+  },
+  "recipes": [
+    {
+      "recipe_id": "node-backend",
+      "applies_when": "JavaScript and backend are selected at intake",
+      "languages": ["javascript"],
+      "surfaces": ["backend"],
+      "frameworks": {
+        "node": {
+          "build": null,
+          "dependencies": {},
+          "devDependencies": {},
+          "files": {}
+        },
+        "electron": {
+          "build": null,
+          "dependencies": {},
+          "devDependencies": {
+            "electron": "^45.0.0"
+          },
+          "files": {}
+        }
+      },
+      "default_framework": "node",
+      "profiles": [
+        {
+          "profile_id": "node-backend",
+          "enabled": true,
+          "languages": ["javascript"],
+          "surfaces": ["backend"],
+          "package_root": ".",
+          "manifests": ["package.json"],
+          "lockfiles": ["package-lock.json"],
+          "source_paths": ["src/"],
+          "test_paths": ["tests/"],
+          "dependency_profile_ids": [],
+          "toolchain": {
+            "node": "@toolchain.node"
+          },
+          "install": ["npm", "ci"],
+          "checks": [
+            {
+              "check_id": "node-backend-lint",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json"
+              ],
+              "argv": ["node", "node_modules/eslint/bin/eslint.js", "src/"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "node-backend-format",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json"
+              ],
+              "argv": ["@formatter", "src/", "tests/"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "node-backend-test",
+              "stages": ["push", "pr"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json"
+              ],
+              "argv": ["node", "node_modules/vitest/vitest.mjs", "run"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            }
+          ],
+          "build_outputs": []
+        }
+      ],
+      "files": {
+        "package.json": {
+          "json": {
+            "name": "{{package}}",
+            "version": "0.1.0",
+            "private": true,
+            "type": "module",
+            "devDependencies": {
+              "eslint": "^10.0.0",
+              "@eslint/js": "^10.0.0",
+              "vitest": "^5.0.0"
+            }
+          }
+        },
+        "eslint.config.mjs": {
+          "text": "import js from \"@eslint/js\";\nimport { defineConfig, globalIgnores } from \"eslint/config\";\n\nexport default defineConfig([globalIgnores([\"dist/**\", \"coverage/**\"]), js.configs.recommended]);\n"
+        },
+        "src/index.js": {
+          "text": "export function greet(name) {\n  return `Hello, ${name}`;\n}\n"
+        },
+        "tests/index.test.js": {
+          "text": "import { expect, test } from \"vitest\";\nimport { greet } from \"../src/index.js\";\n\ntest(\"greet names the caller\", () => {\n  expect(greet(\"{{package}}\")).toBe(\"Hello, {{package}}\");\n});\n"
+        }
+      },
+      "node_roots": ["."]
+    },
+    {
+      "recipe_id": "web-frontend",
+      "applies_when": "TypeScript and frontend are selected at intake",
+      "languages": ["typescript"],
+      "surfaces": ["frontend"],
+      "gitignore": ["next-env.d.ts", "*.tsbuildinfo"],
+      "frameworks": {
+        "vite": {
+          "build": ["node", "node_modules/vite/bin/vite.js", "build"],
+          "dependencies": {},
+          "devDependencies": {
+            "vite": "^8.0.0"
+          },
+          "files": {
+            "index.html": {
+              "text": "<!doctype html>\n<html lang=\"en\">\n  <head><meta charset=\"UTF-8\" /><title>{{name_html}}</title></head>\n  <body><script type=\"module\" src=\"/src/index.ts\"></script></body>\n</html>\n"
+            }
+          }
+        },
+        "nextjs": {
+          "build": ["node", "node_modules/next/dist/bin/next", "build"],
+          "produces": [".next/"],
+          "dependencies": {
+            "next": "^16.0.0",
+            "react": "^19.0.0",
+            "react-dom": "^19.0.0"
+          },
+          "devDependencies": {
+            "@types/react": "^19.0.0",
+            "@types/node": "^26.0.0",
+            "eslint": "^9.0.0",
+            "@eslint/js": "^9.0.0",
+            "eslint-config-next": "^16.0.0"
+          },
+          "files": {
+            "src/app/layout.tsx": {
+              "text": "export default function RootLayout({\n  children,\n}: {\n  children: React.ReactNode;\n}) {\n  return (\n    <html lang=\"en\">\n      <body>{children}</body>\n    </html>\n  );\n}\n"
+            },
+            "src/app/page.tsx": {
+              "text": "import { greet } from \"../index\";\n\nexport default function Page() {\n  return <main>{greet(\"{{package}}\")}</main>;\n}\n"
+            },
+            "next.config.ts": {
+              "text": "import type { NextConfig } from \"next\";\nimport { PHASE_DEVELOPMENT_SERVER } from \"next/constants\";\n\n// `next dev` adds two blocks of its own to the project's AGENTS.md; both are off there.\n// `agentUpgrade` is also Next.js's reminder of security advisories: `next build` keeps it.\nexport default function config(phase: string): NextConfig {\n  return {\n    agentRules: false,\n    experimental:\n      phase === PHASE_DEVELOPMENT_SERVER ? { agentUpgrade: false } : {},\n  };\n}\n"
+            },
+            "eslint.config.mjs": {
+              "text": "import { defineConfig, globalIgnores } from \"eslint/config\";\nimport nextVitals from \"eslint-config-next/core-web-vitals\";\nimport nextTs from \"eslint-config-next/typescript\";\n\nexport default defineConfig([\n  ...nextVitals,\n  ...nextTs,\n  globalIgnores([\".next/**\", \"out/**\", \"build/**\", \"next-env.d.ts\"]),\n]);\n"
+            },
+            "tsconfig.json": {
+              "text": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2025\",\n    \"lib\": [\n      \"dom\",\n      \"dom.iterable\",\n      \"ES2025\"\n    ],\n    \"module\": \"preserve\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"isolatedModules\": true,\n    \"noEmit\": true,\n    \"skipLibCheck\": true,\n    \"allowJs\": true,\n    \"incremental\": true,\n    \"jsx\": \"react-jsx\",\n    \"types\": [\n      \"node\",\n      \"react\"\n    ],\n    \"plugins\": [\n      {\n        \"name\": \"next\"\n      }\n    ]\n  },\n  \"include\": [\n    \"next-env.d.ts\",\n    \"src\",\n    \"tests\",\n    \".next/types/**/*.ts\",\n    \".next/dev/types/**/*.ts\"\n  ],\n  \"exclude\": [\n    \"node_modules\"\n  ]\n}\n"
+            }
+          }
+        },
+        "app-host": {
+          "build": ["node", "esbuild.config.mjs"],
+          "dependencies": {},
+          "devDependencies": {
+            "esbuild": "^0.28.2",
+            "@types/node": "^26.0.0"
+          },
+          "files": {
+            "esbuild.config.mjs": {
+              "text": "import { builtinModules } from \"node:module\";\nimport { build } from \"esbuild\";\n\n// The host, its runtime and Node built-ins are provided by the host at run time.\nawait build({\n  entryPoints: [\"src/main.ts\"],\n  bundle: true,\n  format: \"cjs\",\n  platform: \"node\",\n  target: \"es2025\",\n  outfile: \"dist/main.js\",\n  external: [\"{{plugin_host}}\", \"electron\", ...builtinModules],\n  sourcemap: false,\n  logLevel: \"info\",\n});\n"
+            }
+          },
+          "purposes": ["plugin"]
+        },
+        "wxt": {
+          "build": ["node", "node_modules/wxt/bin/wxt.mjs", "build"],
+          "dependencies": {},
+          "devDependencies": {
+            "wxt": "^0.21.5",
+            "web-ext": "^10.10.0"
+          },
+          "package_json": {
+            "scripts": {
+              "postinstall": "wxt prepare"
+            }
+          },
+          "files": {
+            "wxt.config.ts": {
+              "text": "import { defineConfig } from \"wxt\";\n\n// WXT writes manifest.json from this file and the entrypoints; declare only what is used.\nexport default defineConfig({\n  srcDir: \"src\",\n  outDir: \"dist\",\n  manifest: {\n    name: \"{{name}}\",\n    browser_specific_settings: {\n      gecko: {\n        id: \"{{package}}@{{owner}}\",\n        strict_min_version: \"{{min_host_version}}\",\n        data_collection_permissions: { required: [\"none\"] },\n      },\n    },\n  },\n});\n"
+            },
+            "tsconfig.json": {
+              "text": "{\n  \"extends\": \"./.wxt/tsconfig.json\",\n  \"compilerOptions\": {\n    \"target\": \"ES2025\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"noEmit\": true\n  }\n}\n"
+            }
+          },
+          "purposes": ["plugin"]
+        },
+        "mcp": {
+          "build": ["node", "node_modules/typescript/bin/tsc", "-p", "tsconfig.build.json"],
+          "dependencies": {
+            "@modelcontextprotocol/server": "^2.5.0",
+            "zod": "^4.0.0"
+          },
+          "devDependencies": {
+            "@modelcontextprotocol/client": "^2.5.0",
+            "@types/node": "^26.0.0"
+          },
+          "package_json": {
+            "bin": {
+              "{{package}}": "dist/main.js"
+            },
+            "files": ["dist"]
+          },
+          "files": {
+            "tsconfig.json": {
+              "text": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2025\",\n    \"module\": \"nodenext\",\n    \"moduleResolution\": \"nodenext\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"isolatedModules\": true,\n    \"noEmit\": true,\n    \"skipLibCheck\": true,\n    \"types\": [\"node\"]\n  },\n  \"include\": [\"src\", \"tests\"]\n}\n"
+            },
+            "tsconfig.build.json": {
+              "text": "{\n  \"extends\": \"./tsconfig.json\",\n  \"compilerOptions\": {\n    \"noEmit\": false,\n    \"declaration\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \"src\"\n  },\n  \"include\": [\"src\"]\n}\n"
+            },
+            "tests/index.test.ts": {
+              "text": "import { expect, test } from \"vitest\";\nimport { greet } from \"../src/index.js\";\n\ntest(\"greet names the caller\", () => {\n  expect(greet(\"{{package}}\")).toBe(\"Hello, {{package}}\");\n});\n"
+            }
+          },
+          "purposes": ["plugin"]
+        },
+        "vite-plugin": {
+          "build": ["node", "node_modules/typescript/bin/tsc", "-p", "tsconfig.build.json"],
+          "dependencies": {},
+          "devDependencies": {
+            "vite": "^8.0.0",
+            "@types/node": "^26.0.0"
+          },
+          "package_json": {
+            "exports": {
+              ".": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.js"
+              }
+            },
+            "files": ["dist"],
+            "keywords": ["vite-plugin"],
+            "peerDependencies": {
+              "vite": ">=8"
+            }
+          },
+          "files": {
+            "tsconfig.json": {
+              "text": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2025\",\n    \"module\": \"nodenext\",\n    \"moduleResolution\": \"nodenext\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"isolatedModules\": true,\n    \"noEmit\": true,\n    \"skipLibCheck\": true,\n    \"types\": [\"node\"]\n  },\n  \"include\": [\"src\", \"tests\"]\n}\n"
+            },
+            "tsconfig.build.json": {
+              "text": "{\n  \"extends\": \"./tsconfig.json\",\n  \"compilerOptions\": {\n    \"noEmit\": false,\n    \"declaration\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \"src\"\n  },\n  \"include\": [\"src\"]\n}\n"
+            },
+            "tests/index.test.ts": {
+              "text": "import { expect, test } from \"vitest\";\nimport { greet } from \"../src/index.js\";\n\ntest(\"greet names the caller\", () => {\n  expect(greet(\"{{package}}\")).toBe(\"Hello, {{package}}\");\n});\n"
+            }
+          },
+          "purposes": ["plugin"]
+        }
+      },
+      "default_framework": null,
+      "profiles": [
+        {
+          "profile_id": "web-frontend",
+          "enabled": true,
+          "languages": ["typescript"],
+          "surfaces": ["frontend"],
+          "package_root": ".",
+          "manifests": ["package.json"],
+          "lockfiles": ["package-lock.json"],
+          "source_paths": ["src/"],
+          "test_paths": ["tests/"],
+          "dependency_profile_ids": [],
+          "toolchain": {
+            "node": "@toolchain.node"
+          },
+          "install": ["npm", "ci"],
+          "checks": [
+            {
+              "check_id": "web-frontend-lint",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "next.config.ts",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json"
+              ],
+              "argv": ["node", "node_modules/eslint/bin/eslint.js", "src/"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "web-frontend-format",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "next.config.ts",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json"
+              ],
+              "argv": ["@formatter", "src/", "tests/"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "web-frontend-test",
+              "stages": ["push", "pr"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "next.config.ts",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json"
+              ],
+              "argv": ["node", "node_modules/vitest/vitest.mjs", "run"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "web-frontend-typecheck",
+              "stages": ["pr"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "next.config.ts",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json"
+              ],
+              "argv": ["node", "node_modules/typescript/bin/tsc", "--noEmit"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "web-frontend-build",
+              "stages": ["merge", "explicit"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "next.config.ts",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json"
+              ],
+              "argv": ["@build"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": ["dist/"]
+            }
+          ],
+          "build_outputs": ["dist/"]
+        }
+      ],
+      "files": {
+        "package.json": {
+          "json": {
+            "name": "{{package}}",
+            "version": "0.1.0",
+            "private": true,
+            "type": "module",
+            "devDependencies": {
+              "eslint": "^10.0.0",
+              "@eslint/js": "^10.0.0",
+              "vitest": "^5.0.0",
+              "typescript": "~6.0.0",
+              "typescript-eslint": "^8.76.0"
+            }
+          }
+        },
+        "eslint.config.mjs": {
+          "text": "import js from \"@eslint/js\";\nimport { defineConfig, globalIgnores } from \"eslint/config\";\nimport tseslint from \"typescript-eslint\";\n\nexport default defineConfig([\n  globalIgnores([\"dist/**\", \"coverage/**\"]),\n  {\n    files: [\"**/*.{ts,tsx}\"],\n    extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],\n    languageOptions: {\n      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },\n    },\n  },\n]);\n"
+        },
+        "tsconfig.json": {
+          "text": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2025\",\n    \"module\": \"preserve\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"isolatedModules\": true,\n    \"noEmit\": true,\n    \"skipLibCheck\": true,\n    \"jsx\": \"preserve\"\n  },\n  \"include\": [\n    \"src\",\n    \"tests\"\n  ]\n}\n"
+        },
+        "src/index.ts": {
+          "text": "export function greet(name: string): string {\n  return `Hello, ${name}`;\n}\n"
+        },
+        "tests/index.test.ts": {
+          "text": "import { expect, test } from \"vitest\";\nimport { greet } from \"../src/index\";\n\ntest(\"greet names the caller\", () => {\n  expect(greet(\"{{package}}\")).toBe(\"Hello, {{package}}\");\n});\n"
+        }
+      },
+      "node_roots": ["."]
+    },
+    {
+      "recipe_id": "python-backend",
+      "applies_when": "Python and backend are selected at intake",
+      "languages": ["python"],
+      "surfaces": ["backend"],
+      "frameworks": {
+        "none": {
+          "build": null,
+          "dependencies": {},
+          "devDependencies": {},
+          "files": {}
+        },
+        "fastapi": {
+          "build": null,
+          "dependencies": {
+            "fastapi": ">=0.115",
+            "uvicorn": ">=0.30"
+          },
+          "devDependencies": {
+            "httpx2": ">=2"
+          },
+          "files": {
+            "src/{{module}}/__main__.py": {
+              "text": "\"\"\"Entry point: reads the settings and starts the server.\"\"\"\n\nimport os\n\nimport uvicorn\n\nfrom {{module}}.app import create_app\nfrom {{module}}.config import read_config\n\n\ndef main() -> None:\n    config = read_config(os.environ)\n    uvicorn.run(create_app(), host=config.host, port=config.port)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+            },
+            "src/{{module}}/app.py": {
+              "text": "\"\"\"The application: wires the layers and adds the health address.\"\"\"\n\nfrom fastapi import FastAPI\n\n\ndef create_app() -> FastAPI:\n    app = FastAPI()\n\n    @app.get(\"/health\")\n    def health() -> dict[str, str]:\n        return {\"status\": \"ok\"}\n\n    return app\n"
+            },
+            "src/{{module}}/config.py": {
+              "text": "\"\"\"Settings: read once from the environment; an invalid value stops the start.\"\"\"\n\nfrom dataclasses import dataclass\nfrom typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    from collections.abc import Mapping\n\n\n@dataclass(frozen=True)\nclass Config:\n    host: str\n    port: int\n\n\ndef read_config(env: Mapping[str, str]) -> Config:\n    port = env.get(\"PORT\") or \"8080\"\n    if not port.isdecimal() or not 1 <= int(port) <= 65535:\n        raise ValueError(\"PORT must be a whole number from 1 to 65535\")\n    return Config(host=env.get(\"HOST\") or \"127.0.0.1\", port=int(port))\n"
+            },
+            "tests/test_service.py": {
+              "text": "import pytest\nfrom fastapi.testclient import TestClient\n\nfrom {{module}}.app import create_app\nfrom {{module}}.config import Config, read_config\n\n\ndef test_health_answers_and_an_unknown_path_does_not() -> None:\n    client = TestClient(create_app())\n    health = client.get(\"/health\")\n    assert health.status_code == 200\n    assert health.json() == {\"status\": \"ok\"}\n    assert client.get(\"/nothing\").status_code == 404\n\n\ndef test_settings_come_from_the_environment() -> None:\n    for env in ({}, {\"HOST\": \"\", \"PORT\": \"\"}):\n        assert read_config(env) == Config(\"127.0.0.1\", 8080)\n    assert read_config({\"HOST\": \"0.0.0.0\", \"PORT\": \"9000\"}) == Config(\"0.0.0.0\", 9000)\n\n\n@pytest.mark.parametrize(\"port\", [\"none\", \"0\", \"-1\", \"65536\", \"1.5\"])\ndef test_an_invalid_port_is_refused(port: str) -> None:\n    with pytest.raises(ValueError, match=\"PORT\"):\n        read_config({\"PORT\": port})\n"
+            }
+          }
+        }
+      },
+      "default_framework": "none",
+      "profiles": [
+        {
+          "profile_id": "python-backend",
+          "enabled": true,
+          "languages": ["python"],
+          "surfaces": ["backend"],
+          "package_root": ".",
+          "manifests": ["pyproject.toml"],
+          "lockfiles": ["uv.lock"],
+          "source_paths": ["src/"],
+          "test_paths": ["tests/"],
+          "dependency_profile_ids": [],
+          "toolchain": {
+            "python": "@toolchain.python",
+            "uv": "@toolchain.uv"
+          },
+          "install": ["uv", "sync", "--locked", "--group", "dev"],
+          "checks": [
+            {
+              "check_id": "python-backend-format",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": ["src/**", "tests/**", "pyproject.toml", "uv.lock"],
+              "argv": [
+                "uv",
+                "run",
+                "--locked",
+                "--group",
+                "dev",
+                "ruff",
+                "format",
+                "--check",
+                "src/",
+                "tests/"
+              ],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "python-backend-lint",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": ["src/**", "tests/**", "pyproject.toml", "uv.lock"],
+              "argv": [
+                "uv",
+                "run",
+                "--locked",
+                "--group",
+                "dev",
+                "ruff",
+                "check",
+                "src/",
+                "tests/"
+              ],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "python-backend-typecheck",
+              "stages": ["pr"],
+              "impact_paths": ["src/**", "tests/**", "pyproject.toml", "uv.lock"],
+              "argv": ["uv", "run", "--locked", "--group", "dev", "mypy", "src/", "tests/"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "python-backend-test",
+              "stages": ["push", "pr"],
+              "impact_paths": ["src/**", "tests/**", "pyproject.toml", "uv.lock"],
+              "argv": ["uv", "run", "--locked", "--group", "dev", "pytest", "tests/"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "python-backend-build",
+              "stages": ["merge", "explicit"],
+              "impact_paths": ["src/**", "tests/**", "pyproject.toml", "uv.lock"],
+              "argv": ["uv", "run", "--locked", "--group", "dev", "python", "-m", "build"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": ["dist/"]
+            }
+          ],
+          "build_outputs": ["dist/"]
+        }
+      ],
+      "files": {
+        ".python-version": {
+          "text": "3.14\n"
+        },
+        "pyproject.toml": {
+          "text": "[project]\nname = \"{{package}}\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = [{{python_dependencies}}]\n\n[dependency-groups]\ndev = [\"build\", \"mypy>=2\", \"pytest>=9\", \"ruff>=0.17\"{{python_dev_dependencies}}]\n\n[build-system]\nrequires = [\"uv_build>=0.13,<0.14\"]\nbuild-backend = \"uv_build\"\n\n[tool.ruff]\nline-length = 88\ntarget-version = \"py314\"\n\n[tool.ruff.lint]\nextend-select = [\"I\", \"SIM\", \"PT\", \"C4\", \"TC\", \"N\"]\n\n[tool.ruff.format]\ndocstring-code-format = true\n\n[tool.pytest]\ntestpaths = [\"tests\"]\naddopts = [\"--import-mode=importlib\", \"-ra\"]\n\n[tool.mypy]\nstrict = true\nmypy_path = \"src\"\nexplicit_package_bases = true\n"
+        },
+        "src/{{module}}/__init__.py": {
+          "text": "def greet(name: str) -> str:\n    return f\"Hello, {name}\"\n"
+        },
+        "tests/test_greet.py": {
+          "text": "from {{module}} import greet\n\n\ndef test_greet_names_the_caller() -> None:\n    assert greet(\"{{package}}\") == \"Hello, {{package}}\"\n"
+        }
+      },
+      "node_roots": []
+    },
+    {
+      "recipe_id": "rust-backend",
+      "applies_when": "Rust and backend are selected at intake",
+      "languages": ["rust"],
+      "surfaces": ["backend"],
+      "frameworks": {
+        "none": {
+          "build": null,
+          "dependencies": {},
+          "devDependencies": {},
+          "files": {}
+        }
+      },
+      "default_framework": "none",
+      "profiles": [
+        {
+          "profile_id": "rust-backend",
+          "enabled": true,
+          "languages": ["rust"],
+          "surfaces": ["backend"],
+          "package_root": ".",
+          "manifests": ["Cargo.toml"],
+          "lockfiles": ["Cargo.lock"],
+          "source_paths": ["src/"],
+          "test_paths": ["tests/"],
+          "dependency_profile_ids": [],
+          "toolchain": {
+            "rust": "@toolchain.rust"
+          },
+          "install": ["cargo", "fetch", "--locked"],
+          "checks": [
+            {
+              "check_id": "rust-backend-format",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": ["src/**", "tests/**", "Cargo.toml", "Cargo.lock", "rustfmt.toml"],
+              "argv": ["cargo", "fmt", "--check"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "rust-backend-lint",
+              "stages": ["pr"],
+              "impact_paths": ["src/**", "tests/**", "Cargo.toml", "Cargo.lock", "rustfmt.toml"],
+              "argv": ["cargo", "clippy", "--locked", "--", "-D", "warnings"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "rust-backend-test",
+              "stages": ["push", "pr"],
+              "impact_paths": ["src/**", "tests/**", "Cargo.toml", "Cargo.lock", "rustfmt.toml"],
+              "argv": ["cargo", "test", "--locked"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "rust-backend-build",
+              "stages": ["merge", "explicit"],
+              "impact_paths": ["src/**", "tests/**", "Cargo.toml", "Cargo.lock", "rustfmt.toml"],
+              "argv": ["cargo", "build", "--locked"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": ["target/"]
+            }
+          ],
+          "build_outputs": ["target/"]
+        }
+      ],
+      "files": {
+        "Cargo.toml": {
+          "text": "[package]\nname = \"{{crate}}\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.clippy]\nall = { level = \"warn\", priority = -1 }\n"
+        },
+        "src/lib.rs": {
+          "text": "pub fn greet(name: &str) -> String {\n    format!(\"Hello, {name}\")\n}\n"
+        },
+        "src/main.rs": {
+          "text": "fn main() {\n    println!(\"{}\", {{crate_ident}}::greet(\"{{package}}\"));\n}\n"
+        },
+        "tests/greet.rs": {
+          "text": "#[test]\nfn greet_names_the_caller() {\n    assert_eq!({{crate_ident}}::greet(\"x\"), \"Hello, x\");\n}\n"
+        },
+        "rustfmt.toml": {
+          "text": "style_edition = \"2024\"\n"
+        }
+      },
+      "node_roots": []
+    },
+    {
+      "recipe_id": "tauri-application",
+      "applies_when": "application, Tauri and a TypeScript frontend are selected at intake",
+      "languages": ["typescript", "rust"],
+      "surfaces": ["frontend", "application"],
+      "frameworks": {
+        "tauri": {
+          "build": ["node", "node_modules/vite/bin/vite.js", "build"],
+          "dependencies": {},
+          "devDependencies": {
+            "vite": "^8.0.0",
+            "@tauri-apps/api": "^2.0.0"
+          },
+          "files": {}
+        }
+      },
+      "default_framework": "tauri",
+      "profiles": [
+        {
+          "profile_id": "tauri-frontend",
+          "enabled": true,
+          "languages": ["typescript"],
+          "surfaces": ["frontend", "application"],
+          "package_root": "frontend",
+          "manifests": ["frontend/package.json"],
+          "lockfiles": ["frontend/package-lock.json"],
+          "source_paths": ["frontend/src/"],
+          "test_paths": ["frontend/tests/"],
+          "dependency_profile_ids": [],
+          "toolchain": {
+            "node": "@toolchain.node"
+          },
+          "install": ["npm", "ci"],
+          "checks": [
+            {
+              "check_id": "tauri-frontend-lint",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "frontend/src/**",
+                "frontend/tests/**",
+                "frontend/package.json",
+                "frontend/package-lock.json",
+                "frontend/eslint.config.mjs",
+                "frontend/tsconfig.json",
+                "frontend/biome.json",
+                "frontend/.prettierrc.json"
+              ],
+              "argv": ["node", "node_modules/eslint/bin/eslint.js", "src/"],
+              "cwd": "frontend",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "tauri-frontend-format",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "frontend/src/**",
+                "frontend/tests/**",
+                "frontend/package.json",
+                "frontend/package-lock.json",
+                "frontend/eslint.config.mjs",
+                "frontend/tsconfig.json",
+                "frontend/biome.json",
+                "frontend/.prettierrc.json"
+              ],
+              "argv": ["@formatter", "src/", "tests/"],
+              "cwd": "frontend",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "tauri-frontend-test",
+              "stages": ["push", "pr"],
+              "impact_paths": [
+                "frontend/src/**",
+                "frontend/tests/**",
+                "frontend/package.json",
+                "frontend/package-lock.json",
+                "frontend/eslint.config.mjs",
+                "frontend/tsconfig.json",
+                "frontend/biome.json",
+                "frontend/.prettierrc.json"
+              ],
+              "argv": ["node", "node_modules/vitest/vitest.mjs", "run"],
+              "cwd": "frontend",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "tauri-frontend-typecheck",
+              "stages": ["pr"],
+              "impact_paths": [
+                "frontend/src/**",
+                "frontend/tests/**",
+                "frontend/package.json",
+                "frontend/package-lock.json",
+                "frontend/eslint.config.mjs",
+                "frontend/tsconfig.json",
+                "frontend/biome.json",
+                "frontend/.prettierrc.json"
+              ],
+              "argv": ["node", "node_modules/typescript/bin/tsc", "--noEmit"],
+              "cwd": "frontend",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "tauri-frontend-build",
+              "stages": ["merge", "explicit"],
+              "impact_paths": [
+                "frontend/src/**",
+                "frontend/tests/**",
+                "frontend/package.json",
+                "frontend/package-lock.json",
+                "frontend/eslint.config.mjs",
+                "frontend/tsconfig.json",
+                "frontend/biome.json",
+                "frontend/.prettierrc.json"
+              ],
+              "argv": ["@build"],
+              "cwd": "frontend",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": ["frontend/dist/"]
+            }
+          ],
+          "build_outputs": ["frontend/dist/"]
+        },
+        {
+          "profile_id": "tauri-application",
+          "enabled": true,
+          "languages": ["rust"],
+          "surfaces": ["application"],
+          "package_root": "src-tauri",
+          "manifests": ["src-tauri/Cargo.toml"],
+          "lockfiles": ["src-tauri/Cargo.lock"],
+          "source_paths": ["src-tauri/src/"],
+          "test_paths": ["src-tauri/tests/"],
+          "dependency_profile_ids": ["tauri-frontend"],
+          "toolchain": {
+            "rust": "@toolchain.rust",
+            "tauri-cli": "@toolchain.tauri-cli"
+          },
+          "install": ["cargo", "fetch", "--locked"],
+          "checks": [
+            {
+              "check_id": "tauri-application-format",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "src-tauri/src/**",
+                "src-tauri/tests/**",
+                "src-tauri/Cargo.toml",
+                "src-tauri/Cargo.lock",
+                "src-tauri/rustfmt.toml"
+              ],
+              "argv": ["cargo", "fmt", "--check"],
+              "cwd": "src-tauri",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "tauri-application-lint",
+              "stages": ["pr"],
+              "impact_paths": [
+                "src-tauri/src/**",
+                "src-tauri/tests/**",
+                "src-tauri/Cargo.toml",
+                "src-tauri/Cargo.lock",
+                "src-tauri/rustfmt.toml"
+              ],
+              "argv": ["cargo", "clippy", "--locked", "--", "-D", "warnings"],
+              "cwd": "src-tauri",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "tauri-application-test",
+              "stages": ["push", "pr"],
+              "impact_paths": [
+                "src-tauri/src/**",
+                "src-tauri/tests/**",
+                "src-tauri/Cargo.toml",
+                "src-tauri/Cargo.lock",
+                "src-tauri/rustfmt.toml"
+              ],
+              "argv": ["cargo", "test", "--locked"],
+              "cwd": "src-tauri",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "tauri-application-build",
+              "stages": ["merge", "explicit"],
+              "impact_paths": [
+                "src-tauri/src/**",
+                "src-tauri/tests/**",
+                "src-tauri/Cargo.toml",
+                "src-tauri/Cargo.lock",
+                "src-tauri/rustfmt.toml"
+              ],
+              "argv": ["cargo", "tauri", "build", "--debug"],
+              "cwd": "src-tauri",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": ["src-tauri/target/"]
+            }
+          ],
+          "build_outputs": ["src-tauri/target/"]
+        }
+      ],
+      "files": {
+        "frontend/package.json": {
+          "json": {
+            "name": "{{package}}",
+            "version": "0.1.0",
+            "private": true,
+            "type": "module",
+            "devDependencies": {
+              "eslint": "^10.0.0",
+              "@eslint/js": "^10.0.0",
+              "vitest": "^5.0.0",
+              "typescript": "~6.0.0",
+              "typescript-eslint": "^8.76.0"
+            }
+          }
+        },
+        "frontend/eslint.config.mjs": {
+          "text": "import js from \"@eslint/js\";\nimport { defineConfig, globalIgnores } from \"eslint/config\";\nimport tseslint from \"typescript-eslint\";\n\nexport default defineConfig([\n  globalIgnores([\"dist/**\", \"coverage/**\"]),\n  {\n    files: [\"**/*.{ts,tsx}\"],\n    extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],\n    languageOptions: {\n      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },\n    },\n  },\n]);\n"
+        },
+        "frontend/tsconfig.json": {
+          "text": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2025\",\n    \"module\": \"preserve\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"isolatedModules\": true,\n    \"noEmit\": true,\n    \"skipLibCheck\": true,\n    \"jsx\": \"preserve\"\n  },\n  \"include\": [\n    \"src\",\n    \"tests\"\n  ]\n}\n"
+        },
+        "frontend/src/index.ts": {
+          "text": "export function greet(name: string): string {\n  return `Hello, ${name}`;\n}\n"
+        },
+        "frontend/tests/index.test.ts": {
+          "text": "import { expect, test } from \"vitest\";\nimport { greet } from \"../src/index\";\n\ntest(\"greet names the caller\", () => {\n  expect(greet(\"{{package}}\")).toBe(\"Hello, {{package}}\");\n});\n"
+        },
+        "frontend/index.html": {
+          "text": "<!doctype html>\n<html lang=\"en\">\n  <head><meta charset=\"UTF-8\" /><title>{{name_html}}</title></head>\n  <body><script type=\"module\" src=\"/src/index.ts\"></script></body>\n</html>\n"
+        },
+        "src-tauri/Cargo.toml": {
+          "text": "[package]\nname = \"{{crate}}\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[build-dependencies]\ntauri-build = { version = \"2\", features = [] }\n\n[dependencies]\ntauri = { version = \"2\", features = [] }\n\n[lints.clippy]\nall = { level = \"warn\", priority = -1 }\n"
+        },
+        "src-tauri/icons/icon.png": {
+          "png": {
+            "size": 32,
+            "rgba": [36, 99, 235, 255]
+          }
+        },
+        "src-tauri/icons/icon.ico": {
+          "ico": {
+            "size": 32,
+            "rgba": [36, 99, 235, 255]
+          }
+        },
+        "src-tauri/build.rs": {
+          "text": "fn main() {\n    tauri_build::build()\n}\n"
+        },
+        "src-tauri/tauri.conf.json": {
+          "json": {
+            "productName": "{{name}}",
+            "version": "0.1.0",
+            "identifier": "{{bundle_id}}",
+            "build": {
+              "frontendDist": "../frontend/dist"
+            },
+            "app": {
+              "windows": [
+                {
+                  "title": "{{name}}"
+                }
+              ]
+            },
+            "bundle": {
+              "active": true,
+              "targets": "all",
+              "icon": ["icons/icon.png", "icons/icon.ico"]
+            }
+          }
+        },
+        "src-tauri/capabilities/default.json": {
+          "json": {
+            "identifier": "default",
+            "windows": ["main"],
+            "permissions": ["core:default"]
+          }
+        },
+        "src-tauri/src/lib.rs": {
+          "text": "pub fn greet(name: &str) -> String {\n    format!(\"Hello, {name}\")\n}\n"
+        },
+        "src-tauri/src/main.rs": {
+          "text": "fn main() {\n    tauri::Builder::default()\n        .run(tauri::generate_context!())\n        .expect(\"error while running the application\");\n}\n"
+        },
+        "src-tauri/tests/greet.rs": {
+          "text": "#[test]\nfn greet_names_the_caller() {\n    assert_eq!({{crate_ident}}::greet(\"x\"), \"Hello, x\");\n}\n"
+        },
+        "src-tauri/rustfmt.toml": {
+          "text": "style_edition = \"2024\"\n"
+        }
+      },
+      "node_roots": ["frontend"]
+    },
+    {
+      "recipe_id": "expo-mobile",
+      "applies_when": "TypeScript, mobile and Expo are selected at intake",
+      "languages": ["typescript"],
+      "surfaces": ["mobile"],
+      "gitignore": [".expo/", "expo-env.d.ts", "/android/", "/ios/", "/ios-build/"],
+      "frameworks": {
+        "expo": {
+          "build": null,
+          "dependencies": {
+            "expo": "^58.0.0",
+            "react": "^19.0.0",
+            "react-native": "^0.88.0"
+          },
+          "devDependencies": {
+            "@types/react": "^19.0.0"
+          },
+          "files": {}
+        }
+      },
+      "default_framework": "expo",
+      "host_only": {
+        "expo-mobile-native-ios": ["macos"]
+      },
+      "profiles": [
+        {
+          "profile_id": "expo-mobile",
+          "enabled": true,
+          "languages": ["typescript"],
+          "surfaces": ["mobile"],
+          "package_root": ".",
+          "manifests": ["package.json"],
+          "lockfiles": ["package-lock.json"],
+          "source_paths": ["src/"],
+          "test_paths": ["tests/"],
+          "dependency_profile_ids": [],
+          "toolchain": {
+            "node": "@toolchain.node"
+          },
+          "install": ["npm", "ci"],
+          "checks": [
+            {
+              "check_id": "expo-mobile-lint",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json",
+                "app.json"
+              ],
+              "argv": ["node", "node_modules/eslint/bin/eslint.js", "src/"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "expo-mobile-format",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json",
+                "app.json"
+              ],
+              "argv": ["@formatter", "src/", "tests/"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "expo-mobile-test",
+              "stages": ["push", "pr"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json",
+                "app.json"
+              ],
+              "argv": ["node", "node_modules/vitest/vitest.mjs", "run"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "expo-mobile-typecheck",
+              "stages": ["pr"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json",
+                "app.json"
+              ],
+              "argv": ["node", "node_modules/typescript/bin/tsc", "--noEmit"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "expo-mobile-bundle",
+              "stages": ["merge", "explicit"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json",
+                "app.json"
+              ],
+              "argv": ["node", "node_modules/expo/bin/cli", "export"],
+              "cwd": ".",
+              "timeout_seconds": 300,
+              "required": true,
+              "produces": ["dist/"]
+            },
+            {
+              "check_id": "expo-mobile-native-android",
+              "stages": ["merge", "explicit"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json",
+                "app.json"
+              ],
+              "argv": ["node", "scripts/project/build-mobile.mjs", "--platform", "android"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": ["android/app/build/outputs/"]
+            },
+            {
+              "check_id": "expo-mobile-native-ios",
+              "stages": ["merge", "explicit"],
+              "impact_paths": [
+                "src/**",
+                "tests/**",
+                "package.json",
+                "package-lock.json",
+                "eslint.config.mjs",
+                "tsconfig.json",
+                "biome.json",
+                ".prettierrc.json",
+                "app.json"
+              ],
+              "argv": ["node", "scripts/project/build-mobile.mjs", "--platform", "ios"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": ["ios-build/"]
+            }
+          ],
+          "build_outputs": ["dist/", "android/app/build/outputs/", "ios-build/"]
+        }
+      ],
+      "files": {
+        "package.json": {
+          "json": {
+            "name": "{{package}}",
+            "version": "0.1.0",
+            "private": true,
+            "type": "module",
+            "main": "src/main.ts",
+            "devDependencies": {
+              "eslint": "^9.0.0",
+              "eslint-config-expo": "~58.0.0",
+              "vitest": "^5.0.0",
+              "typescript": "~6.0.0"
+            }
+          }
+        },
+        "app.json": {
+          "json": {
+            "expo": {
+              "name": "{{name}}",
+              "slug": "{{package}}",
+              "android": {
+                "package": "{{bundle_id}}"
+              },
+              "ios": {
+                "bundleIdentifier": "{{bundle_id}}"
+              }
+            }
+          }
+        },
+        "tsconfig.json": {
+          "text": "{\n  \"extends\": \"expo/tsconfig.base\",\n  \"compilerOptions\": {\n    \"target\": \"ES2025\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"noEmit\": true\n  },\n  \"include\": [\n    \"src\",\n    \"tests\"\n  ]\n}\n"
+        },
+        "eslint.config.mjs": {
+          "text": "import { defineConfig, globalIgnores } from \"eslint/config\";\nimport expoConfig from \"eslint-config-expo/flat.js\";\n\nexport default defineConfig([expoConfig, globalIgnores([\"dist/**\", \".expo/**\"])]);\n"
+        },
+        "src/index.ts": {
+          "text": "export function greet(name: string): string {\n  return `Hello, ${name}`;\n}\n"
+        },
+        "src/main.ts": {
+          "text": "import { registerRootComponent } from \"expo\";\nimport App from \"./App\";\n\nregisterRootComponent(App);\n"
+        },
+        "src/App.tsx": {
+          "text": "import { Text } from \"react-native\";\nimport { greet } from \"./index\";\n\nexport default function App() {\n  return <Text>{greet(\"{{package}}\")}</Text>;\n}\n"
+        },
+        "tests/index.test.ts": {
+          "text": "import { expect, test } from \"vitest\";\nimport { greet } from \"../src/index\";\n\ntest(\"greet names the caller\", () => {\n  expect(greet(\"{{package}}\")).toBe(\"Hello, {{package}}\");\n});\n"
+        },
+        "scripts/project/build-mobile.mjs": {
+          "text": "// Native build adapter for the expo-mobile recipe. It calls the Expo CLI,\n// Gradle and Xcode directly with argument arrays; it never runs\n// `expo prebuild --clean` over native folders the project already owns.\nimport { existsSync } from \"node:fs\";\nimport { spawnSync } from \"node:child_process\";\nimport process from \"node:process\";\n\nconst platform = process.argv[process.argv.indexOf(\"--platform\") + 1];\nif (![\"android\", \"ios\"].includes(platform)) {\n  console.error(\"usage: node scripts/project/build-mobile.mjs --platform android|ios\");\n  process.exit(2);\n}\nif (platform === \"ios\" && process.platform !== \"darwin\") {\n  console.error(\"NOT_RUN: an iOS build needs a macOS host with Xcode; this host is \" + process.platform);\n  process.exit(1);\n}\n\nfunction run(command, args, cwd) {\n  const result = spawnSync(command, args, { cwd, stdio: \"inherit\" });\n  if (result.error) {\n    console.error(`TOOL_MISSING: ${command}: ${result.error.message}`);\n    process.exit(127);\n  }\n  if (result.status !== 0) process.exit(result.status ?? 1);\n}\n\nconst nativeDir = platform === \"android\" ? \"android\" : \"ios\";\nif (!existsSync(nativeDir)) {\n  run(process.execPath, [\"node_modules/expo/bin/cli\", \"prebuild\", \"--platform\", platform, \"--no-install\"], \".\");\n}\nif (platform === \"android\") {\n  if (process.platform === \"win32\") {\n    run(process.env.ComSpec || \"cmd.exe\", [\"/d\", \"/c\", \"gradlew.bat\", \"assembleDebug\"], \"android\");\n  } else {\n    run(\"./gradlew\", [\"assembleDebug\"], \"android\");\n  }\n} else {\n  run(\"xcodebuild\", [\"-workspace\", \"ios/{{xcode}}.xcworkspace\", \"-scheme\", \"{{xcode}}\", \"-configuration\", \"Debug\", \"-sdk\", \"iphonesimulator\", \"-derivedDataPath\", \"ios-build\"], \".\");\n}\n"
+        }
+      },
+      "node_roots": ["."]
+    },
+    {
+      "recipe_id": "java-jvm",
+      "applies_when": "Java on the JVM is selected at intake",
+      "languages": ["java"],
+      "surfaces": ["backend"],
+      "gitignore": [".gradle/", ".kotlin/"],
+      "frameworks": {
+        "none": {
+          "build": ["./gradlew", "assemble"],
+          "dependencies": {},
+          "devDependencies": {},
+          "files": {
+            "app/build.gradle.kts": {
+              "text": "plugins {\n    id(\"java-conventions\")\n    `java-library`\n}\n"
+            }
+          }
+        },
+        "spring-boot": {
+          "build": ["./gradlew", "assemble"],
+          "dependencies": {},
+          "devDependencies": {},
+          "files": {
+            "gradle/libs.versions.toml": {
+              "text": "[versions]\njdk = \"25\"\njdk-release = \"21\"\nspotless = \"8.12.0\"\nktlint = \"1.8.0\"\ngoogle-java-format = \"1.28.0\"\nerrorprone-plugin = \"5.2.0\"\nerrorprone = \"2.54.0\"\nnullaway = \"0.14.4\"\njspecify = \"1.0.1\"\ncheckstyle = \"14.5.0\"\njunit = \"6.1.3\"\nspring-boot = \"4.2.0\"\n\n[libraries]\nerrorprone-core = { module = \"com.google.errorprone:error_prone_core\", version.ref = \"errorprone\" }\nnullaway = { module = \"com.uber.nullaway:nullaway\", version.ref = \"nullaway\" }\njspecify = { module = \"org.jspecify:jspecify\", version.ref = \"jspecify\" }\njunit-bom = { module = \"org.junit:junit-bom\", version.ref = \"junit\" }\njunit-jupiter = { module = \"org.junit.jupiter:junit-jupiter\" }\njunit-platform-launcher = { module = \"org.junit.platform:junit-platform-launcher\" }\nspring-boot-dependencies = { module = \"org.springframework.boot:spring-boot-dependencies\", version.ref = \"spring-boot\" }\nspring-boot-starter-actuator = { module = \"org.springframework.boot:spring-boot-starter-actuator\" }\nspring-boot-starter-test = { module = \"org.springframework.boot:spring-boot-starter-test\" }\nspring-boot-starter-webmvc = { module = \"org.springframework.boot:spring-boot-starter-webmvc\" }\n\n[plugins]\nspotless = { id = \"com.diffplug.spotless\", version.ref = \"spotless\" }\nerrorprone = { id = \"net.ltgt.errorprone\", version.ref = \"errorprone-plugin\" }\nspring-boot = { id = \"org.springframework.boot\", version.ref = \"spring-boot\" }\n"
+            },
+            "app/build.gradle.kts": {
+              "text": "plugins {\n    id(\"java-conventions\")\n    alias(libs.plugins.spring.boot)\n}\n\ndependencies {\n    implementation(platform(libs.spring.boot.dependencies))\n    implementation(libs.spring.boot.starter.actuator)\n    implementation(libs.spring.boot.starter.webmvc)\n    testImplementation(libs.spring.boot.starter.test)\n}\n"
+            },
+            "app/src/main/java/{{jvm_package_path}}/Application.java": {
+              "text": "package {{jvm_package}};\n\nimport java.util.Map;\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\n/** Entry point: reads the settings and starts Spring; the only class that does. */\n@SpringBootApplication\npublic class Application {\n  public static void main(String[] args) {\n    Config config = Config.read(System.getenv());\n    SpringApplication application = new SpringApplication(Application.class);\n    application.setDefaultProperties(\n        Map.of(\"server.address\", config.host(), \"server.port\", config.port()));\n    application.run(args);\n  }\n}\n"
+            },
+            "app/src/main/resources/application.properties": {
+              "text": "# Config.java reads HOST and PORT; setting the address or the port here would win over it.\n# The health endpoint answers at /health; the other endpoints stay closed.\nmanagement.endpoints.web.base-path=/\nmanagement.endpoints.web.exposure.include=health\n"
+            },
+            "app/src/test/java/{{jvm_package_path}}/ApplicationTest.java": {
+              "text": "package {{jvm_package}};\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\nimport java.net.URI;\nimport java.net.http.HttpClient;\nimport java.net.http.HttpRequest;\nimport java.net.http.HttpResponse;\nimport org.junit.jupiter.api.Test;\nimport org.springframework.boot.test.context.SpringBootTest;\nimport org.springframework.boot.test.web.server.LocalServerPort;\n\n@SpringBootTest(\n    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,\n    properties = \"server.address=127.0.0.1\")\nclass ApplicationTest {\n  @Test\n  void healthAnswersAndAnUnknownPathDoesNot(@LocalServerPort int port) throws Exception {\n    HttpResponse<String> health = get(port, \"/health\");\n    assertEquals(200, health.statusCode());\n    assertTrue(health.body().contains(\"\\\"status\\\":\\\"UP\\\"\"), health.body());\n    assertEquals(404, get(port, \"/nothing\").statusCode());\n  }\n\n  private static HttpResponse<String> get(int port, String path) throws Exception {\n    URI address = URI.create(\"http://127.0.0.1:\" + port + path);\n    try (HttpClient client = HttpClient.newHttpClient()) {\n      return client.send(\n          HttpRequest.newBuilder(address).build(), HttpResponse.BodyHandlers.ofString());\n    }\n  }\n}\n"
+            },
+            "app/src/main/java/{{jvm_package_path}}/Config.java": {
+              "text": "package {{jvm_package}};\n\nimport java.util.Map;\n\n/** Settings: read once from the environment; an invalid value stops the start. */\npublic record Config(String host, int port) {\n  private static final int LAST_PORT = 65_535;\n\n  /** Reads {@code HOST} and {@code PORT}; a missing or empty one takes its default. */\n  public static Config read(Map<String, String> env) {\n    String host = env.getOrDefault(\"HOST\", \"\");\n    String port = env.getOrDefault(\"PORT\", \"\");\n    return new Config(host.isBlank() ? \"127.0.0.1\" : host, port.isEmpty() ? 8080 : number(port));\n  }\n\n  private static int number(String text) {\n    if (!text.matches(\"[0-9]{1,5}\")\n        || Integer.parseInt(text) < 1\n        || Integer.parseInt(text) > LAST_PORT) {\n      throw new IllegalArgumentException(\"PORT must be a whole number from 1 to \" + LAST_PORT);\n    }\n    return Integer.parseInt(text);\n  }\n}\n"
+            },
+            "app/src/test/java/{{jvm_package_path}}/ConfigTest.java": {
+              "text": "package {{jvm_package}};\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\n\nimport java.util.List;\nimport java.util.Map;\nimport org.junit.jupiter.api.Test;\n\nclass ConfigTest {\n  @Test\n  void settingsComeFromTheEnvironment() {\n    assertEquals(new Config(\"127.0.0.1\", 8080), Config.read(Map.of()));\n    assertEquals(new Config(\"127.0.0.1\", 8080), Config.read(Map.of(\"HOST\", \"\", \"PORT\", \"\")));\n    assertEquals(\n        new Config(\"0.0.0.0\", 9000), Config.read(Map.of(\"HOST\", \"0.0.0.0\", \"PORT\", \"9000\")));\n  }\n\n  @Test\n  void anInvalidPortIsRefused() {\n    for (String port : List.of(\"none\", \"0\", \"-1\", \"65536\", \"1.5\")) {\n      assertThrows(IllegalArgumentException.class, () -> Config.read(Map.of(\"PORT\", port)));\n    }\n  }\n}\n"
+            }
+          }
+        },
+        "picocli": {
+          "build": ["./gradlew", "assemble"],
+          "dependencies": {},
+          "devDependencies": {},
+          "files": {
+            "gradle/libs.versions.toml": {
+              "text": "[versions]\njdk = \"25\"\njdk-release = \"21\"\nspotless = \"8.12.0\"\nktlint = \"1.8.0\"\ngoogle-java-format = \"1.28.0\"\nerrorprone-plugin = \"5.2.0\"\nerrorprone = \"2.54.0\"\nnullaway = \"0.14.4\"\njspecify = \"1.0.1\"\ncheckstyle = \"14.5.0\"\njunit = \"6.1.3\"\npicocli = \"4.7.7\"\n\n[libraries]\nerrorprone-core = { module = \"com.google.errorprone:error_prone_core\", version.ref = \"errorprone\" }\nnullaway = { module = \"com.uber.nullaway:nullaway\", version.ref = \"nullaway\" }\njspecify = { module = \"org.jspecify:jspecify\", version.ref = \"jspecify\" }\njunit-bom = { module = \"org.junit:junit-bom\", version.ref = \"junit\" }\njunit-jupiter = { module = \"org.junit.jupiter:junit-jupiter\" }\njunit-platform-launcher = { module = \"org.junit.platform:junit-platform-launcher\" }\npicocli = { module = \"info.picocli:picocli\", version.ref = \"picocli\" }\npicocli-codegen = { module = \"info.picocli:picocli-codegen\", version.ref = \"picocli\" }\n\n[plugins]\nspotless = { id = \"com.diffplug.spotless\", version.ref = \"spotless\" }\nerrorprone = { id = \"net.ltgt.errorprone\", version.ref = \"errorprone-plugin\" }\n"
+            },
+            "app/build.gradle.kts": {
+              "text": "plugins {\n    id(\"java-conventions\")\n    application\n}\n\ndependencies {\n    implementation(libs.picocli)\n    annotationProcessor(libs.picocli.codegen)\n}\n\napplication {\n    mainClass = \"{{jvm_package}}.App\"\n}\n\ntasks.named<JavaCompile>(\"compileJava\") {\n    options.compilerArgs.add(\"-Aproject=${project.group}/${project.name}\")\n}\n"
+            },
+            "app/src/main/java/{{jvm_package_path}}/App.java": {
+              "text": "package {{jvm_package}};\n\nimport java.util.concurrent.Callable;\nimport picocli.CommandLine;\nimport picocli.CommandLine.Command;\nimport picocli.CommandLine.Parameters;\n\n/** Entry point: parses arguments; the only place that exits. */\n@Command(\n    name = \"{{package}}\",\n    mixinStandardHelpOptions = true,\n    version = \"0.1.0\",\n    description = \"Greets the caller.\")\npublic final class App implements Callable<Integer> {\n  @Parameters(index = \"0\", defaultValue = \"world\", description = \"Who to greet.\")\n  private String name = \"world\";\n\n  @Override\n  public Integer call() {\n    System.out.println(Greeting.greet(name));\n    return 0;\n  }\n\n  public static void main(String[] args) {\n    System.exit(new CommandLine(new App()).execute(args));\n  }\n}\n"
+            }
+          }
+        }
+      },
+      "default_framework": "none",
+      "profiles": [
+        {
+          "profile_id": "java-jvm",
+          "enabled": true,
+          "languages": ["java"],
+          "surfaces": ["backend"],
+          "package_root": ".",
+          "manifests": ["app/build.gradle.kts", "build-logic/build.gradle.kts"],
+          "lockfiles": ["gradle/wrapper/gradle-wrapper.jar"],
+          "source_paths": ["app/src/main/java/"],
+          "test_paths": ["app/src/test/java/"],
+          "dependency_profile_ids": [],
+          "toolchain": {
+            "jdk": "@toolchain.jdk"
+          },
+          "install": ["./gradlew", "--version"],
+          "checks": [
+            {
+              "check_id": "java-jvm-format",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "spotlessCheck"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "java-jvm-lint",
+              "stages": ["pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "checkstyleMain", "checkstyleTest"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "java-jvm-typecheck",
+              "stages": ["pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "compileJava", "compileTestJava"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "java-jvm-test",
+              "stages": ["push", "pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "test"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "java-jvm-build",
+              "stages": ["merge", "explicit"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["@build"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": ["app/build/"]
+            }
+          ],
+          "build_outputs": ["app/build/"]
+        }
+      ],
+      "files": {
+        "settings.gradle.kts": {
+          "text": "pluginManagement {\n    includeBuild(\"build-logic\")\n    repositories {\n        gradlePluginPortal()\n        mavenCentral()\n    }\n}\n\nplugins {\n    id(\"org.gradle.toolchains.foojay-resolver-convention\") version \"1.0.0\"\n}\n\ndependencyResolutionManagement {\n    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS\n    repositories {\n        mavenCentral()\n    }\n}\n\nrootProject.name = \"{{package}}\"\ninclude(\":app\")\n"
+        },
+        "gradle.properties": {
+          "text": "org.gradle.caching=true\norg.gradle.configuration-cache=true\nkotlin.code.style=official\n# detekt's type resolution and AGP need more heap and metaspace than Gradle's default.\norg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\nversion=0.1.0\n"
+        },
+        "gradle/libs.versions.toml": {
+          "text": "[versions]\njdk = \"25\"\njdk-release = \"21\"\nspotless = \"8.12.0\"\nktlint = \"1.8.0\"\ngoogle-java-format = \"1.28.0\"\nerrorprone-plugin = \"5.2.0\"\nerrorprone = \"2.54.0\"\nnullaway = \"0.14.4\"\njspecify = \"1.0.1\"\ncheckstyle = \"14.5.0\"\njunit = \"6.1.3\"\n\n[libraries]\nerrorprone-core = { module = \"com.google.errorprone:error_prone_core\", version.ref = \"errorprone\" }\nnullaway = { module = \"com.uber.nullaway:nullaway\", version.ref = \"nullaway\" }\njspecify = { module = \"org.jspecify:jspecify\", version.ref = \"jspecify\" }\njunit-bom = { module = \"org.junit:junit-bom\", version.ref = \"junit\" }\njunit-jupiter = { module = \"org.junit.jupiter:junit-jupiter\" }\njunit-platform-launcher = { module = \"org.junit.platform:junit-platform-launcher\" }\n\n[plugins]\nspotless = { id = \"com.diffplug.spotless\", version.ref = \"spotless\" }\nerrorprone = { id = \"net.ltgt.errorprone\", version.ref = \"errorprone-plugin\" }\n"
+        },
+        "build-logic/settings.gradle.kts": {
+          "text": "dependencyResolutionManagement {\n    repositories {\n        gradlePluginPortal()\n        google()\n        mavenCentral()\n    }\n    versionCatalogs {\n        create(\"libs\") {\n            from(files(\"../gradle/libs.versions.toml\"))\n        }\n    }\n}\n\nrootProject.name = \"build-logic\"\n"
+        },
+        "build-logic/build.gradle.kts": {
+          "text": "plugins {\n    `kotlin-dsl`\n}\n\n// Convention plugins apply these by id; the versions live in the catalog.\nfun plugin(plugin: Provider<PluginDependency>) =\n    plugin.map { \"${it.pluginId}:${it.pluginId}.gradle.plugin:${it.version}\" }\n\ndependencies {\n    implementation(plugin(libs.plugins.spotless))\n    implementation(plugin(libs.plugins.errorprone))\n}\n"
+        },
+        "build-logic/src/main/kotlin/java-conventions.gradle.kts": {
+          "text": "import net.ltgt.gradle.errorprone.CheckSeverity\nimport net.ltgt.gradle.errorprone.errorprone\n\nplugins {\n    java\n    checkstyle\n    id(\"com.diffplug.spotless\")\n    id(\"net.ltgt.errorprone\")\n}\n\nval libs = the<VersionCatalogsExtension>().named(\"libs\")\n\nfun pin(name: String): String = libs.findVersion(name).get().requiredVersion\n\nfun lib(name: String) = libs.findLibrary(name).get()\n\n// Build on the JDK 25 toolchain, enforce the Java 21 API (stack/java.md).\njava {\n    toolchain {\n        languageVersion = JavaLanguageVersion.of(pin(\"jdk\").toInt())\n    }\n}\n\ndependencies {\n    errorprone(lib(\"errorprone-core\"))\n    errorprone(lib(\"nullaway\"))\n    implementation(lib(\"jspecify\"))\n    testImplementation(platform(lib(\"junit-bom\")))\n    testImplementation(lib(\"junit-jupiter\"))\n    testRuntimeOnly(lib(\"junit-platform-launcher\"))\n}\n\ntasks.withType<JavaCompile>().configureEach {\n    options.release = pin(\"jdk-release\").toInt()\n    options.errorprone {\n        check(\"NullAway\", CheckSeverity.ERROR)\n        option(\"NullAway:OnlyNullMarked\", \"true\")\n    }\n}\n\ntasks.withType<Test>().configureEach {\n    useJUnitPlatform()\n}\n\n// Naming, imports and correctness only: the formatter owns the layout.\ncheckstyle {\n    toolVersion = pin(\"checkstyle\")\n    configFile = rootProject.file(\"config/checkstyle/checkstyle.xml\")\n    maxWarnings = 0\n}\n\nspotless {\n    java {\n        target(\"src/*/java/**/*.java\")\n        removeUnusedImports()\n        googleJavaFormat(pin(\"google-java-format\"))\n        formatAnnotations()\n    }\n    kotlinGradle {\n        ktlint(pin(\"ktlint\")).editorConfigOverride(\n            mapOf(\"indent_size\" to 4, \"ktlint_code_style\" to \"ktlint_official\"),\n        )\n    }\n}\n"
+        },
+        "config/checkstyle/checkstyle.xml": {
+          "text": "<?xml version=\"1.0\"?>\n<!DOCTYPE module PUBLIC \"-//Checkstyle//DTD Checkstyle Configuration 1.3//EN\" \"https://checkstyle.org/dtds/configuration_1_3.dtd\">\n<!-- Naming, imports and correctness rules; google-java-format owns the layout,\n     so no whitespace, indentation or line-length rule is enabled. -->\n<module name=\"Checker\">\n  <property name=\"severity\" value=\"error\"/>\n  <module name=\"TreeWalker\">\n    <module name=\"AvoidStarImport\"/>\n    <module name=\"RedundantImport\"/>\n    <module name=\"UnusedImports\"/>\n    <module name=\"PackageName\"/>\n    <module name=\"TypeName\"/>\n    <module name=\"MethodName\"/>\n    <module name=\"MemberName\"/>\n    <module name=\"ParameterName\"/>\n    <module name=\"LocalVariableName\"/>\n    <module name=\"ConstantName\"/>\n    <module name=\"OneTopLevelClass\"/>\n    <module name=\"OuterTypeFilename\"/>\n    <module name=\"EqualsHashCode\"/>\n    <module name=\"MissingSwitchDefault\"/>\n    <module name=\"FallThrough\"/>\n    <module name=\"MultipleVariableDeclarations\"/>\n    <module name=\"EmptyCatchBlock\"/>\n  </module>\n</module>\n"
+        },
+        "app/src/main/java/{{jvm_package_path}}/package-info.java": {
+          "text": "/** {{name}}: the root package; every package is null-marked for NullAway. */\n@NullMarked\npackage {{jvm_package}};\n\nimport org.jspecify.annotations.NullMarked;\n"
+        },
+        "app/src/main/java/{{jvm_package_path}}/Greeting.java": {
+          "text": "package {{jvm_package}};\n\n/** Pure logic with no framework import. */\npublic final class Greeting {\n  private Greeting() {}\n\n  /** Returns the greeting for {@code name}. */\n  public static String greet(String name) {\n    return \"Hello, \" + name;\n  }\n}\n"
+        },
+        "app/src/test/java/{{jvm_package_path}}/GreetingTest.java": {
+          "text": "package {{jvm_package}};\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\nimport org.junit.jupiter.api.Test;\n\nclass GreetingTest {\n  @Test\n  void greetNamesTheCaller() {\n    assertEquals(\"Hello, {{package}}\", Greeting.greet(\"{{package}}\"));\n  }\n}\n"
+        }
+      },
+      "node_roots": []
+    },
+    {
+      "recipe_id": "kotlin-jvm",
+      "applies_when": "Kotlin on the JVM is selected at intake",
+      "languages": ["kotlin"],
+      "surfaces": ["backend"],
+      "gitignore": [".gradle/", ".kotlin/"],
+      "frameworks": {
+        "none": {
+          "build": ["./gradlew", "assemble"],
+          "dependencies": {},
+          "devDependencies": {},
+          "files": {
+            "app/build.gradle.kts": {
+              "text": "plugins {\n    id(\"kotlin-conventions\")\n    `java-library`\n}\n"
+            }
+          }
+        },
+        "ktor": {
+          "build": ["./gradlew", "assemble"],
+          "dependencies": {},
+          "devDependencies": {},
+          "files": {
+            "gradle/libs.versions.toml": {
+              "text": "[versions]\njdk = \"25\"\njdk-release = \"21\"\nspotless = \"8.12.0\"\nktlint = \"1.8.0\"\nkotlin = \"2.5.0\"\ndetekt = \"2.0.0-alpha.8\"\njunit = \"6.1.3\"\nktor = \"3.6.2\"\n\n[libraries]\njunit-bom = { module = \"org.junit:junit-bom\", version.ref = \"junit\" }\njunit-jupiter = { module = \"org.junit.jupiter:junit-jupiter\" }\njunit-platform-launcher = { module = \"org.junit.platform:junit-platform-launcher\" }\nktor-bom = { module = \"io.ktor:ktor-bom\", version.ref = \"ktor\" }\nktor-server-core = { module = \"io.ktor:ktor-server-core\" }\nktor-server-netty = { module = \"io.ktor:ktor-server-netty\" }\nktor-server-test-host = { module = \"io.ktor:ktor-server-test-host\" }\n\n[plugins]\nspotless = { id = \"com.diffplug.spotless\", version.ref = \"spotless\" }\nkotlin-jvm = { id = \"org.jetbrains.kotlin.jvm\", version.ref = \"kotlin\" }\ndetekt = { id = \"dev.detekt\", version.ref = \"detekt\" }\n"
+            },
+            "app/build.gradle.kts": {
+              "text": "plugins {\n    id(\"kotlin-conventions\")\n    application\n}\n\ndependencies {\n    implementation(platform(libs.ktor.bom))\n    implementation(libs.ktor.server.core)\n    implementation(libs.ktor.server.netty)\n    testImplementation(libs.ktor.server.test.host)\n}\n\napplication {\n    mainClass = \"{{jvm_package}}.ApplicationKt\"\n}\n"
+            },
+            "app/src/main/kotlin/{{jvm_package_path}}/Application.kt": {
+              "text": "package {{jvm_package}}\n\nimport io.ktor.http.ContentType\nimport io.ktor.server.application.Application\nimport io.ktor.server.engine.embeddedServer\nimport io.ktor.server.netty.Netty\nimport io.ktor.server.response.respondText\nimport io.ktor.server.routing.get\nimport io.ktor.server.routing.routing\n\n/** Entry point: reads the settings and starts the server; the only place that wires the modules. */\nfun main() {\n    val config = readConfig(System.getenv())\n    embeddedServer(Netty, port = config.port, host = config.host) { module() }.start(wait = true)\n}\n\n/** Routes: transport only, calls the domain. */\nfun Application.module() {\n    routing {\n        get(\"/health\") { call.respondText(\"\"\"{\"status\":\"ok\"}\"\"\", ContentType.Application.Json) }\n        get(\"/greeting\") { call.respondText(greet(\"world\")) }\n    }\n}\n"
+            },
+            "app/src/main/kotlin/{{jvm_package_path}}/Config.kt": {
+              "text": "package {{jvm_package}}\n\nprivate const val DEFAULT_PORT = \"8080\"\nprivate const val LAST_PORT = 65_535\n\n/** Settings: read once from the environment; an invalid value stops the start. */\ndata class Config(\n    val host: String,\n    val port: Int,\n)\n\nfun readConfig(env: Map<String, String>): Config {\n    val port = env[\"PORT\"].orEmpty().ifEmpty { DEFAULT_PORT }.toIntOrNull()\n    require(port != null && port in 1..LAST_PORT) { \"PORT must be a whole number from 1 to $LAST_PORT\" }\n    return Config(env[\"HOST\"].orEmpty().ifEmpty { \"127.0.0.1\" }, port)\n}\n"
+            },
+            "app/src/test/kotlin/{{jvm_package_path}}/ApplicationTest.kt": {
+              "text": "package {{jvm_package}}\n\nimport io.ktor.client.request.get\nimport io.ktor.client.statement.bodyAsText\nimport io.ktor.http.HttpStatusCode\nimport io.ktor.server.testing.testApplication\nimport org.junit.jupiter.api.Assertions.assertEquals\nimport org.junit.jupiter.api.Test\nimport org.junit.jupiter.api.assertThrows\n\nclass ApplicationTest {\n    @Test\n    fun healthAnswersAndAnUnknownPathDoesNot() =\n        testApplication {\n            application { module() }\n            val health = client.get(\"/health\")\n            assertEquals(HttpStatusCode.OK, health.status)\n            assertEquals(\"\"\"{\"status\":\"ok\"}\"\"\", health.bodyAsText())\n            assertEquals(HttpStatusCode.NotFound, client.get(\"/nothing\").status)\n        }\n\n    @Test\n    fun settingsComeFromTheEnvironmentAndAnInvalidPortIsRefused() {\n        for (env in listOf(emptyMap(), mapOf(\"HOST\" to \"\", \"PORT\" to \"\"))) {\n            assertEquals(Config(\"127.0.0.1\", 8080), readConfig(env))\n        }\n        assertEquals(Config(\"0.0.0.0\", 9000), readConfig(mapOf(\"HOST\" to \"0.0.0.0\", \"PORT\" to \"9000\")))\n        for (port in listOf(\"none\", \"0\", \"-1\", \"65536\", \"1.5\")) {\n            assertThrows<IllegalArgumentException> { readConfig(mapOf(\"PORT\" to port)) }\n        }\n    }\n}\n"
+            }
+          }
+        },
+        "picocli": {
+          "build": ["./gradlew", "assemble"],
+          "dependencies": {},
+          "devDependencies": {},
+          "files": {
+            "gradle/libs.versions.toml": {
+              "text": "[versions]\njdk = \"25\"\njdk-release = \"21\"\nspotless = \"8.12.0\"\nktlint = \"1.8.0\"\nkotlin = \"2.5.0\"\ndetekt = \"2.0.0-alpha.8\"\njunit = \"6.1.3\"\npicocli = \"4.7.7\"\n\n[libraries]\njunit-bom = { module = \"org.junit:junit-bom\", version.ref = \"junit\" }\njunit-jupiter = { module = \"org.junit.jupiter:junit-jupiter\" }\njunit-platform-launcher = { module = \"org.junit.platform:junit-platform-launcher\" }\npicocli = { module = \"info.picocli:picocli\", version.ref = \"picocli\" }\n\n[plugins]\nspotless = { id = \"com.diffplug.spotless\", version.ref = \"spotless\" }\nkotlin-jvm = { id = \"org.jetbrains.kotlin.jvm\", version.ref = \"kotlin\" }\ndetekt = { id = \"dev.detekt\", version.ref = \"detekt\" }\n"
+            },
+            "app/build.gradle.kts": {
+              "text": "plugins {\n    id(\"kotlin-conventions\")\n    application\n}\n\ndependencies {\n    implementation(libs.picocli)\n}\n\napplication {\n    mainClass = \"{{jvm_package}}.AppKt\"\n}\n"
+            },
+            "app/src/main/kotlin/{{jvm_package_path}}/App.kt": {
+              "text": "package {{jvm_package}}\n\nimport picocli.CommandLine\nimport picocli.CommandLine.Command\nimport picocli.CommandLine.Parameters\nimport java.util.concurrent.Callable\nimport kotlin.system.exitProcess\n\n/** Parses arguments and prints the greeting. */\n@Command(\n    name = \"{{package}}\",\n    mixinStandardHelpOptions = true,\n    version = [\"0.1.0\"],\n    description = [\"Greets the caller.\"],\n)\nclass App : Callable<Int> {\n    // picocli writes the parsed argument into this field.\n    @Suppress(\"VarCouldBeVal\")\n    @Parameters(index = \"0\", defaultValue = \"world\", description = [\"Who to greet.\"])\n    private var name: String = \"world\"\n\n    override fun call(): Int {\n        println(greet(name))\n        return 0\n    }\n}\n\n/** Entry point: the only place that exits. */\n@Suppress(\"SpreadOperator\") // picocli takes Java varargs, copied once at start\nfun main(args: Array<String>) {\n    exitProcess(CommandLine(App()).execute(*args))\n}\n"
+            }
+          }
+        },
+        "gradle-plugin": {
+          "build": ["./gradlew", "assemble"],
+          "dependencies": {},
+          "devDependencies": {},
+          "files": {
+            "app/build.gradle.kts": {
+              "text": "plugins {\n    id(\"kotlin-conventions\")\n    `java-gradle-plugin`\n}\n\ntesting {\n    suites {\n        register<JvmTestSuite>(\"functionalTest\") {\n            dependencies {\n                implementation(gradleTestKit())\n                implementation(platform(libs.junit.bom))\n                implementation(libs.junit.jupiter)\n                runtimeOnly(libs.junit.platform.launcher)\n            }\n        }\n    }\n}\n\ngradlePlugin {\n    plugins {\n        create(\"greeting\") {\n            id = \"{{jvm_package}}.greeting\"\n            implementationClass = \"{{jvm_package}}.GreetingPlugin\"\n        }\n    }\n    testSourceSets(sourceSets[\"functionalTest\"])\n}\n\ntasks.named(\"check\") {\n    dependsOn(testing.suites.named(\"functionalTest\"))\n}\n"
+            }
+          },
+          "purposes": ["plugin"]
+        }
+      },
+      "default_framework": "none",
+      "profiles": [
+        {
+          "profile_id": "kotlin-jvm",
+          "enabled": true,
+          "languages": ["kotlin"],
+          "surfaces": ["backend"],
+          "package_root": ".",
+          "manifests": ["app/build.gradle.kts", "build-logic/build.gradle.kts"],
+          "lockfiles": ["gradle/wrapper/gradle-wrapper.jar"],
+          "source_paths": ["app/src/main/kotlin/"],
+          "test_paths": ["app/src/test/kotlin/"],
+          "dependency_profile_ids": [],
+          "toolchain": {
+            "jdk": "@toolchain.jdk"
+          },
+          "install": ["./gradlew", "--version"],
+          "checks": [
+            {
+              "check_id": "kotlin-jvm-format",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "spotlessCheck"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "kotlin-jvm-lint",
+              "stages": ["pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "detektMain", "detektTest"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "kotlin-jvm-typecheck",
+              "stages": ["pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "compileKotlin", "compileTestKotlin"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "kotlin-jvm-test",
+              "stages": ["push", "pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "test"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "kotlin-jvm-build",
+              "stages": ["merge", "explicit"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["@build"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": ["app/build/"]
+            }
+          ],
+          "build_outputs": ["app/build/"]
+        }
+      ],
+      "files": {
+        "settings.gradle.kts": {
+          "text": "pluginManagement {\n    includeBuild(\"build-logic\")\n    repositories {\n        gradlePluginPortal()\n        mavenCentral()\n    }\n}\n\nplugins {\n    id(\"org.gradle.toolchains.foojay-resolver-convention\") version \"1.0.0\"\n}\n\ndependencyResolutionManagement {\n    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS\n    repositories {\n        mavenCentral()\n    }\n}\n\nrootProject.name = \"{{package}}\"\ninclude(\":app\")\n"
+        },
+        "gradle.properties": {
+          "text": "org.gradle.caching=true\norg.gradle.configuration-cache=true\nkotlin.code.style=official\n# detekt's type resolution and AGP need more heap and metaspace than Gradle's default.\norg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\nversion=0.1.0\n"
+        },
+        "gradle/libs.versions.toml": {
+          "text": "[versions]\njdk = \"25\"\njdk-release = \"21\"\nspotless = \"8.12.0\"\nktlint = \"1.8.0\"\nkotlin = \"2.5.0\"\ndetekt = \"2.0.0-alpha.8\"\njunit = \"6.1.3\"\n\n[libraries]\njunit-bom = { module = \"org.junit:junit-bom\", version.ref = \"junit\" }\njunit-jupiter = { module = \"org.junit.jupiter:junit-jupiter\" }\njunit-platform-launcher = { module = \"org.junit.platform:junit-platform-launcher\" }\n\n[plugins]\nspotless = { id = \"com.diffplug.spotless\", version.ref = \"spotless\" }\nkotlin-jvm = { id = \"org.jetbrains.kotlin.jvm\", version.ref = \"kotlin\" }\ndetekt = { id = \"dev.detekt\", version.ref = \"detekt\" }\n"
+        },
+        "build-logic/settings.gradle.kts": {
+          "text": "dependencyResolutionManagement {\n    repositories {\n        gradlePluginPortal()\n        google()\n        mavenCentral()\n    }\n    versionCatalogs {\n        create(\"libs\") {\n            from(files(\"../gradle/libs.versions.toml\"))\n        }\n    }\n}\n\nrootProject.name = \"build-logic\"\n"
+        },
+        "build-logic/build.gradle.kts": {
+          "text": "plugins {\n    `kotlin-dsl`\n}\n\n// Convention plugins apply these by id; the versions live in the catalog.\nfun plugin(plugin: Provider<PluginDependency>) =\n    plugin.map { \"${it.pluginId}:${it.pluginId}.gradle.plugin:${it.version}\" }\n\ndependencies {\n    implementation(plugin(libs.plugins.spotless))\n    implementation(plugin(libs.plugins.kotlin.jvm))\n    implementation(plugin(libs.plugins.detekt))\n}\n"
+        },
+        "build-logic/src/main/kotlin/kotlin-conventions.gradle.kts": {
+          "text": "import org.jetbrains.kotlin.gradle.dsl.JvmTarget\n\nplugins {\n    id(\"org.jetbrains.kotlin.jvm\")\n    id(\"com.diffplug.spotless\")\n    id(\"dev.detekt\")\n}\n\nval libs = the<VersionCatalogsExtension>().named(\"libs\")\n\nfun pin(name: String): String = libs.findVersion(name).get().requiredVersion\n\nfun lib(name: String) = libs.findLibrary(name).get()\n\n// Build on the JDK 25 toolchain, target the Java 21 API (stack/java.md).\nkotlin {\n    jvmToolchain(pin(\"jdk\").toInt())\n    compilerOptions {\n        jvmTarget = JvmTarget.fromTarget(pin(\"jdk-release\"))\n        freeCompilerArgs.add(\"-Xjdk-release=${pin(\"jdk-release\")}\")\n    }\n}\n\ntasks.withType<JavaCompile>().configureEach {\n    options.release = pin(\"jdk-release\").toInt()\n}\n\ndependencies {\n    testImplementation(platform(lib(\"junit-bom\")))\n    testImplementation(lib(\"junit-jupiter\"))\n    testRuntimeOnly(lib(\"junit-platform-launcher\"))\n}\n\ntasks.withType<Test>().configureEach {\n    useJUnitPlatform()\n}\n\nspotless {\n    kotlin {\n        target(\"src/*/kotlin/**/*.kt\")\n        ktlint(pin(\"ktlint\")).editorConfigOverride(\n            mapOf(\"indent_size\" to 4, \"ktlint_code_style\" to \"ktlint_official\"),\n        )\n    }\n    kotlinGradle {\n        ktlint(pin(\"ktlint\")).editorConfigOverride(\n            mapOf(\"indent_size\" to 4, \"ktlint_code_style\" to \"ktlint_official\"),\n        )\n    }\n}\n\n// detekt 2.0 alpha, pinned with Kotlin 2.5.\ndetekt {\n    buildUponDefaultConfig = true\n    config.setFrom(rootProject.file(\"config/detekt/detekt.yml\"))\n    baseline = rootProject.file(\"config/detekt/baseline.xml\")\n}\n"
+        },
+        "config/detekt/detekt.yml": {
+          "text": "# Only the changes to detekt's default rules (buildUponDefaultConfig = true).\nstyle:\n  MaxLineLength:\n    maxLineLength: 120\n"
+        },
+        "config/detekt/baseline.xml": {
+          "text": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<SmellBaseline>\n  <ManuallySuppressedIssues/>\n  <CurrentIssues/>\n</SmellBaseline>\n"
+        },
+        "app/src/main/kotlin/{{jvm_package_path}}/Greeting.kt": {
+          "text": "package {{jvm_package}}\n\n/** Pure logic with no framework import. */\nfun greet(name: String): String = \"Hello, $name\"\n"
+        },
+        "app/src/test/kotlin/{{jvm_package_path}}/GreetingTest.kt": {
+          "text": "package {{jvm_package}}\n\nimport org.junit.jupiter.api.Assertions.assertEquals\nimport org.junit.jupiter.api.Test\n\nclass GreetingTest {\n    @Test\n    fun greetNamesTheCaller() {\n        assertEquals(\"Hello, {{package}}\", greet(\"{{package}}\"))\n    }\n}\n"
+        }
+      },
+      "node_roots": []
+    },
+    {
+      "recipe_id": "android-kotlin",
+      "applies_when": "Kotlin and an Android app are selected at intake",
+      "languages": ["kotlin"],
+      "surfaces": ["mobile"],
+      "gitignore": [".gradle/", ".kotlin/", "local.properties"],
+      "frameworks": {
+        "none": {
+          "build": ["./gradlew", "assembleDebug"],
+          "dependencies": {},
+          "devDependencies": {},
+          "files": {}
+        }
+      },
+      "default_framework": "none",
+      "profiles": [
+        {
+          "profile_id": "android-kotlin",
+          "enabled": true,
+          "languages": ["kotlin"],
+          "surfaces": ["mobile"],
+          "package_root": ".",
+          "manifests": ["app/build.gradle.kts", "build-logic/build.gradle.kts"],
+          "lockfiles": ["gradle/wrapper/gradle-wrapper.jar"],
+          "source_paths": ["app/src/main/kotlin/"],
+          "test_paths": ["app/src/test/kotlin/"],
+          "dependency_profile_ids": [],
+          "toolchain": {
+            "jdk": "@toolchain.jdk"
+          },
+          "install": ["./gradlew", "--version"],
+          "checks": [
+            {
+              "check_id": "android-kotlin-format",
+              "stages": ["edit", "commit", "pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "spotlessCheck"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "android-kotlin-lint",
+              "stages": ["pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "lintDebug", "detektDebug", "detektDebugUnitTest"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "android-kotlin-typecheck",
+              "stages": ["pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "compileDebugKotlin"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "android-kotlin-test",
+              "stages": ["push", "pr"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["./gradlew", "testDebugUnitTest"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": []
+            },
+            {
+              "check_id": "android-kotlin-build",
+              "stages": ["merge", "explicit"],
+              "impact_paths": [
+                "app/**",
+                "build-logic/**",
+                "config/**",
+                "gradle/**",
+                "settings.gradle.kts",
+                "gradle.properties"
+              ],
+              "argv": ["@build"],
+              "cwd": ".",
+              "timeout_seconds": 1800,
+              "required": true,
+              "produces": ["app/build/"]
+            }
+          ],
+          "build_outputs": ["app/build/"]
+        }
+      ],
+      "files": {
+        "settings.gradle.kts": {
+          "text": "pluginManagement {\n    includeBuild(\"build-logic\")\n    repositories {\n        gradlePluginPortal()\n        google()\n        mavenCentral()\n    }\n}\n\nplugins {\n    id(\"org.gradle.toolchains.foojay-resolver-convention\") version \"1.0.0\"\n}\n\ndependencyResolutionManagement {\n    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS\n    repositories {\n        google()\n        mavenCentral()\n    }\n}\n\nrootProject.name = \"{{package}}\"\ninclude(\":app\")\n"
+        },
+        "gradle.properties": {
+          "text": "org.gradle.caching=true\norg.gradle.configuration-cache=true\nkotlin.code.style=official\n# detekt's type resolution and AGP need more heap and metaspace than Gradle's default.\norg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nversion=0.1.0\n"
+        },
+        "gradle/libs.versions.toml": {
+          "text": "[versions]\njdk = \"25\"\njdk-release = \"21\"\nspotless = \"8.12.0\"\nktlint = \"1.8.0\"\nkotlin = \"2.5.0\"\ndetekt = \"2.0.0-alpha.8\"\njunit = \"6.1.3\"\nagp = \"9.5.3\"\nksp = \"2.3.15\"\ncompose-bom = \"2026.12.00\"\nactivity-compose = \"1.13.0\"\n\n[libraries]\njunit-bom = { module = \"org.junit:junit-bom\", version.ref = \"junit\" }\njunit-jupiter = { module = \"org.junit.jupiter:junit-jupiter\" }\njunit-platform-launcher = { module = \"org.junit.platform:junit-platform-launcher\" }\ncompose-bom = { module = \"androidx.compose:compose-bom\", version.ref = \"compose-bom\" }\ncompose-material3 = { module = \"androidx.compose.material3:material3\" }\nactivity-compose = { module = \"androidx.activity:activity-compose\", version.ref = \"activity-compose\" }\n\n[plugins]\nspotless = { id = \"com.diffplug.spotless\", version.ref = \"spotless\" }\nandroid-application = { id = \"com.android.application\", version.ref = \"agp\" }\nkotlin-compose = { id = \"org.jetbrains.kotlin.plugin.compose\", version.ref = \"kotlin\" }\nksp = { id = \"com.google.devtools.ksp\", version.ref = \"ksp\" }\ndetekt = { id = \"dev.detekt\", version.ref = \"detekt\" }\n"
+        },
+        "build-logic/settings.gradle.kts": {
+          "text": "dependencyResolutionManagement {\n    repositories {\n        gradlePluginPortal()\n        google()\n        mavenCentral()\n    }\n    versionCatalogs {\n        create(\"libs\") {\n            from(files(\"../gradle/libs.versions.toml\"))\n        }\n    }\n}\n\nrootProject.name = \"build-logic\"\n"
+        },
+        "build-logic/build.gradle.kts": {
+          "text": "plugins {\n    `kotlin-dsl`\n}\n\n// Convention plugins apply these by id; the versions live in the catalog.\nfun plugin(plugin: Provider<PluginDependency>) =\n    plugin.map { \"${it.pluginId}:${it.pluginId}.gradle.plugin:${it.version}\" }\n\ndependencies {\n    implementation(plugin(libs.plugins.spotless))\n    implementation(plugin(libs.plugins.android.application))\n    implementation(plugin(libs.plugins.kotlin.compose))\n    implementation(plugin(libs.plugins.ksp))\n    implementation(plugin(libs.plugins.detekt))\n}\n"
+        },
+        "build-logic/src/main/kotlin/android-conventions.gradle.kts": {
+          "text": "import com.android.build.api.dsl.ApplicationExtension\n\nplugins {\n    id(\"com.android.application\")\n    id(\"org.jetbrains.kotlin.plugin.compose\")\n    id(\"com.google.devtools.ksp\")\n    id(\"com.diffplug.spotless\")\n    id(\"dev.detekt\")\n}\n\nval libs = the<VersionCatalogsExtension>().named(\"libs\")\n\nfun pin(name: String): String = libs.findVersion(name).get().requiredVersion\n\nfun lib(name: String) = libs.findLibrary(name).get()\n\n// AGP 9 compiles Kotlin itself (no separate Kotlin Android plugin); KSP processes annotations.\nextensions.configure<ApplicationExtension> {\n    // Compose BOM 2026.12 needs Android API 37.1: compileSdk 37 with minor level 1.\n    compileSdk = 37\n    compileSdkMinor = 1\n    defaultConfig {\n        minSdk = 24\n        targetSdk = 36\n    }\n    compileOptions {\n        sourceCompatibility = JavaVersion.toVersion(pin(\"jdk-release\"))\n        targetCompatibility = JavaVersion.toVersion(pin(\"jdk-release\"))\n    }\n    buildFeatures {\n        compose = true\n    }\n    lint {\n        abortOnError = true\n        checkDependencies = true\n        // Gradle runs on JDK 17; lint must run on a JVM at least as new as the target.\n        toolchain.languageVersion.set(JavaLanguageVersion.of(pin(\"jdk\").toInt()))\n    }\n}\n\njava {\n    toolchain {\n        languageVersion = JavaLanguageVersion.of(pin(\"jdk\").toInt())\n    }\n}\n\nspotless {\n    kotlin {\n        target(\"src/*/kotlin/**/*.kt\")\n        ktlint(pin(\"ktlint\")).editorConfigOverride(\n            mapOf(\"indent_size\" to 4, \"ktlint_code_style\" to \"ktlint_official\"),\n        )\n    }\n    kotlinGradle {\n        ktlint(pin(\"ktlint\")).editorConfigOverride(\n            mapOf(\"indent_size\" to 4, \"ktlint_code_style\" to \"ktlint_official\"),\n        )\n    }\n}\n\n// detekt 2.0 alpha, pinned with Kotlin 2.5.\ndetekt {\n    buildUponDefaultConfig = true\n    config.setFrom(rootProject.file(\"config/detekt/detekt.yml\"))\n    baseline = rootProject.file(\"config/detekt/baseline.xml\")\n}\n"
+        },
+        "config/detekt/detekt.yml": {
+          "text": "# Only the changes to detekt's default rules (buildUponDefaultConfig = true).\nstyle:\n  MaxLineLength:\n    maxLineLength: 120\n"
+        },
+        "config/detekt/baseline.xml": {
+          "text": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<SmellBaseline>\n  <ManuallySuppressedIssues/>\n  <CurrentIssues/>\n</SmellBaseline>\n"
+        },
+        "app/build.gradle.kts": {
+          "text": "plugins {\n    id(\"android-conventions\")\n}\n\ndependencies {\n    implementation(platform(libs.compose.bom))\n    implementation(libs.compose.material3)\n    implementation(libs.activity.compose)\n    testImplementation(platform(libs.junit.bom))\n    testImplementation(libs.junit.jupiter)\n    testRuntimeOnly(libs.junit.platform.launcher)\n}\n\nandroid {\n    namespace = \"{{jvm_package}}\"\n    defaultConfig {\n        applicationId = \"{{jvm_package}}\"\n        versionCode = 1\n        versionName = \"0.1.0\"\n    }\n}\n\ntasks.withType<Test>().configureEach {\n    useJUnitPlatform()\n}\n"
+        },
+        "app/src/main/AndroidManifest.xml": {
+          "text": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n  <application\n      android:label=\"{{name_html}}\"\n      android:theme=\"@android:style/Theme.Material.Light.NoActionBar\">\n    <activity\n        android:name=\".MainActivity\"\n        android:exported=\"true\">\n      <intent-filter>\n        <action android:name=\"android.intent.action.MAIN\" />\n        <category android:name=\"android.intent.category.LAUNCHER\" />\n      </intent-filter>\n    </activity>\n  </application>\n</manifest>\n"
+        },
+        "app/src/main/kotlin/{{jvm_package_path}}/MainActivity.kt": {
+          "text": "package {{jvm_package}}\n\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.Text\n\n/** Entry: the root screen; screens stay thin and call the features. */\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            MaterialTheme { Text(greet(\"{{package}}\")) }\n        }\n    }\n}\n"
+        },
+        "app/src/main/kotlin/{{jvm_package_path}}/Greeting.kt": {
+          "text": "package {{jvm_package}}\n\n/** Pure logic with no framework import. */\nfun greet(name: String): String = \"Hello, $name\"\n"
+        },
+        "app/src/test/kotlin/{{jvm_package_path}}/GreetingTest.kt": {
+          "text": "package {{jvm_package}}\n\nimport org.junit.jupiter.api.Assertions.assertEquals\nimport org.junit.jupiter.api.Test\n\nclass GreetingTest {\n    @Test\n    fun greetNamesTheCaller() {\n        assertEquals(\"Hello, {{package}}\", greet(\"{{package}}\"))\n    }\n}\n"
+        }
+      },
+      "node_roots": []
+    }
+  ]
+}

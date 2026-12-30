@@ -1,0 +1,53 @@
+---
+title: "{{TITLE}}"
+version: "0.1.0"
+type: "common/readme"
+status: "active"
+owner: "{{OWNER}}"
+updated: "{{UPDATED}}"
+scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "product"}
+---
+# {{TITLE}}
+
+<!-- 작성 안내: 해당 경로의 목적; 현행 내용과 소유자; 읽기·사용 순서; 관련 링크의 의미를 아래 절에 적습니다. 해당하지 않는 선택 절은 뺍니다. 확인하지 않은 값을 사실로 쓰지 않습니다. 구현, 검증, 사용자 인수를 구분하고, 다른 문서가 소유한 승인이나 인수를 복제하지 않으며, 외부 출처나 링크를 권한으로 삼지 않습니다. 목적과 책임(등록부): Describe one service directory: its role and environment, interfaces and security boundary, local development and checks, and operations links. Owns the description of one service's role, interfaces, development and operations links; grants no policy authority. -->
+
+## Service
+
+<!-- 작성 안내: 구성·데이터·연결. 다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음. 민감한 운영 상태를 노출하거나 모든 서비스에 미존재 도구를 강제하지 않는다. -->
+
+### Purpose
+
+<!-- 작성 안내: 구성·데이터·연결 중 Purpose에 해당하는 사실·규칙만 기록. 내용이 없으면 이유와 후속 조건을 적고 N/A 한 단어로 채우지 않습니다. -->
+
+### Interfaces
+
+<!-- 작성 안내: 구성·데이터·연결 중 Interfaces에 해당하는 사실·규칙만 기록. 내용이 없으면 이유와 후속 조건을 적고 N/A 한 단어로 채우지 않습니다. -->
+
+<!-- 조건부 표: external_interface일 때만 작성합니다. -->
+
+| Interface | Producer | Consumer | Contract | Failure |
+| --- | --- | --- | --- | --- |
+
+## Usage
+
+<!-- 작성 안내: 선택 실행·권한·입력. 다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음. 민감한 운영 상태를 노출하거나 모든 서비스에 미존재 도구를 강제하지 않는다. -->
+
+### Prerequisites
+
+<!-- 작성 안내: 선택 실행·권한·입력 중 Prerequisites에 해당하는 사실·규칙만 기록. 내용이 없으면 이유와 후속 조건을 적고 N/A 한 단어로 채우지 않습니다. -->
+
+### Selected Start
+
+<!-- 작성 안내: 선택 실행·권한·입력 중 Selected Start에 해당하는 사실·규칙만 기록. 내용이 없으면 이유와 후속 조건을 적고 N/A 한 단어로 채우지 않습니다. -->
+
+## Checks
+
+<!-- 작성 안내: health·종료·실패·운영 링크. 다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음. 민감한 운영 상태를 노출하거나 모든 서비스에 미존재 도구를 강제하지 않는다. -->
+
+### Readiness
+
+<!-- 작성 안내: health·종료·실패·운영 링크 중 Readiness에 해당하는 사실·규칙만 기록. 내용이 없으면 이유와 후속 조건을 적고 N/A 한 단어로 채우지 않습니다. -->
+
+### Failure Handling
+
+<!-- 작성 안내: health·종료·실패·운영 링크 중 Failure Handling에 해당하는 사실·규칙만 기록. 내용이 없으면 이유와 후속 조건을 적고 N/A 한 단어로 채우지 않습니다. -->

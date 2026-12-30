@@ -1,0 +1,86 @@
+{
+  "workspace-intake": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/native-request-brief.py\" hook --provider antigravity",
+        "timeout": 10
+      }
+    ]
+  },
+  "git-delivery-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/git-delivery-guard.py\" --provider antigravity || printf '%s' '{\"decision\": \"deny\", \"reason\": \"git-delivery-guard could not run\"}'",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "workspace-admission": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/workspace-admission.py\" hook --provider antigravity",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "ask_question",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/workspace-admission.py\" hook --provider antigravity",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "session-capture": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/session-capture.py\" hook --provider antigravity",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/session-capture.py\" hook --provider antigravity",
+        "timeout": 5
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/session-capture.py\" hook --provider antigravity",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/session-capture.py\" hook --provider antigravity",
+        "timeout": 5
+      }
+    ]
+  }
+}

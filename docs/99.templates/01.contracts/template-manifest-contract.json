@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-template.local/99.templates/contracts/template-manifest-contract.json",
+  "title": "Template manifest and lineage record",
+  "description": "Two closed shapes. The manifest, .agents/config/template-manifest.json, is written while a release copy is prepared. The lineage record, .agents/config/template-lineage.json, is written by bootstrap in a new project. scripts/lib/template_manifest.py writes and reads both.",
+  "contract_version": "2.0.0",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/manifest"
+    },
+    {
+      "$ref": "#/$defs/lineage"
+    }
+  ],
+  "$defs": {
+    "tree": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "SHA-256 over one line `mode blob path` for every file, separated by single spaces, sorted by path, the manifest and CHANGELOG.md left out. Mode and blob are those `git ls-tree -r` prints; `template_manifest.py identity --commit <commit>` computes it."
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "tree", "contracts", "files"],
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "tree": {
+          "$ref": "#/$defs/tree"
+        },
+        "contracts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "version", "path"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "files": {
+          "type": "object",
+          "description": "Path and SHA-256 of the agent surface and the Stage 99 contracts.",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "version",
+        "last_version",
+        "tree",
+        "base_commit_matches",
+        "contracts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "version": {
+          "type": ["string", "null"],
+          "pattern": "^v[0-9]",
+          "description": "The published version whose files the project started from; null when the files moved after the last version."
+        },
+        "last_version": {
+          "type": ["string", "null"],
+          "pattern": "^v[0-9]",
+          "description": "The newest version the template had published then."
+        },
+        "tree": {
+          "$ref": "#/$defs/tree"
+        },
+        "base_commit_matches": {
+          "type": "boolean",
+          "description": "Whether the commit bootstrap started from is the release the manifest names."
+        },
+        "contracts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "version"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,846 @@
+{
+  "catalog_version": "1.2.0",
+  "description": "Closed purpose catalog a derived project's bootstrap combines with the selected stack recipes (stack-profile-recipes.json). intake project.purpose_id names one purpose_id here; a recipe the purpose does not list is refused, and a purpose needs at least one recipe. For each supported recipe a purpose adds `files` (written like recipe files, never over an existing or recipe path), `append` (text appended to a file the recipe writes) and `replace` (text replacing a file the recipe writes). A purpose with `package_root` relocates each selected recipe's files and binding paths under that root, where {recipe_id} names the recipe, and, with `one_recipe_per_ecosystem`, refuses two recipes that share an ecosystem in `ecosystems`. Relocated uv and Cargo packages get one workspace root manifest and lockfile at the repository root. The `plugin` purpose takes its recipes from `kinds`: intake project.plugin.kind names a kind, the kind's `needs` and its variant's `needs` name the project.plugin fields it requires, and its variant (chosen by project.plugin.host; a variant without `hosts` takes any other host) gives per recipe the layout plus `frameworks` (the framework it requires), `dependencies`, `devDependencies` and `package_json` (merged into the package manifest), `checks` and `toolchain` (added to the recipe's first binding profile), `version_files` and `schemas` (checked by the generated runner, with the kind's `tag_prefix` for the release tag) and `release` (its build argv and default release files). `layering` and `test_layout` are the rules the generated tree follows; the repo-bootstrap Skill's references record their sources. File text substitutes the same tokens as the recipes.",
+  "ecosystems": {
+    "node-backend": ["node"],
+    "web-frontend": ["node"],
+    "expo-mobile": ["node"],
+    "python-backend": ["python"],
+    "rust-backend": ["rust"],
+    "tauri-application": ["node", "rust"],
+    "java-jvm": ["jvm"],
+    "kotlin-jvm": ["jvm"],
+    "android-kotlin": ["jvm"]
+  },
+  "purposes": [
+    {
+      "purpose_id": "library",
+      "summary": "Code other code imports; its contract is the public API and the semver promise.",
+      "layering": [
+        "public API -> core logic -> internal helpers, never the other way round",
+        "no process entry point, global config or logging setup; take I/O as parameters",
+        "export explicitly: package.json exports, Python __all__ with py.typed, Rust pub use in lib.rs"
+      ],
+      "test_layout": "Contract tests in tests/ import only the public API; unit tests cover internals; run doctests and examples in CI.",
+      "recipes": {
+        "node-backend": {
+          "files": {
+            "src/internal/index.js": {
+              "text": "/** Internal modules that are not part of the public API. */\nexport const layer = \"internal\";\n"
+            }
+          }
+        },
+        "python-backend": {
+          "files": {
+            "src/{{module}}/py.typed": {
+              "text": ""
+            },
+            "src/{{module}}/_internal/__init__.py": {
+              "text": "\"\"\"Internal modules that are not part of the public API.\"\"\"\n"
+            }
+          }
+        },
+        "rust-backend": {
+          "files": {
+            "src/internal/mod.rs": {
+              "text": "//! Internal modules that are not part of the public API.\n"
+            }
+          },
+          "append": {
+            "src/lib.rs": "\nmod internal;\n"
+          }
+        },
+        "java-jvm": {
+          "files": {
+            "app/src/main/java/{{jvm_package_path}}/internal/package-info.java": {
+              "text": "/** Internal modules that are not part of the public API. */\n@NullMarked\npackage {{jvm_package}}.internal;\n\nimport org.jspecify.annotations.NullMarked;\n"
+            }
+          }
+        },
+        "kotlin-jvm": {
+          "files": {
+            "app/src/main/kotlin/{{jvm_package_path}}/internal/Layer.kt": {
+              "text": "// Internal modules that are not part of the public API.\npackage {{jvm_package}}.internal\n\ninternal const val LAYER = \"internal\"\n"
+            }
+          }
+        }
+      }
+    },
+    {
+      "purpose_id": "service",
+      "summary": "A long-running process that serves requests; its contract is the API schema and its operational behaviour.",
+      "layering": [
+        "api -> domain <- infra; the entry point wires all three",
+        "domain imports no framework, ORM or HTTP client and defines the ports infra implements",
+        "config is read once from the environment and injected; invalid config fails at start"
+      ],
+      "test_layout": "tests/unit uses in-memory fakes of the ports; tests/integration uses real adapters through ephemeral containers and is marked so the default run stays fast.",
+      "recipes": {
+        "node-backend": {
+          "files": {
+            "src/api/index.js": {
+              "text": "/** Transport: routes, request and response schemas and auth; calls domain, never infra. */\nimport { createServer } from \"node:http\";\n\nexport function createApp() {\n  return createServer((request, response) => {\n    const healthy = request.method === \"GET\" && request.url === \"/health\";\n    response.writeHead(healthy ? 200 : 404, {\n      \"content-type\": \"application/json\",\n    });\n    response.end(\n      JSON.stringify(healthy ? { status: \"ok\" } : { error: \"not found\" }),\n    );\n  });\n}\n"
+            },
+            "src/domain/index.js": {
+              "text": "/** Entities, use-case services and ports; imports no framework, ORM or HTTP client. */\nexport const layer = \"domain\";\n"
+            },
+            "src/infra/index.js": {
+              "text": "/** Adapters that implement the domain ports: repositories, external clients, queues. */\nexport const layer = \"infra\";\n"
+            },
+            "src/config.js": {
+              "text": "/** Settings: read once from the environment; an invalid value stops the start. */\nexport function readConfig(env) {\n  const port = Number(env.PORT || \"8080\");\n  if (!Number.isInteger(port) || port < 1 || port > 65535) {\n    throw new Error(\"PORT must be a whole number from 1 to 65535\");\n  }\n  return { host: env.HOST || \"127.0.0.1\", port };\n}\n"
+            },
+            "src/server.js": {
+              "text": "/** Entry point: reads the settings, wires the layers and starts the server. */\nimport process from \"node:process\";\nimport { createApp } from \"./api/index.js\";\nimport { readConfig } from \"./config.js\";\n\nconst { host, port } = readConfig(process.env);\nconst server = createApp().listen(port, host);\n\nfor (const signal of [\"SIGINT\", \"SIGTERM\"]) {\n  process.once(signal, () => server.close());\n}\n"
+            },
+            "tests/server.test.js": {
+              "text": "import { once } from \"node:events\";\nimport { afterAll, beforeAll, expect, test } from \"vitest\";\nimport { createApp } from \"../src/api/index.js\";\nimport { readConfig } from \"../src/config.js\";\n\nconst { fetch } = globalThis;\nconst server = createApp();\nlet origin;\n\nbeforeAll(async () => {\n  server.listen(0, \"127.0.0.1\");\n  await once(server, \"listening\");\n  origin = `http://127.0.0.1:${server.address().port}`;\n});\n\nafterAll(() => server.close());\n\ntest(\"health answers and an unknown path does not\", async () => {\n  const health = await fetch(`${origin}/health`);\n  expect(health.status).toBe(200);\n  expect(await health.json()).toEqual({ status: \"ok\" });\n  expect((await fetch(`${origin}/nothing`)).status).toBe(404);\n});\n\ntest(\"settings come from the environment and an invalid port is refused\", () => {\n  for (const env of [{}, { HOST: \"\", PORT: \"\" }]) {\n    expect(readConfig(env)).toEqual({ host: \"127.0.0.1\", port: 8080 });\n  }\n  expect(readConfig({ HOST: \"0.0.0.0\", PORT: \"9000\" })).toEqual({\n    host: \"0.0.0.0\",\n    port: 9000,\n  });\n  for (const port of [\"none\", \"0\", \"-1\", \"65536\", \"1.5\"]) {\n    expect(() => readConfig({ PORT: port })).toThrow(\"PORT\");\n  }\n});\n"
+            }
+          },
+          "package_json": {
+            "scripts": {
+              "start": "node src/server.js"
+            }
+          }
+        },
+        "python-backend": {
+          "files": {
+            "src/{{module}}/api/__init__.py": {
+              "text": "\"\"\"Transport: routes, request and response schemas and auth; calls domain, never infra.\"\"\"\n"
+            },
+            "src/{{module}}/domain/__init__.py": {
+              "text": "\"\"\"Entities, use-case services and ports; imports no framework, ORM or HTTP client.\"\"\"\n"
+            },
+            "src/{{module}}/infra/__init__.py": {
+              "text": "\"\"\"Adapters that implement the domain ports: repositories, external clients, queues.\"\"\"\n"
+            },
+            "tests/unit/conftest.py": {
+              "text": "\"\"\"Unit-test fixtures: in-memory fakes of the ports, no I/O.\"\"\"\n"
+            },
+            "tests/integration/conftest.py": {
+              "text": "\"\"\"Integration-test fixtures: real adapters such as a database or broker, marked so the default run stays fast.\"\"\"\n"
+            }
+          }
+        },
+        "rust-backend": {
+          "files": {
+            "src/api/mod.rs": {
+              "text": "//! Transport: routes, request and response schemas and auth; calls domain, never infra.\n"
+            },
+            "src/domain/mod.rs": {
+              "text": "//! Entities, use-case services and ports; imports no framework, ORM or HTTP client.\n"
+            },
+            "src/infra/mod.rs": {
+              "text": "//! Adapters that implement the domain ports: repositories, external clients, queues.\n"
+            }
+          },
+          "append": {
+            "src/lib.rs": "\npub mod api;\npub mod domain;\npub mod infra;\n"
+          }
+        },
+        "java-jvm": {
+          "files": {
+            "app/src/main/java/{{jvm_package_path}}/api/package-info.java": {
+              "text": "/** Transport: routes, request and response schemas and auth; calls domain, never infra. */\n@NullMarked\npackage {{jvm_package}}.api;\n\nimport org.jspecify.annotations.NullMarked;\n"
+            },
+            "app/src/main/java/{{jvm_package_path}}/domain/package-info.java": {
+              "text": "/** Entities, use-case services and ports; imports no framework, ORM or HTTP client. */\n@NullMarked\npackage {{jvm_package}}.domain;\n\nimport org.jspecify.annotations.NullMarked;\n"
+            },
+            "app/src/main/java/{{jvm_package_path}}/infra/package-info.java": {
+              "text": "/** Adapters that implement the domain ports: repositories, external clients, queues. */\n@NullMarked\npackage {{jvm_package}}.infra;\n\nimport org.jspecify.annotations.NullMarked;\n"
+            }
+          }
+        },
+        "kotlin-jvm": {
+          "files": {
+            "app/src/main/kotlin/{{jvm_package_path}}/api/Layer.kt": {
+              "text": "// Transport: routes, request and response schemas and auth; calls domain, never infra.\npackage {{jvm_package}}.api\n\ninternal const val LAYER = \"api\"\n"
+            },
+            "app/src/main/kotlin/{{jvm_package_path}}/domain/Layer.kt": {
+              "text": "// Entities, use-case services and ports; imports no framework, ORM or HTTP client.\npackage {{jvm_package}}.domain\n\ninternal const val LAYER = \"domain\"\n"
+            },
+            "app/src/main/kotlin/{{jvm_package_path}}/infra/Layer.kt": {
+              "text": "// Adapters that implement the domain ports: repositories, external clients, queues.\npackage {{jvm_package}}.infra\n\ninternal const val LAYER = \"infra\"\n"
+            }
+          }
+        }
+      }
+    },
+    {
+      "purpose_id": "cli",
+      "summary": "An executable that people and scripts run; its contract is the flags, stdout format, exit codes and config precedence.",
+      "layering": [
+        "entry -> cli -> commands -> core; only the entry point maps errors to exit codes",
+        "primary output on stdout, logs and errors on stderr; no colour when not a TTY or NO_COLOR is set",
+        "config precedence: flags > environment > project config > user config > system config"
+      ],
+      "test_layout": "Unit tests cover core; end-to-end tests run the real entry point in a temporary directory with a controlled environment and assert stdout, stderr and the exit code.",
+      "recipes": {
+        "node-backend": {
+          "files": {
+            "src/cli/index.js": {
+              "text": "/** Argument definitions, help text and human or JSON output; the entry point alone exits. */\nexport const layer = \"cli\";\n"
+            },
+            "src/commands/index.js": {
+              "text": "/** One module per subcommand; thin, calls core. */\nexport const layer = \"commands\";\n"
+            },
+            "src/core/index.js": {
+              "text": "/** Pure logic that returns values or errors; never prints, reads argv or exits. */\nexport const layer = \"core\";\n"
+            }
+          }
+        },
+        "python-backend": {
+          "files": {
+            "src/{{module}}/cli/__init__.py": {
+              "text": "\"\"\"Argument definitions, help text and human or JSON output; the entry point alone exits.\"\"\"\n"
+            },
+            "src/{{module}}/commands/__init__.py": {
+              "text": "\"\"\"One module per subcommand; thin, calls core.\"\"\"\n"
+            },
+            "src/{{module}}/core/__init__.py": {
+              "text": "\"\"\"Pure logic that returns values or errors; never prints, reads argv or exits.\"\"\"\n"
+            },
+            "tests/unit/conftest.py": {
+              "text": "\"\"\"Unit-test fixtures: in-memory fakes of the ports, no I/O.\"\"\"\n"
+            },
+            "tests/cli/conftest.py": {
+              "text": "\"\"\"End-to-end fixtures: run the installed entry point with a controlled HOME, XDG_CONFIG_HOME and NO_COLOR.\"\"\"\n"
+            }
+          }
+        },
+        "rust-backend": {
+          "files": {
+            "src/cli/mod.rs": {
+              "text": "//! Argument definitions, help text and human or JSON output; the entry point alone exits.\n"
+            },
+            "src/commands/mod.rs": {
+              "text": "//! One module per subcommand; thin, calls domain.\n"
+            },
+            "src/domain/mod.rs": {
+              "text": "//! Pure logic that returns values or errors; never prints, reads argv or exits (named domain because `core` is a built-in crate).\n"
+            }
+          },
+          "append": {
+            "src/lib.rs": "\npub mod cli;\npub mod commands;\npub mod domain;\n"
+          }
+        },
+        "java-jvm": {
+          "files": {
+            "app/src/main/java/{{jvm_package_path}}/cli/package-info.java": {
+              "text": "/** Argument definitions, help text and human or JSON output; the entry point alone exits. */\n@NullMarked\npackage {{jvm_package}}.cli;\n\nimport org.jspecify.annotations.NullMarked;\n"
+            },
+            "app/src/main/java/{{jvm_package_path}}/commands/package-info.java": {
+              "text": "/** One module per subcommand; thin, calls core. */\n@NullMarked\npackage {{jvm_package}}.commands;\n\nimport org.jspecify.annotations.NullMarked;\n"
+            },
+            "app/src/main/java/{{jvm_package_path}}/core/package-info.java": {
+              "text": "/** Pure logic that returns values or errors; never prints, reads argv or exits. */\n@NullMarked\npackage {{jvm_package}}.core;\n\nimport org.jspecify.annotations.NullMarked;\n"
+            }
+          }
+        },
+        "kotlin-jvm": {
+          "files": {
+            "app/src/main/kotlin/{{jvm_package_path}}/cli/Layer.kt": {
+              "text": "// Argument definitions, help text and human or JSON output; the entry point alone exits.\npackage {{jvm_package}}.cli\n\ninternal const val LAYER = \"cli\"\n"
+            },
+            "app/src/main/kotlin/{{jvm_package_path}}/commands/Layer.kt": {
+              "text": "// One module per subcommand; thin, calls core.\npackage {{jvm_package}}.commands\n\ninternal const val LAYER = \"commands\"\n"
+            },
+            "app/src/main/kotlin/{{jvm_package_path}}/core/Layer.kt": {
+              "text": "// Pure logic that returns values or errors; never prints, reads argv or exits.\npackage {{jvm_package}}.core\n\ninternal const val LAYER = \"core\"\n"
+            }
+          }
+        }
+      }
+    },
+    {
+      "purpose_id": "web-app",
+      "summary": "A browser-delivered UI, a Vite single-page app or a Next.js App Router application.",
+      "layering": [
+        "routes -> features -> components -> lib; shared code moves down, never sideways between features",
+        "server-only code (secrets, database) is never imported by client components",
+        "API calls live in features or lib, not in presentational components"
+      ],
+      "test_layout": "Component and unit tests sit next to the code as *.test.ts(x); end-to-end tests run against a production build in tests/e2e.",
+      "recipes": {
+        "web-frontend": {
+          "files": {
+            "src/features/index.ts": {
+              "text": "/** One folder per feature: its components, hooks, API calls, state and tests; features do not import each other's internals. */\nexport const layer = \"features\";\n"
+            },
+            "src/components/index.ts": {
+              "text": "/** Shared presentational components with no business logic. */\nexport const layer = \"components\";\n"
+            },
+            "src/lib/index.ts": {
+              "text": "/** Framework-free helpers and the API client. */\nexport const layer = \"lib\";\n"
+            }
+          }
+        }
+      }
+    },
+    {
+      "purpose_id": "mobile-app",
+      "summary": "An iOS and Android app built with Expo and React Native, or an Android app built with Kotlin, Jetpack Compose and the Android Gradle Plugin.",
+      "layering": [
+        "screens stay thin and compose features",
+        "features -> components -> lib; platform code behind a small interface",
+        "no secret in the app bundle; public config through app config or EXPO_PUBLIC_*"
+      ],
+      "test_layout": "Unit and component tests sit next to the code; end-to-end flows live in tests/e2e.",
+      "recipes": {
+        "expo-mobile": {
+          "files": {
+            "src/features/index.ts": {
+              "text": "/** One folder per feature: its components, hooks, API calls, state and tests; features do not import each other's internals. */\nexport const layer = \"features\";\n"
+            },
+            "src/components/index.ts": {
+              "text": "/** Shared presentational components with no business logic. */\nexport const layer = \"components\";\n"
+            },
+            "src/lib/index.ts": {
+              "text": "/** Framework-free helpers and the API client. */\nexport const layer = \"lib\";\n"
+            }
+          }
+        },
+        "android-kotlin": {
+          "files": {
+            "app/src/main/kotlin/{{jvm_package_path}}/features/Layer.kt": {
+              "text": "// One package per feature: its screens, state and tests; features do not import each other's internals.\npackage {{jvm_package}}.features\n\ninternal const val LAYER = \"features\"\n"
+            },
+            "app/src/main/kotlin/{{jvm_package_path}}/components/Layer.kt": {
+              "text": "// Shared composables with no business logic.\npackage {{jvm_package}}.components\n\ninternal const val LAYER = \"components\"\n"
+            },
+            "app/src/main/kotlin/{{jvm_package_path}}/lib/Layer.kt": {
+              "text": "// Framework-free helpers and the API client.\npackage {{jvm_package}}.lib\n\ninternal const val LAYER = \"lib\"\n"
+            }
+          }
+        }
+      }
+    },
+    {
+      "purpose_id": "desktop-app",
+      "summary": "A natively installed Tauri 2 application: a Rust core with a TypeScript web frontend.",
+      "layering": [
+        "frontend -> IPC invoke -> commands -> domain; the frontend gets no direct filesystem or shell access",
+        "capabilities grant each window the minimum permissions",
+        "edit lib.rs, not main.rs; keep domain free of Tauri"
+      ],
+      "test_layout": "Rust unit tests in domain, command tests in src-tauri/tests, frontend tests with invoke mocked, WebDriver end-to-end flows per OS.",
+      "recipes": {
+        "tauri-application": {
+          "files": {
+            "frontend/src/features/index.ts": {
+              "text": "/** One folder per feature: its components, hooks, API calls, state and tests; features do not import each other's internals. */\nexport const layer = \"features\";\n"
+            },
+            "frontend/src/components/index.ts": {
+              "text": "/** Shared presentational components with no business logic. */\nexport const layer = \"components\";\n"
+            },
+            "frontend/src/lib/index.ts": {
+              "text": "/** Framework-free helpers and the API client. */\nexport const layer = \"lib\";\n"
+            },
+            "src-tauri/src/commands/mod.rs": {
+              "text": "//! Tauri command functions: thin, validate every argument, call domain.\n"
+            },
+            "src-tauri/src/domain/mod.rs": {
+              "text": "//! Domain logic with no Tauri import, testable without a webview.\n"
+            }
+          },
+          "append": {
+            "src-tauri/src/lib.rs": "\npub mod commands;\npub mod domain;\n"
+          }
+        }
+      }
+    },
+    {
+      "purpose_id": "monorepo",
+      "summary": "Several deployables in one repository with one lockfile per ecosystem.",
+      "package_root": "apps/{recipe_id}",
+      "one_recipe_per_ecosystem": true,
+      "layering": [
+        "apps/* -> packages/*, never packages -> apps and never app -> app",
+        "packages are consumed by their manifest name, never by ../ paths into another package",
+        "formatting runs once over the tree; lint, type-check and test run per package"
+      ],
+      "test_layout": "Every package owns its tests; cross-package end-to-end tests live in the consuming app. Each selected recipe is a package under apps/; its Python and Rust packages share one uv and one Cargo workspace root and lockfile at the repository root, and a JavaScript or TypeScript package keeps its own lockfile.",
+      "recipes": {
+        "node-backend": {
+          "files": {}
+        },
+        "web-frontend": {
+          "files": {}
+        },
+        "python-backend": {
+          "files": {}
+        },
+        "rust-backend": {
+          "files": {}
+        },
+        "tauri-application": {
+          "files": {}
+        },
+        "expo-mobile": {
+          "files": {}
+        },
+        "java-jvm": {
+          "files": {}
+        },
+        "kotlin-jvm": {
+          "files": {}
+        },
+        "android-kotlin": {
+          "files": {}
+        }
+      }
+    },
+    {
+      "purpose_id": "plugin",
+      "summary": "A plugin that a host loads, generated per closed kind (project.plugin.kind): each kind writes its tree with the host-API boundary, its manifest skeleton, its checks including the host's own validate step, one version across the host manifest, the package manifest and the tag, and a tag-driven release workflow.",
+      "layering": [
+        "only the entry file imports the host API; the logic is testable without the host",
+        "the host manifest, the package manifest and the release tag share one version"
+      ],
+      "test_layout": "Unit tests cover the logic without the host; the host's own validate or lint step checks the manifest.",
+      "recipes": {},
+      "kinds": {
+        "agent-plugin": {
+          "summary": "An AI agent plugin: a declarative bundle for an agent CLI (host claude-code or codex), or an in-process Python plugin that a Python agent host loads through an entry point (any other host).",
+          "needs": ["host"],
+          "tag_prefix": "v",
+          "variants": [
+            {
+              "hosts": ["claude-code"],
+              "name_pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "recipes": {
+                "node-backend": {
+                  "files": {
+                    ".claude-plugin/plugin.json": {
+                      "text": "{\n  \"name\": \"{{package}}\",\n  \"version\": \"0.1.0\",\n  \"description\": \"{{name}} plugin.\",\n  \"author\": { \"name\": \"{{owner}}\" }\n}\n"
+                    },
+                    "skills/{{package}}/SKILL.md": {
+                      "text": "---\nname: {{package}}\ndescription: Describe what this skill does and when the agent should use it.\n---\n\n# {{name}}\n\nWrite the procedure the agent follows here. Keep code in `src/`.\n"
+                    },
+                    "src/hook.js": {
+                      "text": "/** Hook entry: the only module that reads the host's hook input; it calls the core. */\nimport process from \"node:process\";\nimport { greet } from \"./index.js\";\n\nlet input = \"\";\nprocess.stdin.setEncoding(\"utf8\");\nprocess.stdin.on(\"data\", (chunk) => {\n  input += chunk;\n});\nprocess.stdin.on(\"end\", () => {\n  const event = input ? JSON.parse(input) : {};\n  process.stdout.write(\n    JSON.stringify({ message: greet(String(event.session_id ?? \"session\")) }),\n  );\n});\n"
+                    }
+                  },
+                  "version_files": [
+                    [".claude-plugin/plugin.json", "json"],
+                    ["package.json", "json"]
+                  ],
+                  "release": {
+                    "files": []
+                  },
+                  "checks": [
+                    {
+                      "name": "host-validate",
+                      "stages": ["pr", "merge"],
+                      "argv": ["claude", "plugin", "validate", "--strict", "."],
+                      "impact_paths": [".claude-plugin/**", "skills/**"],
+                      "timeout_seconds": 300
+                    }
+                  ],
+                  "toolchain": {
+                    "claude-code": "@toolchain.claude-code"
+                  }
+                },
+                "python-backend": {
+                  "files": {
+                    ".claude-plugin/plugin.json": {
+                      "text": "{\n  \"name\": \"{{package}}\",\n  \"version\": \"0.1.0\",\n  \"description\": \"{{name}} plugin.\",\n  \"author\": { \"name\": \"{{owner}}\" }\n}\n"
+                    },
+                    "skills/{{package}}/SKILL.md": {
+                      "text": "---\nname: {{package}}\ndescription: Describe what this skill does and when the agent should use it.\n---\n\n# {{name}}\n\nWrite the procedure the agent follows here. Keep code in `src/`.\n"
+                    },
+                    "src/{{module}}/hook.py": {
+                      "text": "\"\"\"Hook entry: the only module that reads the host's hook input; it calls the core.\"\"\"\n\nimport json\nimport sys\n\nfrom {{module}} import greet\n\n\ndef main() -> int:\n    event = json.load(sys.stdin)\n    json.dump({\"message\": greet(str(event.get(\"session_id\", \"session\")))}, sys.stdout)\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+                    }
+                  },
+                  "version_files": [
+                    [".claude-plugin/plugin.json", "json"],
+                    ["pyproject.toml", "toml"]
+                  ],
+                  "release": {
+                    "files": []
+                  },
+                  "checks": [
+                    {
+                      "name": "host-validate",
+                      "stages": ["pr", "merge"],
+                      "argv": ["claude", "plugin", "validate", "--strict", "."],
+                      "impact_paths": [".claude-plugin/**", "skills/**"],
+                      "timeout_seconds": 300
+                    }
+                  ],
+                  "toolchain": {
+                    "claude-code": "@toolchain.claude-code"
+                  }
+                }
+              }
+            },
+            {
+              "hosts": ["codex"],
+              "name_pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "recipes": {
+                "node-backend": {
+                  "files": {
+                    "plugin.json": {
+                      "text": "{\n  \"name\": \"{{package}}\",\n  \"version\": \"0.1.0\",\n  \"description\": \"{{name}} plugin.\"\n}\n"
+                    },
+                    "skills/{{package}}/SKILL.md": {
+                      "text": "---\nname: {{package}}\ndescription: Describe what this skill does and when the agent should use it.\n---\n\n# {{name}}\n\nWrite the procedure the agent follows here. Keep code in `src/`.\n"
+                    },
+                    "schemas/plugin.schema.json": {
+                      "text": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Portable agent plugin manifest (the fields this plugin relies on)\",\n  \"type\": \"object\",\n  \"required\": [\"name\", \"version\", \"description\"],\n  \"properties\": {\n    \"name\": { \"type\": \"string\", \"pattern\": \"^[a-z0-9]+(-[a-z0-9]+)*$\" },\n    \"version\": { \"type\": \"string\", \"pattern\": \"^[0-9]+\\\\.[0-9]+\\\\.[0-9]+\" },\n    \"description\": { \"type\": \"string\", \"pattern\": \"\\\\S\" }\n  }\n}\n"
+                    },
+                    "src/hook.js": {
+                      "text": "/** Hook entry: the only module that reads the host's hook input; it calls the core. */\nimport process from \"node:process\";\nimport { greet } from \"./index.js\";\n\nlet input = \"\";\nprocess.stdin.setEncoding(\"utf8\");\nprocess.stdin.on(\"data\", (chunk) => {\n  input += chunk;\n});\nprocess.stdin.on(\"end\", () => {\n  const event = input ? JSON.parse(input) : {};\n  process.stdout.write(\n    JSON.stringify({ message: greet(String(event.session_id ?? \"session\")) }),\n  );\n});\n"
+                    }
+                  },
+                  "version_files": [
+                    ["plugin.json", "json"],
+                    ["package.json", "json"]
+                  ],
+                  "release": {
+                    "files": []
+                  },
+                  "schemas": [["plugin.json", "schemas/plugin.schema.json"]]
+                },
+                "python-backend": {
+                  "files": {
+                    "plugin.json": {
+                      "text": "{\n  \"name\": \"{{package}}\",\n  \"version\": \"0.1.0\",\n  \"description\": \"{{name}} plugin.\"\n}\n"
+                    },
+                    "skills/{{package}}/SKILL.md": {
+                      "text": "---\nname: {{package}}\ndescription: Describe what this skill does and when the agent should use it.\n---\n\n# {{name}}\n\nWrite the procedure the agent follows here. Keep code in `src/`.\n"
+                    },
+                    "schemas/plugin.schema.json": {
+                      "text": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Portable agent plugin manifest (the fields this plugin relies on)\",\n  \"type\": \"object\",\n  \"required\": [\"name\", \"version\", \"description\"],\n  \"properties\": {\n    \"name\": { \"type\": \"string\", \"pattern\": \"^[a-z0-9]+(-[a-z0-9]+)*$\" },\n    \"version\": { \"type\": \"string\", \"pattern\": \"^[0-9]+\\\\.[0-9]+\\\\.[0-9]+\" },\n    \"description\": { \"type\": \"string\", \"pattern\": \"\\\\S\" }\n  }\n}\n"
+                    },
+                    "src/{{module}}/hook.py": {
+                      "text": "\"\"\"Hook entry: the only module that reads the host's hook input; it calls the core.\"\"\"\n\nimport json\nimport sys\n\nfrom {{module}} import greet\n\n\ndef main() -> int:\n    event = json.load(sys.stdin)\n    json.dump({\"message\": greet(str(event.get(\"session_id\", \"session\")))}, sys.stdout)\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+                    }
+                  },
+                  "version_files": [
+                    ["plugin.json", "json"],
+                    ["pyproject.toml", "toml"]
+                  ],
+                  "release": {
+                    "files": []
+                  },
+                  "schemas": [["plugin.json", "schemas/plugin.schema.json"]]
+                }
+              }
+            },
+            {
+              "needs": ["entry_point_group"],
+              "recipes": {
+                "python-backend": {
+                  "files": {
+                    "src/{{module}}/plugin.yaml": {
+                      "text": "# Host manifest: keep its version equal to pyproject.toml and the release tag.\nname: {{package}}\nversion: 0.1.0\ndescription: \"{{name}} plugin.\"\nentry: {{module}}.plugin:register\n"
+                    },
+                    "src/{{module}}/host.py": {
+                      "text": "\"\"\"The host API this plugin needs, as a Protocol the plugin owns.\n\nOnly plugin.py imports it; replace it with the host's own types when the host\npublishes them.\n\"\"\"\n\nfrom collections.abc import Callable\nfrom typing import Protocol\n\nHandler = Callable[[dict[str, object]], str]\n\n\nclass HostContext(Protocol):\n    def register_tool(\n        self, name: str, schema: dict[str, object], handler: Handler\n    ) -> None: ...\n"
+                    },
+                    "src/{{module}}/plugin.py": {
+                      "text": "\"\"\"Registration: wires the core into the host and does nothing else.\"\"\"\n\nfrom typing import TYPE_CHECKING\n\nfrom {{module}}.core import describe\n\nif TYPE_CHECKING:\n    from {{module}}.host import HostContext\n\nSCHEMA: dict[str, object] = {\n    \"type\": \"object\",\n    \"properties\": {\"text\": {\"type\": \"string\"}},\n    \"required\": [\"text\"],\n}\n\n\ndef handle(arguments: dict[str, object]) -> str:\n    \"\"\"Validate the arguments again: the model may send anything.\"\"\"\n    text = arguments.get(\"text\")\n    if not isinstance(text, str):\n        return \"error: text must be a string\"\n    return describe(text)\n\n\ndef register(ctx: HostContext) -> None:\n    ctx.register_tool(\"{{module}}_describe\", SCHEMA, handle)\n"
+                    },
+                    "src/{{module}}/core/__init__.py": {
+                      "text": "\"\"\"Pure logic with no host import; unit tests load it without the host.\"\"\"\n\n\ndef describe(text: str) -> str:\n    return f\"{len(text)} characters\"\n"
+                    },
+                    "tests/unit/test_core.py": {
+                      "text": "from {{module}}.core import describe\n\n\ndef test_describe_counts_characters() -> None:\n    assert describe(\"abc\") == \"3 characters\"\n"
+                    },
+                    "tests/integration/test_entry_point.py": {
+                      "text": "\"\"\"The package registers through its entry point with a recording fake host.\"\"\"\n\nfrom importlib.metadata import entry_points\nfrom typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    from collections.abc import Callable\n\n\nclass FakeHost:\n    def __init__(self) -> None:\n        self.tools: dict[str, Callable[[dict[str, object]], str]] = {}\n\n    def register_tool(\n        self,\n        name: str,\n        schema: dict[str, object],\n        handler: Callable[[dict[str, object]], str],\n    ) -> None:\n        self.tools[name] = handler\n\n\ndef test_the_entry_point_registers_the_tool() -> None:\n    (entry,) = [\n        e for e in entry_points(group=\"{{entry_point_group}}\") if e.name == \"{{package}}\"\n    ]\n    host = FakeHost()\n    entry.load()(host)\n    assert host.tools[\"{{module}}_describe\"]({\"text\": \"abc\"}) == \"3 characters\"\n"
+                    }
+                  },
+                  "append": {
+                    "pyproject.toml": "\n[project.entry-points.\"{{entry_point_group}}\"]\n{{package}} = \"{{module}}.plugin:register\"\n"
+                  },
+                  "version_files": [
+                    ["src/{{module}}/plugin.yaml", "yaml"],
+                    ["pyproject.toml", "toml"]
+                  ],
+                  "release": {
+                    "build": ["uv", "build"],
+                    "files": ["dist/*"]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "mcp-server": {
+          "summary": "A Model Context Protocol server that hosts connect to over stdio, built on the official Python SDK or the official TypeScript SDK v2.",
+          "needs": [],
+          "tag_prefix": "v",
+          "variants": [
+            {
+              "recipes": {
+                "python-backend": {
+                  "dependencies": {
+                    "mcp": ">=2.3,<3"
+                  },
+                  "files": {
+                    "src/{{module}}/server.py": {
+                      "text": "\"\"\"MCP server: builds the server and registers the tools; the only SDK import.\"\"\"\n\nfrom mcp.server import MCPServer\n\nfrom {{module}}.core import describe as describe_text\n\nserver = MCPServer(\"{{package}}\")\n\n\n@server.tool()\ndef describe(text: str) -> str:\n    \"\"\"Count the characters of a text. Read-only, no side effects.\"\"\"\n    return describe_text(text)\n\n\ndef main() -> None:\n    \"\"\"Serve over stdio: protocol on stdout, logs on stderr only.\"\"\"\n    server.run()\n"
+                    },
+                    "src/{{module}}/core/__init__.py": {
+                      "text": "\"\"\"Pure logic with no host import; unit tests load it without the host.\"\"\"\n\n\ndef describe(text: str) -> str:\n    return f\"{len(text)} characters\"\n"
+                    },
+                    "tests/unit/test_core.py": {
+                      "text": "from {{module}}.core import describe\n\n\ndef test_describe_counts_characters() -> None:\n    assert describe(\"abc\") == \"3 characters\"\n"
+                    },
+                    "tests/integration/test_server.py": {
+                      "text": "\"\"\"An in-process SDK client lists and calls the tools.\"\"\"\n\nimport asyncio\n\nfrom mcp import Client\n\nfrom {{module}}.server import server\n\n\nasync def exercise() -> tuple[list[str], str]:\n    async with Client(server) as client:\n        tools = await client.list_tools()\n        result = await client.call_tool(\"describe\", {\"text\": \"abc\"})\n        return [tool.name for tool in tools.tools], str(result.content)\n\n\ndef test_the_server_lists_and_calls_its_tool() -> None:\n    names, content = asyncio.run(exercise())\n    assert names == [\"describe\"]\n    assert \"3 characters\" in content\n"
+                    }
+                  },
+                  "append": {
+                    "pyproject.toml": "\n[project.scripts]\n{{package}} = \"{{module}}.server:main\"\n"
+                  },
+                  "version_files": [["pyproject.toml", "toml"]],
+                  "release": {
+                    "build": ["uv", "build"],
+                    "files": ["dist/*"]
+                  }
+                },
+                "web-frontend": {
+                  "frameworks": ["mcp"],
+                  "files": {
+                    "src/main.ts": {
+                      "text": "#!/usr/bin/env node\nimport { serveStdio } from \"@modelcontextprotocol/server/stdio\";\nimport { createServer } from \"./server.js\";\n\n// stdio carries the protocol on stdout: log to stderr only, never stdout.\nserveStdio(createServer);\n"
+                    },
+                    "src/server.ts": {
+                      "text": "import { readFileSync } from \"node:fs\";\nimport { McpServer } from \"@modelcontextprotocol/server\";\nimport { z } from \"zod\";\nimport { describe } from \"./core/index.js\";\n\n/** The tool's input: one schema, from which its JSON Schema and type both come. */\nexport const describeInput = z.object({ text: z.string() });\n\nconst NAME = \"{{package}}\";\n// Clients see the package version, so a release bump reaches them.\nconst manifest = JSON.parse(\n  readFileSync(new URL(\"../package.json\", import.meta.url), \"utf8\"),\n) as { version: string };\nconst DESCRIPTION =\n  \"Count the characters of a text. Read-only, no side effects.\";\n\n/** Builds the server and registers its tools; tools call the core. */\nexport function createServer(): McpServer {\n  const server = new McpServer({ name: NAME, version: manifest.version });\n  server.registerTool(\n    \"describe\",\n    { description: DESCRIPTION, inputSchema: describeInput },\n    ({ text }) => ({ content: [{ type: \"text\", text: describe(text) }] }),\n  );\n  return server;\n}\n"
+                    },
+                    "src/core/index.ts": {
+                      "text": "/** Pure logic with no host import; unit tests load it without the host. */\nexport function describe(text: string): string {\n  return `${String(text.length)} characters`;\n}\n"
+                    },
+                    "tests/core.test.ts": {
+                      "text": "import { expect, test } from \"vitest\";\nimport { describe } from \"../src/core/index.js\";\n\ntest(\"describe counts characters\", () => {\n  expect(describe(\"abc\")).toBe(\"3 characters\");\n});\n"
+                    },
+                    "tests/server.test.ts": {
+                      "text": "import { readFileSync } from \"node:fs\";\nimport { Client } from \"@modelcontextprotocol/client\";\nimport { InMemoryTransport } from \"@modelcontextprotocol/server\";\nimport { expect, test } from \"vitest\";\nimport { createServer } from \"../src/server.js\";\n\n// The reviewed tool list: a changed name, description or schema changes\n// model behaviour, so this snapshot changes only on purpose.\nconst manifest = JSON.parse(\n  readFileSync(new URL(\"../package.json\", import.meta.url), \"utf8\"),\n) as { version: string };\nconst DESCRIPTION_SNAPSHOT =\n  \"Count the characters of a text. Read-only, no side effects.\";\n\ntest(\"the tool list matches its snapshot and the tool answers\", async () => {\n  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();\n  const server = createServer();\n  await server.connect(serverSide);\n  const client = new Client({ name: \"test\", version: \"0.0.0\" });\n  await client.connect(clientSide);\n  // A version bump in package.json is what clients see.\n  expect(client.getServerVersion()?.version).toBe(manifest.version);\n  const { tools } = await client.listTools();\n  const listed = tools.map(({ name, description }) => ({ name, description }));\n  expect(listed).toEqual([\n    { name: \"describe\", description: DESCRIPTION_SNAPSHOT },\n  ]);\n  expect(tools[0]?.inputSchema).toMatchObject({\n    type: \"object\",\n    properties: { text: { type: \"string\" } },\n    required: [\"text\"],\n  });\n  const result = await client.callTool({\n    name: \"describe\",\n    arguments: { text: \"abc\" },\n  });\n  expect(JSON.stringify(result.content)).toContain(\"3 characters\");\n  await client.close();\n});\n"
+                    }
+                  },
+                  "version_files": [["package.json", "json"]],
+                  "release": {
+                    "build": ["npm", "pack"],
+                    "files": ["*.tgz"]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "app-host-plugin": {
+          "summary": "A plugin for a desktop or note application with a JavaScript plugin API: a host manifest and one bundled main.js released as GitHub Release assets.",
+          "needs": ["host", "min_host_version"],
+          "tag_prefix": "",
+          "variants": [
+            {
+              "recipes": {
+                "web-frontend": {
+                  "frameworks": ["app-host"],
+                  "files": {
+                    "manifest.json": {
+                      "text": "{\n  \"id\": \"{{package}}\",\n  \"name\": \"{{name}}\",\n  \"version\": \"0.1.0\",\n  \"minAppVersion\": \"{{min_host_version}}\",\n  \"description\": \"Describe what the plugin does in one sentence.\",\n  \"author\": \"{{owner}}\",\n  \"isDesktopOnly\": false\n}\n"
+                    },
+                    "versions.json": {
+                      "text": "{\n  \"0.1.0\": \"{{min_host_version}}\"\n}\n"
+                    },
+                    "src/main.ts": {
+                      "text": "import { describe } from \"./core/index\";\nimport type { HostApi } from \"./host\";\n\n/** Entry: the only module that touches the host API; it registers and calls the core. */\nexport function onload(host: HostApi): void {\n  host.addCommand({\n    id: \"describe-selection\",\n    name: \"Describe selection\",\n    callback: () => {\n      host.notify(describe(host.selection()));\n    },\n  });\n}\n"
+                    },
+                    "src/host.ts": {
+                      "text": "/**\n * The host API this plugin uses, as an interface the plugin owns. Only\n * main.ts imports it; replace it with the host's own typings package.\n */\nexport interface Command {\n  id: string;\n  name: string;\n  callback: () => void;\n}\n\nexport interface HostApi {\n  addCommand(command: Command): void;\n  notify(message: string): void;\n  selection(): string;\n}\n"
+                    },
+                    "src/core/index.ts": {
+                      "text": "/** Pure logic with no host import; unit tests load it without the host. */\nexport function describe(text: string): string {\n  return `${String(text.length)} characters`;\n}\n"
+                    },
+                    "tests/core.test.ts": {
+                      "text": "import { expect, test } from \"vitest\";\nimport { describe } from \"../src/core/index\";\n\ntest(\"describe counts characters\", () => {\n  expect(describe(\"abc\")).toBe(\"3 characters\");\n});\n"
+                    }
+                  },
+                  "version_files": [
+                    ["manifest.json", "json"],
+                    ["package.json", "json"]
+                  ],
+                  "release": {
+                    "build": ["node", "esbuild.config.mjs"],
+                    "files": ["dist/main.js", "manifest.json"]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "browser-extension": {
+          "summary": "A Manifest V3 browser extension for Chromium and Firefox built with WXT.",
+          "needs": ["min_host_version"],
+          "tag_prefix": "v",
+          "variants": [
+            {
+              "recipes": {
+                "web-frontend": {
+                  "frameworks": ["wxt"],
+                  "files": {
+                    "src/entrypoints/background.ts": {
+                      "text": "import { browser } from \"wxt/browser\";\nimport { defineBackground } from \"wxt/utils/define-background\";\nimport { describe } from \"../core/index\";\n\n/** Background entry: the only module that uses the browser API; it validates and calls the core. */\nexport default defineBackground(() => {\n  browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {\n    if (typeof message === \"string\") {\n      sendResponse(describe(message));\n    }\n  });\n});\n"
+                    },
+                    "src/core/index.ts": {
+                      "text": "/** Pure logic with no host import; unit tests load it without the host. */\nexport function describe(text: string): string {\n  return `${String(text.length)} characters`;\n}\n"
+                    },
+                    "tests/core.test.ts": {
+                      "text": "import { expect, test } from \"vitest\";\nimport { describe } from \"../src/core/index\";\n\ntest(\"describe counts characters\", () => {\n  expect(describe(\"abc\")).toBe(\"3 characters\");\n});\n"
+                    }
+                  },
+                  "checks": [
+                    {
+                      "name": "firefox-build",
+                      "stages": ["merge", "explicit"],
+                      "argv": [
+                        "node",
+                        "node_modules/wxt/bin/wxt.mjs",
+                        "build",
+                        "-b",
+                        "firefox",
+                        "--mv3"
+                      ],
+                      "produces": ["dist/"]
+                    },
+                    {
+                      "name": "host-validate",
+                      "stages": ["pr", "merge"],
+                      "argv": [
+                        "node",
+                        "node_modules/web-ext/bin/web-ext.js",
+                        "lint",
+                        "--source-dir",
+                        "dist/firefox-mv3"
+                      ],
+                      "timeout_seconds": 300
+                    }
+                  ],
+                  "version_files": [["package.json", "json"]],
+                  "release": {
+                    "build": [
+                      ["node", "node_modules/wxt/bin/wxt.mjs", "zip"],
+                      ["node", "node_modules/wxt/bin/wxt.mjs", "zip", "-b", "firefox"]
+                    ],
+                    "files": ["dist/*-chrome.zip", "dist/*-firefox.zip"]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "build-tool-plugin": {
+          "summary": "A plugin that runs inside a build tool: an ESLint plugin (JavaScript), a Vite plugin (TypeScript) or a Gradle plugin (Kotlin).",
+          "needs": [],
+          "tag_prefix": "v",
+          "variants": [
+            {
+              "recipes": {
+                "node-backend": {
+                  "devDependencies": {
+                    "eslint-plugin-eslint-plugin": "^7.6.2",
+                    "eslint-plugin-n": "^18.6.0"
+                  },
+                  "package_json": {
+                    "main": "src/plugin.js",
+                    "exports": {
+                      ".": "./src/plugin.js"
+                    },
+                    "keywords": ["eslint", "eslintplugin", "eslint-plugin"],
+                    "peerDependencies": {
+                      "eslint": ">=9"
+                    }
+                  },
+                  "replace": {
+                    "eslint.config.mjs": {
+                      "text": "import js from \"@eslint/js\";\nimport eslintPlugin from \"eslint-plugin-eslint-plugin\";\nimport n from \"eslint-plugin-n\";\nimport { defineConfig, globalIgnores } from \"eslint/config\";\n\nexport default defineConfig([\n  globalIgnores([\"dist/**\", \"coverage/**\"]),\n  js.configs.recommended,\n  n.configs[\"flat/recommended-module\"],\n  eslintPlugin.configs.recommended,\n]);\n"
+                    }
+                  },
+                  "files": {
+                    "src/plugin.js": {
+                      "text": "import pkg from \"../package.json\" with { type: \"json\" };\nimport noExample from \"./rules/no-example.js\";\n\n/** Entry: the plugin object ESLint loads; rules stay plain modules. */\nconst plugin = {\n  meta: { name: pkg.name, version: pkg.version, namespace: \"{{package}}\" },\n  rules: { \"no-example\": noExample },\n  configs: {},\n};\n\nplugin.configs.recommended = {\n  plugins: { {{module}}: plugin },\n  rules: { \"{{module}}/no-example\": \"error\" },\n};\n\nexport default plugin;\n"
+                    },
+                    "src/rules/no-example.js": {
+                      "text": "/** A rule: plain data and a create function; it imports nothing from ESLint. */\nexport default {\n  meta: {\n    type: \"suggestion\",\n    docs: {\n      description: \"Disallow the placeholder identifier `example`.\",\n    },\n    schema: [],\n    messages: {\n      renameExample: \"Rename the placeholder identifier `example`.\",\n    },\n  },\n  create(context) {\n    return {\n      Identifier(node) {\n        if (node.name === \"example\") {\n          context.report({ node, messageId: \"renameExample\" });\n        }\n      },\n    };\n  },\n};\n"
+                    },
+                    "tests/rules/no-example.test.js": {
+                      "text": "import { RuleTester } from \"eslint\";\nimport { afterAll, describe, it } from \"vitest\";\nimport rule from \"../../src/rules/no-example.js\";\n\nRuleTester.afterAll = afterAll;\nRuleTester.describe = describe;\nRuleTester.it = it;\nRuleTester.itOnly = it.only;\n\nnew RuleTester().run(\"no-example\", rule, {\n  valid: [\"const value = 1;\"],\n  invalid: [\n    { code: \"const example = 1;\", errors: [{ messageId: \"renameExample\" }] },\n  ],\n});\n"
+                    },
+                    "docs/rules/no-example.md": {
+                      "text": "# no-example\n\nDisallow the placeholder identifier `example`.\n"
+                    }
+                  },
+                  "version_files": [["package.json", "json"]],
+                  "release": {
+                    "build": ["npm", "pack"],
+                    "files": ["*.tgz"]
+                  }
+                },
+                "kotlin-jvm": {
+                  "frameworks": ["gradle-plugin"],
+                  "files": {
+                    "app/src/main/kotlin/{{jvm_package_path}}/GreetingPlugin.kt": {
+                      "text": "package {{jvm_package}}\n\nimport {{jvm_package}}.internal.greeting\nimport org.gradle.api.Plugin\nimport org.gradle.api.Project\n\n/** Entry: the only class that touches the Gradle API; it registers its task lazily. */\nclass GreetingPlugin : Plugin<Project> {\n    override fun apply(project: Project) {\n        val name = project.name\n        project.tasks.register(\"greet\") { task ->\n            task.group = \"help\"\n            task.doLast { println(greeting(name)) }\n        }\n    }\n}\n"
+                    },
+                    "app/src/main/kotlin/{{jvm_package_path}}/internal/Greeting.kt": {
+                      "text": "package {{jvm_package}}.internal\n\n/** Logic with no Gradle API, unit-testable without a build. */\nfun greeting(name: String): String = \"Hello from $name\"\n"
+                    },
+                    "app/src/functionalTest/kotlin/{{jvm_package_path}}/GreetingPluginFunctionalTest.kt": {
+                      "text": "package {{jvm_package}}\n\nimport org.gradle.testkit.runner.GradleRunner\nimport org.junit.jupiter.api.Assertions.assertTrue\nimport org.junit.jupiter.api.Test\nimport org.junit.jupiter.api.io.TempDir\nimport java.io.File\n\nclass GreetingPluginFunctionalTest {\n    @TempDir\n    lateinit var projectDir: File\n\n    @Test\n    fun greetTaskPrintsTheGreeting() {\n        projectDir.resolve(\"settings.gradle.kts\").writeText(\"rootProject.name = \\\"consumer\\\"\\n\")\n        projectDir.resolve(\"build.gradle.kts\").writeText(\"plugins { id(\\\"{{jvm_package}}.greeting\\\") }\\n\")\n        val result =\n            GradleRunner\n                .create()\n                .withProjectDir(projectDir)\n                .withPluginClasspath()\n                .withArguments(\"greet\", \"--configuration-cache\")\n                .build()\n        assertTrue(result.output.contains(\"Hello from consumer\"))\n    }\n}\n"
+                    }
+                  },
+                  "checks": [
+                    {
+                      "name": "functional-test",
+                      "stages": ["push", "pr"],
+                      "argv": ["./gradlew", "functionalTest"]
+                    }
+                  ],
+                  "version_files": [["gradle.properties", "properties"]],
+                  "release": {
+                    "files": []
+                  }
+                },
+                "web-frontend": {
+                  "frameworks": ["vite-plugin"],
+                  "replace": {
+                    "src/index.ts": {
+                      "text": "import type { Plugin } from \"vite\";\nimport { moduleSource } from \"./core/index.js\";\n\nexport interface Options {\n  message?: string;\n}\n\nconst VIRTUAL_ID = \"virtual:{{package}}\";\nconst RESOLVED_ID = `\\0${VIRTUAL_ID}`;\n\n/** Entry: the factory Vite calls; the only module that imports the Vite API. */\nexport default function plugin(options: Options = {}): Plugin {\n  const message = options.message ?? \"Hello from the plugin\";\n  return {\n    name: \"{{package}}\",\n    resolveId: {\n      filter: { id: /^virtual:/ },\n      // The filter narrows calls on Rolldown; the check repeats for older hosts.\n      handler: (id) => (id === VIRTUAL_ID ? RESOLVED_ID : null),\n    },\n    load: {\n      filter: { id: /^\\0virtual:/ },\n      handler: (id) => (id === RESOLVED_ID ? moduleSource(message) : null),\n    },\n  };\n}\n"
+                    },
+                    "tests/index.test.ts": {
+                      "text": "import { expect, test } from \"vitest\";\nimport plugin from \"../src/index.js\";\n\ntest(\"the factory names the plugin\", () => {\n  expect(plugin().name).toBe(\"{{package}}\");\n});\n"
+                    }
+                  },
+                  "files": {
+                    "src/core/index.ts": {
+                      "text": "/** Pure transform: the virtual module's source, with no Vite import. */\nexport function moduleSource(message: string): string {\n  return `export default ${JSON.stringify(message)};\\n`;\n}\n"
+                    },
+                    "tests/core.test.ts": {
+                      "text": "import { expect, test } from \"vitest\";\nimport { moduleSource } from \"../src/core/index.js\";\n\ntest(\"the virtual module exports the message\", () => {\n  expect(moduleSource(\"hi\")).toBe('export default \"hi\";\\n');\n});\n"
+                    },
+                    "tests/build.test.ts": {
+                      "text": "import { fileURLToPath } from \"node:url\";\nimport { build } from \"vite\";\nimport { expect, test } from \"vitest\";\nimport plugin from \"../src/index.js\";\n\ntest(\"a fixture build resolves the virtual module\", async () => {\n  const root = fileURLToPath(new URL(\"./fixtures/app\", import.meta.url));\n  const result = await build({\n    root,\n    configFile: false,\n    logLevel: \"silent\",\n    plugins: [plugin({ message: \"from the fixture\" })],\n    build: {\n      write: false,\n      lib: { entry: \"index.js\", formats: [\"es\"], fileName: \"fixture\" },\n    },\n  });\n  const outputs = Array.isArray(result) ? result : [result];\n  const code = outputs\n    .flatMap((output) => (\"output\" in output ? output.output : []))\n    .map((chunk) => (\"code\" in chunk ? chunk.code : \"\"))\n    .join(\"\\n\");\n  expect(code).toContain(\"from the fixture\");\n});\n"
+                    },
+                    "tests/fixtures/app/index.js": {
+                      "text": "import message from \"virtual:{{package}}\";\n\nexport default message;\n"
+                    }
+                  },
+                  "version_files": [["package.json", "json"]],
+                  "release": {
+                    "build": ["npm", "pack"],
+                    "files": ["*.tgz"]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

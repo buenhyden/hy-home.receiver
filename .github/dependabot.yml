@@ -1,0 +1,85 @@
+# ============================================================================
+# [CUSTOMIZE] Dependabot Configuration
+# Enable only ecosystems used by your generated repository.
+# ============================================================================
+# Dependabot Configuration (2025 Q4)
+#
+# Automatically keep dependencies up to date.
+#
+# [CUSTOMIZE] Reviewer Setup
+#
+# [Guide]
+# - Comment out ecosystems you do not use.
+# - Choose interval: daily, weekly, or monthly.
+# ============================================================================
+
+version: 2
+updates:
+  # GitHub Actions
+  # Updates GitHub Actions dependencies.
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    # Bumps land on dev, the source the release projects to main.
+    target-branch: 'dev'
+    schedule:
+      interval: 'weekly'
+    # Cooldown table (GitHub Repository Governance section 5): minor and patch
+    # 7 days, major 14, an exact trusted entry 1 to 3 (default 2; the list in
+    # .github/dependency-policy.json starts empty), a security fix 0 (review at
+    # once, never an automatic merge). Dependabot supports only default-days for
+    # github-actions, not the semver-*-days keys, so 7 days is native here and
+    # the 14-day major wait, the trusted wait and the release timestamp are
+    # enforced on the bot PR by the bot PR check, where the project's
+    # CI has one. cooldown.exclude is never used for the trusted wait: it
+    # means no wait at all. Cooldown does not delay security updates.
+    cooldown:
+      default-days: 7
+    labels:
+      - 'dependencies'
+      - 'github-actions'
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+
+  # npm (Node.js/TypeScript)
+  # For Node.js projects. Enable only after package.json and a lockfile exist in the target directory.
+  # - package-ecosystem: "npm"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #   open-pull-requests-limit: 10
+  #   # npm supports the semver keys: the cooldown table applies natively.
+  #   cooldown:
+  #     default-days: 7
+  #     semver-major-days: 14
+  #     semver-minor-days: 7
+  #     semver-patch-days: 7
+  #   labels:
+  #     - "dependencies"
+  #     - "javascript"
+  #   reviewers:
+  #     - "your-github-username-or-team"
+  #   groups:
+  #     npm-dependencies:
+  #       patterns:
+  #         - "*"
+
+  # Docker
+  # For Docker images. Enable only after a real Dockerfile is introduced for a shipped service.
+  # - package-ecosystem: "docker"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #   # docker supports only default-days; the major wait needs the PR gate.
+  #   cooldown:
+  #     default-days: 7
+  #   labels:
+  #     - "dependencies"
+  #     - "docker"
+  #   reviewers:
+  #     - "your-github-username-or-team"
+  #   groups:
+  #     docker-dependencies:
+  #       patterns:
+  #         - "*"

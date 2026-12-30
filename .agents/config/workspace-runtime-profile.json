@@ -1,0 +1,34 @@
+{
+  "profile_version": "1.0.0",
+  "contract": ".agents/config/shared-memory-contract.json",
+  "contract_version": "2.0.0",
+  "workspace_key": "template",
+  "language": "python3",
+  "supported_os": ["linux", "macos", "windows"],
+  "os_notes": {
+    "linux": "descriptor-relative open and /proc/self/fd pinning",
+    "macos": "descriptor-relative open; no /proc path pinning",
+    "windows": "verified-path walk; an operation that cannot be offered raises Unsupported"
+  },
+  "resolver": "scripts/lib/workspace_layout.py",
+  "layout_selection": "identity.json present: new paths; absent: legacy paths; never both",
+  "executors": {
+    "workspace-memory": "scripts/harness/memory-store.py",
+    "session-capture": "scripts/harness/session-capture.py",
+    "session-analysis": "scripts/harness/session-analysis.py",
+    "migration-owner": "scripts/harness/memory-migrate.py"
+  },
+  "state_and_purpose_guards": ["scripts/lib/workspace_state.py", "scripts/lib/store_purpose.py"],
+  "providers": ["claude", "codex", "antigravity"],
+  "runtime_extensions": {
+    "runtime/run-events.jsonl": {
+      "owner": "scripts/lib/run_events.py",
+      "retention_days": 90
+    },
+    "providers.antigravity": {
+      "owner": "scripts/lib/antigravity_capture.py",
+      "surface": "hook payload into sessions.sqlite3"
+    }
+  },
+  "legacy_writers_removed_after_activation": true
+}

@@ -1,0 +1,86 @@
+---
+title: "Commit Message Draft Contract"
+version: "2.1.5"
+type: "governance/prompt"
+status: "active"
+owner: "Governance Architect"
+updated: "2026-12-29"
+scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+---
+# Commit Message Draft Contract
+
+## Purpose
+
+Turn a staged change into a drafted commit message that states one logical
+change and how it was verified, without the drafting step gaining the authority
+to commit or the reach to read anything the author did not stage.
+
+## Scope
+
+Applies when a commit message is drafted from a staged change, and when a
+pull-request title and body are drafted for committed changes, whether by an
+agent asked to draft one or by a maintainer using the same fields by hand.
+
+Does not apply to committing. Drafting a message and running the commit are
+separate responsibilities, and the message format is checked by the commit
+message hook regardless of how the draft was produced.
+
+## Inputs
+
+| Field | Content |
+| --- | --- |
+| Staged diff | The staged change only, which the requester takes from `git diff --cached` and supplies; the git-commit role has no shell. Unstaged and untracked content is out of scope and is not read. |
+| Staged paths | The staged path list the requester supplies, from `git diff --cached --name-status`. |
+| Owning Spec and Task | The Spec Package and Task the change belongs to, when one exists. |
+| Verification | The checks already run for this change, with their exit codes. |
+| Change intent | Why the change exists, in the author's words, where the diff alone does not show it. |
+| Target branch | The branch the change is proposed into, for a pull-request draft. An ambiguous target stops the draft. |
+| Issue identifiers | Optional tracker identifiers the author names; the draft never invents one. |
+
+## Output Contract
+
+One message, returned as text for the author to review. The drafting step runs
+no Git command that writes.
+
+- Subject: use the Conventional Commit schema in `.cz.toml`, including its
+  allowed types, optional scope and breaking marker and nonempty Unicode summary.
+  No uppercase, count or trailing-period restriction applies. Read that
+  canonical configuration when drafting; this prompt
+  does not define a second grammar.
+- Body and footer: after a blank separator, explain why the change exists and
+  how it was verified, naming the checks that were actually run. Multiple
+  paragraphs and footer-block `BREAKING CHANGE:` or `BREAKING-CHANGE:` are allowed.
+  Mentioning the marker in ordinary prose is not a breaking footer. A check that was not run is
+  either omitted or named as not run; it is never implied.
+- Scope: one logical change.
+- No claim the diff does not support: no acceptance the author did not record,
+  no approval, and no verification result that was not observed.
+- Pull-request draft: a title in the same subject schema and a body that
+  follows the repository's pull-request template, names the target branch and
+  the issue identifiers given, and carries the same verification rule.
+
+## Failure Behavior
+
+- STOP when nothing is staged; there is no change to describe.
+- STOP when the staged diff spans more than one logical change, and propose the
+  split rather than a message that covers both.
+- Never read, transmit, or describe unstaged content, untracked files, or the
+  working tree beyond what is staged.
+- Never send a diff to an external service as part of drafting. Drafting is a
+  local, explicit, opt-in step; no commit-time hook performs a model call, and
+  none is added by this contract.
+- Never run the commit, amend, or bypass the commit message check. Producing the
+  draft ends this contract's responsibility.
+
+## Related Documents
+
+Git Workflow owns the one-commit-one-change rule. Allowed types, executable
+grammar and summary shape are owned by `.cz.toml` and checked
+by the `commit-msg` hook; this contract only guides the drafting step.
+Commit attribution is repository configuration and is not restated here.
+
+- [Prompt Contracts Index](./README.md)
+- [Git Workflow Governance](../../docs/00.workspace/03.process/0006-git-workflow.md)
+- [Git Commit](../roles/git-commit.md)
+- [Git Flow and PR Policy](../skills/git-flow-pr-policy/SKILL.md)
+- [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)

@@ -1,0 +1,14 @@
+{
+  "contract_version": "1.0.0",
+  "enabled": false,
+  "base_url": null,
+  "wiki_contract_version": null,
+  "project_id": null,
+  "namespace": null,
+  "credential_ref": null,
+  "capabilities": [],
+  "timeout_seconds": 10,
+  "mcp_clients": {},
+  "source_export": { "enabled": false, "ref": null },
+  "telemetry": { "enabled": false, "ref": null }
+}

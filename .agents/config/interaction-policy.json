@@ -1,0 +1,28 @@
+{
+  "schema_version": "2.0.0",
+  "scope": "task",
+  "max_questions_per_task": 5,
+  "count": "question_items",
+  "inherits_across": [
+    "parent",
+    "child",
+    "resume",
+    "provider_change",
+    "same_request_worktree_handoff"
+  ],
+  "on_store_failure": "refuse_question",
+  "plain_text_bypass": false,
+  "question_tools": {
+    "claude": ["AskUserQuestion"],
+    "codex": [],
+    "antigravity": ["ask_question"]
+  },
+  "write_tools": {
+    "claude": ["Edit", "Write", "MultiEdit", "NotebookEdit", "Bash"],
+    "codex": ["apply_patch", "Bash"],
+    "antigravity": ["write_file", "edit_file", "run_command"]
+  },
+  "unobserved": {
+    "codex": "Codex's question tool was not observed, so Codex counts no question; its first-write admission denies apply_patch and Bash through the supported PreToolUse deny form until a current request is recorded."
+  }
+}

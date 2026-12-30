@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-template.local/99.templates/contracts/stack-profile-contract.json",
+  "title": "Stack profile execution binding",
+  "description": "Closed contract for .agents/config/stack-profile-bindings.json. Paths are repository relative; commands are argv arrays that no shell interprets. Template mode ships profiles: []. 1.1.0 adds java and kotlin to languages; 1.2.0 adds hcl, yaml and shell to languages and infrastructure to surfaces. A binding that records an older contract_version stays valid and may name only that edition's languages and surfaces.",
+  "contract_version": "1.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "profiles"],
+  "properties": {
+    "contract_version": { "enum": ["1.0.0", "1.1.0", "1.2.0"] },
+    "profiles": { "type": "array", "items": { "$ref": "#/$defs/profile" } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "contract_version": { "const": "1.0.0" } } },
+      "then": {
+        "properties": {
+          "profiles": {
+            "items": {
+              "properties": {
+                "languages": {
+                  "items": { "enum": ["javascript", "typescript", "python", "rust"] }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "contract_version": { "enum": ["1.0.0", "1.1.0"] } } },
+      "then": {
+        "properties": {
+          "profiles": {
+            "items": {
+              "properties": {
+                "languages": {
+                  "items": { "not": { "enum": ["hcl", "yaml", "shell"] } }
+                },
+                "surfaces": { "items": { "not": { "const": "infrastructure" } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\u0000]+$"
+    },
+    "paths": { "type": "array", "items": { "$ref": "#/$defs/path" } },
+    "argv": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "enabled",
+        "languages",
+        "surfaces",
+        "package_root",
+        "manifests",
+        "lockfiles",
+        "source_paths",
+        "test_paths",
+        "dependency_profile_ids",
+        "toolchain",
+        "install",
+        "checks",
+        "build_outputs"
+      ],
+      "properties": {
+        "profile_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "enabled": { "type": "boolean" },
+        "languages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "javascript",
+              "typescript",
+              "python",
+              "rust",
+              "java",
+              "kotlin",
+              "hcl",
+              "yaml",
+              "shell"
+            ]
+          }
+        },
+        "surfaces": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["frontend", "backend", "mobile", "application", "infrastructure"]
+          }
+        },
+        "package_root": { "$ref": "#/$defs/path" },
+        "manifests": { "$ref": "#/$defs/paths" },
+        "lockfiles": { "$ref": "#/$defs/paths" },
+        "source_paths": { "$ref": "#/$defs/paths" },
+        "test_paths": { "$ref": "#/$defs/paths" },
+        "dependency_profile_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "toolchain": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "install": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+        "build_outputs": { "$ref": "#/$defs/paths" }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "check_id",
+        "stages",
+        "impact_paths",
+        "argv",
+        "cwd",
+        "timeout_seconds",
+        "required",
+        "produces"
+      ],
+      "properties": {
+        "check_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["edit", "commit", "push", "pr", "merge", "scheduled", "explicit"]
+          }
+        },
+        "impact_paths": { "$ref": "#/$defs/paths" },
+        "argv": { "$ref": "#/$defs/argv" },
+        "cwd": { "$ref": "#/$defs/path" },
+        "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
+        "required": { "type": "boolean" },
+        "produces": { "$ref": "#/$defs/paths" }
+      }
+    }
+  }
+}

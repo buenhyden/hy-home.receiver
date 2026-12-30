@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "patch_days": 7,
+  "minor_days": 7,
+  "major_days": 14,
+  "security_days": 0,
+  "trusted_default_days": 2,
+  "trusted_allowed_days": [1, 2, 3],
+  "trusted_entries": [],
+  "bots": {
+    "dependabot[bot]": {
+      "id": 49699333,
+      "branch_prefix": "dependabot/",
+      "base": ["dev"],
+      "paths": [
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        ".github/actions/*/action.yml"
+      ],
+      "release_age": true
+    },
+    "github-actions[bot]": {
+      "id": 41898282,
+      "branch_prefix": "release/",
+      "base": ["main"],
+      "paths": ["*"],
+      "release_age": false
+    }
+  }
+}

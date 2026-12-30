@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-template.local/99.templates/contracts/project-intake-contract.json",
+  "title": "Project intake record",
+  "description": "Closed contract for a derived project's intake: the --intake-file input of scripts/setup/bootstrap-project.py and the `intake` member of .agents/config/project-intake.json that bootstrap writes. Visibility and license are separate decisions; stack.recipe_ids name recipes in stack-profile-recipes.json, and stack.framework is `none` or a comma list of frameworks those recipes list. project.purpose is the free-text product purpose; project.purpose_id is the closed project purpose that project-purpose-catalog.json combines with the recipes; project.plugin records, for purpose plugin only, the closed plugin kind and, where the kind needs them, its host, minimum host version, entry-point group and release files, and from 1.1.0 on has_ui, whether the plugin shows a user interface; an intake that records contract_version 1.0.0 stays valid without it. From 1.2.0 on project.has_ui states for every project whether it has a user interface, and project.design, only with one, names what the design system binding needs (design-system-consumer-contract.json); a new project of an older edition whose stack may show a user interface is refused until it says so. The bootstrap reads this file with a stdlib subset of JSON Schema (type, const, enum, required, properties, additionalProperties, items, minItems, uniqueItems, minLength, minimum, maximum, pattern) and refuses any other keyword. project.design.system names the design system of a project with a user interface: `hy` (also when it is left out) is buenhyden/hy.design-system, which alone takes archetype, secondary_archetypes, parallax_profile and accent; `other` takes project.design.other; `none` takes neither. From 1.3.1 on the name of an `other` system may hold a doubled plus sign; an intake still records 1.3.0.",
+  "contract_version": "1.3.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "project",
+    "stack",
+    "quality",
+    "security",
+    "delivery",
+    "operations"
+  ],
+  "properties": {
+    "contract_version": { "enum": ["1.0.0", "1.1.0", "1.2.0", "1.3.0"] },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "purpose", "target_users", "core_features", "success_criteria"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "slug": { "type": "string", "pattern": "^[a-z][a-z0-9._-]*$" },
+        "description": { "type": "string", "minLength": 1 },
+        "author": { "type": "string", "minLength": 1 },
+        "purpose": { "type": "string", "minLength": 1 },
+        "purpose_id": {
+          "enum": [
+            "library",
+            "service",
+            "cli",
+            "web-app",
+            "mobile-app",
+            "desktop-app",
+            "monorepo",
+            "plugin"
+          ]
+        },
+        "target_users": { "type": "string", "minLength": 1 },
+        "core_features": { "type": "string", "minLength": 1 },
+        "success_criteria": { "type": "string", "minLength": 1 },
+        "visibility": { "enum": ["public", "private"] },
+        "license_holder": { "type": "string", "minLength": 1 },
+        "github_owner": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$" },
+        "github_repo": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+        "has_ui": { "type": "boolean" },
+        "design": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["platform", "workspace_paths"],
+          "properties": {
+            "system": { "enum": ["hy", "other", "none"] },
+            "platform": { "enum": ["web", "mobile", "desktop", "multi-platform-template"] },
+            "archetype": {
+              "enum": ["blog", "business", "commerce", "console", "docs", "service", "studio"]
+            },
+            "secondary_archetypes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": ["blog", "business", "commerce", "console", "docs", "service", "studio"]
+              }
+            },
+            "parallax_profile": { "enum": ["cinematic", "architectural", "ambient", "none"] },
+            "workspace_paths": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^(?:\\.|[A-Za-z0-9_@-][A-Za-z0-9_.@-]*(?:/[A-Za-z0-9_@-][A-Za-z0-9_.@-]*)*/?)(?!\\n)$"
+              }
+            },
+            "accent": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["day", "night"],
+              "properties": {
+                "day": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}(?!\\n)$" },
+                "night": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}(?!\\n)$" }
+              }
+            },
+            "other": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "documentation"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,80}$)[^\\W_]+(?:(?: ?(?:[.+&/()-]|[+]{2}) ?| )[^\\W_]+)*(?:[.+)]|[+]{2})?(?!\\n)$"
+                },
+                "documentation": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,300}$)https://[A-Za-z0-9]+(?:(?:[.]|-+)[A-Za-z0-9]+)*(?::[1-9][0-9]{0,4})?(?:[/?#][A-Za-z0-9._~/?#%=&+@:()-]*)?(?!\\n)$"
+                },
+                "packages": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*@[~^]?(?:(?:0|[1-9][0-9]*)[.]){2}(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:[.][0-9A-Za-z-]+)*)?(?!\\n)$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "plugin": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "agent-plugin",
+                "mcp-server",
+                "app-host-plugin",
+                "browser-extension",
+                "build-tool-plugin"
+              ]
+            },
+            "has_ui": { "type": "boolean" },
+            "host": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+            "min_host_version": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+){0,3}$" },
+            "entry_point_group": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$" },
+            "release_files": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9_.*][A-Za-z0-9_./*-]*$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app_type",
+        "language",
+        "framework",
+        "runtime",
+        "package_manager",
+        "database",
+        "deployment_target"
+      ],
+      "properties": {
+        "recipe_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+        },
+        "formatter": { "enum": ["biome", "prettier"] },
+        "supported_os": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["linux", "macos", "windows"] }
+        },
+        "toolchain": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "app_type": { "type": "string", "minLength": 1 },
+        "language": { "type": "string", "minLength": 1 },
+        "framework": { "type": "string", "minLength": 1 },
+        "runtime": { "type": "string", "minLength": 1 },
+        "package_manager": { "type": "string", "minLength": 1 },
+        "database": { "type": "string", "minLength": 1 },
+        "deployment_target": { "type": "string", "minLength": 1 }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "coverage_threshold": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "coverage_scope": { "type": "string", "minLength": 1 },
+        "secret_scan": { "enum": ["none", "detect-secrets"] }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "channel": {
+          "enum": [
+            "github-private-vulnerability-reporting",
+            "confidential-issue",
+            "internal-channel",
+            "email"
+          ]
+        },
+        "contact": { "type": "string", "minLength": 1 }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ci_target", "release_model"],
+      "properties": {
+        "ci_target": { "type": "string", "minLength": 1 },
+        "release_model": { "type": "string", "minLength": 1 },
+        "git_strategy": {
+          "enum": ["git-flow-lite", "github-flow", "trunk-based"]
+        },
+        "deploy_environment": {
+          "enum": ["none", "staging-and-production", "production-only"]
+        }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data_constraints",
+        "security_constraints",
+        "external_services",
+        "environments",
+        "observability",
+        "slo_needed"
+      ],
+      "properties": {
+        "data_constraints": { "type": "string", "minLength": 1 },
+        "security_constraints": { "type": "string", "minLength": 1 },
+        "external_services": { "type": "string", "minLength": 1 },
+        "environments": { "type": "string", "minLength": 1 },
+        "observability": { "type": "string", "minLength": 1 },
+        "slo_needed": { "type": "string", "minLength": 1 }
+      }
+    },
+    "initialization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "max_questions_per_task": { "type": "integer", "minimum": 0, "maximum": 50 }
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-template.local/99.templates/contracts/design-system-consumer-contract.json",
+  "title": "Design system consumer settings",
+  "description": "Closed contract for .agents/config/design-system-consumer.json, which bootstrap writes only for a project whose intake states a user interface. Twelve keys are required; accent, one color for day and one for night, is optional. The design system named here owns every design rule and value. parallax_profile `none` says that no area has a moving scene. platform, archetype and workspace_paths are the keys the design system's guard reads, and accent from the release after 3.1.0 on. scripts/setup/lib/project_design.py checks the settings with the intake reader's JSON Schema subset.",
+  "contract_version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "authority_repository",
+    "tokens_package",
+    "ui_package",
+    "version_range",
+    "delivery_mode",
+    "platform",
+    "token_target",
+    "archetype",
+    "secondary_archetypes",
+    "parallax_profile",
+    "workspace_paths"
+  ],
+  "properties": {
+    "contract_version": { "const": "1.0.0" },
+    "authority_repository": { "const": "buenhyden/hy.design-system" },
+    "tokens_package": { "const": "@buenhyden/design-tokens" },
+    "ui_package": { "const": "@buenhyden/design-system" },
+    "version_range": {
+      "type": "string",
+      "pattern": "^[~^]?(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?!\n)$"
+    },
+    "delivery_mode": { "const": "package-registry" },
+    "platform": { "enum": ["web", "mobile", "desktop", "multi-platform-template"] },
+    "token_target": {
+      "enum": [
+        "css-variables",
+        "react-native-styles",
+        "desktop-webview-chrome",
+        "multi-platform-fixed"
+      ]
+    },
+    "archetype": {
+      "enum": ["blog", "business", "commerce", "console", "docs", "service", "studio"]
+    },
+    "secondary_archetypes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["blog", "business", "commerce", "console", "docs", "service", "studio"] }
+    },
+    "parallax_profile": { "enum": ["cinematic", "architectural", "ambient", "none"] },
+    "workspace_paths": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:\\.|[A-Za-z0-9_@-][A-Za-z0-9_.@-]*(?:/[A-Za-z0-9_@-][A-Za-z0-9_.@-]*)*/?)(?!\\n)$"
+      }
+    },
+    "accent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "night"],
+      "properties": {
+        "day": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}(?!\\n)$" },
+        "night": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}(?!\\n)$" }
+      }
+    }
+  }
+}

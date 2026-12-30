@@ -1,0 +1,227 @@
+{
+  "contract_id": "WORKSPACE-GOVERNANCE-OWNERSHIP",
+  "version": "1.0.1",
+  "entries": [
+    {
+      "rule_id": "DOC-CORE",
+      "owner_role": "Governance Architect",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/0005-documentation-protocol.md",
+        "format": "markdown"
+      },
+      "value_owner": {
+        "path": "docs/99.templates/01.contracts/common-document-contract.json",
+        "format": "json",
+        "pointer": ""
+      },
+      "consumers": [
+        {
+          "path": "scripts/lib/common_document.py",
+          "format": "native"
+        },
+        {
+          "path": "docs/99.templates/01.contracts/common-document-bindings.json",
+          "format": "json"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "DOC-REFERENCE",
+      "owner_role": "Docs Governance",
+      "scope": "workspace",
+      "status": "planned",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/0004-document-links.md",
+        "format": "markdown"
+      },
+      "value_owner": {
+        "path": "docs/99.templates/01.contracts/workspace-reference-policy.json",
+        "format": "json",
+        "pointer": "/rules"
+      },
+      "consumers": [],
+      "projections": []
+    },
+    {
+      "rule_id": "DOC-LIFECYCLE",
+      "owner_role": "Docs Governance",
+      "scope": "workspace",
+      "status": "planned",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/0003-document-lifecycle.md",
+        "format": "markdown"
+      },
+      "value_owner": {
+        "path": "docs/99.templates/registry.json",
+        "format": "json",
+        "pointer": "/lifecycle_controls"
+      },
+      "consumers": [],
+      "projections": []
+    },
+    {
+      "rule_id": "GIT-FLOW",
+      "owner_role": "Governance Architect",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/0006-git-workflow.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/harness/git-delivery-guard.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/harness/protected-branch-push.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "QUALITY-SCOPE",
+      "owner_role": "Governance Architect",
+      "scope": "workspace",
+      "status": "planned",
+      "normative_owner": {
+        "path": "docs/00.workspace/04.quality/0006-quality-standards.md",
+        "format": "markdown"
+      },
+      "consumers": [],
+      "projections": []
+    },
+    {
+      "rule_id": "AGENT-ENTRY",
+      "owner_role": "Governance Architect",
+      "scope": "agent",
+      "status": "active",
+      "normative_owner": {
+        "path": ".agents/governance/bootstrap.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/harness/dispatch-subagent.sh",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "GOV-VOCABULARY",
+      "owner_role": "Governance Architect",
+      "scope": "agent",
+      "status": "planned",
+      "normative_owner": {
+        "path": ".agents/knowledge/glossary.md",
+        "format": "markdown"
+      },
+      "value_owner": {
+        "path": "docs/99.templates/01.contracts/repository-vocabulary-4.0.1.json",
+        "format": "json",
+        "pointer": ""
+      },
+      "consumers": [],
+      "projections": []
+    },
+    {
+      "rule_id": "WORKSPACE-VOCABULARY",
+      "owner_role": "Governance Architect",
+      "scope": "workspace",
+      "status": "planned",
+      "normative_owner": {
+        "path": "docs/00.workspace/01.project/0002-glossary.md",
+        "format": "markdown"
+      },
+      "consumers": [],
+      "projections": []
+    },
+    {
+      "rule_id": "PROVIDER-ANTIGRAVITY",
+      "owner_role": "Governance Architect",
+      "scope": "provider",
+      "status": "active",
+      "normative_owner": {
+        "path": ".agents/governance/provider-support.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/lib/providers.py",
+          "format": "native"
+        }
+      ],
+      "projections": [
+        {
+          "path": ".agents/hooks.json",
+          "format": "native",
+          "generated_from": {
+            "path": ".agents/governance/provider-support.md",
+            "format": "markdown"
+          }
+        },
+        {
+          "path": ".agents/rules/antigravity-workspace.md",
+          "format": "native",
+          "generated_from": {
+            "path": "AGENTS.md",
+            "format": "markdown"
+          }
+        }
+      ]
+    },
+    {
+      "rule_id": "QUESTION-BUDGET",
+      "owner_role": "Governance Architect",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/0009-request-intake.md",
+        "format": "markdown"
+      },
+      "value_owner": {
+        "path": ".agents/config/interaction-policy.json",
+        "format": "json",
+        "pointer": "/max_questions_per_task"
+      },
+      "consumers": [
+        {
+          "path": "scripts/lib/question_ledger.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/harness/workspace-admission.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "WORKSPACE-FORMS",
+      "owner_role": "Docs Governance",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/0003-document-lifecycle.md",
+        "format": "markdown"
+      },
+      "value_owner": {
+        "path": "docs/99.templates/registry.json",
+        "format": "json",
+        "pointer": "/profiles"
+      },
+      "consumers": [
+        {
+          "path": "scripts/lib/workspace_documents.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    }
+  ]
+}
