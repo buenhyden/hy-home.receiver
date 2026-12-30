@@ -1,8 +1,8 @@
 ---
 title: "Lock"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0001-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-30"
@@ -46,6 +46,7 @@ The Backend Engineer owns this Task.
 - 2026-12-30: The test in which eight threads recover one stale lock found that Windows denies access for the moment in which another run deletes its file. `create` now waits for that moment, at most 0.2 s.
 - 2026-12-30: Both receivers worked on one temporary folder. No real Vault was used.
 - 2026-12-30: The independent review of pull request 8 asked for changes. The earlier receiver could delete a living lock of the app after a change of the clock; a script with both receivers showed it. Now nobody can delete or rename a lock that is held. The tests for the crash and for the eight threads became stricter.
+- 2026-12-30: Pull request 8 merged into `main` as `7567944` after the second review and the checks.
 
 ### Blockers and Decisions
 
@@ -72,10 +73,12 @@ The Backend Engineer owns this Task.
 | EVD-0007 | AC-0003 | WU3 | automated | The stricter tests on the code of `5c52ec4` | cargo 1.100.1 | `cargo test -p vault-receiver --test lock` | 101 | FAIL | `no_one_can_delete_a_held_lock` | true | none |
 | EVD-0008 | AC-0003 | WU3 | automated | This change, once with all tests and 30 times with those of the lock | cargo 1.100.1 | `cargo test -p vault-receiver` | 0 | PASS | `modules/vault-receiver/tests/lock.rs` | true | EVD-0007 |
 | EVD-0009 | AC-0003 | WU3 | automated | This change and the earlier receiver on one temporary folder, also with a changed clock | Node 26.15.1 | the script of EVD-0005 and one for the clock | 0 | PASS | this PC only; without the correction both held the lock after the change of the clock, with it the earlier one stops | true | none |
+| EVD-0010 | AC-0003 | WU3 | review | Pull request 8 at `7776291` | independent read-only code reviewer | review | n/a | PASS | no blocking finding | true | EVD-0006 |
+| EVD-0011 | AC-0003 | WU3 | automated | Pull request 8 at `7776291` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the scan tests | 0 | PASS | Checks (windows) of pull request 8 | true | none |
 
 ### Resolution Links
 
-EVD-0003 resolves the failure that the tests showed before the code existed, and the race that they found in its first form. EVD-0008 resolves the stricter tests. EVD-0006 waits for the next review.
+EVD-0003 resolves the failure that the tests showed before the code existed, and the race that they found in its first form. EVD-0008 resolves the stricter tests. EVD-0010 resolves the findings of the first review.
 
 ## Acceptance Decision
 
@@ -83,11 +86,11 @@ EVD-0003 resolves the failure that the tests showed before the code existed, and
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0003 | undecided | pending | EVD-0003, EVD-0005, EVD-0006, EVD-0008, EVD-0009 | Await the review of the corrections, and the records of WU4 | none | Backend Engineer | none |
+| AC-0003 | undecided | pending | EVD-0003, EVD-0005, EVD-0008 to EVD-0011 | The lock is proven; the records are not written yet | none | Backend Engineer | SPEC-0001-TSK-0004 |
 
 ### Remaining Conditions
 
-The independent review of the corrections. WU4 proves the records of AC-0003 and decides it.
+None for this Task. WU4 proves the records of AC-0003 and decides it.
 
 ## Handoff
 
@@ -97,4 +100,4 @@ This Task promotes nothing.
 
 ### Next Owner
 
-The Backend Engineer goes on with WU4, placing the notes.
+The Backend Engineer goes on with SPEC-0001-TSK-0004.

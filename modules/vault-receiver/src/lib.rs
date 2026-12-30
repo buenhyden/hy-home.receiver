@@ -3,5 +3,6 @@
 pub mod item_id;
 pub mod lock;
 pub mod note;
+pub mod place;
 mod report;
 mod text;
