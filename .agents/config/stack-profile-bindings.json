@@ -396,7 +396,6 @@
           "check_id": "scripts-types",
           "stages": [
             "edit",
-            "commit",
             "pr"
           ],
           "impact_paths": [

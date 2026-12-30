@@ -159,7 +159,11 @@ def project_checks(path: Path, root: Path) -> dict[str, list[str]]:
         if argv[0] != "uvx" or "edit" not in check["stages"]:
             continue
         if argv[1].startswith("ruff@"):
-            found[check["check_id"]] = [*argv, "--config", str(ROOT / RUFF_SETTINGS)]
+            # The folders the settings name are this checkout's.
+            passed_on = [] if root == ROOT else ["--extend-ignore", "F401"]
+            own = ["--config", str(ROOT / RUFF_SETTINGS)]
+            own += passed_on if argv[2] == "check" else []
+            found[check["check_id"]] = [*argv, *own]
         elif root == ROOT:  # ty reads the modules beside the file
             found[check["check_id"]] = argv
     return found
