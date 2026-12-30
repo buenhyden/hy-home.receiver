@@ -1,6 +1,6 @@
 ---
 title: "Desktop Receiver Architecture"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "System Architect"
@@ -13,7 +13,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 ## Context and Boundaries
 
-This is the target structure for [REQ-0002](../../01.requirements/0002-desktop-receiver.md). Today only the empty Tauri project exists.
+This is the target structure for [REQ-0002](../../01.requirements/0002-desktop-receiver.md). Today `modules/vault-receiver` exists, and the Tauri project does not use it yet.
 
 ### System Boundary
 
@@ -87,7 +87,7 @@ An editor that saves a note in the moment between the last check and the rename 
 
 ### Adoption Boundaries
 
-Nothing here is implemented yet. The Specs that implement it name this document.
+`modules/vault-receiver` is implemented under SPEC-0001. The app will call two functions: `check_config` checks the settings before each run, and `run` receives once and returns counts and codes. The core, the commands and the screens are not implemented yet. The Specs that implement them name this document.
 
 | Requirement | Owner |
 | --- | --- |

@@ -8,7 +8,7 @@ use crate::note::{
     Bundle, Export, RESOURCES, Run, corrections_of, has_marks, insert_block, read_block,
     replace_block, sha256,
 };
-use crate::report::short_day;
+use crate::report::{render_report, short_day};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -22,12 +22,13 @@ const FILES: &str = "FILESYSTEM";
 
 /// One item of the queue that passed every check.
 pub struct Report<'a> {
+    pub(crate) id: &'a str,
     run: Run,
     bundle: &'a Bundle<'a>,
     doc_modified: &'a str,
     source_url: &'a str,
     content: &'a str,
-    sha256: &'a str,
+    pub(crate) sha256: &'a str,
 }
 
 impl<'a> Report<'a> {
@@ -45,10 +46,10 @@ impl<'a> Report<'a> {
             let address = format!("https://docs.google.com/document/d/{doc}");
             let source_url = text("source_url").filter(|url| *url == address)?;
             let doc_modified = text("doc_modified").filter(|time| is_utc_time(time))?;
-            text("id").filter(|id| ID.is_match(id))?;
-            Some((run, source_url, doc_modified))
+            let id = text("id").filter(|id| ID.is_match(id))?;
+            Some((id, run, source_url, doc_modified))
         };
-        let (run, source_url, doc_modified) = form().ok_or("INVALID_EXPORT")?;
+        let (id, run, source_url, doc_modified) = form().ok_or("INVALID_EXPORT")?;
         let bundle = text("bundle")
             .and_then(|name| bundles.iter().find(|bundle| bundle.folder == name))
             .ok_or("UNKNOWN_BUNDLE")?;
@@ -57,6 +58,7 @@ impl<'a> Report<'a> {
             .filter(|(content, hash)| sha256(content) == *hash)
             .ok_or("HASH_MISMATCH")?;
         Ok(Self {
+            id,
             run,
             bundle,
             doc_modified,
@@ -64,6 +66,11 @@ impl<'a> Report<'a> {
             content,
             sha256: hash,
         })
+    }
+
+    /// It names sources, and not one of its items could be read.
+    pub(crate) fn unread(&self) -> bool {
+        render_report(self.content, &self.run.round, self.run.repeat).failed
     }
 }
 

@@ -1,6 +1,6 @@
 ---
 title: "Vault Receiver Contracts"
-version: "1.0.1"
+version: "1.0.2"
 type: "sdlc/data-model"
 status: "approved"
 owner: "Backend Engineer"
@@ -86,7 +86,7 @@ A signal is sent once and never retried. Any 2xx is success, 401 or 403 is `AUTH
 | Tokens | 16 to 512 printable ASCII characters without a space |
 | Vault | Absolute local path without `..`, links or a second `:`; holds `30_PARA/33_Resources` |
 | Staging, state, backup file, CA file | Absolute local path without `..`, links or a second `:`; neither inside the Vault nor a folder that contains it, and outside any Git repository. |
-| Bundles | At least one, no repeats; each with folder name, `research_id` and title |
+| Bundles | At least one, no repeats, also not in another letter case; each with folder name, `research_id` and title, none of them empty or with a control character. The folder is one plain name that Windows allows |
 | Timeout | A whole number from 1 to 120 seconds, 30 by default, for a whole request |
 
 ## Relationships

@@ -56,7 +56,7 @@ impl Lock {
 }
 
 /// Neither the path nor a folder above it may be a link.
-fn no_link(path: &Path) -> io::Result<()> {
+pub(crate) fn no_link(path: &Path) -> io::Result<()> {
     for part in path.ancestors() {
         match part.symlink_metadata() {
             Ok(found) if found.is_symlink() => return Err(ErrorKind::InvalidInput.into()),

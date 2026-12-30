@@ -1,6 +1,6 @@
 ---
 title: "Vault Receiver Module"
-version: "1.3.2"
+version: "1.3.3"
 type: "sdlc/spec"
 status: "approved"
 owner: "Backend Engineer"
@@ -73,7 +73,7 @@ Rust 패키지 `modules/vault-receiver`가 수신 한 번을 처음부터 끝까
 모듈은 환경 변수를 읽지 않습니다. 주소, 폴더, 묶음, 제한 시간, 인증서, 토큰, 신호의 서비스 이름, 현재 시각을 모두 인자로 받습니다. 실제 묶음의 이름과 제목은 코드에 적지 않습니다. 결과는 건수와 코드이며 주소, ID, 경로, 제목, 본문, 토큰을 담지 않습니다.
 
 1. 잠금을 얻고, 이전 실행이 스테이징에 남긴 임시 파일을 지웁니다. 이름이 소문자 16진수와 `-`로 된 36자에 `.part`가 붙은 파일만 지웁니다. 스테이징 폴더가 Vault와 다른 볼륨이면 끝냅니다.
-2. 목록을 20건씩 끝까지 읽습니다. 첫 회차는 바로 처리하고 재실행분은 모아 두었다가 뒤에 처리합니다.
+2. 목록을 20건씩 끝까지 읽으며 첫 회차를 처리합니다. 재실행분이 있으면 목록을 처음부터 다시 읽으며 재실행분을 처리합니다.
 3. 보고서마다 형식과 해시를 확인하고, `pending`을 저장하고, 노트를 쓰고, `current`로 옮긴 뒤 수신을 확인합니다.
 4. 잠금을 풀고, 로그를 쓰고, 실행 신호와 기다리는 백업 신호를 보냅니다.
 
@@ -141,11 +141,11 @@ FR-0005와 FR-0009의 나머지와 FR-0006, FR-0008, NFR-0004는 다음 Spec이 
 | V-0001-01 | AC-0001 | `cargo test` | contract-test | `modules/vault-receiver/tests/item_id.rs` |
 | V-0001-02 | AC-0002 | `cargo test` | contract-test | `modules/vault-receiver/tests/note_vectors.rs` |
 | V-0001-03 | AC-0003 | `cargo test`와 이전 수신기로 하는 PC 안의 왕복 확인 | contract-test | `modules/vault-receiver/tests/lock.rs`, Task 증거 |
-| V-0001-04 | AC-0004 | `cargo test` | behavior-test | `modules/vault-receiver/tests/place.rs` |
+| V-0001-04 | AC-0004 | `cargo test` | behavior-test | `modules/vault-receiver/tests/place.rs`, `modules/vault-receiver/tests/run.rs` |
 | V-0001-05 | AC-0005 | `cargo test` | behavior-test | `modules/vault-receiver/tests/place.rs` |
 | V-0001-06 | AC-0006 | `cargo test`. 단계 사이에 부르는 함수를 인자로 받아 멈춤을 만듭니다 | behavior-test | `modules/vault-receiver/tests/place.rs`, `modules/vault-receiver/tests/run.rs` |
 | V-0001-07 | AC-0007 | `cargo test` | behavior-test | `modules/vault-receiver/tests/gateway.rs` |
-| V-0001-08 | AC-0008 | `cargo test` | contract-test | `modules/vault-receiver/tests/signal.rs` |
+| V-0001-08 | AC-0008 | `cargo test` | contract-test | `modules/vault-receiver/tests/signal.rs`, `modules/vault-receiver/tests/run.rs` |
 | V-0001-09 | AC-0009 | `cargo test`와 보안 리뷰 | behavior-test | `modules/vault-receiver/tests/run.rs` |
 | V-0001-10 | AC-0010 | `cargo test` | behavior-test | `modules/vault-receiver/tests/run.rs`, `modules/vault-receiver/tests/borders.rs` |
 | V-0001-11 | AC-0011 | `cargo test` | behavior-test | `modules/vault-receiver/tests/run.rs` |

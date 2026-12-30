@@ -41,3 +41,19 @@ fn no_tauri_and_no_local_package() {
     }
     assert!(seen.len() > 1);
 }
+
+/// Every value comes in as an argument, so no variable of the earlier receiver has a say either.
+#[test]
+fn no_environment_variable() {
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+    let mut files = 0;
+    for entry in std::fs::read_dir(folder).unwrap() {
+        let path = entry.unwrap().path();
+        let text = std::fs::read_to_string(&path).unwrap();
+        for word in ["env::", "env!", "::env"] {
+            assert!(!text.contains(word), "{word} in {}", path.display());
+        }
+        files += 1;
+    }
+    assert!(files > 1);
+}
