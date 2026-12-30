@@ -20,7 +20,6 @@ use time::{OffsetDateTime, UtcOffset};
 pub struct Options<'a> {
     pub now: &'a dyn Fn() -> SystemTime,
     pub delays: [Duration; 2],
-
     /// Called behind each step of a note. An error stops there.
     pub after: &'a dyn Fn(Step) -> Result<(), &'static str>,
 }
@@ -30,7 +29,6 @@ impl Default for Options<'_> {
         Self {
             now: &SystemTime::now,
             delays: RETRY_DELAYS,
-
             after: &|_| Ok(()),
         }
     }

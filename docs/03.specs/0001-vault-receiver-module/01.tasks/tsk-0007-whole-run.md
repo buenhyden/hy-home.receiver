@@ -78,10 +78,11 @@ The Backend Engineer owns this Task. The Product Manager and the System Architec
 | EVD-0006 | AC-0004, AC-0008, AC-0009, AC-0012 | WU7 | review | `b671e6c` | independent read-only code reviewer | review | n/a | FAIL | the four findings are corrected; the limit could starve a report | true | EVD-0003 |
 | EVD-0007 | AC-0004 | WU7 | automated | The test for two readings on the code that read once | cargo 1.100.1 | `cargo test -p vault-receiver --test run` | 101 | FAIL | `a_repeated_run_waits_for_the_first_one` | true | none |
 | EVD-0008 | AC-0004, AC-0005, AC-0006, AC-0008, AC-0009, AC-0010, AC-0011, AC-0012 | WU7 | automated | This change | cargo 1.100.1 | `cargo test -p vault-receiver` | 0 | PASS | `modules/vault-receiver/tests/` | true | EVD-0007 |
+| EVD-0009 | AC-0004, AC-0005, AC-0006, AC-0008, AC-0009, AC-0010, AC-0011, AC-0012 | WU7 | review | `4bab90c` | independent read-only code reviewer | review | n/a | PASS | no blocking finding; a proposed test is added | true | EVD-0006 |
 
 ### Resolution Links
 
-EVD-0002 resolves the failure that the tests showed before the code existed, and EVD-0005 that of the added ones. EVD-0006 resolves the findings of the first review and waits for the next one itself.
+EVD-0002 resolves the failure that the tests showed before the code existed, EVD-0005 that of the added ones, and EVD-0008 that of the test for two readings. EVD-0006 resolves the findings of the first review, and EVD-0009 those of the second.
 
 ## Acceptance Decision
 
@@ -89,18 +90,18 @@ EVD-0002 resolves the failure that the tests showed before the code existed, and
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0004 | undecided | pending | EVD-0006, EVD-0008 | Await the independent review | none | Backend Engineer | none |
-| AC-0005 | undecided | pending | EVD-0006, EVD-0008 | Await the independent review | none | Backend Engineer | none |
-| AC-0006 | undecided | pending | EVD-0006, EVD-0008 | Await the independent review | none | Backend Engineer | none |
-| AC-0008 | undecided | pending | EVD-0006, EVD-0008 | Await the independent review | none | Backend Engineer | none |
-| AC-0009 | undecided | pending | EVD-0006, EVD-0008 | Await the independent review | none | Backend Engineer | none |
-| AC-0010 | undecided | pending | EVD-0006, EVD-0008 | Await the independent review | none | Backend Engineer | none |
-| AC-0011 | undecided | pending | EVD-0006, EVD-0008 | Await the independent review | none | Backend Engineer | none |
-| AC-0012 | undecided | pending | EVD-0006, EVD-0008 | Await the independent review | none | Backend Engineer | none |
+| AC-0004 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
+| AC-0005 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
+| AC-0006 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
+| AC-0008 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
+| AC-0009 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
+| AC-0010 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
+| AC-0011 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
+| AC-0012 | undecided | pending | EVD-0008, EVD-0009 | Await the hosted checks and the approval | none | Backend Engineer | none |
 
 ### Remaining Conditions
 
-The independent review with a look at security, and the operator's approval of the contract document 1.0.2 and of Spec 1.3.3.
+The hosted checks, and the operator's approval of the contract document 1.0.2 and of Spec 1.3.3.
 
 ## Handoff
 

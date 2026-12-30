@@ -105,7 +105,6 @@ impl World {
         let options = Options {
             now: &now,
             delays: [Duration::ZERO; 2],
-
             after,
         };
         run(&check_config(&config).ok().unwrap(), &options)
@@ -327,7 +326,8 @@ fn a_report_that_cannot_be_placed_stays_and_the_next_one_goes_on() {
         vec![
             page(&items, None),
             acked(&good),
-            page(&[new("alone-r2")], None),
+            // All that stayed is still in the list.
+            page(&items[..items.len() - 1], None),
         ],
         &edit,
     );
