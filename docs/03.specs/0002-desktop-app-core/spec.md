@@ -1,10 +1,10 @@
 ---
 title: "Desktop App Core"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "Backend Engineer"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "specs"
 artifact_id: "SPEC-0002"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
@@ -45,7 +45,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 | `tauri-plugin-autostart` 2 | 로그인할 때 시작 |
 | `tauri-plugin-dialog` 2 | 폴더와 파일을 고르는 Windows 창. Rust에서만 부릅니다 |
 | `tauri`의 `tray-icon` 기능 | 트레이 |
-| `serde`, `serde_json`, `windows-sys` | 이미 모듈이 씁니다. 토큰은 `windows-sys`로 저장해 새 패키지가 없습니다 |
+| `serde`, `serde_json`, `windows-sys` | 이미 모듈이 씁니다. 토큰을 저장하고 새 서버를 묻는 창을 `windows-sys`로 만들어 새 패키지가 없습니다 |
 | `react`, `react-dom`, `lucide-react`, `tailwindcss`, `@tailwindcss/vite`, `@vitejs/plugin-react`와 React 타입 | 디자인 시스템이 요구합니다 |
 | `@buenhyden/design-system`, `@buenhyden/design-tokens` | 화면의 컴포넌트와 토큰 |
 | `@testing-library/react`, `jsdom` (시험 전용) | 화면의 동작 시험 |
@@ -106,6 +106,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 - 규칙은 [SPEC-0001의 계약 문서](../0001-vault-receiver-module/02.contracts/data-model.md)가 정하고 `check_config`가 검사합니다. 화면은 규칙을 다시 만들지 않습니다.
 - 다 채우지 못한 설정도 저장됩니다. 항목 옆에 이유를 보이고, 모두 맞을 때까지 받지 않습니다. 묶음은 모듈이 목록 전체에 이유 하나를 주므로 목록에 보입니다.
 - 저장된 상태 폴더에 받은 기록(`rounds`)이 있을 때 Vault나 상태 폴더를 바꾸면 저장하기 전에 묻습니다. 기록이 없는 폴더로 바꾸면 사람이 지운 노트가 다시 생길 수 있기 때문입니다.
+- Gateway나 신호 주소가 저장된 것과 다른 서버로 바뀌면, 앱이 새 서버를 Windows 창에 보이고 사람이 확인해야 저장합니다. 거절하면 아무것도 저장하지 않습니다. 서버는 호스트와 포트로 비교합니다. 처음 넣는 주소와, 저장된 설정을 읽을 수 없을 때의 주소도 묻습니다. 요청에 쓸 수 없는 주소는 묻지 않고 저장합니다. 서버 이름이 253자를 넘으면 묻지 않고 거절합니다. 한 번에 하나만 묻고, 그동안 온 다른 저장은 거절합니다. 창의 기본 버튼은 취소입니다.
 - 앱은 환경 변수를 읽지 않습니다.
 
 #### Tokens
@@ -135,7 +136,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 | 명령 | 하는 일 |
 | --- | --- |
 | `read_state` | 설정, 토큰의 유무, 항목별 문제, 마지막 결과, 다음 시각, 도는 중인지 |
-| `save_settings` | 설정 저장 |
+| `save_settings` | 설정 저장. 토큰을 받을 서버가 바뀌면 Windows 창에서 먼저 묻습니다 |
 | `set_autostart` | 로그인할 때 시작을 켜거나 끔 |
 | `save_token`, `delete_token` | 토큰 하나를 넣거나 지움 |
 | `pick_path` | Windows 창에서 폴더나 파일을 고름 |
@@ -144,7 +145,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 결과가 바뀌면 앱이 내용 없는 알림을 보내고 화면이 `read_state`를 다시 부릅니다. 주소와 경로는 설정 화면에만 나오며, 마지막 결과에는 건수와 코드만 있습니다. 로그를 쓰지 못했으면 그 사실도 보입니다. 신호의 실패는 모듈이 로그에만 적으므로 상태 화면은 로그를 보라고 안내합니다. 앱을 다시 시작하면 마지막 결과는 비어 있습니다.
 
-남는 위험: 창의 코드가 바뀌면 다른 Gateway 주소를 저장하고 저장된 토큰을 그리로 보내게 할 수 있습니다. 창은 앱 안의 파일만 읽고 다른 주소로 이동하지 못하게 해 막습니다.
+남는 위험: 창의 코드가 바뀌면 다른 서버의 주소를 저장하려고 할 수 있습니다. 창은 앱 안의 파일만 읽고 다른 주소로 이동하지 못하며, 새 서버는 창의 코드가 누를 수 없는 Windows 창에서 사람이 확인해야 합니다. 창의 코드가 묻기를 되풀이할 수 있으므로 사람이 읽지 않고 확인을 누르는 위험과, CA 파일을 바꾸고 네트워크까지 가로채는 위험은 남습니다.
 
 #### Frontend Design Contract
 
@@ -169,6 +170,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 | --- | --- |
 | 설정 파일이 없음 | 기본값으로 시작하며 스위치는 모두 꺼져 있습니다 |
 | 설정 파일을 읽을 수 없거나 형식이 틀림 | 파일을 그대로 두고, 받지 않고, 화면에 알립니다. 사람이 새로 저장하면 먼저 옛 파일을 아직 없는 다른 이름으로 복사한 뒤 바꿔 놓습니다 |
+| 새 서버를 거절함 | 이전 설정이 그대로 남고 화면에 코드를 보입니다 |
 | 설정이나 토큰의 저장 실패 | 이전 값이 남고 화면에 코드를 보입니다 |
 | 가져올 파일이 깨졌거나 다른 형식임 | 화면의 값이 바뀌지 않고 코드를 보입니다 |
 | 토큰이 없거나 형식이 틀림 | 받지 않고 그 토큰에 이유를 보입니다 |
@@ -180,7 +182,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | 앱과 화면의 모든 자동 시험이 통과합니다 | `src-tauri`, `frontend` | 합성 자료, PC 안의 모의 서버, 시험용 이름의 자격 증명 | 모든 PR | V-0002-01 ~ V-0002-08, V-0002-11 |
+| CHK-0001 | 앱과 화면의 모든 자동 시험이 통과합니다 | `src-tauri`, `frontend` | 합성 자료, PC 안의 모의 서버, 시험용 이름의 자격 증명 | 모든 PR | V-0002-01 ~ V-0002-08, V-0002-11, V-0002-12 |
 | CHK-0002 | 운영자가 앱의 동작을 봅니다 | 개발용 앱 | 합성 자료, PC 안의 모의 서버 | 마지막 PR | V-0002-09, V-0002-10 |
 
 ### Criteria
@@ -198,6 +200,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 | AC-0009 | 창 없이 시작하고, 창을 닫아도 수신이 이어지고, 다시 실행하면 창이 열리며, `종료`에서만 끝납니다 | REQ-0002-FR-0008 |
 | AC-0010 | 두 화면이 WCAG 2.2 AA를 만족합니다. 키보드, 화면 낭독기 이름, 대비, 200% 확대, 밝은 화면과 어두운 화면을 봅니다 | REQ-0002-NFR-0004 |
 | AC-0011 | 설정 파일이 없는 첫 실행만 로그인할 때 시작을 등록하고, 끄면 등록이 지워지며, 다시 시작해도 켜지지 않습니다. 깨진 설정 파일과 개발용 앱은 등록하지 않습니다 | REQ-0002-FR-0008 |
+| AC-0012 | 토큰을 받을 서버가 바뀌면 Windows 창에서 확인해야 저장됩니다. 거절하면 설정이 그대로이고, 주소를 비우거나 깨진 설정을 거쳐도 확인을 피할 수 없으며, 같은 서버 안의 변경은 묻지 않습니다 | REQ-0002-NFR-0001 |
 
 ### Verification Strategy
 
@@ -214,6 +217,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 | V-0002-09 | AC-0009 | 운영자가 개발용 앱을 써 봄 | manual-review | Task 증거 |
 | V-0002-10 | AC-0010 | 화면 검토와 `vitest run` | manual-review | Task 증거, `frontend/tests/` |
 | V-0002-11 | AC-0011 | `cargo test`. 등록하는 함수를 인자로 받아 PC의 등록을 바꾸지 않습니다 | behavior-test | `src-tauri/tests/settings.rs` |
+| V-0002-12 | AC-0012 | `cargo test`와 개발용 앱에서 창을 눌러 봄, 보안 리뷰 | behavior-test | `src-tauri/tests/borders.rs`, Task 증거 |
 
 자동 시험은 QA Inspector가, 화면과 트레이는 운영자가 판정합니다. 토큰 시험은 시험용 이름으로 자격 증명을 만들고 끝나면 지웁니다. 실제로 로그인하여 앱이 뜨는지는 앱을 설치하는 Spec이 확인합니다.
 
