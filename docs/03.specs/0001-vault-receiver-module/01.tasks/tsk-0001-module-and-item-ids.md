@@ -1,8 +1,8 @@
 ---
 title: "Module Workspace and Item IDs"
-version: "0.4.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0001-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-30"
@@ -77,6 +77,7 @@ The owner gave this instruction beforehand. The question of 2026-12-30: "이 앱
 - 2026-12-30: The two vector files copied without change, and the list `SCAN_ACCEPTED` in `scripts/project/checks.py`. Its test failed first.
 - 2026-12-30: `modules/` added to the paths of the stack profile, whose format, lint and test commands now reach the module. A badly formatted line in the module failed the format check, and a dependency on `tauri` failed the border test; both were removed again.
 - 2026-12-30: After the first review: the scan test no longer depends on the line-ending setting of the machine, and a listed file passes only when the staged bytes match as well.
+- 2026-12-30: Pull request 6 merged into `main` as `6433707` after the review and the checks passed.
 
 ### Blockers and Decisions
 
@@ -103,6 +104,8 @@ Known difference: the `url` crate treats a path segment such as `C:` as a drive 
 | EVD-0011 | AC-0001, AC-0014 | WU1 | review | The first version of this change | independent read-only code reviewer | review | n/a | FAIL | this Task | true | none |
 | EVD-0012 | AC-0014 | WU1 | automated | The first version with `core.autocrlf=true`, and with a staged change that the working tree hides | detect-secrets 1.5.0 | `python -m unittest tests.test_secret_scan.SecretScan.test_accepted_files_pass_only_as_they_are` | 1 | FAIL | `tests/test_secret_scan.py` | true | none |
 | EVD-0013 | AC-0014 | WU1 | automated | The corrected scan and test, 11 tests in three parts | detect-secrets 1.5.0 | `python -m unittest` with the test names | 0 | PASS | `tests/test_secret_scan.py` | true | EVD-0012 |
+| EVD-0014 | AC-0001, AC-0010, AC-0014 | WU1 | review | Pull request 6 at `d2ec67a` | independent read-only code reviewer | review | n/a | PASS | pull request 6 | true | EVD-0011 |
+| EVD-0015 | AC-0001, AC-0014 | WU1 | automated | Pull request 6 at `d2ec67a` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the scan tests | 0 | PASS | Checks (windows) of pull request 6 | true | none |
 
 ### Resolution Links
 
@@ -110,7 +113,7 @@ Two earlier review rounds asked for changes, which are in the reviewed versions.
 
 EVD-0008 and EVD-0009 are mistakes made on purpose, to show that the checks reach the module; EVD-0005 passes without the dependency.
 
-EVD-0011 asked for the correction that EVD-0013 shows. The review of the corrected change follows.
+EVD-0011 asked for the correction that EVD-0013 shows. EVD-0014 is the review of the corrected change.
 
 EVD-0005 and EVD-0007 resolve the failures that the tests showed before the code existed.
 
@@ -120,12 +123,12 @@ EVD-0005 and EVD-0007 resolve the failures that the tests showed before the code
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await the implementation and its review | none | Backend Engineer | none |
-| AC-0014 | undecided | pending | none | Await the implementation and its review | none | Platform Engineer | none |
+| AC-0001 | accept | accepted | EVD-0005, EVD-0014, EVD-0015 | Every shared vector gives the same ID | QA Inspector | Backend Engineer | none |
+| AC-0014 | accept | accepted | EVD-0013, EVD-0014, EVD-0015 | Only the two files with their exact content pass | QA Inspector | Platform Engineer | none |
 
 ### Remaining Conditions
 
-The independent review of the implementation. WU7 decides AC-0010; this Task gives its dependency part.
+None for this Task. WU7 decides AC-0010; this Task gives its dependency part.
 
 ## Handoff
 
@@ -135,4 +138,4 @@ This Task promotes nothing.
 
 ### Next Owner
 
-After the review the Backend Engineer completes this Task and starts WU2, which needs the operator's path to the present receiver.
+The Backend Engineer goes on with SPEC-0001-TSK-0002.

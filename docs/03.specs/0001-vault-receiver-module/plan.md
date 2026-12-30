@@ -1,6 +1,6 @@
 ---
 title: "Vault Receiver Module Plan"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/plan"
 status: "approved"
 owner: "Backend Engineer"
@@ -40,7 +40,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 | 위험 | 알아채는 신호 | 대응 | 담당 |
 | --- | --- | --- | --- |
-| JavaScript와 Rust의 정규식, 유니코드 처리가 다름 | 벡터 시험 실패 | 규칙마다 시험을 두고, 벡터에 없는 입력은 WU2에서 이전 수신기의 결과와 견줍니다(AC-0013). `fancy-regex`가 규칙을 모두 처리하는지 WU2에서 가장 먼저 확인합니다 | Backend Engineer |
+| JavaScript와 Rust의 정규식, 유니코드 처리가 다름 | 벡터 시험 실패 | 규칙마다 시험을 두고, 벡터에 없는 입력은 WU2에서 이전 수신기의 결과와 견줍니다(AC-0013). 앞뒤 글자를 보는 규칙은 정규식 없이 구현합니다 | Backend Engineer |
 | 계약이 바뀜 | 보내는 쪽의 알림 | 새 계약을 읽고 Spec을 다시 검토합니다 | Backend Engineer |
 | 노트 손실 | AC-0004 ~ AC-0006의 실패 | 병합하지 않습니다 | QA Inspector |
 
