@@ -174,12 +174,78 @@ def staged_files() -> list[str] | None:
     if git is None:
         return None
     listed = subprocess.run(
-        [git, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"],
-        cwd=ROOT, capture_output=True, text=True, check=False,
+        [git, "diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z"],
+        cwd=ROOT, capture_output=True, encoding="utf-8", check=False,
     )
     if listed.returncode:
         return None
     return [f for f in listed.stdout.split("\0") if f]
+
+
+def scan_files(files: list[str], cwd: Path, baseline: str = ".secrets.baseline") -> int:
+    """Scan files under cwd; detect-secrets passes a file it cannot find, so that fails here."""
+    missing = [f for f in files if not os.path.lexists(cwd / f)]
+    if missing:
+        print(f"SECRET_SCAN_FAILED: not on disk, restore it or stage its deletion: {', '.join(missing[:5])}", file=sys.stderr)
+        return 1
+    # detect-secrets passes every file that has the name of its baseline, in any folder.
+    skipped = [f for f in files if f != baseline and f.rsplit("/", 1)[-1] == baseline]
+    if skipped:
+        print(f"SECRET_SCAN_FAILED: named like the baseline, rename it: {', '.join(skipped[:5])}", file=sys.stderr)
+        return 1
+    status = 0
+    for batch in batches(files, ARGV_BUDGET):
+        # After "--" no file name can be read as an option.
+        code = call(["detect-secrets-hook", "--baseline", baseline, "--", *batch], cwd, INSTALL_TIMEOUT)
+        status = status or code
+    return status
+
+
+def pushed_secret_scan() -> int:
+    """Scan each commit the remote does not have: a secret deleted by a later commit is still pushed.
+
+    pre-commit names only the first pushed ref, so every local branch and tag counts.
+    A secret on a branch that is not pushed therefore blocks the push as well.
+    """
+    git = shutil.which("git")
+    if git is None:
+        print("TOOL_MISSING: git is not on PATH", file=sys.stderr)
+        return 127
+
+    def read(*args: str) -> bytes:
+        return subprocess.run([git, *args], cwd=ROOT, capture_output=True, check=True).stdout
+
+    try:
+        tips = ["HEAD", *filter(None, [os.environ.get("PRE_COMMIT_TO_REF")])]
+        remote = os.environ.get("PRE_COMMIT_REMOTE_NAME")
+        known = f"--remotes={remote}" if remote else "--remotes"
+        # An accepted finding has a place in the current tree; it says nothing about old commits.
+        baseline = json.loads((ROOT / ".secrets.baseline").read_text(encoding="utf-8")) | {"results": {}}
+        status = 0
+        for commit in read("rev-list", *tips, "--branches", "--tags", "--not", known).decode().split():
+            changed = read("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-m", "-z", "--diff-filter=ACMRT", commit)
+            names = sorted({f for f in changed.decode("utf-8").split("\0") if f and not scan_excluded(f)})
+            with tempfile.TemporaryDirectory() as folder:
+                Path(folder, "baseline.json").write_text(json.dumps(baseline), encoding="utf-8")
+                files = []
+                for number, name in enumerate(names):
+                    # A name from a commit is never a path here: it could leave the folder or
+                    # meet another name. The last part stays, because the scanner reads its type.
+                    file = f"{number}/{re.sub(r'[^\w.-]', '_', name.rsplit('/', 1)[-1])}"
+                    Path(folder, str(number)).mkdir()
+                    Path(folder, file).write_bytes(read("cat-file", "blob", f"{commit}:{name}"))
+                    if not Path(folder, file).is_file():
+                        raise OSError(f"{name} is not a file name here")  # NUL, for example
+                    files.append(file)
+                # With "./" no committed file can have the name of this baseline.
+                code = scan_files(files, Path(folder), "./baseline.json")
+            if code:
+                print(f"SECRET_SCAN_FAILED: commit {commit[:12]}", file=sys.stderr)
+            status = status or code
+        return status
+    except (subprocess.CalledProcessError, OSError, ValueError) as error:
+        print(f"SECRET_SCAN_FAILED: cannot read the pushed commits: {error}", file=sys.stderr)
+        return 1
 
 
 def secret_scan(*, staged_only: bool = False) -> int:
@@ -193,17 +259,12 @@ def secret_scan(*, staged_only: bool = False) -> int:
             print("SECRET_SCAN_FAILED: cannot list staged files", file=sys.stderr)
             return 1
     else:
-        listed = subprocess.run([git, "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=False)
+        listed = subprocess.run([git, "ls-files", "-z"], cwd=ROOT, capture_output=True, encoding="utf-8", check=False)
         if listed.returncode:
             print("SECRET_SCAN_FAILED: cannot list tracked files", file=sys.stderr)
             return 1
         raw = [f for f in listed.stdout.split("\0") if f]
-    files = [f for f in raw if not scan_excluded(f)]
-    status = 0
-    for batch in batches(files, ARGV_BUDGET):
-        code = call(["detect-secrets-hook", "--baseline", ".secrets.baseline", *batch], ROOT, INSTALL_TIMEOUT)
-        status = status or code
-    return status
+    return scan_files([f for f in raw if not scan_excluded(f)], ROOT)
 
 
 def pr_triage() -> int:
@@ -424,6 +485,10 @@ def main(argv: list[str]) -> int:
     if args.command == "run" and SECRET_SCAN and args.stage in SECRET_SCAN_STAGES:
         code = secret_scan(staged_only=bool(args.staged and args.stage == "commit"))
         print(f"check secret-scan exit={code} required=true")
+        status = 1 if code else status
+    if args.command == "run" and SECRET_SCAN and args.stage == "push":
+        code = pushed_secret_scan()
+        print(f"check pushed-secret-scan exit={code} required=true")
         status = 1 if code else status
     if args.command == "run" and args.stage in SECRET_SCAN_STAGES:
         code = call([sys.executable, *DESIGN_CHECK], ROOT, INSTALL_TIMEOUT)
