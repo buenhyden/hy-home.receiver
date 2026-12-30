@@ -1,4 +1,4 @@
-// Wrong on purpose: lint.test.mjs expects one finding for each line that names a rule.
+// Wrong on purpose: lint.test.mjs expects a finding of every rule named here.
 async function save(): Promise<void> {
   await Promise.resolve();
 }

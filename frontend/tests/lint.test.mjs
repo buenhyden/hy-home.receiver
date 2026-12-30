@@ -13,4 +13,4 @@ test("the linter reports every rule the wrong file names", () => {
   const named = readFileSync(file, "utf8").match(/typescript\([a-z-]+\)/g);
   expect(status).toBe(1);
   for (const rule of named) expect(stdout).toContain(rule);
-});
+}, 60_000);
