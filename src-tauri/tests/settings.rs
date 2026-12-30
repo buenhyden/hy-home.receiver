@@ -161,6 +161,12 @@ fn a_change_of_a_used_folder_is_noticed() {
     other.staging = folder.text("other");
     assert!(!leaves_records(&old, &other));
     assert!(!leaves_records(&Settings::default(), &old));
+    // The module never receives into such a folder. To look there could send the name of the
+    // person to another computer, so nobody looks.
+    let mut remote = old.clone();
+    remote.state = format!(r"\\?\{}", old.state);
+    assert!(Path::new(&remote.state).join("rounds").exists());
+    assert!(!leaves_records(&remote, &old));
 }
 
 /// Tokens as the store would give them.

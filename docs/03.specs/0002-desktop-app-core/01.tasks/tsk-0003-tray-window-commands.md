@@ -1,6 +1,6 @@
 ---
 title: "Tray, Window and Commands"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 initial_authorization: "SPEC-0002-TSK-0001"
@@ -54,6 +54,7 @@ The standing instruction in SPEC-0002-TSK-0001 covers the commits, the push, the
 - 2026-12-31: The settings, tokens and folders of these tries were deleted.
 - 2026-12-31: The independent review passed at `bd956b8` with proposals. A test now shows that the window asks the border and that the settings make no other window. A fault in the notice to the screen can no longer end the schedule or cost a run. The test for the first failed before; the second is shown by the code only. The screen gets its notice only when something changed, and no longer every 30 seconds while the app is not ready. `set_autostart` looks at Windows afterwards, because an entry that an administrator made for the whole PC stays.
 - 2026-12-31: The development app was tried again after these changes, with the same results.
+- 2026-12-31: An automated security review of the push named two points. A save looked for records in the earlier state folder also when that was a path of a network, and Windows would have signed in there. The save now uses the path rule of the module first; the test failed before. The second point, a changed window that saves another address and gets the stored tokens sent there, is the remaining risk that the Spec names.
 
 ### Blockers and Decisions
 
@@ -78,10 +79,12 @@ The standing instruction in SPEC-0002-TSK-0001 covers the commits, the push, the
 | EVD-0004 | AC-0004, AC-0007, AC-0011 | WU3 | review | `bd956b8` | independent read-only code reviewer | review | n/a | PASS | seven proposals, none blocking | true | none |
 | EVD-0005 | AC-0004, AC-0007, AC-0011 | WU3 | automated | The changes after the review | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `src-tauri/tests/` | true | none |
 | EVD-0006 | AC-0004, AC-0007, AC-0011 | WU3 | review | The changes after `bd956b8` | independent read-only code reviewer | review | n/a | PASS | four proposals, none blocking | true | none |
+| EVD-0007 | AC-0007 | WU3 | automated | A state folder with a device path that holds records | cargo 1.100.1 | `cargo test --test settings` | 101 | FAIL | `src-tauri/tests/settings.rs` | true | none |
+| EVD-0008 | AC-0004, AC-0007, AC-0011 | WU3 | automated | The change after the security review | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `src-tauri/tests/` | true | EVD-0007 |
 
 ### Resolution Links
 
-EVD-0002 resolves the failure that the test shows with the permissions of the scaffold.
+EVD-0002 resolves the failure that the test shows with the permissions of the scaffold. EVD-0008 resolves the look at a path that is not on a drive.
 
 ## Acceptance Decision
 

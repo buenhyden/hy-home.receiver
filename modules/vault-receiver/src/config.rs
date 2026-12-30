@@ -136,18 +136,23 @@ fn token(text: &str) -> Result<(), &'static str> {
     good.then_some(()).ok_or("CONFIG_TOKEN")
 }
 
-/// The real path of a local path without links, with the letter case of the disk. What does not
-/// exist yet keeps its name.
-fn local(path: &Path) -> Result<PathBuf, &'static str> {
-    let good = |text: &str| {
+/// Whether the path starts at the letter of a drive. Other paths, such as those of a network, are
+/// never opened: Windows would sign in to the computer that they name.
+pub fn on_a_drive(path: &Path) -> bool {
+    path.to_str().is_some_and(|text| {
         let bytes = text.as_bytes();
         bytes.len() > 2
             && bytes[0].is_ascii_alphabetic()
             && bytes[1..3] == *b":\\"
             && !text[2..].contains(':')
-    };
+    })
+}
+
+/// The real path of a local path without links, with the letter case of the disk. What does not
+/// exist yet keeps its name.
+fn local(path: &Path) -> Result<PathBuf, &'static str> {
     let climbs = path.components().any(|part| part == Component::ParentDir);
-    if !path.to_str().is_some_and(good) || climbs || no_link(path).is_err() {
+    if !on_a_drive(path) || climbs || no_link(path).is_err() {
         return Err("CONFIG_PATH");
     }
     // A short name and a replaced drive letter have another real name.
