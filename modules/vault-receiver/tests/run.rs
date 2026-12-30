@@ -48,7 +48,6 @@ struct World {
     folder: Folder,
     signal: bool,
     backup: bool,
-    held: usize,
 }
 
 impl World {
@@ -59,7 +58,6 @@ impl World {
             folder,
             signal: false,
             backup: false,
-            held: 1 << 20,
         }
     }
 
@@ -107,7 +105,7 @@ impl World {
         let options = Options {
             now: &now,
             delays: [Duration::ZERO; 2],
-            held: self.held,
+
             after,
         };
         run(&check_config(&config).ok().unwrap(), &options)
@@ -325,7 +323,14 @@ fn a_report_that_cannot_be_placed_stays_and_the_next_one_goes_on() {
         }
         Ok(())
     };
-    let (summary, requests) = world.run_with(vec![page(&items, None), acked(&good)], &edit);
+    let (summary, requests) = world.run_with(
+        vec![
+            page(&items, None),
+            acked(&good),
+            page(&[new("alone-r2")], None),
+        ],
+        &edit,
+    );
     assert!(edited.get());
     let codes = [
         ("BLOCK_CHANGED", 1),
@@ -368,6 +373,7 @@ fn a_report_that_cannot_be_placed_stays_and_the_next_one_goes_on() {
     assert_eq!(files(&world.folder.file("elsewhere")).len(), 0);
 }
 
+/// The list is read again for the repeated runs, so none of them has to wait in memory.
 #[test]
 fn a_repeated_run_waits_for_the_first_one() {
     let world = World::new();
@@ -375,7 +381,9 @@ fn a_repeated_run_waits_for_the_first_one() {
         page(&[item(AGAIN, LATER)], Some(7)),
         page(&[item(FIRST, TEXT)], None),
         acked(FIRST),
+        page(&[item(AGAIN, LATER)], Some(8)),
         acked(AGAIN),
+        page(&[], None),
     ]);
     let counts = Counts {
         placed: 1,
@@ -384,7 +392,12 @@ fn a_repeated_run_waits_for_the_first_one() {
         ..Counts::default()
     };
     assert_eq!(summary, done(counts));
-    assert!(requests[1].starts_with("GET /v1/drive-exports?limit=20&after=7 "));
+    let lists: Vec<&str> = requests
+        .iter()
+        .filter_map(|text| text.strip_prefix("GET /v1/drive-exports?limit=20&after="))
+        .map(|text| &text[..1])
+        .collect();
+    assert_eq!(lists, ["0", "7", "0", "8"]);
     assert_eq!(acknowledged(&requests, &[FIRST, AGAIN]), [FIRST, AGAIN]);
 }
 
@@ -579,25 +592,6 @@ fn without_an_address_no_signal_is_sent() {
     let (summary, requests) = world.run(vec![page(&[], None), json(200, "{}")]);
     assert_eq!((summary, requests.len()), (Summary::default(), 1));
     assert!(world.folder.file("backup-signal.json").exists());
-}
-
-#[test]
-fn repeated_runs_beyond_the_limit_wait_for_the_next_run() {
-    let mut world = World::new();
-    let third = "it-20261224-0700-am-r3";
-    let items = [item(AGAIN, LATER), item(third, LATER), item(FIRST, TEXT)];
-    // Room for one of them.
-    world.held = items[0].to_string().len() * 3 / 2;
-    let (summary, requests) = world.run(vec![page(&items, None), acked(FIRST), acked(AGAIN)]);
-    let counts = Counts {
-        placed: 1,
-        added: 1,
-        acked: 2,
-        ..Counts::default()
-    };
-    assert_eq!((summary, requests.len()), (done(counts), 3));
-    let (summary, _) = world.run(vec![page(&items[1..2], None), acked(third)]);
-    assert_eq!((summary.counts.added, summary.counts.acked), (1, 1));
 }
 
 #[test]

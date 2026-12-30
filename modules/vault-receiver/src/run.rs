@@ -20,8 +20,7 @@ use time::{OffsetDateTime, UtcOffset};
 pub struct Options<'a> {
     pub now: &'a dyn Fn() -> SystemTime,
     pub delays: [Duration; 2],
-    /// How many bytes of repeated runs may wait in memory for their first runs.
-    pub held: usize,
+
     /// Called behind each step of a note. An error stops there.
     pub after: &'a dyn Fn(Step) -> Result<(), &'static str>,
 }
@@ -31,7 +30,7 @@ impl Default for Options<'_> {
         Self {
             now: &SystemTime::now,
             delays: RETRY_DELAYS,
-            held: 64 * 1024 * 1024,
+
             after: &|_| Ok(()),
         }
     }
@@ -146,29 +145,12 @@ fn receive(ready: &Ready, options: &Options, counts: &mut Counts) -> Result<(), 
         ready,
         counts,
     };
-    // A repeated run can stand in the list before the run whose note it needs.
-    // Beyond the limit they stay in the queue, and the next run takes them.
-    let mut repeated = Vec::new();
-    let mut held = 0;
-    let mut next = Some(0);
-    while let Some(after) = next {
-        let page = intake.gateway.list(after)?;
-        for item in page.items {
-            let run = item["run_id"].as_str().and_then(Run::parse);
-            match run {
-                Some(run) if run.repeat > 1 => {
-                    let size = item.to_string().len();
-                    if held + size <= options.held {
-                        held += size;
-                        repeated.push(item);
-                    }
-                }
-                _ => intake.take(&item)?,
-            }
-        }
-        next = page.next;
+    // A repeated run can stand in the list before the run whose note it needs. The list is read again
+    // for them, because their texts could fill the memory.
+    if intake.take_all(false)? {
+        intake.take_all(true)?;
     }
-    repeated.iter().try_for_each(|item| intake.take(item))
+    Ok(())
 }
 
 struct Intake<'a> {
@@ -179,6 +161,25 @@ struct Intake<'a> {
 }
 
 impl Intake<'_> {
+    /// Takes the first runs or the repeated ones of the whole list. Returns whether it saw others.
+    fn take_all(&mut self, repeated: bool) -> Result<bool, &'static str> {
+        let mut others = false;
+        let mut next = Some(0);
+        while let Some(after) = next {
+            let page = self.gateway.list(after)?;
+            for item in &page.items {
+                let run = item["run_id"].as_str().and_then(Run::parse);
+                if run.is_some_and(|run| run.repeat > 1) == repeated {
+                    self.take(item)?;
+                } else {
+                    others = true;
+                }
+            }
+            next = page.next;
+        }
+        Ok(others)
+    }
+
     /// One report. Only what the Gateway says about the acknowledgement can end the run.
     fn take(&mut self, item: &Value) -> Result<(), &'static str> {
         let report = Report::read(item, self.ready.config.bundles);
