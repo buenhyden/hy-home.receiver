@@ -1,6 +1,6 @@
 ---
 title: "Desktop Receiver Architecture"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/architecture-description"
 status: "draft"
 owner: "System Architect"
@@ -53,7 +53,7 @@ The app core knows its modules; a module knows neither the core nor another modu
 
 ### Normal Flow
 
-1. The core starts a run every 15 minutes when the module is on. It reads the tokens and passes them with the settings.
+1. The core starts a run every 15 minutes when the module and queue reading are on. It reads the tokens and passes them with the settings.
 2. The module takes the lock and lists the queue.
 3. For each report it checks the hash, saves `pending`, writes the note, saves `current` and acknowledges. A repeated run comes after the first runs and adds its own block to the note of its round. A report whose sources cannot be read is written and marked, but not acknowledged.
 4. It releases the lock, writes counts and codes to the log and sends the signals. A run stopped by the lock of another receiver sends no run signal, but still sends a waiting backup signal.
