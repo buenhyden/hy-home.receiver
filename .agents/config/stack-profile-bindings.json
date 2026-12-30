@@ -114,7 +114,8 @@
             "frontend/package-lock.json",
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/.oxfmtrc.json"
+            "frontend/.oxfmtrc.json",
+            "frontend/vite.config.ts"
           ],
           "argv": [
             "node",

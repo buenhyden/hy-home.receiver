@@ -7,16 +7,18 @@ export interface Read {
   state: AppState;
   /** When it was read. The time to the next run counts from here. */
   at: number;
+  /** Why the app refused what was asked just before this read. */
+  refused: string | null;
 }
 
 /** `null` until the first answer, `"failed"` when the app does not answer. */
 function useAppState() {
   const [read, setRead] = useState<Read | "failed" | null>(null);
   const asked = useRef(0);
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (refused: string | null = null) => {
     const mine = ++asked.current;
     const answer = await readState().then(
-      (state) => ({ state, at: Date.now() }),
+      (state) => ({ state, at: Date.now(), refused }),
       () => "failed" as const,
     );
     // An older answer must not replace a newer one.

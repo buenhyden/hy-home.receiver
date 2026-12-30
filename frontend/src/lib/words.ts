@@ -9,7 +9,10 @@ const CODES = new Map([
   ["CONFIG_INVALID", "값이 비어 있거나 허용되는 값이 아닙니다."],
   ["CONFIG_PATH", "쓸 수 없는 경로입니다."],
   ["CONFIG_TOKEN", "토큰의 형식이 잘못되었습니다."],
-  ["CONFIG_URL", "쓸 수 없는 주소입니다. https로 시작해야 합니다."],
+  [
+    "CONFIG_URL",
+    "쓸 수 없는 주소입니다. https로 시작하고, Gateway 주소에는 경로가 없어야 합니다.",
+  ],
   ["TOKEN_MISSING", "토큰이 없습니다."],
   ["TOKEN_STORE", "Windows 자격 증명 저장소를 읽지 못했습니다."],
   ["UNSAFE_PATH", "링크가 있거나 허용되지 않는 경로입니다."],
@@ -21,7 +24,6 @@ const CODES = new Map([
   ["TLS", "서버의 인증서를 믿을 수 없습니다. CA 파일을 확인하세요."],
   ["SERVER", "서버에 오류가 났습니다."],
   ["RESTORE_HOLD", "서버가 복원 중이라 수신이 멈춰 있습니다."],
-  ["GONE", "서버에 더는 없는 보고서입니다."],
   ["TOO_LARGE", "서버의 답이 너무 큽니다."],
   ["INVALID_RESPONSE", "서버의 답을 읽을 수 없습니다."],
   ["UNEXPECTED_STATUS", "서버가 예상하지 못한 답을 보냈습니다."],
@@ -44,6 +46,12 @@ const CODES = new Map([
 
 export const explain = (code: string): string =>
   CODES.get(code) ?? "알려지지 않은 오류입니다. 로그를 확인하세요.";
+
+/** A run that ends with this code met the lock of another receiver, not a run of this app. */
+export const explainRun = (code: string): string =>
+  code === "ALREADY_RUNNING"
+    ? "다른 수신기가 이 Vault를 쓰고 있거나 멈춘 수신기의 잠금 파일이 남아 있습니다."
+    : explain(code);
 
 const SETTINGS = new Map([
   ["gateway", "Gateway 주소"],

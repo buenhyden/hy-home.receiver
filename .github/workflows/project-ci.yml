@@ -93,7 +93,7 @@ jobs:
       - name: Checks
         if: ${{ !cancelled() }}
         run: python scripts/project/checks.py run --stage pr --installed
-      # After the checks, which install the packages one of these tests needs.
+      # One of these tests needs the packages that the step above installed.
       - name: Script tests
         if: ${{ !cancelled() }}
         run: python -m unittest discover -s tests

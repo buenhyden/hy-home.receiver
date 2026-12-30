@@ -48,11 +48,12 @@ The standing delegation covers the commits, the pull request and the merge once 
 ### Work Performed
 
 - 2026-12-31: The setting of the repository for workflow runs of forks went from `first_time_contributors` to `all_external_contributors` and was read back. The former value brings it back. Spec 1.1.1 says that a fork could read the packages, and what holds it off.
-- 2026-12-31: The packages were installed at the versions that the Spec names, all but the two of the design system at least seven days old. No package runs a script at installation.
+- 2026-12-31: The packages that the Spec names were installed and pinned in the lock file, all but the two of the design system at least seven days old. No package runs a script at installation.
 - 2026-12-31: Only the install step of the workflow gets the package token. The secret scan runs even when the installation fails.
 - 2026-12-31: `ws design upgrade` could not start npm on Windows. A failing test came first, then the correction. The command then raised the design system from 3.16.3 to 3.19.1 with all pull request checks.
 - 2026-12-31: The screen, its words for the codes and its tests. The lint rules of the design system apply to it, and wrong code was reported.
 - 2026-12-31: The development app was tried with the mock Gateway and a debugging port that only this try had: off, a result, a failed run, a missing token, light, dark, 420 wide, and the keyboard. The report became a note and its count stood on the screen. The console had no error of the content policy. The button was 40 high, the counts of a narrow window were out of sight, and the numbers had a bitmap font; all three were corrected and seen again. The settings, tokens and folders of the try were deleted.
+- 2026-12-31: The review of `563d854` failed on two false statements. A run that another receiver kept out read as if this app were receiving, and a refusal stayed after the state had changed. Two smaller ones went with them: a next time beside missing settings, and the advice to switch on beside a damaged file. Four tests failed first, then the correction. A code that the app never sends lost its text.
 
 ### Blockers and Decisions
 
@@ -71,10 +72,13 @@ The standing delegation covers the commits, the pull request and the merge once 
 | EVD-0001 | AC-0008 | WU4 | automated | The tests with an empty screen | vitest 5.1.2 | `vitest run` | 1 | FAIL | `frontend/tests/status.test.tsx` | true | none |
 | EVD-0002 | AC-0008 | WU4 | automated | This change | vitest 5.1.2 | `vitest run` | 0 | PASS | `frontend/tests/` | true | EVD-0001 |
 | EVD-0003 | AC-0008 | WU4 | manual-review | The development app and the mock Gateway, tried by the Frontend Engineer | Windows 11, WebView2 | the app with a script that takes pictures | n/a | PASS | Work Performed | true | none |
+| EVD-0004 | AC-0008 | WU4 | review | `563d854` | independent read-only code reviewer | review | n/a | FAIL | two blocking findings, twelve proposals | true | none |
+| EVD-0005 | AC-0008 | WU4 | automated | The tests of the findings before the correction | vitest 5.1.2 | `vitest run` | 1 | FAIL | `frontend/tests/status.test.tsx` | true | none |
+| EVD-0006 | AC-0008 | WU4 | automated | The correction | vitest 5.1.2 | `vitest run` | 0 | PASS | `frontend/tests/` | true | EVD-0005 |
 
 ### Resolution Links
 
-EVD-0002 resolves the ten tests of the screen.
+EVD-0002 resolves the ten tests of the screen. EVD-0006 resolves the four tests of the findings. The next review resolves EVD-0004.
 
 ## Acceptance Decision
 

@@ -7,9 +7,8 @@ import {
   type StatusBadgeTone,
 } from "@buenhyden/design-system";
 import { CircleCheck, CirclePause, RefreshCw, Settings } from "lucide-react";
-import { useState } from "react";
 import { type AppState, codeOf, type Counts, receiveNow } from "../../lib/app";
-import { explain, nameOf } from "../../lib/words";
+import { explain, explainRun, nameOf } from "../../lib/words";
 
 const COUNTS: [Exclude<keyof Counts, "codes">, string][] = [
   ["placed", "새로 만든 노트"],
@@ -67,13 +66,15 @@ export function StatusScreen({
   read,
   refresh,
 }: {
-  read: { state: AppState; at: number } | "failed" | null;
-  refresh: () => Promise<void>;
+  read:
+    | { state: AppState; at: number; refused: string | null }
+    | "failed"
+    | null;
+  refresh: (refused: string | null) => Promise<void>;
 }) {
-  const [refused, setRefused] = useState<string | null>(null);
   const receive = async () => {
-    setRefused(await receiveNow().then(() => null, codeOf));
-    await refresh();
+    // Shown with the state read now. The next read drops it.
+    await refresh(await receiveNow().then(() => null, codeOf));
   };
 
   return (
@@ -93,7 +94,7 @@ export function StatusScreen({
         <Known
           state={read.state}
           at={read.at}
-          refused={refused}
+          refused={read.refused}
           receive={() => void receive()}
         />
       )}
@@ -114,6 +115,7 @@ function Known({
 }) {
   const { tone, word, icon } = summary(state);
   const on = isOn(state);
+  const ready = on && state.problems.length === 0;
   const next = state.next_seconds;
   return (
     <>
@@ -122,11 +124,11 @@ function Known({
           <StatusBadge tone={tone} size="md" icon={icon}>
             {word}
           </StatusBadge>
-          {!state.running && next !== null && (
+          {ready && !state.running && next !== null && (
             <span>다음 수신: {time.format(at + next * 1000)}쯤</span>
           )}
         </output>
-        {on && state.problems.length === 0 && (
+        {ready && (
           <ActionButton size="lg" onClick={receive}>
             지금 받기
           </ActionButton>
@@ -165,7 +167,9 @@ function Known({
           getRowKey={(row) => row.key}
         />
       )}
-      <LastRun last={state.last} on={on} signals={state.settings.signals} />
+      {(state.last !== null || state.settings_error === null) && (
+        <LastRun last={state.last} on={on} signals={state.settings.signals} />
+      )}
     </>
   );
 }
@@ -206,7 +210,7 @@ function LastRun({
           tone="danger"
           statusLabel="실패"
           title="받다가 멈췄습니다"
-          description={`${explain(last.failed)} (${last.failed})`}
+          description={`${explainRun(last.failed)} (${last.failed})`}
         />
       )}
       {last.log_failed && (
