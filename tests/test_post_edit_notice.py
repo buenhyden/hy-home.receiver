@@ -4,10 +4,12 @@ import importlib.util
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/harness/post-edit-notice.py"
@@ -96,11 +98,35 @@ class PostEditNotice(unittest.TestCase):
     def test_it_names_a_secret_and_never_repeats_it(self):
         # Built from parts, so that this file holds no key.
         key = "AKIA" + "Q3ZX7LMN2PVR8TKD"
-        found = self.told("notes/메모.md", f'한글\naws = "{key}"\n')
+        # Not every code page of Windows can read this text.
+        found = self.told("notes/메모.md", f'한글 뷁\naws = "{key}"\n')
         self.assertEqual(len(found), 1)
         self.assertIn("AWS Access Key", found[0])
         self.assertNotIn(key, found[0])
-        self.assertEqual(self.told("notes/메모.md", "한글\n"), [])
+        self.assertEqual(self.told("notes/메모.md", "한글 뷁\n"), [])
+        # Ruff would show the line, and this file does not parse.
+        for name, text in {"scripts/a.py": "f(password=X)", "a.json": "{X"}.items():
+            found = "\n".join(self.told(name, text.replace("X", f'"{key}"') + "\n"))
+            self.assertIn("AWS Access Key", found)
+            self.assertNotIn(key, found)
+
+    @unittest.skipUnless(shutil.which("uvx"), "uv is not installed")
+    def test_a_scan_that_cannot_run_leaves_the_other_notices(self):
+        with mock.patch.object(notice, "CHECKS", "missing.py"):
+            found = self.told("scripts/a.py", "def f(x=[]):\n    return  x\n")
+        names = [line.split(" ")[0] for line in found]
+        self.assertEqual(names, [*CHECKS, "secret-scan"])
+        self.assertIn("FileNotFoundError", found[-1])
+
+    def test_a_program_that_does_not_end_is_left_in_time(self):
+        slow = "import time; time.sleep(6)"
+        child = (
+            f"import subprocess, sys; subprocess.run([sys.executable, '-c', {slow!r}])"
+        )
+        start = time.monotonic()
+        told = notice.run([sys.executable, "-c", child], ROOT, start + 1)
+        self.assertEqual(told, (0, ""))
+        self.assertLess(time.monotonic() - start, 4)
 
     def test_the_tests_of_the_screen_are_linted_too(self):
         def linted(name: str) -> bool:

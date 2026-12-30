@@ -233,7 +233,8 @@
             "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
-            "src-tauri/rustfmt.toml"
+            "src-tauri/rustfmt.toml",
+            "rust-toolchain.toml"
           ],
           "argv": [
             "cargo",
@@ -260,7 +261,8 @@
             "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
-            "src-tauri/rustfmt.toml"
+            "src-tauri/rustfmt.toml",
+            "rust-toolchain.toml"
           ],
           "argv": [
             "cargo",
@@ -292,7 +294,8 @@
             "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
-            "src-tauri/rustfmt.toml"
+            "src-tauri/rustfmt.toml",
+            "rust-toolchain.toml"
           ],
           "argv": [
             "cargo",
@@ -320,7 +323,8 @@
             "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
-            "src-tauri/rustfmt.toml"
+            "src-tauri/rustfmt.toml",
+            "rust-toolchain.toml"
           ],
           "argv": [
             "cargo",
