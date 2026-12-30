@@ -25212,7 +25212,9 @@
     "uniqueness_scope": "component-owner",
     "path_identity_match": true,
     "issued_high_water": {
-      "REQ": 1
+      "REQ": 2,
+      "PROD-AD": 1,
+      "PROD-ADR": 1
     },
     "baseline_namespace": 5,
     "numbering_generations": [],
