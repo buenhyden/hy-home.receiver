@@ -1,12 +1,12 @@
 ---
 title: "Git Workflow Governance"
-version: "8.10.1"
+version: "8.10.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
 updated: "2026-12-30"
 artifact_id: "WS-PRC-0006"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-process-policy"
 created: "2026-03-25"
@@ -71,23 +71,10 @@ The text is canonical; `Where` names the item or section that states each rule.
 
 #### 1. Branch roles
 
-<!-- only:template:start -->
-- In the template repository, `main` is the starting point of other projects. It holds
-  only what a new project needs and is released by version; no one develops there.
-- `dev` exists for `main`. It improves and maintains the template, and holds the
-  template's records, checks and tests. Its work reaches `main` only as a verified
-  release copy.
-<!-- only:template:end -->
-<!-- only:git-flow-lite:start -->
-- In a project with the strategy `git-flow-lite`, `main` holds what is released, and
-  work comes together on `dev` before it.
-<!-- only:git-flow-lite:end -->
-<!-- only:github-flow,trunk-based:start -->
 - In a project with the strategy `github-flow` or `trunk-based`, `main` is the one
   protected branch and always ready to release. There is no `dev`: where this policy, a
   command in it included, names `dev` as the branch work starts from or lands on, read
   `main`, and the rules about bringing `dev` and `main` together do not apply.
-<!-- only:github-flow,trunk-based:end -->
 - Development topics normally start from `dev`; `feat/`, `fix/`, `refactor/`,
   `docs/`, `ci/`, `test/`, `build/`, `chore/`, `perf/` and provider `codex/`
   names describe their work without a separate prefix gate. Hotfix branches
@@ -191,7 +178,6 @@ reaches `main` through steps 5 to 8. No one sends commits to `dev` or `main` dir
    `protected-branch-push` hook refuses `main`, `dev`, a non-fast-forward and
    a deletion, in a clone where `scripts/harness/install-push-guard.sh` linked it;
    `--check` tells whether it is.
-   Python SAST runs once, in the pull request. <!-- only:template -->
 6. Open the PR against its target (section 3) and observe the Pull request
    row checks of [Validation Lifecycle](../04.quality/0007-validation-lifecycle.md)
    on its head. Results and review bind that exact head; a new head needs its
@@ -330,10 +316,6 @@ reused.
 
 #### 7. Derived project Git and code review strategy (`workspace_mode: derived`)
 
-<!-- only:template:start -->
-Sections 1 to 5 govern the template repository itself (`workspace_mode: template`,
-fixed `dev -> main` release-template maintenance).
-<!-- only:template:end -->
 When a new project is derived
 from `main` via bootstrap (`workspace_mode: derived`), intake selects one
 `delivery.git_strategy` (`git-flow-lite` default, `github-flow`, or `trunk-based`)
@@ -344,9 +326,7 @@ triggers stay coherent as one set.
 
 | Strategy | Branches | Protected branches | Typical workspace purposes | Release & QA cadence | Transition trigger |
 | --- | --- | --- | --- | --- | --- |
-| `git-flow-lite` (Default) | `main` (prod/release) · `dev` (staging integration) · `feature/*` · `hotfix/*` | `main`, `dev` | `service`, `mobile-app`, `desktop-app`, `library`, `plugin`, `monorepo` | Scheduled/batched releases or dedicated `dev`/staging QA | Default safe choice; move to `github-flow` once staging separation is unnecessary <!-- only:git-flow-lite --> |
-| `github-flow` | `main` (always deployable) · short-lived `feature/*`, `fix/*` | `main` | `web-app`, `service`, `cli`, rapid-iteration MVP | Continuous PR-driven delivery with preview/canary | Move to `trunk-based` when fast automated gates and feature flags are mature <!-- only:github-flow --> |
-| `trunk-based` | Single `main` trunk · `<1-day` ultra-short branches + feature flags | `main` | High-frequency `service`, mature-CI `web-app`/`monorepo` | Multi-daily continuous deployment with feature flags | Revert to `git-flow-lite` when batched compliance or multi-version release freezes are required <!-- only:trunk-based --> |
+| `github-flow` | `main` (always deployable) · short-lived `feature/*`, `fix/*` | `main` | `web-app`, `service`, `cli`, rapid-iteration MVP | Continuous PR-driven delivery with preview/canary | Move to `trunk-based` when fast automated gates and feature flags are mature |
 
 **Code Review Optimization Model (Automated vs. Human Focus):**
 
@@ -357,24 +337,9 @@ triggers stay coherent as one set.
   domain logic, edge cases, security/trust boundaries, backward compatibility,
   and rollback safety.
 - Strategy-specific review lanes:
-<!-- only:git-flow-lite:start -->
-  - `git-flow-lite`: `feature/* -> dev` focuses on design/domain/test sufficiency
-    (`<= 400` lines target, 1 business day SLA); `dev -> main` uses the
-    bootstrap-generated lightweight `.github/PULL_REQUEST_TEMPLATE/release.md`
-    checklist (integration/staging QA and rollback, no style re-review of
-    already-approved features); `hotfix/* -> main` uses the bootstrap-generated
-    `.github/PULL_REQUEST_TEMPLATE/hotfix.md` emergency fast-track (`<= 150`
-    lines target, immediate review, followed by a focused `dev` back-sync PR).
-<!-- only:git-flow-lite:end -->
-<!-- only:github-flow:start -->
   - `github-flow`: `feature/* | fix/* -> main` combines feature design and
     production readiness (rollback, monitoring, compatibility; `<= 300` lines
     target, same-day review).
-<!-- only:github-flow:end -->
-<!-- only:trunk-based:start -->
-  - `trunk-based`: ultra-short branches (`<= 150` lines target, hours-scale review)
-    verify feature-flag default-off safety alongside fast automated CI gates.
-<!-- only:trunk-based:end -->
 
 A derived project aligns to its selected strategy without copying template
 maintenance residue.

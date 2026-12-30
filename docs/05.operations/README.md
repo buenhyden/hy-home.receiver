@@ -1,11 +1,11 @@
 ---
 title: "Operations Hub"
-version: "4.0.7"
+version: "4.0.8"
 type: "common/readme"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template", "layer": "product"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver", "layer": "product"}
 ---
 # Operations Hub
 

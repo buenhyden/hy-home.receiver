@@ -1,12 +1,12 @@
 ---
 title: "Versioning"
-version: "5.6.5"
+version: "5.6.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0012"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-process-policy"
 created: "2026-11-14"
@@ -63,7 +63,6 @@ derived from it or refers to it.
 
 | Object | Version field | Rule | Producer |
 | --- | --- | --- | --- |
-| Template product release | Git tag `v<SemVer>` and its CHANGELOG entry | SemVer with the 0.y.z rule in section 3 | the template's release producer, the sole producer <!-- only:template --> |
 | Project release | The version in the project's manifests, the Git tag `v<SemVer>` of the released commit and its CHANGELOG entry | SemVer with the 0.y.z rule in section 3 | The person who approves the release, as [CI/CD Workflow](0001-ci-cd-workflow.md) section 4 states |
 | Registry data structure | `schema_version` in `docs/99.templates/registry.json` | Registry Schema Version: MAJOR when a reader of the earlier structure breaks | The Registry change under its Spec |
 | Common contract edition | `contract_adoptions[].version` | Contract Version is X.Y.Z. The contract ID and external package label have their own fields | The common contract snapshot |
@@ -149,11 +148,6 @@ the common body.
 digest. A superseded snapshot has no current reader, and no current rule
 depends on it.
 
-
-<!-- only:template:start -->
-Each change of the template's `main` is published as its own version. Its notes are
-written on `dev` for the people who use the template and reviewed there first.
-<!-- only:template:end -->
 
 Approval is not adoption: an `approved` record does not mean every parser,
 validator and generator reads the edition. A published tag or release is never

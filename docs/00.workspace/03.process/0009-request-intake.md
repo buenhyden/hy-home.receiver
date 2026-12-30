@@ -1,12 +1,12 @@
 ---
 title: "Request Intake"
-version: "1.2.1"
+version: "1.2.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-26"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0009"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-process-policy"
 created: "2026-12-12"

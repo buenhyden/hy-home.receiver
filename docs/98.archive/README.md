@@ -1,12 +1,12 @@
 ---
 title: "Central Archive Index"
-version: "10.1.2"
+version: "10.1.3"
 type: "archive/catalog"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-26"
+updated: "2026-12-30"
 layer: "archive"
-scope: {"subject": "Project-Template reference evidence", "layer": "reference"}
+scope: {"subject": "hy-home.receiver reference evidence", "layer": "reference"}
 ---
 # Central Archive Index
 

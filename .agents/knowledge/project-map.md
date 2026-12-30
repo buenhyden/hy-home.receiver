@@ -1,10 +1,10 @@
 ---
 title: "Project Map"
-version: "2.0.11"
+version: "2.0.12"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Project Map
@@ -25,10 +25,10 @@ about the state of current work.
 
 ### What this repository is
 
-A language-agnostic template for governed agent work. Its product is the
-governance system and its checks, not an application. The maintenance toolchain
-is Python and Bash; that is what maintains the template and is not a declared
-application stack for a project derived from it.
+A project created from a governance template. Its product is described by its
+requirements (`docs/01.requirements/`) and its stack by the intake record
+(`.agents/config/project-intake.json`). The Python and Bash tools under
+`scripts/` maintain the governance system and are not the application stack.
 
 ### Where a concern is answered
 

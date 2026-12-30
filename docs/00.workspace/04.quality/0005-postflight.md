@@ -1,12 +1,12 @@
 ---
 title: "Postflight"
-version: "6.4.1"
+version: "6.4.2"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
 updated: "2026-12-30"
 artifact_id: "WS-QUA-0005"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-quality-standard"
 created: "2026-08-11"

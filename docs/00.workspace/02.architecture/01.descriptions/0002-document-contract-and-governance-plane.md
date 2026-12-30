@@ -1,12 +1,12 @@
 ---
 title: "문서 계약과 거버넌스 평면"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
 updated: "2026-12-30"
 artifact_id: "WS-AD-0002"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-architecture-description"
 created: "2026-12-30"

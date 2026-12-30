@@ -1,12 +1,12 @@
 ---
 title: "Workspace Maintenance"
-version: "2.10.7"
+version: "2.10.8"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Ops Manager"
 updated: "2026-12-30"
 artifact_id: "WS-MNT-0001"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-maintenance-guide"
 created: "2026-11-20"

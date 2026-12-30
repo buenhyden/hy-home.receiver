@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.10.37"
+version: "3.10.38"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -15,7 +15,7 @@ scope: {"subject": "Project-Template", "layer": "workspace"}
 
 ### Purpose and Readers
 
-`scripts/`는 이 언어 무관(language-agnostic) 프로젝트 템플릿의 활성 자동화 서페이스입니다. 거버넌스, 문서, CI 검증, 보안 검사, 선택적 저장소 인텔리전스를 위해 스크립트를 재사용 가능하게 유지합니다. 스택별 스타터와 클라우드/배포 실험은 Stage 00 예제 수용(example-admission) 계약을 통해서만 `examples/`에 들어갈 수 있으며, 결코 활성 프로젝트 디스커버리 입력이 되지 않습니다.
+`scripts/`는 이 프로젝트의 활성 자동화 서페이스입니다. 거버넌스, 문서, CI 검증, 보안 검사, 선택적 저장소 인텔리전스를 위해 스크립트를 재사용 가능하게 유지합니다. 스택별 스타터와 클라우드/배포 실험은 Stage 00 예제 수용(example-admission) 계약을 통해서만 `examples/`에 들어갈 수 있으며, 결코 활성 프로젝트 디스커버리 입력이 되지 않습니다.
 
 부트스트랩과 릴리스 준비는 변경 전에 폐기된(retired) 런타임 네임스페이스를 거부합니다.
 릴리스 준비는 자신의 생략 목록을 도출하는 동안 예제 수용을 한 번 검증하며,

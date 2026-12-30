@@ -1,6 +1,5 @@
 # Security Policy
 
-> **주의**: 자리표시자(placeholder) 연락처입니다. 파생 프로젝트의 bootstrap이 인테이크의 공개 범위로 보고 채널을 설정합니다: public은 GitHub 비공개 취약점 신고, private은 인테이크에 기록한 연락처의 비공개 이슈·내부 채널·이메일입니다.
 
 ## Supported Versions
 
@@ -9,20 +8,20 @@
 | Branch / 브랜치 | Purpose / 목적 | Supported / 지원 여부 |
 | :--- | :--- | :--- |
 | main | Production release line / 프로덕션 릴리스 라인 | Yes (예) |
-| dev | Integration validation line / 통합 검증 라인 | Yes (예) |
 
 Security fixes must arrive through reviewed pull requests. Direct pushes to
-`main` or `dev` are prohibited by repository governance.
+`main` are prohibited by repository governance.
 
 ## Reporting a Vulnerability
 
-보안 관련 취약점은 공개 이슈로 생성하지 마십시오. (Please do not open public issues for security vulnerabilities).
+Do not open a public issue for a security vulnerability. / 보안 취약점은 공개 이슈로 생성하지 마십시오.
 
-1. 보안 담당 채널로 비공개 보고서를 제출하십시오:
-   - 이메일: `security@example.com`
-   - 또는 GitHub 보안 권고: `https://github.com/<owner>/<repo>/security/advisories/new`
-2. 재현 절차, 영향도 및 영향받는 파일을 포함하십시오.
-3. 가능한 경우 PoC(proof-of-concept)와 제안하는 완화책을 포함하십시오.
+1. Report privately through GitHub private vulnerability reporting:
+   `https://github.com/buenhyden/hy-home.receiver/security/advisories/new`. A repository
+   owner or admin enables it in the repository settings (Advanced Security,
+   Private vulnerability reporting); until then that page accepts no report.
+2. Include reproduction steps, impact and the affected files.
+3. Where possible, include a proof of concept and a proposed mitigation.
 
 ### Response Targets
 

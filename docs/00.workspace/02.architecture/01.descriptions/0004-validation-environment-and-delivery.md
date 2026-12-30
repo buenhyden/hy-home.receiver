@@ -1,12 +1,12 @@
 ---
 title: "검증·격리 환경과 전달"
-version: "1.0.1"
+version: "1.0.2"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
 updated: "2026-12-30"
 artifact_id: "WS-AD-0004"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-architecture-description"
 created: "2026-12-30"

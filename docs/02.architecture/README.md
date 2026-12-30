@@ -1,11 +1,11 @@
 ---
 title: "Architecture Hub"
-version: "4.1.2"
+version: "4.1.3"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Architecture Hub
 

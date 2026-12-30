@@ -1,12 +1,12 @@
 ---
 title: "Validation Lifecycle"
-version: "1.4.10"
+version: "1.4.11"
 type: "governance/rule"
 status: "active"
 owner: "Platform Engineer"
 updated: "2026-12-30"
 artifact_id: "WS-QUA-0007"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-quality-standard"
 created: "2026-12-01"

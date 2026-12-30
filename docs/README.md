@@ -1,11 +1,11 @@
 ---
 title: "Documentation Hub Index"
-version: "3.0.5"
+version: "3.0.6"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Documentation Hub Index
 

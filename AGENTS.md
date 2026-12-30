@@ -2,7 +2,7 @@
 
 > Common agent entrypoint for every provider.
 
-`Project-Template` is a language-agnostic, AI-native template for governed autonomous SDLC work.
+`hy-home.receiver` is a project run as governed autonomous SDLC work.
 
 ## Scope
 

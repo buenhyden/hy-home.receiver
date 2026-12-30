@@ -1,4 +1,315 @@
 {
-  "contract_version": "1.0.0",
-  "profiles": []
+  "contract_version": "1.2.0",
+  "profiles": [
+    {
+      "profile_id": "tauri-frontend",
+      "enabled": true,
+      "languages": [
+        "typescript"
+      ],
+      "surfaces": [
+        "frontend",
+        "application"
+      ],
+      "package_root": "frontend",
+      "manifests": [
+        "frontend/package.json"
+      ],
+      "lockfiles": [
+        "frontend/package-lock.json"
+      ],
+      "source_paths": [
+        "frontend/src/"
+      ],
+      "test_paths": [
+        "frontend/tests/"
+      ],
+      "dependency_profile_ids": [],
+      "toolchain": {
+        "node": "26"
+      },
+      "install": [
+        "npm",
+        "ci"
+      ],
+      "checks": [
+        {
+          "check_id": "tauri-frontend-lint",
+          "stages": [
+            "edit",
+            "commit",
+            "pr"
+          ],
+          "impact_paths": [
+            "frontend/src/**",
+            "frontend/tests/**",
+            "frontend/package.json",
+            "frontend/package-lock.json",
+            "frontend/eslint.config.mjs",
+            "frontend/tsconfig.json",
+            "frontend/biome.json",
+            "frontend/.prettierrc.json"
+          ],
+          "argv": [
+            "node",
+            "node_modules/eslint/bin/eslint.js",
+            "src/"
+          ],
+          "cwd": "frontend",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "tauri-frontend-format",
+          "stages": [
+            "edit",
+            "commit",
+            "pr"
+          ],
+          "impact_paths": [
+            "frontend/src/**",
+            "frontend/tests/**",
+            "frontend/package.json",
+            "frontend/package-lock.json",
+            "frontend/eslint.config.mjs",
+            "frontend/tsconfig.json",
+            "frontend/biome.json",
+            "frontend/.prettierrc.json"
+          ],
+          "argv": [
+            "node",
+            "node_modules/@biomejs/biome/bin/biome",
+            "format",
+            "src/",
+            "tests/"
+          ],
+          "cwd": "frontend",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "tauri-frontend-test",
+          "stages": [
+            "push",
+            "pr"
+          ],
+          "impact_paths": [
+            "frontend/src/**",
+            "frontend/tests/**",
+            "frontend/package.json",
+            "frontend/package-lock.json",
+            "frontend/eslint.config.mjs",
+            "frontend/tsconfig.json",
+            "frontend/biome.json",
+            "frontend/.prettierrc.json"
+          ],
+          "argv": [
+            "node",
+            "node_modules/vitest/vitest.mjs",
+            "run"
+          ],
+          "cwd": "frontend",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "tauri-frontend-typecheck",
+          "stages": [
+            "pr"
+          ],
+          "impact_paths": [
+            "frontend/src/**",
+            "frontend/tests/**",
+            "frontend/package.json",
+            "frontend/package-lock.json",
+            "frontend/eslint.config.mjs",
+            "frontend/tsconfig.json",
+            "frontend/biome.json",
+            "frontend/.prettierrc.json"
+          ],
+          "argv": [
+            "node",
+            "node_modules/typescript/bin/tsc",
+            "--noEmit"
+          ],
+          "cwd": "frontend",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "tauri-frontend-build",
+          "stages": [
+            "merge",
+            "explicit"
+          ],
+          "impact_paths": [
+            "frontend/src/**",
+            "frontend/tests/**",
+            "frontend/package.json",
+            "frontend/package-lock.json",
+            "frontend/eslint.config.mjs",
+            "frontend/tsconfig.json",
+            "frontend/biome.json",
+            "frontend/.prettierrc.json"
+          ],
+          "argv": [
+            "node",
+            "node_modules/vite/bin/vite.js",
+            "build"
+          ],
+          "cwd": "frontend",
+          "timeout_seconds": 1800,
+          "required": true,
+          "produces": [
+            "frontend/dist/"
+          ]
+        }
+      ],
+      "build_outputs": [
+        "frontend/dist/"
+      ]
+    },
+    {
+      "profile_id": "tauri-application",
+      "enabled": true,
+      "languages": [
+        "rust"
+      ],
+      "surfaces": [
+        "application"
+      ],
+      "package_root": "src-tauri",
+      "manifests": [
+        "src-tauri/Cargo.toml"
+      ],
+      "lockfiles": [
+        "src-tauri/Cargo.lock"
+      ],
+      "source_paths": [
+        "src-tauri/src/"
+      ],
+      "test_paths": [
+        "src-tauri/tests/"
+      ],
+      "dependency_profile_ids": [
+        "tauri-frontend"
+      ],
+      "toolchain": {
+        "rust": "1.100.1",
+        "tauri-cli": "2.13.1"
+      },
+      "install": [
+        "cargo",
+        "fetch",
+        "--locked"
+      ],
+      "checks": [
+        {
+          "check_id": "tauri-application-format",
+          "stages": [
+            "edit",
+            "commit",
+            "pr"
+          ],
+          "impact_paths": [
+            "src-tauri/src/**",
+            "src-tauri/tests/**",
+            "src-tauri/Cargo.toml",
+            "src-tauri/Cargo.lock",
+            "src-tauri/rustfmt.toml"
+          ],
+          "argv": [
+            "cargo",
+            "fmt",
+            "--check"
+          ],
+          "cwd": "src-tauri",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "tauri-application-lint",
+          "stages": [
+            "pr"
+          ],
+          "impact_paths": [
+            "src-tauri/src/**",
+            "src-tauri/tests/**",
+            "src-tauri/Cargo.toml",
+            "src-tauri/Cargo.lock",
+            "src-tauri/rustfmt.toml"
+          ],
+          "argv": [
+            "cargo",
+            "clippy",
+            "--locked",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "cwd": "src-tauri",
+          "timeout_seconds": 1800,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "tauri-application-test",
+          "stages": [
+            "push",
+            "pr"
+          ],
+          "impact_paths": [
+            "src-tauri/src/**",
+            "src-tauri/tests/**",
+            "src-tauri/Cargo.toml",
+            "src-tauri/Cargo.lock",
+            "src-tauri/rustfmt.toml"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked"
+          ],
+          "cwd": "src-tauri",
+          "timeout_seconds": 1800,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "tauri-application-build",
+          "stages": [
+            "merge",
+            "explicit"
+          ],
+          "impact_paths": [
+            "src-tauri/src/**",
+            "src-tauri/tests/**",
+            "src-tauri/Cargo.toml",
+            "src-tauri/Cargo.lock",
+            "src-tauri/rustfmt.toml"
+          ],
+          "argv": [
+            "cargo",
+            "tauri",
+            "build",
+            "--debug"
+          ],
+          "cwd": "src-tauri",
+          "timeout_seconds": 1800,
+          "required": true,
+          "produces": [
+            "src-tauri/target/"
+          ]
+        }
+      ],
+      "build_outputs": [
+        "src-tauri/target/"
+      ]
+    }
+  ]
 }

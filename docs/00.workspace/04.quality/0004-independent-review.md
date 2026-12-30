@@ -1,12 +1,12 @@
 ---
 title: "Independent Review"
-version: "1.2.3"
+version: "1.2.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-26"
+updated: "2026-12-30"
 artifact_id: "WS-QUA-0004"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-quality-standard"
 created: "2026-12-01"

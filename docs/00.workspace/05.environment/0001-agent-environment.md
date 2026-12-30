@@ -1,12 +1,12 @@
 ---
 title: "Agent Environment"
-version: "1.4.5"
+version: "1.4.6"
 type: "governance/rule"
 status: "active"
 owner: "Infra DevOps"
 updated: "2026-12-30"
 artifact_id: "WS-ENV-0001"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-environment-spec"
 created: "2026-12-01"

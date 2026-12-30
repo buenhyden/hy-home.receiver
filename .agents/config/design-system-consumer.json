@@ -1,0 +1,16 @@
+{
+  "contract_version": "1.0.0",
+  "authority_repository": "buenhyden/hy.design-system",
+  "tokens_package": "@buenhyden/design-tokens",
+  "ui_package": "@buenhyden/design-system",
+  "version_range": "3.16.3",
+  "delivery_mode": "package-registry",
+  "platform": "desktop",
+  "token_target": "desktop-webview-chrome",
+  "archetype": "console",
+  "secondary_archetypes": [],
+  "parallax_profile": "none",
+  "workspace_paths": [
+    "frontend/"
+  ]
+}

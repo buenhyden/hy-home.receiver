@@ -1,12 +1,12 @@
 ---
 title: "템플릿 배포·계보와 초기화"
-version: "1.0.2"
+version: "1.0.3"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
 updated: "2026-12-30"
 artifact_id: "WS-AD-0006"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-architecture-description"
 created: "2026-12-30"

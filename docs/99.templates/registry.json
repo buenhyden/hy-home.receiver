@@ -25212,12 +25212,7 @@
     "uniqueness_scope": "component-owner",
     "path_identity_match": true,
     "issued_high_water": {
-      "WS-AD": 6,
-      "WS-ENV": 2,
-      "WS-MNT": 1,
-      "WS-PRC": 12,
-      "WS-PRJ": 2,
-      "WS-QUA": 7
+      "REQ": 1
     },
     "baseline_namespace": 5,
     "numbering_generations": [],

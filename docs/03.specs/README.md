@@ -1,11 +1,11 @@
 ---
 title: "Spec Packages"
-version: "8.0.161"
+version: "8.0.162"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
 updated: "2026-12-30"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Spec Packages
 

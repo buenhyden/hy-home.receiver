@@ -1,0 +1,100 @@
+{
+  "record_version": "1.0.0",
+  "contract": "docs/99.templates/01.contracts/project-intake-contract.json",
+  "intake": {
+    "contract_version": "1.3.0",
+    "project": {
+      "name": "hy-home.receiver",
+      "slug": "hy-home.receiver",
+      "description": "Windows desktop app that receives queued documents and writes them as Obsidian notes.",
+      "author": "buenhyden",
+      "purpose": "Receive queued documents over HTTPS on a Windows PC, write them as notes into a local Obsidian vault and acknowledge them.",
+      "purpose_id": "desktop-app",
+      "target_users": "The operator who owns the vault on the Windows PC",
+      "core_features": "Queue receiving and acknowledgement, note writing that keeps the person's text, run and backup signals, in-app settings for every value and token",
+      "success_criteria": "The app passes the item ID and note format contracts and takes over from the temporary script without losing or recreating a note",
+      "visibility": "public",
+      "license_holder": "buenhyden",
+      "github_owner": "buenhyden",
+      "github_repo": "hy-home.receiver",
+      "has_ui": true,
+      "design": {
+        "system": "hy",
+        "platform": "desktop",
+        "archetype": "console",
+        "parallax_profile": "none",
+        "workspace_paths": [
+          "frontend/"
+        ]
+      }
+    },
+    "stack": {
+      "recipe_ids": [
+        "tauri-application"
+      ],
+      "formatter": "biome",
+      "supported_os": [
+        "windows"
+      ],
+      "toolchain": {
+        "node": "26",
+        "rust": "1.100.1",
+        "tauri-cli": "2.13.1"
+      },
+      "app_type": "desktop application",
+      "language": "rust, typescript",
+      "framework": "tauri",
+      "runtime": "Tauri 2 with WebView2",
+      "package_manager": "cargo, npm",
+      "database": "none",
+      "deployment_target": "Windows 11 desktop"
+    },
+    "quality": {
+      "secret_scan": "detect-secrets"
+    },
+    "security": {
+      "channel": "github-private-vulnerability-reporting"
+    },
+    "delivery": {
+      "ci_target": "github-actions",
+      "release_model": "not selected",
+      "git_strategy": "github-flow",
+      "deploy_environment": "none"
+    },
+    "operations": {
+      "data_constraints": "No report text, real note, document ID, internal address, token or private path in the repository, issues, pull requests or logs; tests use synthetic data",
+      "security_constraints": "Tokens only in the Windows credential store; no Google credential on the PC; no service registration",
+      "external_services": "A private queue gateway and a private signal collector over HTTPS; addresses are set in the app",
+      "environments": "One Windows PC",
+      "observability": "Run signals and a local log of counts and codes kept for 14 days",
+      "slo_needed": "not selected"
+    },
+    "initialization": {
+      "max_questions_per_task": 5
+    }
+  },
+  "generated": {
+    "recipe_ids": [
+      "tauri-application"
+    ],
+    "purpose_id": "desktop-app",
+    "git_strategy": "github-flow",
+    "deploy_environment": "none",
+    "license": "MIT",
+    "license_year": 2026,
+    "security_channel": "github-private-vulnerability-reporting",
+    "profiles": [
+      "tauri-frontend",
+      "tauri-application"
+    ]
+  },
+  "options": {
+    "codeowners_prefix": null,
+    "maintainers_team": null,
+    "architects_team": null,
+    "planners_team": null,
+    "devops_team": null,
+    "security_team": null,
+    "allow_template_github_placeholders": false
+  }
+}

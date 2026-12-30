@@ -1,11 +1,11 @@
 ---
 title: "Requirements Hub"
-version: "5.0.3"
+version: "5.0.4"
 type: "common/readme"
 status: "active"
 owner: "Product Manager"
-updated: "2026-12-24"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Requirements Hub
 
@@ -33,6 +33,7 @@ Architecture 선택, Spec 범위의 설계와 Task, 운영 절차와 과거 이�
 
 | Path | Purpose |
 | --- | --- |
+| [0001-project-intake.md](./0001-project-intake.md) | Project Initialization Intake |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

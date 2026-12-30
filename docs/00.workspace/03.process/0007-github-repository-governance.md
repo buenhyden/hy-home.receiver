@@ -1,12 +1,12 @@
 ---
 title: "GitHub Repository Governance"
-version: "5.5.3"
+version: "5.5.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
 updated: "2026-12-30"
 artifact_id: "WS-PRC-0007"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-process-policy"
 created: "2026-04-10"

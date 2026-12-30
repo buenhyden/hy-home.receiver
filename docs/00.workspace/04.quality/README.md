@@ -1,11 +1,11 @@
 ---
 title: "Workspace Quality Policies"
-version: "2.2.0"
+version: "2.2.1"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-24"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Quality Policies
 

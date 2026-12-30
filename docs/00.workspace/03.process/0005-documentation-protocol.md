@@ -1,12 +1,12 @@
 ---
 title: "Documentation Protocol"
-version: "20.9.4"
+version: "20.9.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
 updated: "2026-12-30"
 artifact_id: "WS-PRC-0005"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-process-policy"
 created: "2026-03-25"

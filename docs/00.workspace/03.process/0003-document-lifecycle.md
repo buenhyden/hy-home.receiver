@@ -1,12 +1,12 @@
 ---
 title: "Document Lifecycle"
-version: "1.10.7"
+version: "1.10.8"
 type: "governance/rule"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-29"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0003"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-process-policy"
 created: "2026-12-01"

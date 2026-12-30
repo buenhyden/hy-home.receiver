@@ -1,12 +1,12 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.12.9"
+version: "5.12.10"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
 updated: "2026-12-30"
 artifact_id: "WS-PRC-0001"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-process-policy"
 created: "2026-05-06"
@@ -170,10 +170,6 @@ Lifecycle R12, which owns that rule.
   existing tag at another commit stops the release. A tag, a release and a published asset
   are never moved, overwritten or deleted; a correction takes a new version. Assets are
   uploaded to a draft and verified before it becomes public.
-<!-- only:plugin:start -->
-- The generated `plugin-release.yml` does this for a pushed version tag; the approval is
-  the one for that tag.
-<!-- only:plugin:end -->
 - No release step pushes to `main` or `dev`; it publishes a work branch and
   opens a PR.
 - Generated changes are staged before index-aware validation and validated

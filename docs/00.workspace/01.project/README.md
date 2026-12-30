@@ -1,11 +1,11 @@
 ---
 title: "Workspace Project Map"
-version: "2.0.4"
+version: "2.0.5"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
 updated: "2026-12-30"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Project Map
 

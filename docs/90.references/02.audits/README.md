@@ -1,11 +1,11 @@
 ---
 title: "Audits Index"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-26"
-scope: {"subject": "Project-Template reference evidence", "layer": "reference"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver reference evidence", "layer": "reference"}
 ---
 # Audits Index
 

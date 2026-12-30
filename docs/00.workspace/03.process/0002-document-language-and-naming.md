@@ -1,12 +1,12 @@
 ---
 title: "Document Language and Naming"
-version: "1.8.5"
+version: "1.8.6"
 type: "governance/rule"
 status: "active"
 owner: "Docs Governance"
 updated: "2026-12-30"
 artifact_id: "WS-PRC-0002"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-process-policy"
 created: "2026-12-01"

@@ -1,10 +1,10 @@
 ---
 title: "Governance Architect"
-version: "4.1.3"
+version: "4.1.4"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-25"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Governance Architect
@@ -43,7 +43,7 @@ Own the provider-neutral instruction hierarchy, role and control model, harness 
 ## Prohibited Changes
 
 - `.agents/evaluations/**`: evaluation evidence belongs to Agent Evaluator.
-- A derived project's `DESIGN.md` and the settings or values it names: they belong to Frontend Engineer. <!-- only:ui -->
+- A derived project's `DESIGN.md` and the settings or values it names: they belong to Frontend Engineer.
 
 - Product or implementation work, registered forms, operations content, and provider claims without verification.
 - Duplicating common policy in root routers or provider adapters.
