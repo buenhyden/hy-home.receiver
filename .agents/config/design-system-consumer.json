@@ -3,7 +3,7 @@
   "authority_repository": "buenhyden/hy.design-system",
   "tokens_package": "@buenhyden/design-tokens",
   "ui_package": "@buenhyden/design-system",
-  "version_range": "3.16.3",
+  "version_range": "3.19.1",
   "delivery_mode": "package-registry",
   "platform": "desktop",
   "token_target": "desktop-webview-chrome",

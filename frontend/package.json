@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@buenhyden/design-system": "3.16.3",
-    "@buenhyden/design-tokens": "3.16.3",
+    "@buenhyden/design-system": "3.19.1",
+    "@buenhyden/design-tokens": "3.19.1",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

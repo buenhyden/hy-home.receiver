@@ -155,7 +155,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 | --- | --- |
 | 기준 | [DESIGN.md](../../../DESIGN.md) |
 | 플랫폼, 테마, 움직임 | `desktop`, `console`, `none` |
-| 디자인 시스템 | 설정의 값은 3.16.3, 가장 새로운 버전은 3.19.1(2026-12-30 확인). 운영자는 3.19.1을 승인했습니다. 3.16.3을 설치하고 `ws design upgrade`로 올린 뒤 화면을 만듭니다 |
+| 디자인 시스템 | 3.19.1을 씁니다. 가장 새로운 버전이며(2026-12-31 확인) 운영자가 승인했습니다. 3.16.3을 설치한 뒤 `ws design upgrade`로 올렸습니다 |
 | 토큰 | 디자인 시스템의 `console` 테마가 주는 색, 글자, 간격, 모서리, 초점 토큰 |
 | 화면 틀 | `WorkspaceShell`, `DesktopThemeProvider`. 밝기는 Windows를 따릅니다 |
 | 상태 화면 | `StatusBadge`, `FeedbackBanner`, `DataSpecTable`, `ActionButton`, `EmptyStatePanel` |
