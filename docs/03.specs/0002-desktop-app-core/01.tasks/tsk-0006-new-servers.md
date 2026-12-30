@@ -1,6 +1,6 @@
 ---
 title: "Question Before a New Server"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 initial_authorization: "SPEC-0002-TSK-0006"
@@ -48,12 +48,15 @@ The same answer covers the change of the Spec and the Plan, the pull request and
 - 2026-12-31: Spec 1.1.0 and Plan 1.1.0 state the rule, AC-0012 and this work unit.
 - 2026-12-31: `screen::save` compares the servers of the two addresses with the saved ones and asks before it saves. The module gives the server of an address as `config::server`, with the rule that `check_config` uses, so an address without a question cannot be used either. The tests failed before the rule.
 - 2026-12-31: The development app was tried with a debugging port that only this try had. The code of the window saved a new address. A no kept the settings, a yes saved them, and another path on the same server needed no question. The settings and folders of the try were deleted.
+- 2026-12-31: The independent review passed at `9ac3e61` with proposals, and all are built in: one question at a time, with `SAVING` for another save; no question for a server name that DNS cannot have; the text of the question in a function with its own test; and a test that looks at the answers of the dialog. The new tests failed without the rules.
+- 2026-12-31: The development app was tried again. A second save during the question was refused, a name of 236 letters was shown whole, and closing the window during the question saved nothing while the app went on.
 
 ### Blockers and Decisions
 
 - The first version used the message dialog of the approved plugin. In the try a save was accepted although the script had pressed nothing. That dialog has its yes as the default button and no way to change it, so a key that is meant for another window can accept. `MessageBoxW` of `windows-sys`, which the app uses already, has cancel as the default now.
 - The first address is asked too, because the tokens may be there before it. Settings that cannot be read count as no accepted server.
-- `ADDRESS_REFUSED` is the code for the screen. WU5 shows it as a choice of the person and not as a fault.
+- `ADDRESS_REFUSED` and `SAVING` are codes for the screen. WU5 shows the first as a choice of the person and not as a fault.
+- Quitting from the tray while the app asks was not tried. The operator does it in WU5.
 
 ## Verification Evidence
 
@@ -64,10 +67,12 @@ The same answer covers the change of the Spec and the Plan, the pull request and
 | EVD-0001 | AC-0012 | WU6 | automated | The command with the dialog, without the rule | cargo 1.100.1 | `cargo test --test borders` | 101 | FAIL | `src-tauri/tests/borders.rs` | true | none |
 | EVD-0002 | AC-0012 | WU6 | automated | This change | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `src-tauri/tests/` | true | EVD-0001 |
 | EVD-0003 | AC-0012 | WU6 | manual-review | The development app, tried by the Backend Engineer | Windows 11, WebView2 | the app with a script that presses the buttons | n/a | PASS | Work Performed | true | none |
+| EVD-0004 | AC-0012 | WU6 | review | `9ac3e61` | independent read-only code reviewer | review | n/a | PASS | six proposals, none blocking | true | none |
+| EVD-0005 | AC-0012 | WU6 | automated | The changes after the review | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `src-tauri/tests/` | true | none |
 
 ### Resolution Links
 
-EVD-0002 resolves the three tests that failed without the rule.
+EVD-0002 resolves `a_token_goes_to_no_server_that_the_person_did_not_accept`, `settings_that_cannot_be_read_accept_no_server` and `the_question_is_not_one_of_the_window`. The last one failed on the text of the call, which the formatter had split.
 
 ## Acceptance Decision
 
@@ -75,11 +80,11 @@ EVD-0002 resolves the three tests that failed without the rule.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0012 | undecided | pending | EVD-0002, EVD-0003 | Waits for the review | none | Backend Engineer | none |
+| AC-0012 | undecided | pending | EVD-0002 to EVD-0005 | Waits for the review of the last changes | none | Backend Engineer | none |
 
 ### Remaining Conditions
 
-The independent review and the hosted checks.
+The review of the last changes and the hosted checks.
 
 ## Handoff
 

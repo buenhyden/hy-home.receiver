@@ -21,6 +21,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 #### Scope
 
 - `src-tauri/**`, `frontend/**`
+- `modules/vault-receiver/src/config.rs`: 주소의 서버를 알려 주는 함수
 - `.github/workflows/project-ci.yml`, `.github/dependabot.yml`: 비공개 패키지의 설치와 제외, 결과물을 올리는 단계의 삭제
 - `.agents/config/design-system-consumer.json`: 디자인 시스템의 버전
 - `docs/01.requirements/0002-desktop-receiver.md`, `docs/02.architecture/01.descriptions/0001-desktop-receiver.md`: 구현 증거

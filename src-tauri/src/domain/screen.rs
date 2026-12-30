@@ -3,7 +3,7 @@
 use super::receiver::Receiver;
 use super::settings::{Settings, Token, leaves_records, problems};
 use serde::Serialize;
-use std::sync::Mutex;
+use std::sync::{Mutex, TryLockError};
 use std::time::UNIX_EPOCH;
 use vault_receiver::config::server;
 use vault_receiver::run::Counts;
@@ -104,6 +104,9 @@ fn present(token: &Token) -> &'static str {
     }
 }
 
+/// `https://`, the longest name that DNS has, and a port.
+const LONGEST: usize = 8 + 253 + 6;
+
 /// A server that would get a token from now on.
 #[derive(Debug)]
 pub struct NewServer {
@@ -127,6 +130,21 @@ fn new_servers(old: &Settings, new: &Settings) -> Vec<NewServer> {
     addresses.into_iter().filter_map(changed).collect()
 }
 
+/// What the person is asked. Windows breaks a long name into lines and cuts nothing.
+pub fn question(servers: &[NewServer]) -> String {
+    let mut text = String::from("이제부터 아래 서버로 토큰을 보냅니다.\n\n");
+    for new in servers {
+        text += match new.setting {
+            "gateway" => "Gateway (읽기, 수신 확인 토큰)",
+            _ => "신호 (신호 토큰)",
+        };
+        text += "\n";
+        text += &new.server;
+        text += "\n\n";
+    }
+    text + "직접 바꾼 주소가 맞으면 확인을, 아니면 취소를 누르세요."
+}
+
 /// Saves what the screen holds. `CONFIRM_RECORDS` asks for a yes of the person first. `accepts`
 /// asks the person outside the window, because its code could send the tokens somewhere else.
 pub fn save(
@@ -135,6 +153,11 @@ pub fn save(
     confirmed: bool,
     accepts: impl FnOnce(&[NewServer]) -> bool,
 ) -> Result<(), &'static str> {
+    let _saving = match receiver.saving.try_lock() {
+        Err(TryLockError::WouldBlock) => return Err("SAVING"),
+        Err(TryLockError::Poisoned(error)) => error.into_inner(),
+        Ok(guard) => guard,
+    };
     // Settings that cannot be read have accepted no server, and leave no folder that is known.
     let old = receiver.settings().load().ok().flatten();
     let old = old.unwrap_or_default();
@@ -142,7 +165,8 @@ pub fn save(
         return Err("CONFIRM_RECORDS");
     }
     let servers = new_servers(&old, new);
-    if !servers.is_empty() && !accepts(&servers) {
+    let known = |new: &NewServer| new.server.len() <= LONGEST;
+    if !servers.is_empty() && !(servers.iter().all(known) && accepts(&servers)) {
         return Err("ADDRESS_REFUSED");
     }
     receiver.settings().save(new)?;

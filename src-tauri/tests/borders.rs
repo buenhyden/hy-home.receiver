@@ -4,7 +4,7 @@ mod common;
 
 use common::Folder;
 use hy_home_receiver::domain::receiver::Receiver;
-use hy_home_receiver::domain::screen::{NewServer, News, save, screen};
+use hy_home_receiver::domain::screen::{NewServer, News, question, save, screen};
 use hy_home_receiver::domain::settings::{Settings, SettingsStore, Tokens};
 use hy_home_receiver::domain::tokens::Kind;
 use hy_home_receiver::window::is_own;
@@ -377,7 +377,56 @@ fn settings_that_cannot_be_read_accept_no_server() {
 fn the_question_is_not_one_of_the_window() {
     let commands = source("src/commands/mod.rs");
     assert_eq!(commands.matches("accepts(&window, servers)").count(), 1);
-    // A key that was meant for another window must not say yes.
-    let safe = "MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2";
-    assert_eq!(commands.matches(safe).count(), 1);
+    // A key that was meant for another window must not say yes, and neither may a failure.
+    for part in [
+        "MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2",
+        "wide(&screen::question(servers))",
+        "style) == IDOK",
+        "return false;",
+    ] {
+        assert_eq!(commands.matches(part).count(), 1, "{part}");
+    }
+}
+
+#[test]
+fn the_question_shows_every_server_whole() {
+    let new = |setting, server: &str| NewServer {
+        setting,
+        server: server.into(),
+    };
+    let long = format!("https://known.invalid.{}.other.invalid", "a".repeat(200));
+    let text = question(&[
+        new("gateway", &long),
+        new("signal_address", "https://s.invalid"),
+    ]);
+    assert!(text.contains("읽기, 수신 확인 토큰") && text.contains("\nhttps://s.invalid\n"));
+    assert!(text.contains(&long));
+}
+
+#[test]
+fn a_name_that_no_server_can_have_is_not_asked() {
+    let folder = Folder::new();
+    let receiver = world(&folder, marked);
+    let new = to(&format!("https://{}.invalid", "a.".repeat(200)), "");
+    assert_eq!(
+        save(&receiver, &new, false, unasked),
+        Err("ADDRESS_REFUSED")
+    );
+}
+
+/// Many questions at once could tire a person into a yes.
+#[test]
+fn there_is_one_question_at_a_time() {
+    let folder = Folder::new();
+    let receiver = world(&folder, marked);
+    let new = to("https://a.invalid", "");
+    let second = |_: &[NewServer]| {
+        let other = to("https://b.invalid", "");
+        assert_eq!(save(&receiver, &other, false, unasked), Err("SAVING"));
+        assert_eq!(save(&receiver, &to("", ""), false, unasked), Err("SAVING"));
+        true
+    };
+    save(&receiver, &new, false, second).unwrap();
+    assert_eq!(receiver.settings().load().unwrap(), Some(new));
+    save(&receiver, &to("", ""), false, unasked).unwrap();
 }

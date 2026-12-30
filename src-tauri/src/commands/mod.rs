@@ -59,17 +59,7 @@ pub fn save_settings(
 /// Asks in a dialog of Windows, which the code of the window cannot answer. The dialog of the
 /// plugin has its yes as the default, so a key meant for another window could accept.
 fn accepts(window: &WebviewWindow, servers: &[NewServer]) -> bool {
-    let line = |new: &NewServer| {
-        let what = match new.setting {
-            "gateway" => "Gateway (읽기, 수신 확인 토큰)",
-            _ => "신호 (신호 토큰)",
-        };
-        format!("{what}\n{}\n\n", new.server)
-    };
-    let lines: String = servers.iter().map(line).collect();
-    let text = wide(&format!(
-        "이제부터 아래 서버로 토큰을 보냅니다.\n\n{lines}직접 바꾼 주소가 맞으면 확인을, 아니면 취소를 누르세요."
-    ));
+    let text = wide(&screen::question(servers));
     let title = wide("서버 주소 확인");
     let Ok(owner) = window.hwnd() else {
         return false;
