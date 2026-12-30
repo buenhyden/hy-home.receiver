@@ -1,0 +1,56 @@
+---
+title: "Features as Separate Cargo Crates"
+version: "0.1.0"
+type: "sdlc/architecture-decision"
+status: "proposed"
+owner: "System Architect"
+updated: "2026-12-30"
+layer: "architecture"
+artifact_id: "PROD-ADR-0001"
+scope: {"subject": "hy-home.receiver", "layer": "product"}
+---
+# Features as Separate Cargo Crates
+
+## Context
+
+### Problem and Drivers
+
+The user decided that the receiver and the later wiki reader are modules. Each must be switched on and off, and tested without a window. The CI settings name `src-tauri/Cargo.lock` and `src-tauri/target/`.
+
+### Decision Scope
+
+The Rust code of the app and its modules. Screens stay in `frontend/`.
+
+## Options
+
+### Considered Options
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+| Folders in `src-tauri/src/` | Least setup | Nothing stops an import between features or of Tauri | Rejected: the border would be a habit only |
+| Workspace at the repository root | The usual Cargo layout | Moves the lockfile and the build folder, so CI and the stack settings change | Rejected: cost without gain here |
+| Workspace at `src-tauri/`, crates in `modules/` | The compiler keeps the border; the paths stay | Each module names its workspace; checks must cover all members | Chosen |
+
+### Trade-offs
+
+A crate outside the workspace folder is less common, so its `Cargo.toml` carries a `workspace` key. A trial on 2026-12-30 kept the lockfile and the build folder in `src-tauri/`.
+
+## Decision
+
+### Chosen Option
+
+`src-tauri/Cargo.toml` is the workspace root. Each feature is a crate in `modules/<name>` that depends on neither Tauri nor another module. All members are default members, so that the declared checks test them too.
+
+### Authority and Effect
+
+The user asked for modules on 2026-12-30. The layout is proposed and takes effect when the user accepts this record.
+
+## Consequences
+
+### Impacts
+
+A module gets its tokens, paths and clock as arguments, so its tests need neither the credential store nor a real Vault.
+
+### Follow-up
+
+The first implementing Task confirms that the format, lint and test checks reach `modules/`. Reconsider the layout if a module needs a release of its own.

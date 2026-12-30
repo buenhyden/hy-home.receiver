@@ -1,6 +1,6 @@
 ---
 title: "Requirements Hub"
-version: "5.0.4"
+version: "5.0.5"
 type: "common/readme"
 status: "active"
 owner: "Product Manager"
@@ -34,6 +34,7 @@ Architecture 선택, Spec 범위의 설계와 Task, 운영 절차와 과거 이�
 | Path | Purpose |
 | --- | --- |
 | [0001-project-intake.md](./0001-project-intake.md) | Project Initialization Intake |
+| [0002-desktop-receiver.md](./0002-desktop-receiver.md) | Desktop Receiver |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

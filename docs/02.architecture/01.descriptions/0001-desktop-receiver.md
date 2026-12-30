@@ -1,0 +1,96 @@
+---
+title: "Desktop Receiver Architecture"
+version: "0.1.0"
+type: "sdlc/architecture-description"
+status: "draft"
+owner: "System Architect"
+updated: "2026-12-30"
+layer: "architecture"
+artifact_id: "PROD-AD-0001"
+scope: {"subject": "hy-home.receiver", "layer": "product"}
+---
+# Desktop Receiver Architecture
+
+## Context and Boundaries
+
+This is the target structure for [REQ-0002](../../01.requirements/0002-desktop-receiver.md). Today only the empty Tauri project exists.
+
+### System Boundary
+
+One Windows 11 PC, one user, one app. Outside it are the queue Gateway and the signal collector, both over HTTPS, the local Vault, and the backup program that leaves a signal file.
+
+### Constraints
+
+- The queue, note format, item ID, lock and state contracts belong to the sending repository. The app follows them.
+- Tokens exist only in Windows Credential Manager. The app reads no environment variable.
+- The app makes no Git commit and registers no service.
+
+## Structure
+
+The app core knows its modules; a module knows neither the core nor another module.
+
+### Building Blocks
+
+| Block | Responsibility | Depends on |
+| --- | --- | --- |
+| `frontend/` | Screens, with React and `hy.design-system` in the `console` theme | Tauri commands |
+| `src-tauri/` commands | Thin calls between screens and domain code, each allowed one by one | core, modules |
+| `src-tauri/` core | Tray, schedule, ordinary settings, token store, module switches | modules |
+| `modules/vault-receiver` | Queue, note, lock, state and signals, with no Tauri import | none of the above |
+
+`modules/wiki` comes later under its own Spec.
+
+### Interfaces
+
+| Interface | Producer | Consumer | Contract | Failure |
+| --- | --- | --- | --- | --- |
+| Queue API 1.1.0 | Gateway | `vault-receiver` | List and acknowledge, Bearer token | Retry after 30 s and 120 s for offline, timeout and server errors; other errors end the run or the item |
+| Vault files | `vault-receiver` | The person, other receivers | Note format 1, lock and state contract 1 | Nothing is acknowledged unless its note is in place or was removed by a person |
+| Signals | `vault-receiver` | Collector | OTLP/HTTP JSON gauges, no labels | Never changes the result of a run |
+| Commands | core | `frontend/` | Typed requests; a token goes in and never comes out | A stable code, without address, path or token |
+
+## Runtime Behavior
+
+### Normal Flow
+
+1. The core starts a run every 15 minutes when the module is on. It reads the tokens and passes them with the settings.
+2. The module takes the lock and lists the queue.
+3. For each report it checks the hash, saves `pending`, writes the note, saves `current` and acknowledges.
+4. It releases the lock, writes counts and codes to the log and sends the signals.
+
+### Failure and Recovery
+
+- A stop between `pending` and `current` is told apart from an edit by a person through the hash of the block.
+- A stale lock is recovered only when its process is gone or it is older than the last start of the PC.
+- Rollback to the earlier receiver works because both read the same lock and state.
+
+## Quality Scenarios
+
+### Scenarios
+
+| Scenario | Check |
+| --- | --- |
+| The same report gives the same bytes as in the earlier receiver | Shared vectors |
+| The app stops at each step of writing a note | Tests that stop there and run again |
+| A token is searched for in files, logs and command results | Tests, security review |
+
+### Trade-offs
+
+An editor that saves a note in the moment between the last check and the rename loses that save. The earlier receiver has the same limit.
+
+## Decisions and Adoption
+
+### Decisions
+
+- [PROD-ADR-0001](../02.decisions/0001-feature-modules.md): features are separate Cargo crates.
+
+### Adoption Boundaries
+
+Nothing here is implemented yet. The Specs that implement it name this document.
+
+| Requirement | Owner |
+| --- | --- |
+| REQ-0002-FR-0001 to FR-0004, FR-0007, NFR-0003 | `modules/vault-receiver` |
+| REQ-0002-FR-0005, FR-0006, FR-0008, FR-0009, NFR-0001 | `src-tauri/` core |
+| REQ-0002-NFR-0002 | `modules/vault-receiver` and `src-tauri/` core |
+| REQ-0002-NFR-0004 | `frontend/` |
