@@ -35,25 +35,6 @@ workspace_mode() {
   return 2
 }
 
-# 0: package.json declares a qa:docs script; 1: it does not (or there is no package.json); 2: it cannot be read.
-qa_docs_declared() {
-  [[ -f "$REPO_ROOT/package.json" ]] || return 1
-  python3 - "$REPO_ROOT/package.json" <<'PY'
-import json, sys
-
-try:
-    data = json.load(open(sys.argv[1], encoding="utf-8"))
-except (OSError, ValueError) as error:
-    print(f"ERROR: package.json cannot be read: {error}", file=sys.stderr)
-    sys.exit(2)
-if not isinstance(data, dict) or not isinstance(data.get("scripts", {}), dict):
-    print("ERROR: package.json must be an object whose scripts, if present, is an object", file=sys.stderr)
-    sys.exit(2)
-script = data.get("scripts", {}).get("qa:docs")
-sys.exit(0 if isinstance(script, str) and script else 1)
-PY
-}
-
 # The Template's own checks exist on dev only; main ships this refusal alone.
 # shellcheck disable=SC2317,SC2329 # redefined in the dev-only block below
 template_run() {
@@ -91,7 +72,6 @@ show_help() {
   echo "  tmp        - Make or clean this session's temporary folder (ws tmp <new|clean> --task <id> --session <id>); clean only shows until --apply"
   echo "  check      - Run the checks of the workspace mode (template: fast profile and projections; derived: scripts/project/checks.py, default --stage pr)"
   echo "  test       - Run the tests of the workspace mode (template: regression; derived: scripts/project/checks.py --stage push)"
-  echo "  docs       - Build or serve the documentation site (ws docs <build|serve>); a derived project uses its qa:docs script, else its mkdocs.yml"
   echo "  intelligence - Generate repository intelligence graph"
   echo "  dispatch   - Create a transient governed subagent dispatch packet"
   echo "  bootstrap  - Personalize the template for a new project"
@@ -99,7 +79,6 @@ show_help() {
 }
 
 # Read once; a missing or unknown mode stops these commands before anything runs.
-# check and test need the mode to validate their arguments; docs reads it after.
 MODE=""
 case "$COMMAND" in
   setup|help|-h|--help) ;;
@@ -116,16 +95,6 @@ case "$COMMAND" in
       exit 2
     fi
     ;;
-  docs)
-    if (( $# > 2 )); then
-      echo "ERROR: unexpected workspace argument" >&2
-      exit 2
-    fi
-    case "${2-build}" in
-      build|serve) ;;
-      *) echo "ERROR: docs accepts only build or serve" >&2; exit 2 ;;
-    esac
-    ;;
   check|test)
     if [[ "$MODE" != derived ]] && (( $# > 1 )); then
       echo "ERROR: unexpected workspace argument" >&2
@@ -135,10 +104,6 @@ case "$COMMAND" in
   dispatch|bootstrap|lineage|tmp|design) ;;
   *) echo "ERROR: unknown workspace command" >&2; exit 2 ;;
 esac
-
-if [[ "$COMMAND" == docs ]]; then
-  MODE="$(workspace_mode)" || exit "$?"
-fi
 
 case "$COMMAND" in
   setup)
@@ -171,32 +136,6 @@ case "$COMMAND" in
     ;;
   test)
     run_mode_command "$@"
-    ;;
-  docs)
-    # A derived project's declared qa:docs script wins over a mkdocs file; it has no serve.
-    declared=1
-    if [[ "$MODE" == derived ]]; then
-      declared=0
-      qa_docs_declared || declared=$?
-      (( declared != 2 )) || exit 2
-    fi
-    if (( declared == 0 )); then
-      if [[ "${2-build}" != build ]]; then
-        echo "ERROR: the qa:docs runner has no serve mode" >&2
-        exit 2
-      fi
-      if ! command -v npm > /dev/null 2>&1; then
-        echo "ERROR: npm is not installed; the qa:docs runner needs it" >&2
-        exit 127
-      fi
-      npm run qa:docs
-      exit
-    fi
-    if [[ "$MODE" == derived && ! -f "$REPO_ROOT/mkdocs.yml" && ! -f "$REPO_ROOT/mkdocs.yaml" ]]; then
-      echo "ERROR: no documentation runner declared (expected a qa:docs script in package.json or a mkdocs.yml)" >&2
-      exit 2
-    fi
-    bash "$REPO_ROOT/scripts/docs/build-docs.sh" "${2-build}"
     ;;
   help|-h|--help)
     show_help

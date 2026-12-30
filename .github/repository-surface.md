@@ -1,6 +1,6 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.5.6"
+version: "1.5.7"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
@@ -56,7 +56,7 @@ issue 및 PR form은 협업 입력을 제공합니다. 아래 Documents 표는 �
 
 하위 구분: issue·PR form은 협업 입력, `CODEOWNERS`·`SECURITY.md`는 저장소
 정책 파일입니다. 정본은 이 파일들 자체이며, 이 문서와 Workflow Inventory는 그 위치를
-안내하는 비권위 기록입니다. 디렉터리 항목은 생성된 site index가 아니라 원본 저장소
+안내하는 비권위 기록입니다. 디렉터리 항목은 원본 저장소
 위치를 가리킵니다.
 
 ## Workflow
