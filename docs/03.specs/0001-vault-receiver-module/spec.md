@@ -1,6 +1,6 @@
 ---
 title: "Vault Receiver Module"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/spec"
 status: "approved"
 owner: "Backend Engineer"
@@ -51,7 +51,7 @@ Rust 패키지 `modules/vault-receiver`가 수신 한 번을 처음부터 끝까
 | `serde`, `serde_json` | 대기열, 기록, 신호의 JSON |
 | `sha2` | 본문과 블록의 해시 |
 | `url` | 이전 수신기와 같은 WHATWG 규칙의 주소 해석 |
-| `fancy-regex` | 노트 규칙이 쓰는 앞뒤 조건을 표준 `regex`가 지원하지 않습니다 |
+| `regex` | 줄의 형식 검사. 앞뒤 글자를 보는 규칙은 직접 구현해 `fancy-regex`가 필요 없습니다 |
 | `ureq` (`rustls`와 `ring`) | 비동기 실행 환경이 필요 없는 HTTPS |
 | `unicode-normalization` | 메일 항목 ID의 NFC 변환 |
 | `time` | 한국 날짜, 시각 검사, 로그 이름 |

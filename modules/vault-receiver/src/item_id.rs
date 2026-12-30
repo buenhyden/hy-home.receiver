@@ -1,5 +1,6 @@
 //! Item IDs of format 1: every receiver has to give the same ones.
 
+use crate::text::{is_space, unescape};
 use sha2::{Digest, Sha256};
 use unicode_normalization::UnicodeNormalization;
 use url::Url;
@@ -58,29 +59,8 @@ fn short_hash(text: &str) -> String {
 }
 
 /// The text without escapes and bold marks, in NFC, with single spaces.
-fn words(text: &str) -> String {
+pub(crate) fn words(text: &str) -> String {
     let text: String = unescape(text).replace("**", "").nfc().collect();
     let parts = text.split(is_space).filter(|part| !part.is_empty());
     parts.collect::<Vec<_>>().join(" ")
-}
-
-/// Drops each backslash that escapes ASCII punctuation.
-fn unescape(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut chars = text.chars().peekable();
-    while let Some(c) = chars.next() {
-        match chars.peek() {
-            Some(next) if c == '\\' && next.is_ascii_punctuation() => {
-                out.push(*next);
-                chars.next();
-            }
-            _ => out.push(c),
-        }
-    }
-    out
-}
-
-/// `\s` of the earlier receiver: it has U+FEFF and lacks U+0085.
-fn is_space(c: char) -> bool {
-    c == '\u{feff}' || (c.is_whitespace() && c != '\u{85}')
 }

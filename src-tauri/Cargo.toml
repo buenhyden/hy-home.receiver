@@ -19,6 +19,7 @@ default-members = [".", "../modules/vault-receiver"]
 
 # Every module takes its versions from here.
 [workspace.dependencies]
+regex = "1"
 serde_json = "1"
 sha2 = "0.11"
 unicode-normalization = "0.1"
