@@ -15,7 +15,6 @@ AGENTS.md                   @buenhyden
 CLAUDE.md                   @buenhyden
 README.md                   @buenhyden
 CONTRIBUTING.md             @buenhyden
-mkdocs.yml                  @buenhyden
 .claude/**                  @buenhyden
 .codex/**                   @buenhyden
 
@@ -42,7 +41,6 @@ scripts/lib/protected_branches.py @buenhyden
 scripts/lib/delivery_commands.py @buenhyden
 scripts/harness/protected-branch-push.py @buenhyden
 scripts/lib/dependency_bot_pr.py @buenhyden
-.gitleaks.toml                 @buenhyden
 .secrets.baseline              @buenhyden
 docs/05.operations/04.incidents/** @buenhyden
 

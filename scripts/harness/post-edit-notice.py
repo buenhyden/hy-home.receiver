@@ -31,20 +31,6 @@ MAX_TEXT = 1500  # characters per check, so that a long report does not fill the
 PATCHED = re.compile(r"^\*\*\* (?:(?:Add|Update) File|Move to): (.+)$", re.M)
 DOCUMENTS = "scripts/validation/documents.py"
 MAX_SIZE = 1_000_000  # bytes; a larger file would outlast the budget while it is parsed
-# suffix -> (the configuration that says this checkout uses the tool, its read-only
-# form). Without it a tool would judge by its own defaults, which nobody here chose.
-# A tool that is not installed is left to the commit hook.
-YAMLLINT = ((".yamllint",), ("yamllint", "--format", "parsable"))
-SHELL = (((), ("bash", "-n")), ((), ("shellcheck", "--format", "gcc")))
-TOOLS = {
-    ".sh": SHELL,
-    ".bash": SHELL,
-    ".yaml": (YAMLLINT,),
-    ".yml": (YAMLLINT,),
-    ".md": (((".markdownlint-cli2.yaml",), ("markdownlint-cli2", "--")),),
-}
-# These load configuration files that are code, also from the file's own folder.
-LOADS_CODE = ("markdownlint-cli2",)
 # The formatter of a package. Its settings can name plugins, which are code, so only
 # the settings and the program of this checkout are used, also for another worktree.
 OXFMT = ".oxfmtrc.json"
@@ -110,11 +96,6 @@ def checkout(path: Path, end: float) -> Path | None:
     return Path(here[1]) if ignored == 1 else None
 
 
-def configured(root: Path, names: tuple[str, ...]) -> bool:
-    """Whether the checkout sets the tool up."""
-    return not names or any((root / name).is_file() for name in names)
-
-
 def oxfmt(path: Path, root: Path) -> list[str]:
     """The read-only format check of the package that holds the file, if it has one."""
     for folder in path.parents:
@@ -150,22 +131,24 @@ def project_checks(path: Path, root: Path) -> dict[str, list[str]]:
     if path.suffix == ".rs" and root == ROOT and (ROOT / RUSTFMT_SETTINGS).is_file():
         own = ["--edition", "2024", "--config-path", str(ROOT / RUSTFMT_SETTINGS)]
         return {"rustfmt": ["rustfmt", "--check", *own]}
-    if path.suffix != ".py" or not (ROOT / RUFF_SETTINGS).is_file():
-        return {}
+    relative = path.relative_to(root)
     binding = json.loads((ROOT / BINDING).read_text(encoding="utf-8"))
     found = {}
     for check in [c for p in binding["profiles"] for c in p["checks"]]:
-        argv = check["argv"]
-        if argv[0] != "uvx" or "edit" not in check["stages"]:
+        # A pattern without a star names the settings of the tool, not its files.
+        mine = [part for part in check["impact_paths"] if "*" in part]
+        if check["argv"][0] != "uvx" or not any(map(relative.full_match, mine)):
             continue
+        # Without the files it names, so that the edited one takes their place.
+        argv = [part for part in check["argv"] if not (ROOT / part).exists()]
         if argv[1].startswith("ruff@"):
-            # The folders the settings name are this checkout's.
-            passed_on = [] if root == ROOT else ["--extend-ignore", "F401"]
-            own = ["--config", str(ROOT / RUFF_SETTINGS)]
-            own += passed_on if argv[2] == "check" else []
-            found[check["check_id"]] = [*argv, *own]
-        elif root == ROOT:  # ty reads the modules beside the file
-            found[check["check_id"]] = argv
+            argv += ["--config", str(ROOT / RUFF_SETTINGS)]
+            if argv[2] == "check" and root != ROOT:
+                # The folders the settings name are this checkout's.
+                argv += ["--extend-ignore", "F401"]
+        elif argv[1].startswith("ty@") and root != ROOT:
+            continue  # it reads the modules beside the file
+        found[check["check_id"]] = argv
     return found
 
 
@@ -183,13 +166,7 @@ def notices(path: Path, root: Path, end: float) -> list[str]:
                 json.loads(text)
         except (SyntaxError, ValueError, RecursionError) as error:
             return [f"{relative} does not parse: {error}"]
-    checks = [
-        (" ".join(tool), [*tool, f"./{relative}"], root)  # never read as an option
-        for configs, tool in TOOLS.get(path.suffix, ())
-        if shutil.which(tool[0])
-        and configured(root, configs)
-        and (root == ROOT or tool[0] not in LOADS_CODE)
-    ]
+    checks: list[tuple[str, list[str], Path]] = []
     if tool := oxfmt(path, root):
         checks.append(("oxfmt", [*tool, f"./{relative}"], root))
     if linter := oxlint(

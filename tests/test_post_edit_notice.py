@@ -1,7 +1,9 @@
 """Check that the notice after an edit really asks the project's formatter."""
 
 import importlib.util
+import json
 import shutil
+import subprocess
 import tempfile
 import time
 import unittest
@@ -67,6 +69,25 @@ class PostEditNotice(unittest.TestCase):
         self.assertEqual(list(checks(other / script, other)), CHECKS)
         self.assertEqual(list(checks(ROOT / rust, ROOT)), ["rustfmt"])
         self.assertEqual(checks(other / rust, other), {})
+
+    def test_the_other_files_of_the_repository_have_their_linters(self):
+        def names(name: str) -> list[str]:
+            return list(notice.project_checks(ROOT / name, ROOT))
+
+        flow = ["yaml-lint", "workflow-lint", "workflow-security"]
+        self.assertEqual(names(".github/workflows/project-ci.yml"), flow)
+        self.assertEqual(names("scripts/ws.sh"), ["shell-lint"])
+        self.assertEqual(names("ruff.toml"), [])
+        argv = notice.project_checks(ROOT / "scripts/ws.sh", ROOT)["shell-lint"]
+        self.assertEqual(argv[-1], "gcc")
+
+    def test_the_shell_check_names_every_shell_script(self):
+        listed = ["git", "ls-files", "*.sh"]
+        done = subprocess.run(listed, cwd=ROOT, capture_output=True, text=True)
+        binding = json.loads((ROOT / notice.BINDING).read_text(encoding="utf-8"))
+        checks = [c for p in binding["profiles"] for c in p["checks"]]
+        argv = next(c["argv"] for c in checks if c["check_id"] == "shell-lint")
+        self.assertEqual([x for x in argv if x.endswith(".sh")], done.stdout.split())
 
     @unittest.skipUnless(shutil.which("uvx"), "uv is not installed")
     def test_it_asks_ruff_with_the_settings_of_this_checkout(self):

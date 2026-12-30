@@ -1,6 +1,6 @@
 ---
 title: "Platform Engineer"
-version: "2.1.3"
+version: "2.1.4"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
@@ -31,8 +31,8 @@ enforced by an executable check rather than by reading.
 ## Allowed Changes
 
 - `scripts/**` and the quality tool configuration set: the hook and lint configuration,
-  `.markdownlint-cli2.yaml`, `.yamllint`, `.shellcheckrc`,
-  `.editorconfig`, `.gitleaks.toml` and `.secrets.baseline`;
+  `ruff.toml`, `ty.toml`, `.yamllint`, `.shellcheckrc`,
+  `.editorconfig` and `.secrets.baseline`;
 - The provider runtime: `.claude/hooks/**`, `.codex/hooks.json`, `.agents/hooks.json`,
   each provider's `role-projections.json` and the adapters rendered from it. A model or
   effort route follows Model Policy. Hook entries of `.claude/settings.json` are

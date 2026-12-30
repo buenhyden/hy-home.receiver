@@ -395,7 +395,6 @@
         {
           "check_id": "scripts-types",
           "stages": [
-            "edit",
             "pr"
           ],
           "impact_paths": [
@@ -408,6 +407,115 @@
             "uvx",
             "ty@1.5.0",
             "check"
+          ],
+          "cwd": ".",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "shell-lint",
+          "stages": [
+            "commit",
+            "pr"
+          ],
+          "impact_paths": [
+            "scripts/**/*.sh",
+            ".claude/hooks/*.sh",
+            ".agents/skills/**/*.sh",
+            ".shellcheckrc"
+          ],
+          "argv": [
+            "uvx",
+            "--from",
+            "shellcheck-py==0.11.0.1",
+            "shellcheck",
+            "--format",
+            "gcc",
+            ".agents/skills/agent-instruction-surface/scripts/surface-inventory.sh",
+            ".claude/hooks/session-start.sh",
+            "scripts/docs/build-docs.sh",
+            "scripts/docs/update-doc-readme-index.sh",
+            "scripts/harness/dispatch-subagent.sh",
+            "scripts/harness/install-push-guard.sh",
+            "scripts/lib/project-template-identity.sh",
+            "scripts/lib/stack-discovery.sh",
+            "scripts/setup/bootstrap-project.sh",
+            "scripts/setup/lib/bootstrap-common.sh",
+            "scripts/setup/lib/bootstrap-documents.sh",
+            "scripts/setup/lib/bootstrap-identity.sh",
+            "scripts/setup/lib/bootstrap-rollback.sh",
+            "scripts/setup/lib/bootstrap-transaction.sh",
+            "scripts/setup/setup-environment.sh",
+            "scripts/setup/verify-bootstrap.sh",
+            "scripts/ws.sh"
+          ],
+          "cwd": ".",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "yaml-lint",
+          "stages": [
+            "commit",
+            "pr"
+          ],
+          "impact_paths": [
+            "**/*.yml",
+            "**/*.yaml",
+            ".yamllint"
+          ],
+          "argv": [
+            "uvx",
+            "yamllint@1.38.0",
+            "--strict",
+            "--format",
+            "parsable",
+            "."
+          ],
+          "cwd": ".",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "workflow-lint",
+          "stages": [
+            "commit",
+            "pr"
+          ],
+          "impact_paths": [
+            ".github/workflows/*.yml"
+          ],
+          "argv": [
+            "uvx",
+            "--from",
+            "actionlint-py==1.7.12.25",
+            "actionlint"
+          ],
+          "cwd": ".",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "workflow-security",
+          "stages": [
+            "commit",
+            "pr"
+          ],
+          "impact_paths": [
+            ".github/workflows/*.yml",
+            ".github/dependabot.yml"
+          ],
+          "argv": [
+            "uvx",
+            "zizmor@1.33.1",
+            "--offline",
+            "--no-progress",
+            "--quiet",
+            ".github"
           ],
           "cwd": ".",
           "timeout_seconds": 300,

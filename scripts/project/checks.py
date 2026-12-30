@@ -78,9 +78,6 @@ SECRET_SCAN_STAGES = ("commit", "push", "pr", "merge")
 # intake choices, never secret values.
 SCAN_EXCLUDED = (
     ".secrets.baseline",
-    ".env.example",
-    ".gitleaks.toml",
-    "uv.lock",
     ".agents/config/project-intake.json",
 )
 # Test vectors that other receivers share (SPEC-0001): synthetic hashes and a made-up

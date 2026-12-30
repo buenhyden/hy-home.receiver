@@ -1,6 +1,6 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.12.10"
+version: "5.12.11"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -236,7 +236,7 @@ with `delivery.git_strategy` and `project.purpose_id`:
 | Stage | Execution Surface | Jobs Run | Excluded to Prevent Duplication |
 | --- | --- | --- | --- |
 | **1. Local Dev (`edit`)** | IDE / `checks.py run --stage edit` | Fast format and non-JVM lint on active edits | Full-repo typecheck, JVM/native compile, full build, deploy |
-| **2. Commit (`commit`)** | Derived pre-commit hook config (`pre-commit`, `commit-msg`) | `checks.py run --stage commit --staged` (staged-only lightweight format/lint + staged secret scan where selected) + Conventional Commit message check | `tsc`/`mypy`, Gradle compile/Android lint, unit/integration tests, full-repo secret scan |
+| **2. Commit (`commit`)** | Derived pre-commit hook config (`pre-commit`, `commit-msg`) | `checks.py run --stage commit --staged` (staged-only lightweight format/lint + staged secret scan where selected) + Conventional Commit message check | `tsc`/`ty`, Gradle compile/Android lint, unit/integration tests, full-repo secret scan |
 | **3. Push / PR (`push`, `pr`)** | `pre-push` hook + `project-ci.yml` (`pr-triage`, `checks-<os>`) | Local `pre-push`: strategy-aware protected-branch guard + fast unit tests + secret scan where selected (`--stage push`). Remote PR CI (`concurrency` cancel-in-progress): advisory `pr-triage` summary + authoritative `checks-<os>` (`--stage pr`: format, lint, typecheck/compile, unit tests, full secret scan where selected) | Duplicate formatting at `push`, heavy production bundle/artifact builds (`merge` owns builds), deployment |
 | **4. Merge (`merge`)** | `project-ci.yml` (`merge-build` on `push` to `dev`/`main` per strategy) | `checks.py run --stage merge` (**Build Once**): production/release build and immutable artifact upload (`build-artifact-<sha>`, 7-day retention) and the secret scan where selected; it tests nothing, and a private project's `workflow_dispatch`-only triggers run no remote scan until enabled | Re-running PR-only `pr-triage` or `checks-<os>` jobs (`checks-<os>` skips `push` events) |
 | **5. Deploy (`deploy`)** | `project-ci.yml` (`deploy-promote`, when `deploy_environment != none`) | Downloads `build-artifact-<sha>` into protected environment (`staging`/`production` for `git-flow-lite`, `production` for `github-flow`/`trunk-based`) and runs `checks.py deploy`, which only checks that the artifact is present and deploys nothing until the project adds its own deploy step (`hotfix/*` follows fast-track PR to `main`) | Source rebuild, duplicate unit/integration test re-execution |

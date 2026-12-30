@@ -1,10 +1,10 @@
 ---
 title: "Docs Governance"
-version: "4.0.3"
+version: "4.0.4"
 type: "governance/role"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-25"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Docs Governance
@@ -26,7 +26,7 @@ Keep the document topology, registry, forms, indexes, lifecycle, and cross-links
 ## Allowed Changes
 
 - `docs/99.templates/**`, `docs/98.archive/**`, `docs/README.md`,
-  documentation-owned Spec Package files and `mkdocs.yml`.
+  documentation-owned Spec Package files.
 
 ## Prohibited Changes
 
