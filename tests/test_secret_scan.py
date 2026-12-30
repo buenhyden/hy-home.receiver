@@ -112,6 +112,13 @@ class SecretScan(unittest.TestCase):
         self.commit({"--version": FAKE_KEY})
         self.finds(checks.secret_scan)
 
+    def test_name_of_the_baseline(self):
+        self.commit({"baseline.json": FAKE_KEY})
+        self.finds(checks.pushed_secret_scan)
+        (self.root / "sub").mkdir()
+        self.commit({"sub/.secrets.baseline": FAKE_KEY})
+        self.finds(checks.secret_scan, "named like the baseline")
+
     def test_missing_file(self):
         (self.root / "문서.md").unlink()
         self.finds(checks.secret_scan, "not on disk")

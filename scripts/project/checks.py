@@ -188,6 +188,11 @@ def scan_files(files: list[str], cwd: Path, baseline: str = ".secrets.baseline")
     if missing:
         print(f"SECRET_SCAN_FAILED: not on disk, restore it or stage its deletion: {', '.join(missing[:5])}", file=sys.stderr)
         return 1
+    # detect-secrets passes every file that has the name of its baseline, in any folder.
+    skipped = [f for f in files if f != baseline and f.rsplit("/", 1)[-1] == baseline]
+    if skipped:
+        print(f"SECRET_SCAN_FAILED: named like the baseline, rename it: {', '.join(skipped[:5])}", file=sys.stderr)
+        return 1
     status = 0
     for batch in batches(files, ARGV_BUDGET):
         # After "--" no file name can be read as an option.
@@ -229,8 +234,11 @@ def pushed_secret_scan() -> int:
                     file = f"{number}/{re.sub(r'[^\w.-]', '_', name.rsplit('/', 1)[-1])}"
                     Path(folder, str(number)).mkdir()
                     Path(folder, file).write_bytes(read("cat-file", "blob", f"{commit}:{name}"))
+                    if not Path(folder, file).is_file():
+                        raise OSError(f"{name} is not a file name here")  # NUL, for example
                     files.append(file)
-                code = scan_files(files, Path(folder), "baseline.json")
+                # With "./" no committed file can have the name of this baseline.
+                code = scan_files(files, Path(folder), "./baseline.json")
             if code:
                 print(f"SECRET_SCAN_FAILED: commit {commit[:12]}", file=sys.stderr)
             status = status or code
