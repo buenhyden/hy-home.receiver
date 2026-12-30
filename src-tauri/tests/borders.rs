@@ -4,7 +4,7 @@ mod common;
 
 use common::Folder;
 use hy_home_receiver::domain::receiver::Receiver;
-use hy_home_receiver::domain::screen::{save, screen};
+use hy_home_receiver::domain::screen::{News, save, screen};
 use hy_home_receiver::domain::settings::{Settings, SettingsStore, Tokens};
 use hy_home_receiver::domain::tokens::Kind;
 use hy_home_receiver::window::is_own;
@@ -90,6 +90,49 @@ fn the_window_stays_inside_the_app() {
     ] {
         assert_eq!(is_own(&Url::parse(address).unwrap()), own, "{address}");
     }
+}
+
+/// The rule above holds only for a window that asks it, and the settings could make another one.
+#[test]
+fn every_window_asks_for_the_border() {
+    let window = source("src/window.rs");
+    for part in [
+        "WebviewWindowBuilder::new(",
+        ".on_navigation(is_own)",
+        ".on_new_window(|_, _| NewWindowResponse::Deny)",
+    ] {
+        assert_eq!(window.matches(part).count(), 1, "{part}");
+    }
+    for other in ["src/lib.rs", "src/tray.rs", "src/commands/mod.rs"] {
+        assert!(!source(other).contains("WindowBuilder"), "{other}");
+    }
+    let settings: Value = serde_json::from_str(&source("tauri.conf.json")).unwrap();
+    let csp = "default-src 'self'; connect-src ipc: http://ipc.localhost; \
+        img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; \
+        base-uri 'none'; form-action 'none'";
+    let expected = json!({"windows": [], "security": {"csp": csp}});
+    assert_eq!(settings["app"], expected);
+}
+
+#[test]
+fn the_screen_is_told_only_of_a_change() {
+    let folder = Folder::new();
+    let receiver = world(&folder, marked);
+    let news = News::default();
+    assert!(news.are(screen(&receiver)));
+    assert!(!news.are(screen(&receiver)));
+    let settings = Settings {
+        receiver: true,
+        ..Settings::default()
+    };
+    save(&receiver, &settings, false).unwrap();
+    assert!(news.are(screen(&receiver)));
+    let mut later = screen(&receiver);
+    later.next_seconds = Some(900);
+    assert!(news.are(later));
+    let mut later = screen(&receiver);
+    later.next_seconds = Some(870);
+    assert!(!news.are(later));
 }
 
 fn world(folder: &Folder, tokens: fn() -> Tokens) -> Receiver {

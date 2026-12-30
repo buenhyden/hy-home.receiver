@@ -4,8 +4,10 @@ mod tray;
 pub mod window;
 
 use domain::receiver::Receiver;
+use domain::screen::{News, screen};
 use domain::settings::{SettingsStore, Tokens};
 use domain::tokens::TokenStore;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 use std::thread;
 use tauri::{App, Emitter, Manager, RunEvent};
@@ -74,12 +76,14 @@ fn set_up(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         settings,
         move || Tokens::load(&store),
         move |ready| {
-            tell(&changed);
+            // A fault in the notice must not cost the run.
+            let _ = catch_unwind(AssertUnwindSafe(|| tell(&changed)));
             receive(ready, &Options::default())
         },
     );
     let receiver = Arc::new(receiver);
     app.manage(receiver.clone());
+    app.manage(News::default());
     app.manage(TokenStore::new(&name));
 
     let tray = tray::make(&handle);
@@ -93,6 +97,9 @@ fn set_up(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn tell(app: &tauri::AppHandle) {
-    tray::tell(app, &app.state::<Arc<Receiver>>());
-    let _ = app.emit(CHANGED, ());
+    let state = screen(&app.state::<Arc<Receiver>>());
+    tray::tell(app, &state);
+    if app.state::<News>().are(state) {
+        let _ = app.emit(CHANGED, ());
+    }
 }

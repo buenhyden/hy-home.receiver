@@ -3,10 +3,11 @@
 use super::receiver::Receiver;
 use super::settings::{Settings, Token, leaves_records, problems};
 use serde::Serialize;
+use std::sync::Mutex;
 use std::time::UNIX_EPOCH;
 use vault_receiver::run::Counts;
 
-#[derive(Serialize)]
+#[derive(PartialEq, Serialize)]
 pub struct Screen {
     pub settings: Settings,
     /// Why the settings of the file could not be read. The screen shows the defaults then.
@@ -20,20 +21,20 @@ pub struct Screen {
 }
 
 /// `set`, `missing`, or the code of the store.
-#[derive(Serialize)]
+#[derive(PartialEq, Serialize)]
 pub struct Present {
     pub read: &'static str,
     pub ack: &'static str,
     pub signal: &'static str,
 }
 
-#[derive(Serialize)]
+#[derive(PartialEq, Serialize)]
 pub struct Reason {
     pub setting: &'static str,
     pub code: &'static str,
 }
 
-#[derive(Serialize)]
+#[derive(PartialEq, Serialize)]
 pub struct LastRun {
     pub ended_ms: u64,
     pub counts: Counts,
@@ -76,6 +77,21 @@ pub fn screen(receiver: &Receiver) -> Screen {
             log_failed: last.summary.log_failed,
         }),
         settings,
+    }
+}
+
+/// What the screen was told last, so that it is not told the same again.
+#[derive(Default)]
+pub struct News(Mutex<Option<Screen>>);
+
+impl News {
+    /// Whether something changed. The time to the next run always does and does not count.
+    pub fn are(&self, mut now: Screen) -> bool {
+        now.next_seconds = now.next_seconds.map(|_| 0);
+        let mut last = self.0.lock().unwrap_or_else(|error| error.into_inner());
+        let new = last.as_ref() != Some(&now);
+        *last = Some(now);
+        new
     }
 }
 

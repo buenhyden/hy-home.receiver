@@ -1,7 +1,8 @@
 //! Tauri command functions: thin, validate every argument, call domain.
 //!
 //! They run outside the main thread, because they read files and wait for dialogs. An error is a
-//! code. No command returns a token or repeats an argument in an error.
+//! code. No command returns a token. Only Tauri answers with a text, to an argument of the wrong
+//! type, and that text can repeat the argument to the window that sent it.
 
 use crate::domain::import::import;
 use crate::domain::receiver::Receiver;
@@ -60,7 +61,10 @@ pub fn set_autostart(app: AppHandle, on: bool) -> Answer<()> {
     } else {
         autostart.disable()
     };
-    done.or(Err("AUTOSTART"))
+    done.or(Err("AUTOSTART"))?;
+    // An entry that an administrator made for the whole PC stays, and the plugin does not say so.
+    let is = autostart.is_enabled().or(Err("AUTOSTART"))?;
+    (is == on).then_some(()).ok_or("AUTOSTART")
 }
 
 #[tauri::command(async)]

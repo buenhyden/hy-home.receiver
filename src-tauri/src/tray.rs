@@ -1,7 +1,7 @@
 //! The icon in the tray, from which the app is opened and ended.
 
 use crate::domain::receiver::Receiver;
-use crate::domain::screen::screen;
+use crate::domain::screen::Screen;
 use crate::window;
 use std::sync::Arc;
 use std::thread;
@@ -46,13 +46,16 @@ pub fn is_there(app: &AppHandle) -> bool {
 }
 
 /// The tooltip tells the state and nothing else.
-pub fn tell(app: &AppHandle, receiver: &Receiver) {
-    let state = screen(receiver);
+pub fn tell(app: &AppHandle, state: &Screen) {
     let text = if state.running {
         "받는 중"
     } else if state.next_seconds.is_none() {
         "받지 않음"
-    } else if state.last.is_some_and(|last| last.failed.is_some()) {
+    } else if state
+        .last
+        .as_ref()
+        .is_some_and(|last| last.failed.is_some())
+    {
         "마지막 수신 실패"
     } else {
         "대기 중"

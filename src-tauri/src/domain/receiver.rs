@@ -75,7 +75,8 @@ impl Receiver {
     pub fn work(&self, looked: impl Fn()) -> ! {
         loop {
             self.step(Instant::now());
-            looked();
+            // A fault there must not end the schedule.
+            let _ = catch_unwind(AssertUnwindSafe(&looked));
             self.wait(Instant::now);
         }
     }

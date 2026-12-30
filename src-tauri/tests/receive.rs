@@ -279,7 +279,8 @@ fn the_waiting_app_notices_a_change_and_a_person() {
     });
     world.save(|settings| settings.queue = false);
     let receiver = world.receiver.clone();
-    thread::spawn(move || receiver.work(|| ()));
+    // A fault in what follows a look must not end the schedule.
+    thread::spawn(move || receiver.work(|| panic!("synthetic fault")));
     thread::sleep(Duration::from_millis(100));
     assert_eq!(count.load(Ordering::SeqCst), 0);
     world.save(|_| {});
