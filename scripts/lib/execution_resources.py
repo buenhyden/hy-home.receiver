@@ -64,7 +64,7 @@ def pool_path() -> Path:
     # Placement overrides must never create another production capacity pool.
     if not hasattr(os, "getuid"):
         raise platform.Unsupported("POSIX user ids", "the shared admission pool")
-    return Path("/tmp") / f"project-template-env-{os.getuid()}" / "admission"  # nosec B108
+    return Path("/tmp") / f"project-template-env-{os.getuid()}" / "admission"  # noqa: S108
 
 
 def binding(cwd: Path) -> dict:
@@ -131,7 +131,7 @@ def signal_identity(identity: dict | None, sig: int | None = None) -> bool:
             group = next(line[3:] for line in groups if line.startswith("0::"))
             if not Path(group).is_relative_to(identity["owner_cgroup"]):
                 return True
-        signal.pidfd_send_signal(fd, sig, None, 0)
+        signal.pidfd_send_signal(fd, sig, None, 0)  # ty: ignore[invalid-argument-type]
         return True
     except ProcessLookupError:
         return True
@@ -323,7 +323,7 @@ def _stop_owned(record: dict) -> bool:
     state = unit_state(unit, description)
     if state == "unknown":
         return False
-    if state == "live" and not _stop_unit(unit):
+    if state == "live" and not _stop_unit(unit):  # ty: ignore[invalid-argument-type]
         return False
     current = record.get("current")
     deadline = time.monotonic() + 3
@@ -331,13 +331,13 @@ def _stop_owned(record: dict) -> bool:
     while (now := time.monotonic()) < deadline:
         owned = _token_processes(record["token"])
         if _alive(current):
-            owned.append(current)
+            owned.append(current)  # ty: ignore[invalid-argument-type]
         for identity in owned:
             if not signal_identity(identity):
                 return False
         # A scope still being created registers after the first look; stop it, then re-look.
         latest = unit_state(unit, description)
-        if latest == "live" and not _stop_unit(unit):
+        if latest == "live" and not _stop_unit(unit):  # ty: ignore[invalid-argument-type]
             return False
         # A process that has just started shows no environment for a moment, so one look
         # that finds none proves nothing.
@@ -719,6 +719,6 @@ if __name__ == "__main__":
         if allowed:
             payload = json.loads(sys.argv[3])
             # Structured internal argv uses no shell; exec preserves the bound PID.
-            os.execvpe(payload[0], payload, os.environ)  # nosec B606
+            os.execvpe(payload[0], payload, os.environ)  # noqa: S606
         sys.exit(126)
     sys.exit(_supervise(json.loads(sys.argv[2])))

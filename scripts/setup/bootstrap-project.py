@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/setup/lib"))
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-import design_starter  # noqa: E402 - sibling module
+import design_starter
 from project_intake import IntakeError, check_targets, normalize, starter_for
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
@@ -150,7 +150,7 @@ def parser() -> argparse.ArgumentParser:
         group.add_argument(
             "--" + flag.replace("_", "-"),
             dest=flag,
-            action="append" if key == "release_files" else None,
+            action="append" if key == "release_files" else None,  # ty: ignore[invalid-argument-type]
             help=f"project.plugin.{key} for purpose plugin"
             + ("; repeat or comma-separate" if key == "release_files" else "")
             + ("; true or false" if key == "has_ui" else ""),
@@ -163,7 +163,7 @@ def parser() -> argparse.ArgumentParser:
         group.add_argument(
             "--" + flag.replace("_", "-"),
             dest=flag,
-            action="append" if key in DESIGN_LISTS else None,
+            action="append" if key in DESIGN_LISTS else None,  # ty: ignore[invalid-argument-type]
             help=f"project.design.{key} for a project with a user interface"
             + ("; repeat or comma-separate" if key in DESIGN_LISTS else "")
             + ("; hy (default), other or none" if key == "system" else ""),

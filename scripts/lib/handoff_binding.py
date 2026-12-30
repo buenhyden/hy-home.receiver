@@ -6,6 +6,7 @@ token is a binding digest, not a credential, and not consent. A blocked workspac
 creation and acceptance, and a verify_only token is never carried or forwarded.
 """
 
+from typing import Any
 import hashlib
 import json
 import subprocess
@@ -107,7 +108,7 @@ def _registered(root: Path, worktree: object) -> bool:
     return Path(worktree).resolve() in listed
 
 
-def reconcile(packet: object, current: dict) -> dict | None:
+def reconcile(packet: Any, current: dict) -> dict | None:
     """Accept a packet for `current`; return the recorded checkout switch, if any."""
     held = packet.get("handoff") if isinstance(packet, dict) else None
     if not isinstance(held, dict) or set(held) != FIELDS:

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Deliver private current-request identity and the common briefing route."""
 
+from typing import Any
 import argparse
 import contextlib
 import json
@@ -34,7 +35,7 @@ NOTICE_OPENING = re.compile(r'(?:\s+[\w:-]+="[^"<>]*")*\s*>')
 PROCEDURE = ".agents/prompts/request-intake.md"
 
 
-def _json_record(data: bytes) -> object:
+def _json_record(data: bytes) -> Any:
     def unique(pairs: list[tuple[str, object]]) -> dict:
         result = dict(pairs)
         if len(result) != len(pairs):

@@ -158,7 +158,7 @@ def native_request(
         session, prompt = payload.get("session_id"), payload.get("prompt")
     if (
         not _text(session)
-        or len(session) > 4096
+        or len(session) > 4096  # ty: ignore[invalid-argument-type]
         or not isinstance(prompt, str)
         or len(prompt.encode("utf-8")) > 1 << 20
     ):

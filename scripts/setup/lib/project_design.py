@@ -13,12 +13,12 @@ System R7, R17). Stdlib only.
 
 import json
 import re
-import subprocess  # nosec B404: fixed git invocation, no shell, no user input
+import subprocess  # fixed git invocation, no shell, no user input
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import project_fit  # noqa: E402 - sibling module
+import project_fit
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -238,7 +238,7 @@ def files(intake: dict, root: Path, tokens: str | None = None) -> dict[str, str]
 
 
 def _tracked(root: Path) -> list[str]:
-    listed = subprocess.run(  # nosec B603 B607
+    listed = subprocess.run(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
         cwd=root,
         capture_output=True,

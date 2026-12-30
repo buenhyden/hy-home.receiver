@@ -88,7 +88,7 @@ def connect_analysis(
 
     def seed(db: sqlite3.Connection) -> None:
         db.executescript(
-            f"BEGIN IMMEDIATE;{tables}INSERT INTO meta VALUES('schema','{schema}');COMMIT;"  # nosec B608 - module constants
+            f"BEGIN IMMEDIATE;{tables}INSERT INTO meta VALUES('schema','{schema}');COMMIT;"
         )
 
     try:
@@ -110,7 +110,7 @@ def connect_analysis(
     except (purpose.EntryError, state.StateError) as error:
         if readonly and empty and error.code == purpose.MISSING:
             db = sqlite3.connect(":memory:")
-            db.executescript(f"{tables}INSERT INTO meta VALUES('schema','{schema}');")  # nosec B608 - module constants
+            db.executescript(f"{tables}INSERT INTO meta VALUES('schema','{schema}');")
             return db
         raise AnalysisError(
             purpose.refusal_code(error, "ANALYSIS"),
@@ -608,7 +608,7 @@ def decide(
     except memory.StoreError as error:
         raise AnalysisError("ANALYSIS_SOURCE", str(error)) from error
     try:
-        with memory.promotion_guard(cwd, str(ref)):  # noqa: SIM117 - lock order
+        with memory.promotion_guard(cwd, str(ref)):
             with capture.exclusive(directory, lock_name):
                 db.execute("BEGIN IMMEDIATE")
                 try:
@@ -671,7 +671,7 @@ def decide(
         raise AnalysisError("ANALYSIS_PROMOTION", str(error)) from error
     result_revision = _apply_memory(cwd, request)
     try:
-        with memory.promotion_guard(cwd, str(ref)):  # noqa: SIM117 - lock order
+        with memory.promotion_guard(cwd, str(ref)):
             with capture.exclusive(directory, lock_name):
                 db.execute("BEGIN IMMEDIATE")
                 changed = db.execute(

@@ -40,7 +40,7 @@ except ImportError:  # pragma: no cover - direct scripts/lib import mode
         _section,
         effective_task,
         had_retained_execution_start,
-        historical_regular_blob,  # noqa: F401
+        historical_regular_blob,
     )
     from task_proof import _approval_input_changed, _generation_for_task
 

@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
-import json_layout  # noqa: E402 - scripts/lib module
+import json_layout
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -140,7 +140,9 @@ def _values(files: dict[str, str | bytes], package: str) -> None:
             # The type check runs before Next.js writes its own declarations.
             files[f"{folder}src/css.d.ts"] = 'declare module "*.css";\n'
         elif page in files:
-            files[page] = str(files[page]).replace("</title>", f"</title>\n    {LINK}", 1)
+            files[page] = str(files[page]).replace(
+                "</title>", f"</title>\n    {LINK}", 1
+            )
         elif app in files:
             files[folder + APP_TOKENS] = PALETTES
             files[app] = APP.replace("{{package}}", package)

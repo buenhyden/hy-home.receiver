@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field as dataclass_field
 import re
-from typing import Literal
+from typing import Any, Literal
 from collections.abc import Mapping
 
 
@@ -140,7 +140,7 @@ class DocumentProfile:
     forbidden_sections: tuple[str, ...]
     template: str
     readme: dict[str, object]
-    placeholders: dict[str, object]
+    placeholders: dict[str, Any]
     exception_class: str
     required_keys_by_status: dict[str, tuple[str, ...]] = dataclass_field(
         default_factory=dict
@@ -166,7 +166,7 @@ class DocumentProfile:
     form_role: str | None = None
     form_digest: str | None = None
     form_sections: tuple[FormSection, ...] = ()
-    template_definition: dict[str, object] | None = None
+    template_definition: dict[str, Any] | None = None
     transition_events: dict[tuple[str, str], dict] = dataclass_field(
         default_factory=dict
     )

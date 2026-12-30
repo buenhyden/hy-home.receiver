@@ -25,7 +25,18 @@ Usage: parallel-dispatch.py run <run.json> [--repo DIR] [--state-dir DIR]
        parallel-dispatch.py check <run.json> [--unit ID --worktree DIR]
 """
 
-import argparse, contextlib, itertools, json, os, re, shutil, signal, subprocess, sys, time
+import argparse
+import contextlib
+import itertools
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from typing import Any
 import uuid
 from pathlib import Path
 
@@ -219,7 +230,9 @@ class Dispatcher:
         self.root = Path(binding(repo)["root"])
         self.bound = bound or wb.read(self.root)  # the identity this run started under
         self.leases = Leases(plan["lease_seconds"], self.bound)
-        self.report = {uid: {"state": "pending"} for uid in plan["order"]}
+        self.report: dict[str, dict[str, Any]] = {
+            uid: {"state": "pending"} for uid in plan["order"]
+        }
         self.accepted: list[str] = []
         self.patches: dict[str, bytes] = {}
         self.running: dict[str, dict] = {}
@@ -606,7 +619,7 @@ class Dispatcher:
                     sum(e.get("run_seconds", 0) for e in self.report.values()), 3
                 ),
                 "setup_seconds": round(sum(self.setups.values()), 3),
-                "integration_seconds": integration.get("seconds", 0),
+                "integration_seconds": integration.get("seconds", 0),  # ty: ignore[missing-union-attribute]
             },
         }
 
@@ -763,7 +776,7 @@ def main(argv: list[str]) -> int:
     signal.signal(signal.SIGTERM, cancel)
     signal.signal(signal.SIGINT, cancel)
     try:
-        report = dispatcher.run()
+        report: dict[str, Any] = dispatcher.run()
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         report = {"error": str(error)}
     finally:

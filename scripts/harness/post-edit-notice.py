@@ -34,14 +34,9 @@ MAX_SIZE = 1_000_000  # bytes; a larger file would outlast the budget while it i
 # suffix -> (the configuration that says this checkout uses the tool, its read-only
 # form). Without it a tool would judge by its own defaults, which nobody here chose.
 # A tool that is not installed is left to the commit hook.
-RUFF = (
-    ("ruff.toml", ".ruff.toml", "pyproject.toml"),
-    ("ruff", "format", "--check", "--no-cache", "-q"),
-)
 YAMLLINT = ((".yamllint",), ("yamllint", "--format", "parsable"))
 SHELL = (((), ("bash", "-n")), ((), ("shellcheck", "--format", "gcc")))
 TOOLS = {
-    ".py": (RUFF,),
     ".sh": SHELL,
     ".bash": SHELL,
     ".yaml": (YAMLLINT,),
@@ -55,6 +50,12 @@ LOADS_CODE = ("markdownlint-cli2",)
 OXFMT = ".oxfmtrc.json"
 OXFMT_BIN = "node_modules/oxfmt/bin/oxfmt"
 OXFMT_TYPES = (".ts", ".tsx", ".js", ".mjs", ".css", ".html", ".json")
+OXLINT = ".oxlintrc.json"
+OXLINT_BIN = "node_modules/oxlint/bin/oxlint"
+OXLINT_TYPES = (".ts", ".tsx")
+BINDING = ".agents/config/stack-profile-bindings.json"
+RUFF_SETTINGS = "ruff.toml"
+RUSTFMT_SETTINGS = "src-tauri/rustfmt.toml"
 
 
 def run(args: list[str], cwd: Path, end: float) -> tuple[int, str]:
@@ -110,13 +111,8 @@ def checkout(path: Path, end: float) -> Path | None:
 
 
 def configured(root: Path, names: tuple[str, ...]) -> bool:
-    """Whether the checkout sets the tool up; pyproject.toml must name Ruff."""
-    for name in names:
-        if (root / name).is_file():
-            text = (root / name).read_text("utf-8") if name == "pyproject.toml" else ""
-            if name != "pyproject.toml" or "[tool.ruff" in text:
-                return True
-    return not names
+    """Whether the checkout sets the tool up."""
+    return not names or any((root / name).is_file() for name in names)
 
 
 def oxfmt(path: Path, root: Path) -> list[str]:
@@ -131,6 +127,39 @@ def oxfmt(path: Path, root: Path) -> list[str]:
             quiet = ["--no-error-on-unmatched-pattern", "--check"]
             return ["node", str(program), *own, *quiet]
     return []
+
+
+def oxlint(path: Path) -> tuple[list[str], Path] | None:
+    """The lint check of a source file of this checkout, and the folder it runs in."""
+    for package in path.parents:
+        if path.suffix not in OXLINT_TYPES or not package.is_relative_to(ROOT):
+            break
+        if (package / OXLINT).is_file() and (package / OXLINT_BIN).is_file():
+            if path.is_relative_to(package / "src"):
+                own = ["-c", OXLINT, "--disable-nested-config"]
+                return ["node", OXLINT_BIN, *own], package
+            break
+    return None
+
+
+def project_checks(path: Path, root: Path) -> dict[str, list[str]]:
+    """The project's own checks for the file; they run in this checkout's root."""
+    if path.suffix == ".rs" and root == ROOT and (ROOT / RUSTFMT_SETTINGS).is_file():
+        own = ["--edition", "2024", "--config-path", str(ROOT / RUSTFMT_SETTINGS)]
+        return {"rustfmt": ["rustfmt", "--check", *own]}
+    if path.suffix != ".py" or not (ROOT / RUFF_SETTINGS).is_file():
+        return {}
+    binding = json.loads((ROOT / BINDING).read_text(encoding="utf-8"))
+    found = {}
+    for check in [c for p in binding["profiles"] for c in p["checks"]]:
+        argv = check["argv"]
+        if argv[0] != "uvx" or "edit" not in check["stages"]:
+            continue
+        if argv[1].startswith("ruff@"):
+            found[check["check_id"]] = [*argv, "--config", str(ROOT / RUFF_SETTINGS)]
+        elif root == ROOT:  # ty reads the modules beside the file
+            found[check["check_id"]] = argv
+    return found
 
 
 def notices(path: Path, root: Path, end: float) -> list[str]:
@@ -148,24 +177,28 @@ def notices(path: Path, root: Path, end: float) -> list[str]:
         except (SyntaxError, ValueError, RecursionError) as error:
             return [f"{relative} does not parse: {error}"]
     checks = [
-        [*tool, f"./{relative}"]  # never read as an option
+        (" ".join(tool), [*tool, f"./{relative}"], root)  # never read as an option
         for configs, tool in TOOLS.get(path.suffix, ())
         if shutil.which(tool[0])
         and configured(root, configs)
         and (root == ROOT or tool[0] not in LOADS_CODE)
     ]
-    if formatter := oxfmt(path, root):
-        checks.append([*formatter, f"./{relative}"])
+    if tool := oxfmt(path, root):
+        checks.append(("oxfmt", [*tool, f"./{relative}"], root))
+    if linter := oxlint(path):  # it finds its type checker from the package's folder
+        checks.append(("oxlint", [*linter[0], str(path)], linter[1]))
+    # A tool that starts here reads no settings of another checkout.
+    for name, tool in project_checks(path, root).items():
+        checks.append((name, [*tool, str(path)], ROOT))
     validator = str(ROOT / DOCUMENTS)
     if path.suffix == ".md" and Path(validator).is_file():
         contract = [sys.executable, "-IB", validator, "contracts", "--root", str(root)]
-        checks.append([*contract, "--mode", "paths", f"--path={relative}"])
-    for args in checks:
-        code, out = run(args, root, end)
+        args = [*contract, "--mode", "paths", f"--path={relative}"]
+        checks.append(("document contract", args, root))
+    for name, args, cwd in checks:
+        code, out = run(args, cwd, end)
         # The contract check exits 2 for a document no profile owns.
         if code and not (validator in args and code == 2):
-            name = "document contract" if validator in args else " ".join(args[:-1])
-            name = "oxfmt --check" if args[0] == "node" else name
             found.append(f"{name} ({relative}):\n{out[:MAX_TEXT]}".rstrip())
     return found
 

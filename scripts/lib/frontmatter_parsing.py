@@ -1,5 +1,6 @@
 """Strict dependency-free parsing for flat document Frontmatter."""
 
+from typing import Any
 import json
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -107,9 +108,7 @@ def _comment_index(raw: str) -> int | None:
     return None
 
 
-_PARSE_CACHE: ContextVar[object | None] = ContextVar(
-    "frontmatter_invocation", default=None
-)
+_PARSE_CACHE: ContextVar[Any] = ContextVar("frontmatter_invocation", default=None)
 
 
 @contextmanager

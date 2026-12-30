@@ -1,5 +1,6 @@
 """Closed JSON parsing and structure loading for the document Registry."""
 
+from typing import Any
 import json
 import re
 from pathlib import Path
@@ -51,8 +52,8 @@ def _control_field(prefix: str, rejection: Rejection) -> str:
     return f"{prefix}.{rejection.field}" if rejection.field else prefix
 
 
-def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    result: dict[str, object] = {}
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
             raise _DuplicateJsonKey(key)
@@ -146,7 +147,7 @@ def _lifecycle_controls_from_data(data: object) -> LifecycleControls | Rejection
 
 
 def _stable_identity_controls_from_data(
-    data: dict[str, object],
+    data: dict[str, Any],
     *,
     historical: bool = False,
 ) -> tuple[
@@ -723,7 +724,7 @@ def _parse_registry_bytes(
     return _parse_registry_text(text, source_path=source_path)
 
 
-def _adoption_records(value: object) -> tuple[object, ...]:
+def _adoption_records(value: object) -> tuple[Any, ...]:
     """Keep every adoption record; a non-list becomes one invalid record."""
 
     return tuple(value) if isinstance(value, list) else (None,)

@@ -82,7 +82,7 @@ def qualified_tdd_pair(
             and parsed.fields["status"].value == "cancelled"
         ):
             continue
-        live_units = live_work_units_v7(source)
+        live_units = live_work_units_v7(source)  # ty: ignore[invalid-argument-type]
         if live_units is None:
             return None
         evidence, evidence_valid = evidence_rows_v7(parsed.body)

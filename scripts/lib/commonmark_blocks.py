@@ -425,7 +425,7 @@ def _parse_commonmark_blocks(
                     definition_original = projected[reference.definition_index]
                     projected[reference.definition_index] = (
                         f"{definition_original.rstrip()} "
-                        f"{reference_candidate[: destination.destination_end]}"
+                        f"{reference_candidate[: destination.destination_end]}"  # ty: ignore[not-subscriptable]
                     )
                     projected_index = len(projected)
                     append_projected(
@@ -456,7 +456,7 @@ def _parse_commonmark_blocks(
                             else ()
                         ),
                         reference.label,
-                        reference_candidate[: destination.destination_end],
+                        reference_candidate[: destination.destination_end],  # ty: ignore[not-subscriptable]
                     )
                     _remember_reference_definition(
                         definitions,

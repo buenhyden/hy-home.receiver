@@ -14,6 +14,7 @@ database under `.workspace-capture/` and never edits rules, Skills, checks or
 settings. `install-timer` writes the systemd user timer.
 """
 
+from typing import Any
 import argparse
 import contextlib
 import importlib.util
@@ -206,7 +207,7 @@ def _set_meta(db: sqlite3.Connection, key: str, value: str) -> None:
     db.execute("INSERT OR REPLACE INTO meta VALUES(?, ?)", (key, value))
 
 
-def _capture_db(directory: Path) -> sqlite3.Connection | None:
+def _capture_db(directory: Path) -> Any:
     path = directory / layout.sessions_name(directory)
     if not os.path.lexists(path):
         return None  # only a truly absent archive is missing
@@ -272,7 +273,7 @@ class Run:
                 if proc.poll() is None:
                     platform.end_tree(proc, grace=0)
                     proc.wait()
-        return parse_reply(out)
+        return parse_reply(out)  # ty: ignore[invalid-argument-type]
 
     def analyze(self, text: str) -> tuple[dict, int]:
         costs = self.costs
@@ -303,7 +304,7 @@ def _finish(db: sqlite3.Connection, run_id: int, state: str, **fields) -> None:
     fields["finished_at"] = _iso(_now())
     sets = ", ".join(f"{k}=?" for k in fields)
     db.execute(
-        f"UPDATE run SET state=?, {sets} WHERE run_id=?",  # nosec B608
+        f"UPDATE run SET state=?, {sets} WHERE run_id=?",  # noqa: S608
         (state, *fields.values(), run_id),
     )
 
@@ -359,7 +360,7 @@ def _leased(db, root: Path, directory: Path, trigger: str, moment: datetime):
         slot = _iso(slot_at)
         marks = ",".join("?" * len(SLOT_DONE))
         done = db.execute(
-            f"SELECT 1 FROM run WHERE trigger='scheduled' AND slot=? AND state IN ({marks})",  # nosec B608
+            f"SELECT 1 FROM run WHERE trigger='scheduled' AND slot=? AND state IN ({marks})",  # noqa: S608
             (slot, *SLOT_DONE),
         ).fetchone()
         if done:
@@ -371,7 +372,7 @@ def _leased(db, root: Path, directory: Path, trigger: str, moment: datetime):
             db.execute("COMMIT")
             return 0, {"state": "duplicate", "slot": slot}
         last = db.execute(
-            f"SELECT MAX(slot) FROM run WHERE trigger='scheduled' AND state IN ({marks})",  # nosec B608
+            f"SELECT MAX(slot) FROM run WHERE trigger='scheduled' AND state IN ({marks})",  # noqa: S608
             SLOT_DONE,
         ).fetchone()[0]
         if last:
@@ -461,7 +462,7 @@ def _analyze(db, job: Run, root: Path, directory: Path, slot, summary: dict):
     )
     marks = " OR ".join("error LIKE ?" for _ in POISON)
     failures = db.execute(
-        f"SELECT COUNT(*) FROM run WHERE analysis_key=? AND state='failed' AND ({marks})",  # nosec B608
+        f"SELECT COUNT(*) FROM run WHERE analysis_key=? AND state='failed' AND ({marks})",  # noqa: S608
         (key, *(f"{code}:%" for code in POISON)),
     ).fetchone()[0]
     batches = covered + ([cursor[0]] if cursor else [])
@@ -554,14 +555,14 @@ def status(cwd: Path, moment: datetime | None = None, effects=False) -> dict:
         runs = [
             dict(zip(RUN_COLUMNS, r, strict=True))
             for r in db.execute(
-                f"SELECT {', '.join(RUN_COLUMNS)} FROM run ORDER BY run_id DESC LIMIT 10"  # nosec B608
+                f"SELECT {', '.join(RUN_COLUMNS)} FROM run ORDER BY run_id DESC LIMIT 10"  # noqa: S608
             )
         ]
         success = db.execute(
             "SELECT MAX(finished_at) FROM run WHERE state IN ('succeeded', 'skipped')"
         ).fetchone()[0]
         failures = 0
-        for (state,) in db.execute(
+        for (state,) in db.execute(  # noqa: F402
             "SELECT state FROM run WHERE state NOT IN ('busy', 'duplicate', 'running')"
             " ORDER BY run_id DESC"
         ):
@@ -632,7 +633,7 @@ def candidates(cwd: Path, include_all: bool) -> list[dict]:
         where = "" if include_all else " WHERE decision='pending'"
         out = []
         for row in db.execute(
-            f"SELECT {', '.join(CANDIDATE_COLUMNS)} FROM candidate{where}"  # nosec B608
+            f"SELECT {', '.join(CANDIDATE_COLUMNS)} FROM candidate{where}"  # noqa: S608
             " ORDER BY frequency DESC, candidate_id"
         ):
             if row[0] in gone:

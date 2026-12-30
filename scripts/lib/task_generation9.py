@@ -56,7 +56,7 @@ def _table(body: str, path: tuple[str, ...]) -> list[dict[str, str]] | None:
             row is None or len(row) != len(header) for row in rows
         ):
             return None
-        return [dict(zip(header, row)) for row in rows]
+        return [dict(zip(header, row)) for row in rows]  # ty: ignore[invalid-argument-type]
     return None
 
 

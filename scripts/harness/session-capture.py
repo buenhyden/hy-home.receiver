@@ -16,7 +16,19 @@ tool errors from the provider hook input for 30 days (metadata 90). It never
 reads a transcript's content and is not memory, Task evidence or approval.
 """
 
-import argparse, contextlib, errno, hashlib, json, os, re, sqlite3, stat, subprocess, sys, time
+import argparse
+import contextlib
+import errno
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import stat
+import subprocess
+import sys
+import time
+from typing import Any
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -223,7 +235,7 @@ def event_record(provider: str, payload: dict, workspace: str) -> dict | None:
     separator = _text_or_none(payload.get("tool_use_id")) or record["turn"]
     if separator is None:
         try:
-            separator = f"size:{os.stat(record['transcript_path']).st_size}"
+            separator = f"size:{os.stat(record['transcript_path']).st_size}"  # ty: ignore[invalid-argument-type]
         except OSError, TypeError:
             separator = None if text is None else record["observed_at"]
     record["event_id"] = digest(
@@ -267,10 +279,10 @@ def degraded_marker(provider: str, common: Path, detail: str) -> None:
         return
     payload = {"hook_event_name": "CaptureDegraded", "session_id": "unknown"}
     record = event_record(provider, payload, str(common))
-    record["detail"] = detail.lower()[:64]
-    state.stamp(record, common.parent)
+    record["detail"] = detail.lower()[:64]  # ty: ignore[invalid-assignment]
+    state.stamp(record, common.parent)  # ty: ignore[invalid-argument-type]
     # Each lost event is separate, so its marker is unique.
-    record["event_id"] = digest([record["event_id"], record["observed_at"]])
+    record["event_id"] = digest([record["event_id"], record["observed_at"]])  # ty: ignore[invalid-assignment, not-subscriptable]
     line = (json.dumps(record) + "\n").encode()
     append_line(capture_dir(common, create=True), line, marker=True)
 
@@ -307,7 +319,7 @@ def hook(provider: str, data: bytes, cwd: Path) -> None:
         raise
     if record["event"] == "SessionStart":
         # Reconcile earlier sessions outside the hook's time budget.
-        subprocess.Popen(  # nosec B603: fixed interpreter and script path
+        subprocess.Popen(  # fixed interpreter and script path
             [sys.executable, str(Path(__file__).resolve()), "collect", "--quiet"],
             cwd=str(cwd),
             stdin=subprocess.DEVNULL,
@@ -347,8 +359,10 @@ def connect(
     never creates one, and `missing` lets a report see an empty in-memory store."""
     # One transaction in a private file: the store appears complete or not at all.
     extra = ADD_SURFACE_COLUMNS if layout.is_new(directory) else ""
-    seed = f"BEGIN IMMEDIATE;{TABLES}{extra}INSERT INTO meta VALUES('schema','{SCHEMA}');COMMIT;"  # nosec B608 - module constants
-    options = {"timeout": 5} if readonly else {"timeout": 5, "isolation_level": None}
+    seed = f"BEGIN IMMEDIATE;{TABLES}{extra}INSERT INTO meta VALUES('schema','{SCHEMA}');COMMIT;"
+    options: dict[str, Any] = (
+        {"timeout": 5} if readonly else {"timeout": 5, "isolation_level": None}
+    )
     if not readonly:
         options["populate"] = lambda db: db.executescript(seed)
     try:
@@ -537,7 +551,7 @@ def _collect(directory: Path, workspace: str) -> dict:
         path.unlink()
         totals["batches"] += 1
         for key, value in counts.items():
-            totals[key] += value
+            totals[key] += value  # ty: ignore[unsupported-operator]
     sessions = db.execute(
         "SELECT provider, session_id, transcript_path, transcript_cursor FROM session"
     ).fetchall()
@@ -564,7 +578,7 @@ def expire(db: sqlite3.Connection, moment: datetime) -> dict:
     db.execute("BEGIN IMMEDIATE")
     try:
         bodies = db.execute(
-            f"UPDATE event SET text=NULL, detail={marker}"  # nosec B608
+            f"UPDATE event SET text=NULL, detail={marker}"  # noqa: S608
             " WHERE text IS NOT NULL AND observed_at < ?",
             (content_cut,),
         ).rowcount
@@ -579,7 +593,7 @@ def expire(db: sqlite3.Connection, moment: datetime) -> dict:
                 if total <= BODY_QUOTA:
                     break
                 db.execute(
-                    f"UPDATE event SET text=NULL, detail={marker} WHERE event_id=?",  # nosec B608
+                    f"UPDATE event SET text=NULL, detail={marker} WHERE event_id=?",  # noqa: S608
                     (event_id,),
                 )
                 total -= size
@@ -587,7 +601,7 @@ def expire(db: sqlite3.Connection, moment: datetime) -> dict:
         sql = "DELETE FROM event WHERE observed_at < ?"
         events = db.execute(sql, (metadata_cut,)).rowcount
         for sql in ("fragment WHERE observed_at", "batch WHERE collected_at"):
-            db.execute(f"DELETE FROM {sql} < ?", (metadata_cut,))  # nosec B608
+            db.execute(f"DELETE FROM {sql} < ?", (metadata_cut,))  # noqa: S608
         db.execute(
             "DELETE FROM session WHERE withdrawn_at IS NULL AND last_seen < ?"
             " AND NOT EXISTS (SELECT 1 FROM event e WHERE e.provider=session.provider"

@@ -61,7 +61,7 @@ def _native(payload: dict, kind: str, prompt: str | None) -> list:
     if type(step) is int:
         return [session, "step", step, steps, shown]
     try:
-        size = os.stat(payload.get("transcriptPath")).st_size
+        size = os.stat(payload.get("transcriptPath")).st_size  # ty: ignore[invalid-argument-type]
     except OSError, TypeError, ValueError:
         size = None
     return [session, "payload", digest(payload), size]

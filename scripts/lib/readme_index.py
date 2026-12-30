@@ -5,6 +5,7 @@ The index generator, the history reset, and the index check all read this
 module, so a row is chosen and an empty table is written one way everywhere.
 """
 
+from typing import Any
 from collections.abc import Iterable, Sequence
 from pathlib import PurePosixPath
 import re
@@ -158,7 +159,7 @@ def document_table_span(
     return nested_section_span(text, parent=parent, heading=heading, child="Documents")
 
 
-def readme_index_shape(registry: object, path: str) -> tuple[str | None, str | None]:
+def readme_index_shape(registry: Any, path: str) -> tuple[str | None, str | None]:
     """Read the unique Registry-owned role section for a README path."""
 
     from form_generations import READABLE_GENERATIONS

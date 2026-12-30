@@ -15,7 +15,10 @@ from pathlib import Path
 from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
-SPEC = importlib.util.spec_from_file_location("checks", REPO / "scripts/project/checks.py")
+SPEC = importlib.util.spec_from_file_location(
+    "checks", REPO / "scripts/project/checks.py"
+)
+assert SPEC and SPEC.loader
 checks = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(checks)
 # Built from parts, so that this file holds no key.
@@ -29,7 +32,10 @@ class SecretScan(unittest.TestCase):
         self.root = Path(folder.name)
         self.git("init", "-q", "-b", "main")
         shutil.copy(REPO / ".secrets.baseline", self.root)
-        for patch in (mock.patch.object(checks, "ROOT", self.root), mock.patch.dict(os.environ)):
+        for patch in (
+            mock.patch.object(checks, "ROOT", self.root),
+            mock.patch.dict(os.environ),
+        ):
             patch.start()
             self.addCleanup(patch.stop)
         for name in ("PRE_COMMIT_TO_REF", "PRE_COMMIT_REMOTE_NAME"):
@@ -37,8 +43,25 @@ class SecretScan(unittest.TestCase):
         self.commit({"문서.md": "# 한글 뷁\n"})
 
     def git(self, *args, stdin=None):
-        name = ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=", "-c", "core.protectNTFS=false", "-c", "core.autocrlf=false")
-        done = subprocess.run(["git", *name, *args], cwd=self.root, check=True, capture_output=True, input=stdin)
+        name = (
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.invalid",
+            "-c",
+            "core.hooksPath=",
+            "-c",
+            "core.protectNTFS=false",
+            "-c",
+            "core.autocrlf=false",
+        )
+        done = subprocess.run(
+            ["git", *name, *args],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+            input=stdin,
+        )
         return done.stdout.decode().strip()
 
     def commit(self, files):
@@ -51,7 +74,10 @@ class SecretScan(unittest.TestCase):
         """A commit on HEAD with names that this file system may not hold."""
         blob = self.git("hash-object", "-w", "--stdin", stdin=FAKE_KEY.encode())
         clean = self.git("hash-object", "-w", "--stdin", stdin=b"clean\n")
-        rows = "".join(f"100644 blob {blob if secret else clean}\t{name}\0" for name, secret in names)
+        rows = "".join(
+            f"100644 blob {blob if secret else clean}\t{name}\0"
+            for name, secret in names
+        )
         tree = self.git("mktree", "-z", stdin=rows.encode())
         return self.git("commit-tree", tree, "-p", "HEAD", "-m", "x")
 
@@ -66,7 +92,10 @@ class SecretScan(unittest.TestCase):
             seen.append(done.stdout)
             return done
 
-        with mock.patch.object(subprocess, "run", run), contextlib.redirect_stderr(io.StringIO()) as errors:
+        with (
+            mock.patch.object(subprocess, "run", run),
+            contextlib.redirect_stderr(io.StringIO()) as errors,
+        ):
             code = scan()
         self.assertNotEqual(code, 0)
         self.assertIn(text, "".join(seen) + errors.getvalue())
@@ -99,14 +128,25 @@ class SecretScan(unittest.TestCase):
         self.finds(checks.pushed_secret_scan)
 
     def test_names_that_meet_on_windows(self):
-        os.environ["PRE_COMMIT_TO_REF"] = self.commit_tree([("A.txt", True), ("a.txt", False)])
+        os.environ["PRE_COMMIT_TO_REF"] = self.commit_tree(
+            [("A.txt", True), ("a.txt", False)]
+        )
         self.finds(checks.pushed_secret_scan)
 
     def test_name_that_leaves_the_folder(self):
-        with tempfile.TemporaryDirectory() as parent, mock.patch.object(tempfile, "tempdir", parent):
-            os.environ["PRE_COMMIT_TO_REF"] = self.commit_tree([("..\\..\\escaped.txt", True)])
+        with (
+            tempfile.TemporaryDirectory() as parent,
+            mock.patch.object(tempfile, "tempdir", parent),
+        ):
+            os.environ["PRE_COMMIT_TO_REF"] = self.commit_tree(
+                [("..\\..\\escaped.txt", True)]
+            )
             self.finds(checks.pushed_secret_scan)
-            self.assertEqual(list(Path(parent).parent.glob("escaped.txt")) + list(Path(parent).iterdir()), [])
+            self.assertEqual(
+                list(Path(parent).parent.glob("escaped.txt"))
+                + list(Path(parent).iterdir()),
+                [],
+            )
 
     def test_name_that_reads_as_an_option(self):
         self.commit({"--version": FAKE_KEY})
@@ -148,7 +188,10 @@ class SecretScan(unittest.TestCase):
                 (self.root / folder / name).write_bytes(data + b"\n")
                 self.git("add", "-A")
                 (self.root / folder / name).write_bytes(data)
-                self.finds(lambda: checks.secret_scan(staged_only=True), "Hex High Entropy String")
+                self.finds(
+                    lambda: checks.secret_scan(staged_only=True),
+                    "Hex High Entropy String",
+                )
                 self.git("reset", "-q", "--hard")
 
                 self.commit_bytes("other/" + name, data)

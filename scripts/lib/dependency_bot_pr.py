@@ -273,7 +273,7 @@ def identity_errors(
     event: dict[str, str], paths: list[str], policy: dict[str, Any]
 ) -> list[str] | None:
     """Return None for a non-bot PR, else the bot PR's identity and scope errors."""
-    bots: dict[str, dict[str, Any]] = policy.get("bots")
+    bots: dict[str, dict[str, Any]] = policy.get("bots")  # ty: ignore[invalid-assignment]
     needed = {"id", "branch_prefix", "base", "paths"}
     if not isinstance(bots, dict) or any(
         not isinstance(spec, dict) or not needed <= set(spec) for spec in bots.values()
@@ -336,11 +336,11 @@ def fetch_json(url: str) -> Any:
     # Only the GitHub API over HTTPS is opened; any other scheme or host reads as missing data.
     if not url.startswith(API + "/"):
         return None
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310
         url, headers={"Accept": "application/vnd.github+json"}
     )
     try:
-        with urllib.request.urlopen(request, timeout=20) as response:  # noqa: S310  # nosec B310 - URL restricted to API above
+        with urllib.request.urlopen(request, timeout=20) as response:  # noqa: S310 - URL restricted to API above
             return json.load(response)
     except NO_ANSWER:
         return None

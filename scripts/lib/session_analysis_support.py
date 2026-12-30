@@ -22,7 +22,7 @@ import run_events
 import session_analysis_findings as findings
 import workspace_layout as layout
 from capture_events import content_cutoff
-from run_events import summary as run_event_summary  # noqa: F401 - re-exported
+from run_events import summary as run_event_summary
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -265,7 +265,7 @@ def aggregate(
     found: list[dict] = []
     prompts: dict[str, list[tuple[str, str]]] = {}
     for event_id, where, text in cdb.execute(
-        "SELECT e.event_id, e.provider || ':' || e.session_id, e.text FROM event e"  # nosec B608
+        "SELECT e.event_id, e.provider || ':' || e.session_id, e.text FROM event e"  # noqa: S608
         f" {LIVE} AND e.kind=? AND e.text IS NOT NULL AND e.observed_at >= ?"
         " ORDER BY e.observed_at, e.event_id",
         (prompt_kind, content_cutoff(CAPTURE_CONTENT_DAYS)),
@@ -296,7 +296,7 @@ def aggregate(
     failed = [
         r[0]
         for r in cdb.execute(
-            f"SELECT e.event_id FROM event e {LIVE} AND e.kind='StopFailure'"  # nosec B608
+            f"SELECT e.event_id FROM event e {LIVE} AND e.kind='StopFailure'"  # noqa: S608
             " ORDER BY e.observed_at"
         )
     ]
@@ -373,7 +373,7 @@ def build_input(
         rows = [
             (o, {"event_id": e, "provider": p, "session": s, "kind": k, "text": t[:EVENT_TEXT_LIMIT]})
             for o, e, p, s, k, t in cdb.execute(
-                "SELECT e.line_offset, e.event_id, e.provider, e.session_id, e.kind, e.text"  # nosec B608
+                "SELECT e.line_offset, e.event_id, e.provider, e.session_id, e.kind, e.text"  # noqa: S608
                 f" FROM event e {LIVE} AND e.batch=? AND e.text IS NOT NULL"
                 " AND e.line_offset > ? AND e.observed_at >= ?"
                 " ORDER BY e.line_offset, e.event_id",
@@ -429,13 +429,13 @@ def purge_withdrawn(
     write and its acknowledgement leaves that memory in its store; the outbox keeps
     its `memory_id`, and only the store's `erase` removes it.
 
-    Like every SQL string marked `nosec B608` in the analysis, the interpolated
+    Like every SQL string marked `noqa: S608` in the analysis, the interpolated
     parts are constant column names, constant fragments or `?` placeholders.
     """
     gone = withdrawn_ids(cdb)
     blank = ", ".join(f"{f}='[withdrawn]'" for f in CANDIDATE_FIELDS)
     query = (
-        f"UPDATE candidate SET {blank},"  # nosec B608
+        f"UPDATE candidate SET {blank},"  # noqa: S608
         " decided_at=CASE decision WHEN 'promoting' THEN ? ELSE decided_at END,"
         " decision=CASE decision WHEN 'promoting' THEN 'cancelled' ELSE decision END"
         " WHERE candidate_id=?"
@@ -645,7 +645,7 @@ def source_state(
     nothing. `cdb` None without `missing` is no source check at all.
     """
     if not any(r.startswith("capture:") for r in refs):
-        return source_expires_at(cdb, refs), True  # dated in the ref itself
+        return source_expires_at(cdb, refs), True  # dated in the ref itself  # ty: ignore[invalid-argument-type]
     if cdb is None:
         return (_GONE, True) if missing else (None, True)
     try:

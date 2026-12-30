@@ -317,6 +317,106 @@
       "build_outputs": [
         "src-tauri/target/"
       ]
+    },
+    {
+      "profile_id": "scripts",
+      "enabled": true,
+      "languages": [
+        "python"
+      ],
+      "surfaces": [
+        "application"
+      ],
+      "package_root": ".",
+      "manifests": [
+        "ruff.toml",
+        "ty.toml"
+      ],
+      "lockfiles": [],
+      "source_paths": [
+        "scripts/"
+      ],
+      "test_paths": [
+        "tests/"
+      ],
+      "dependency_profile_ids": [],
+      "toolchain": {
+        "python": "3.14"
+      },
+      "install": [],
+      "checks": [
+        {
+          "check_id": "scripts-lint",
+          "stages": [
+            "edit",
+            "commit",
+            "pr"
+          ],
+          "impact_paths": [
+            "scripts/**/*.py",
+            "tests/**/*.py",
+            ".agents/skills/**/*.py",
+            "ruff.toml"
+          ],
+          "argv": [
+            "uvx",
+            "ruff@0.17.8",
+            "check"
+          ],
+          "cwd": ".",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "scripts-format",
+          "stages": [
+            "edit",
+            "commit",
+            "pr"
+          ],
+          "impact_paths": [
+            "scripts/**/*.py",
+            "tests/**/*.py",
+            ".agents/skills/**/*.py",
+            "ruff.toml"
+          ],
+          "argv": [
+            "uvx",
+            "ruff@0.17.8",
+            "format",
+            "--check"
+          ],
+          "cwd": ".",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "scripts-types",
+          "stages": [
+            "edit",
+            "commit",
+            "pr"
+          ],
+          "impact_paths": [
+            "scripts/**/*.py",
+            "tests/**/*.py",
+            ".agents/skills/**/*.py",
+            "ty.toml"
+          ],
+          "argv": [
+            "uvx",
+            "ty@1.5.0",
+            "check"
+          ],
+          "cwd": ".",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        }
+      ],
+      "build_outputs": []
     }
   ]
 }

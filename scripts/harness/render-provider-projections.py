@@ -18,10 +18,10 @@ SOURCE_TREES = ("scripts/lib",)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
-import antigravity_models  # noqa: E402
-import json_layout  # noqa: E402
-from common_document import native_payload  # noqa: E402
-from task_agents import projected_agents, task_lines as _task_lines  # noqa: E402,F401
+import antigravity_models
+import json_layout
+from common_document import native_payload
+from task_agents import projected_agents, task_lines as _task_lines
 
 COMMON_MANIFEST = Path(".agents/roles/role-projections.json")
 COMMON_SCHEMA = (
@@ -717,7 +717,9 @@ def derive_intake(root: Path) -> None:
         path.write_text(json_layout.layout(projected, WIDTH), encoding="utf-8")
     path = _regular_path(root, root / ANTIGRAVITY_MANIFEST)
     native = _load_json_object(path, "antigravity projection")
-    path.write_text(json_layout.layout(antigravity_models.intake(native), WIDTH), encoding="utf-8")
+    path.write_text(
+        json_layout.layout(antigravity_models.intake(native), WIDTH), encoding="utf-8"
+    )
     load_projection_manifests(root)
 
 

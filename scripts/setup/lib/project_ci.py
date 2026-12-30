@@ -6,7 +6,7 @@
 
 import re
 
-import project_strategy  # noqa: E402 - sibling module
+import project_strategy
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

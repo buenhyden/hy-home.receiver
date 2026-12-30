@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from validation_env_support import (  # noqa: E402
+from validation_env_support import (
     LOCK_FILE,
     EnvError,
     git,
@@ -201,9 +201,9 @@ def clean(
     if not area.is_dir():
         return []
     if not apply:
-        return _sweep(root, area, own, False, now)
+        return _sweep(root, area, own, False, now)  # ty: ignore[invalid-argument-type]
     with _alone(area):
-        return _sweep(root, area, own, True, now)
+        return _sweep(root, area, own, True, now)  # ty: ignore[invalid-argument-type]
 
 
 def _sweep(

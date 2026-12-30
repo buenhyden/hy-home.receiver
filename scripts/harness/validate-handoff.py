@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Create and check a Task-backed, non-authoritative handoff packet."""
 
+from typing import Any
 import argparse
 import hashlib
 import json
@@ -357,18 +358,18 @@ def check_assignment(root: Path, assignment: dict) -> dict[str, str]:
         approval_fields.add("item_id")
     exact_keys(approval, "approval", approval_fields)
     for field in ("reference", "date", "action"):
-        required_text(approval.get(field), f"approval.{field}")
-    if non_consent(approval["reference"], root):
+        required_text(approval.get(field), f"approval.{field}")  # ty: ignore[missing-union-attribute]
+    if non_consent(approval["reference"], root):  # ty: ignore[not-subscriptable]
         raise Incomplete(
             "approval reference cannot be a check result or role assertion"
         )
     try:
-        approval_date = date.fromisoformat(approval["date"])
+        approval_date = date.fromisoformat(approval["date"])  # ty: ignore[not-subscriptable]
     except ValueError as exc:
         raise Incomplete("approval.date must be an ISO date") from exc
     if approval_date > datetime.now(UTC).date():
         raise Incomplete("approval.date cannot be in the future")
-    scope = checked_list(approval.get("scope"), "approval.scope", nonempty=True)
+    scope = checked_list(approval.get("scope"), "approval.scope", nonempty=True)  # ty: ignore[missing-union-attribute]
     for name in scope:
         safe_path(root, name, "approval.scope")
     if not set(write_paths).issubset(scope):
@@ -549,7 +550,7 @@ def shared_request(root: Path, absolute: Path) -> Path | None:
     return candidate
 
 
-def read_record(root: Path, path: Path, label: str) -> object:
+def read_record(root: Path, path: Path, label: str) -> Any:
     absolute = path.absolute()
     source = shared_request(root, absolute) if label == "current request" else None
     if source is None:
@@ -557,7 +558,7 @@ def read_record(root: Path, path: Path, label: str) -> object:
             raise Incomplete(f"{label} escapes the repository")
         source = safe_path(root, absolute.relative_to(root).as_posix(), label)
 
-    def unique_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    def unique_fields(pairs: list[tuple[str, object]]) -> dict[str, Any]:
         result = dict(pairs)
         if len(result) != len(pairs):
             raise Incomplete(f"{label} contains duplicate fields")
@@ -626,13 +627,13 @@ def main() -> int:
                     print(json.dumps({"checkout_switch": switch}))
             if (
                 args.confirm_authorization
-                != current["assignment"]["approval"]["reference"]
+                != current["assignment"]["approval"]["reference"]  # ty: ignore[not-subscriptable]
             ):
                 raise Incomplete(
                     "receiver must attest comparison with current human instruction"
                 )
             if args.command == "check-brief" and (
-                args.action != current["assignment"]["approval"]["action"]
+                args.action != current["assignment"]["approval"]["action"]  # ty: ignore[not-subscriptable]
                 or not set(args.write_path).issubset(brief["allowed_mutations"])
             ):
                 raise Incomplete(

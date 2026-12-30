@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
-from protected_branches import PROTECTED, active_protected_refs  # noqa: E402
+from protected_branches import PROTECTED, active_protected_refs
 
 # The agent guard reads the same function (scripts/lib/protected_branches.py).
 ZERO = re.compile(r"0+")
@@ -82,7 +82,7 @@ def main() -> int:
     lines = [] if sys.stdin is None or sys.stdin.isatty() else sys.stdin.read()
     active = active_protected_refs() or PROTECTED  # an empty answer protects both
     try:
-        found = refusals(lines.splitlines() if lines else [], protected=active)
+        found = refusals(lines.splitlines() if lines else [], protected=active)  # ty: ignore[missing-union-attribute]
     except ValueError as exc:
         print(f"ERROR: push guard: {exc}; refusing the push.", file=sys.stderr)
         return 2

@@ -404,7 +404,7 @@ def read_store(
             baseline,
             root,
             source_status,
-            task_ref=task_ref,
+            task_ref=task_ref,  # ty: ignore[invalid-argument-type]
             domain=domain,
             workspace_id=workspace_id,
             conflict_count=count,
@@ -510,7 +510,7 @@ def query(
             # Hangul-only queries filter the stored text in memory-id order.
             # KOREAN_FILTER is a fixed constant and every value is bound.
             else db.execute(
-                "SELECT r.envelope FROM search_document d JOIN memory m"  # nosec B608
+                "SELECT r.envelope FROM search_document d JOIN memory m"  # noqa: S608
                 " ON m.memory_id=d.memory_id AND m.revision=d.revision"
                 " JOIN revision r ON r.memory_id=m.memory_id AND r.revision=m.revision"
                 # d.memory_id equals m.memory_id; bounding and ordering on the
@@ -584,7 +584,7 @@ def query(
             last_scanned = envelope["memory_id"]
             continue
         if len(results) >= limit:
-            next_cursor = _cursor_token(gen, fingerprint, results[-1]["memory_id"])
+            next_cursor = _cursor_token(gen, fingerprint, results[-1]["memory_id"])  # ty: ignore[invalid-argument-type]
             break
         # Locate the first term in the composed text it is sliced from,
         # allowing whitespace between characters as the match does.
@@ -635,7 +635,7 @@ def query(
             response["budget"]["excluded_skipped"] += 1
         elif len(results) > 1:
             results.pop()
-            next_cursor = _cursor_token(gen, fingerprint, results[-1]["memory_id"])
+            next_cursor = _cursor_token(gen, fingerprint, results[-1]["memory_id"])  # ty: ignore[invalid-argument-type]
             response["next_cursor"] = next_cursor
         else:
             raise error_type("MEMORY_RESPONSE_TOO_LARGE", "one hit exceeds 64 KiB")

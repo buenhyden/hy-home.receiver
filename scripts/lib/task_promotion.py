@@ -225,7 +225,7 @@ def revision_promotion_valid(root: Path, revision: str, plan_path: str) -> bool:
                 stage12[name] = source
     return not _receipt(
         package,
-        tasks,
+        tasks,  # ty: ignore[invalid-argument-type]
         lambda path: revision_regular_text(root, revision, path),
         stage12,
     )

@@ -115,7 +115,7 @@ def approved_cancelled_scope(
             if blob.returncode:
                 return False
             source = blob.stdout
-        authority, authority_errors = parse_frontmatter(source, path=relative)
+        authority, authority_errors = parse_frontmatter(source, path=relative)  # ty: ignore[invalid-argument-type]
         current_text = (
             revision_regular_text(root, revision, relative)
             if revision
@@ -270,9 +270,12 @@ def approved_cancelled_scope(
                     )
             if require_completion and (
                 not sibling.complete
-                or not accepted_criterion_v7(sibling_text, criterion)
+                or not accepted_criterion_v7(sibling_text, criterion)  # ty: ignore[invalid-argument-type]
                 or _task_input_changed_since_proof(
-                    root, sibling_path, sibling_text, revision
+                    root,
+                    sibling_path,
+                    sibling_text,  # ty: ignore[invalid-argument-type]
+                    revision,
                 )
                 or any(
                     _authority_changed_since_task(

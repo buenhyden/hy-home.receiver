@@ -50,6 +50,7 @@ pre-push hook, so its unread forms and a forced merge in those forms are
 conduct rules only.
 """
 
+from typing import Any
 import fnmatch
 import importlib.util
 import json
@@ -87,6 +88,7 @@ PROTECTED = ("main", "dev") + tuple(
     for n in (_more if isinstance(_more, (tuple, list, frozenset, set)) else ())
     if isinstance(n, str) and n not in ("main", "dev")
 )
+delivery: Any
 try:
     import delivery_commands as delivery
 except BaseException:  # noqa: BLE001 - every delivery line is then denied
@@ -209,7 +211,7 @@ def heredoc_word(line, quote=None):
 def split_heredocs(command, exact=False):
     """The command lines outside heredoc bodies, and the skipped body lines."""
     if exact:
-        lines, cut = iter(command.split("\n")), delivery.Reader().cut
+        lines, cut = iter(command.split("\n")), delivery.Reader().cut  # ty: ignore[missing-union-attribute]
     else:
         lines = iter(command.replace("\\\n", "").split("\n"))
     out, skipped, heredoc, quote = [], [], None, None
@@ -283,7 +285,7 @@ def segments(command, exact=False):
         elif drop:
             drop = False
         else:
-            seg.append(delivery.plain(tok) if exact else tok)
+            seg.append(delivery.plain(tok) if exact else tok)  # ty: ignore[missing-union-attribute]
     if seg:
         yield seg, depth
 
@@ -348,7 +350,7 @@ def held_push(args, refs, cwd, gopts, unsure, over):
     if follows is None:
         follows = git_value(cwd, gopts, "config", "--get", "push.followTags") or "no"
     on = follows.lower() in ("", "true", "yes", "on", "1")  # a bare `-c key` is true
-    why = delivery.git_push(args, refs, is_tag, on)
+    why = delivery.git_push(args, refs, is_tag, on)  # ty: ignore[missing-union-attribute]
     return ("ask", why) if why else None
 
 
@@ -375,7 +377,7 @@ def push_finding(args, cwd, gopts, unsure, over, tags=True):
         else:
             pos.append(a)
     repo = any(a.startswith("--repo") for a in args)
-    flagged = delivery.rewriting_flags(args)
+    flagged = delivery.rewriting_flags(args)  # ty: ignore[missing-union-attribute]
     refspecs, skip = [], False
     for r in pos if repo else pos[1:]:
         if skip:
@@ -524,12 +526,12 @@ def read_lines(command, cwd, unsure=None, exact=False):
                 unsure = f"cd {target} cannot be followed"
             else:
                 stack[-1] = os.path.normpath(path)
-        elif name == "gh" and delivery.merge_admin(cmd[1:]):
+        elif name == "gh" and delivery.merge_admin(cmd[1:]):  # ty: ignore[missing-union-attribute]
             return "deny", "gh pr merge --admin is a forced merge"
         elif name == "gh":
-            if delivery.api_denied(cmd[1:]):
-                return "deny", delivery.api_denied(cmd[1:])
-            why = delivery.gh(cmd[1:])
+            if delivery.api_denied(cmd[1:]):  # ty: ignore[missing-union-attribute]
+                return "deny", delivery.api_denied(cmd[1:])  # ty: ignore[missing-union-attribute]
+            why = delivery.gh(cmd[1:])  # ty: ignore[missing-union-attribute]
             found = found or (("ask", why) if why else None)
         elif delivery and delivery.helper(cmd):
             found = found or ("ask", delivery.helper(cmd))
@@ -588,14 +590,14 @@ def git_command(args, cwd, unsure):
     else:
         return "deny", "an alias chain does not end"
     if args[:1] == ["send-pack"]:
-        pos, why = delivery.send_pack(args[1:], protected)
+        pos, why = delivery.send_pack(args[1:], protected)  # ty: ignore[missing-union-attribute]
         if why:
             return "deny", why
         return push_finding(pos, cwd, gopts, unsure, over, tags=False)
     if args[:1] in (["checkout"], ["switch"]):
         return "switch", "a checkout or switch earlier on the line moves HEAD"
-    if args[:1] == ["tag"] and delivery.git_tag(args[1:]):
-        return "ask", delivery.git_tag(args[1:])
+    if args[:1] == ["tag"] and delivery.git_tag(args[1:]):  # ty: ignore[missing-union-attribute]
+        return "ask", delivery.git_tag(args[1:])  # ty: ignore[missing-union-attribute]
     if args[:1] == ["update-ref"] and any(
         "refs/tags/" in a or a == "--stdin" for a in args
     ):
@@ -631,8 +633,8 @@ def load_admission():
     """The parse and render code of the admission hook, shared with this guard."""
     path = HERE / "workspace-admission.py"
     spec = importlib.util.spec_from_file_location("workspace_admission", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = importlib.util.module_from_spec(spec)  # ty: ignore[invalid-argument-type]
+    spec.loader.exec_module(module)  # ty: ignore[missing-union-attribute]
     return module
 
 

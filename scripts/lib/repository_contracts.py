@@ -261,7 +261,7 @@ def validate_repository_contracts(
                     message="Artifact ID does not use the registered stable grammar.",
                 )
             else:
-                declarations.setdefault((owner_scope, declaration.value), []).append(
+                declarations.setdefault((owner_scope, declaration.value), []).append(  # ty: ignore[no-matching-overload]
                     document
                 )
                 if (

@@ -1,5 +1,6 @@
 """Check the current Spec/Plan contract and project Task-owned execution state."""
 
+from typing import Any
 import json
 import subprocess
 
@@ -74,7 +75,7 @@ def _regular_revision_text(root: Path, revision: str, relative: str) -> str | No
     return revision_regular_text(root, revision, relative)
 
 
-def _registry(root: Path, revision: str | None) -> dict[str, object]:
+def _registry(root: Path, revision: str | None) -> dict[str, Any]:
     relative = REGISTRY
     if revision is not None:
         resolved = _git(root, "rev-parse", "--verify", revision)
@@ -101,7 +102,7 @@ def _registry(root: Path, revision: str | None) -> dict[str, object]:
 
 
 @lru_cache(maxsize=16)
-def _checked_registry_json(source: str, *, historical: bool) -> dict[str, object]:
+def _checked_registry_json(source: str, *, historical: bool) -> dict[str, Any]:
     try:
         from .registry_parsing import _parse_registry_text
     except ImportError:
@@ -122,7 +123,7 @@ def _checked_registry_json(source: str, *, historical: bool) -> dict[str, object
     return data
 
 
-def _registry_at_revision(root: Path, revision: str) -> dict[str, object]:
+def _registry_at_revision(root: Path, revision: str) -> dict[str, Any]:
     source = _regular_revision_text(root, revision, REGISTRY)
     if source is None:
         raise ContractSelectionError(
@@ -393,7 +394,7 @@ def package_execution_view(
             state = None
     return PackageExecutionView(
         generation,
-        tuple(statuses),
+        tuple(statuses),  # ty: ignore[invalid-argument-type]
         tuple(paths),
         state,
         complete,
