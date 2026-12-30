@@ -256,7 +256,9 @@ fn with_day<'a>(text: &'a str, today: &str) -> Option<(String, &'a str)> {
 pub fn replace_block(text: &str, block: &str, today: &str, repeat: u32) -> Option<String> {
     let old = read_block(text, repeat)?;
     let (head, body) = with_day(text, today)?;
-    Some(head + &body.replacen(old, block, 1))
+    // A block before the end of the front matter would stay while the note looks changed.
+    body.contains(old)
+        .then(|| head + &body.replacen(old, block, 1))
 }
 
 /// The note with the first block of a repeated run, below the blocks of the runs before it.

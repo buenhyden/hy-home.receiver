@@ -242,8 +242,7 @@ pub fn render_report(content: &str, round: &str, repeat: u32) -> Report {
         if let Some(heading) = HEADING.captures(line) {
             let level = heading[1].len() + 1;
             let title = inline(heading[2].trim_end_matches(is_space), false);
-            // The world news writes its articles as heading 2, the other jobs their items as
-            // heading 4 since 2026-12-29 and as heading 3 before.
+            // Reports have their items at any of these levels.
             let key = (2..=4)
                 .contains(&level)
                 .then(|| source_below(lines, i - 1, &heading[2], round.starts_with("mail-")))

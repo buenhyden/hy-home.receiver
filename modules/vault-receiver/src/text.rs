@@ -136,7 +136,16 @@ fn readable(raw: &str, cell: bool, open: bool) -> String {
     out
 }
 
-/// A link named by its host, or `None` for an address with credentials or a sensitive parameter.
+/// Whether nothing in this host can be read as Markdown when it is the name of a link. The `url`
+/// package leaves characters such as `*`, `$` and a backtick in a host.
+fn is_plain_host(host: &str) -> bool {
+    let s: Vec<char> = host.chars().collect();
+    let plain = |i: usize| s[i].is_ascii_alphanumeric() || matches!(s[i], '.' | '-' | '_');
+    (0..s.len()).all(|i| plain(i) && !is_active(&s, i, false))
+}
+
+/// A link named by its host, or `None` for an address with credentials, a sensitive parameter or a
+/// host that is not plain.
 fn web_link(raw: &str) -> Option<String> {
     static SENSITIVE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"(?i)\A(?:token|key|api[_-]?key|sig|signature|password|passwd|secret|auth|session|code|access[_-]?token)\z").unwrap()
@@ -155,9 +164,9 @@ fn web_link(raw: &str) -> Option<String> {
         && url.username().is_empty()
         && url.password().is_none_or(str::is_empty);
     let (host, href) = if plain && !url.query_pairs().any(|(key, _)| SENSITIVE.is_match(&key)) {
-        let host = url.host_str()?.replace('[', "&#91;").replace(']', "&#93;");
+        let host = url.host_str().filter(|host| is_plain_host(host))?;
         let port = url.port().map(|p| format!(":{p}")).unwrap_or_default();
-        (host + &port, url.as_str())
+        (format!("{host}{port}"), url.as_str())
     } else {
         let found = ARTICLE.captures(raw)?;
         let host = found.get(1).or(found.get(2))?;
@@ -471,6 +480,40 @@ mod tests {
             assert_eq!(inline(line, false), expected, "{line}");
         }
         assert_eq!(inline("a|b", true), "a\\|b");
+    }
+
+    /// The host is the name of a link, so nothing in it may be read as Markdown. The earlier
+    /// receiver makes active text of these.
+    #[test]
+    fn a_host_with_other_characters_is_no_link() {
+        for host in [
+            "%60a%60.com",
+            "%24a%24.com",
+            "%7B%7Ba%7D%7D.com",
+            "*a*.com",
+            "_a_.com",
+            "~~a~~.com",
+            "==a==.com",
+            "＊a＊.com",
+            "｀a｀.com",
+            "!a.com",
+            "a%22b.com",
+            "(a).com",
+            "a&amp;b.com",
+            "[::1]",
+        ] {
+            let line = format!("https://{host}/x [이름](https://{host}/y)");
+            assert!(!inline(&line, false).contains("]("), "{host}");
+        }
+        for (host, name) in [
+            ("a-b.example.com:8080", "a-b.example.com:8080"),
+            ("a_b.example.com", "a_b.example.com"),
+            ("한국.com", "xn--3e0b707e.com"),
+            ("192.0.2.1", "192.0.2.1"),
+        ] {
+            let link = format!("이름 ([{name}](<https://{name}/y>))");
+            assert_eq!(inline(&format!("[이름](https://{host}/y)"), false), link);
+        }
     }
 
     #[test]

@@ -3,7 +3,7 @@
 use serde_json::Value;
 use std::collections::HashMap;
 use vault_receiver::note::{
-    Bundle, Export, Run, corrections_of, insert_block, read_block, replace_block, sha256,
+    Bundle, Export, Run, corrections_of, has_marks, insert_block, read_block, replace_block, sha256,
 };
 
 fn text<'a>(value: &'a Value, key: &str) -> &'a str {
@@ -65,6 +65,23 @@ fn every_step_gives_the_published_note() {
 }
 
 #[test]
+fn a_report_without_a_readable_source_has_failed() {
+    let run = Run::parse("it-20261224-0700-am").unwrap();
+    let failed = |content| {
+        let export = Export {
+            run: &run,
+            doc_modified: "",
+            source_url: "",
+            content,
+        };
+        export.parse_failed()
+    };
+    assert!(failed("### a\n출처: 신문"));
+    assert!(!failed("### a\n출처: https://example.com/a"));
+    assert!(!failed("### a\n글"));
+}
+
+#[test]
 fn run_ids() {
     let run = Run::parse("a-b2-20261224-0700-am-r12").unwrap();
     assert_eq!(
@@ -115,7 +132,11 @@ fn a_note_that_a_person_changed_is_refused() {
         changed,
         "---\ntitle: a\nupdated: \"2026-12-25\"\n---\n$1 $&\n"
     );
+    assert!(has_marks("<!-- sync:start -->", 1) && has_marks("<!-- sync:end r2 -->", 2));
+    assert!(!has_marks(note, 2));
     for broken in [
+        // The closing line of the front matter is gone, so the block stands before the next rule.
+        "---\nupdated: a\n<!-- sync:start -->\n<!-- sync:end -->\n---\nx".to_owned(),
         note.replace("updated", "date"),
         note.replace("title: a", "updated: a"),
         note.replace("---\n", "--\n"),
