@@ -1,5 +1,8 @@
 //! A server that speaks HTTPS on this PC and gives the answers it was told, one per connection.
 
+// Not every test file needs all of it.
+#![allow(dead_code)]
+
 use rcgen::{CertificateParams, KeyPair};
 use rustls::pki_types::PrivatePkcs8KeyDer;
 use rustls::{ServerConfig, ServerConnection, Stream};

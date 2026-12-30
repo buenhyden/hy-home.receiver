@@ -13,7 +13,7 @@ use ureq::{Agent, Error};
 const REPORTS: &str = "/v1/drive-exports";
 const MOST_ITEMS: usize = 20;
 const LIST_LIMIT: u64 = 24 * 1024 * 1024;
-const LIMIT: u64 = 64 * 1024;
+pub(crate) const LIMIT: u64 = 64 * 1024;
 /// The waits before the second and the third try of a queue request.
 pub const RETRY_DELAYS: [Duration; 2] = [Duration::from_secs(30), Duration::from_secs(120)];
 
