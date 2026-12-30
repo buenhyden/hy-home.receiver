@@ -1,6 +1,6 @@
 ---
 title: "Quality Tooling Policy"
-version: "1.0.3"
+version: "1.0.4"
 type: "governance/skill-reference"
 status: "active"
 owner: "Platform Engineer"
@@ -30,7 +30,7 @@ Stack details: stack/*.md. Placement by purpose: purpose/*.md.
 
 | Stack | Format | Lint (default -> strict) | Type-check | Rationale |
 | --- | --- | --- | --- | --- |
-| TypeScript | Biome **or** Prettier (never both) | Biome recommended -> +nursery picks; or ESLint `tseslint.recommendedTypeChecked` -> `strictTypeChecked` + `stylisticTypeChecked` [Q2] | `tsc --noEmit` (TS 7 native) with `strict` (6.0 default) + `noUncheckedIndexedAccess` -> + `exactOptionalPropertyTypes` [Q1] | Typed ESLint catches promise and any-leak bugs. Biome is one fast binary. Next/Expo need their ESLint configs [Q3] |
+| TypeScript | Biome, Oxfmt **or** Prettier (only one) | Biome recommended -> +nursery picks; or ESLint `tseslint.recommendedTypeChecked` -> `strictTypeChecked` + `stylisticTypeChecked` [Q2]; or Oxlint with `options.typeAware` (Tauri frontend) | `tsc --noEmit` (TS 7 native) with `strict` (6.0 default) + `noUncheckedIndexedAccess` -> + `exactOptionalPropertyTypes` [Q1] | Typed ESLint catches promise and any-leak bugs. Biome is one fast binary. Next/Expo need their ESLint configs [Q3] |
 | Python | `ruff format` | Ruff default (>= 0.16) + `I` -> + `S`, `ANN`, `D`, `PL` [Q4] | mypy `strict` / pyright / ty 1.x (pick one gate) [Q6] | One Astral toolchain replaces Black, isort and flake8. The formatter does not sort imports, so run `ruff check --fix` first [Q5] |
 | Rust | `cargo fmt` (rustfmt, `style_edition = "2024"`) | clippy defaults with `-D warnings` -> + `pedantic`, cherry-picked `restriction` [Q7] | compiler | Clippy says not to enable `restriction` as a whole group [Q7] |
 | Java | Spotless + google-java-format (or palantir) | Error Prone built-ins + NullAway WARN -> NullAway ERROR, `-Werror`, Checkstyle (non-layout rules) [Q11] [Q12] | `javac` + NullAway (JSpecify `@NullMarked`) | Error Prone runs inside `compileJava`, so bugs fail the compile. PMD/SpotBugs are optional extras [Q13] |
@@ -38,8 +38,8 @@ Stack details: stack/*.md. Placement by purpose: purpose/*.md.
 
 #### ESLint vs Biome (TS)
 - Choose ESLint when the framework ships a config (Next.js `eslint-config-next`, Expo `eslint-config-expo`)
-  or when you need type-aware rules. Choose Biome for Vite, Node, libraries and Tauri frontends when speed
-  and a single dependency matter more.
+  or when you need type-aware rules. Choose Biome for Vite, Node and libraries when speed
+  and a single dependency matter more. A Tauri frontend uses Oxlint with type-aware rules on TS 7, and Oxfmt.
 - ESLint 10 reads only flat config. Use `defineConfig` and `globalIgnores` from `eslint/config` [Q8].
 - With Prettier, add `eslint-config-prettier/flat`. Do not use `eslint-plugin-prettier` [Q9].
 - TS 7 caveat: typescript-eslint still needs the TS 6 API. Next documents an alias setup [Q3].
@@ -70,7 +70,7 @@ Run the stack gates above plus the host's own validator; it is the authority for
 | Any plugin | version equality check: host manifest == package manifest == tag | Fail the release job on mismatch |
 
 ### Where config lives
-- Single project: a root config file per tool (`eslint.config.mjs` | `biome.json`, `.prettierrc`,
+- Single project: a root config file per tool (`eslint.config.mjs` | `.oxlintrc.json`, `.oxfmtrc.json` | `biome.json`, `.prettierrc`,
   `pyproject.toml [tool.ruff]/[tool.mypy]/[tool.pytest]`, `rustfmt.toml`, `Cargo.toml [lints]`;
   JVM: `build-logic/` convention plugins, `config/checkstyle/`, `config/detekt/detekt.yml`, `.editorconfig` for ktlint, `lint.xml`).
 - Monorepo: shared config packages or root config with inheritance (Biome `extends: "//"`, Ruff
@@ -80,8 +80,8 @@ Run the stack gates above plus the host's own validator; it is the authority for
 ### CI usage (reference order, fail fast)
 1. Install from the lockfile (`pnpm install --frozen-lockfile` | `uv sync --locked` | `cargo fetch --locked`;
    JVM: wrapper + `gradle/libs.versions.toml`, optional dependency locking / verification metadata).
-2. Format check: `biome ci .` or `prettier --check .`; `ruff format --check`; `cargo fmt --all -- --check`; `./gradlew spotlessCheck`.
-3. Lint: `eslint . --max-warnings=0` or `biome ci`; `ruff check`; `cargo clippy --all-targets --all-features -- -D warnings`;
+2. Format check: `biome ci .`, `oxfmt --check` or `prettier --check .`; `ruff format --check`; `cargo fmt --all -- --check`; `./gradlew spotlessCheck`.
+3. Lint: `eslint . --max-warnings=0`, `oxlint` or `biome ci`; `ruff check`; `cargo clippy --all-targets --all-features -- -D warnings`;
    `./gradlew detektMain detektTest lint` (Kotlin/Android), `checkstyleMain` (Java, if used).
 4. Type-check: `tsc --noEmit` / `tsc -b`; `mypy` / `ty check` / `pyright`; JVM: `./gradlew compileJava compileTestJava`
    (Error Prone + NullAway run here) and Kotlin compile with `allWarningsAsErrors` in the strict profile.

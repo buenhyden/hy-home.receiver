@@ -45,14 +45,13 @@
             "frontend/tests/**",
             "frontend/package.json",
             "frontend/package-lock.json",
-            "frontend/eslint.config.mjs",
+            "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/biome.json",
-            "frontend/.prettierrc.json"
+            "frontend/.oxfmtrc.json"
           ],
           "argv": [
             "node",
-            "node_modules/eslint/bin/eslint.js",
+            "node_modules/oxlint/bin/oxlint",
             "src/"
           ],
           "cwd": "frontend",
@@ -72,15 +71,14 @@
             "frontend/tests/**",
             "frontend/package.json",
             "frontend/package-lock.json",
-            "frontend/eslint.config.mjs",
+            "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/biome.json",
-            "frontend/.prettierrc.json"
+            "frontend/.oxfmtrc.json"
           ],
           "argv": [
             "node",
-            "node_modules/@biomejs/biome/bin/biome",
-            "format",
+            "node_modules/oxfmt/bin/oxfmt",
+            "--check",
             "src/",
             "tests/"
           ],
@@ -100,10 +98,9 @@
             "frontend/tests/**",
             "frontend/package.json",
             "frontend/package-lock.json",
-            "frontend/eslint.config.mjs",
+            "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/biome.json",
-            "frontend/.prettierrc.json"
+            "frontend/.oxfmtrc.json"
           ],
           "argv": [
             "node",
@@ -125,10 +122,9 @@
             "frontend/tests/**",
             "frontend/package.json",
             "frontend/package-lock.json",
-            "frontend/eslint.config.mjs",
+            "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/biome.json",
-            "frontend/.prettierrc.json"
+            "frontend/.oxfmtrc.json"
           ],
           "argv": [
             "node",
@@ -151,10 +147,9 @@
             "frontend/tests/**",
             "frontend/package.json",
             "frontend/package-lock.json",
-            "frontend/eslint.config.mjs",
+            "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
-            "frontend/biome.json",
-            "frontend/.prettierrc.json"
+            "frontend/.oxfmtrc.json"
           ],
           "argv": [
             "node",

@@ -32,7 +32,7 @@
       "recipe_ids": [
         "tauri-application"
       ],
-      "formatter": "biome",
+      "formatter": "oxfmt",
       "supported_os": [
         "windows"
       ],

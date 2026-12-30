@@ -1,6 +1,6 @@
 ---
 title: "Stack Reference: TypeScript and JavaScript"
-version: "1.0.6"
+version: "1.0.7"
 type: "governance/skill-reference"
 status: "active"
 owner: "Platform Engineer"
@@ -22,9 +22,12 @@ Pin the versions below when you scaffold. Re-check them with REFRESH.md before y
 
 | Tool | Version | Note |
 | --- | --- | --- |
-| typescript | 7.0.2 | Go-native compiler. Stable since 2026-07-08. No programmatic API in 7.0 [S2] |
+| typescript | 7.0.2 | Go-native compiler. Stable since 2026-07-08. No programmatic API in 7.0 [S2]. 7.1.2 on 2026-12-30 |
 | typescript-eslint | 8.76.0 | Needs the TS 6 compiler API. See "TS 7 caveat" [S5] [S6] |
 | eslint | 10.17.0 | Flat config only (`eslint.config.*`) [S3] |
+| oxlint | 1.99.0 | Observed 2026-12-30 |
+| oxlint-tsgolint | 7.1.2000 | Type-aware rules, built on TS 7. Observed 2026-12-30 [S15] |
+| oxfmt | 0.84.0 | Before 1.0: read the release notes at each 0.x step. Default width 100, so state `printWidth`. Observed 2026-12-30 [S16] |
 | `@biomejs/biome` | 2.6.11 | v2.6 released 2026-10-15. Over 500 rules [S7] |
 | prettier | 3.10.3 | |
 | vitest | 5.1.2 | Requires Vite >= 6.4 and Node >= 22.12 [S9] |
@@ -67,10 +70,13 @@ TypeScript 7.0 removes the deprecated options [S1].
 
 Decision rule:
 - Next.js or Expo app: use ESLint with the framework config. It is the path the vendor supports.
-- Vite SPA, Node service, library or Tauri frontend: Biome by default. Pick ESLint +
+- Tauri frontend: Oxlint with `options.typeAware` and `oxlint-tsgolint`, which reads types through TS 7 [S15], and
+  Oxfmt as the formatter. Keep a test on wrong code: a linter that stopped reading types still
+  passes clean code.
+- Vite SPA, Node service or library: Biome by default. Pick ESLint +
   typescript-eslint `strictTypeChecked` if type-aware bug rules matter
   (`no-floating-promises`, `no-misused-promises`).
-- Pick one formatter per repo, never both. With ESLint, add `eslint-config-prettier/flat`
+- Pick one formatter per repo. With ESLint, add `eslint-config-prettier/flat`
   to turn off conflicting rules [S6] [S11]. Prettier discourages `eslint-plugin-prettier`
   (it is slower and adds editor noise) [S11]. Expo's guide still shows that plugin [S10].
   Prefer the Prettier recommendation.
@@ -80,7 +86,7 @@ Decision rule:
 typescript-eslint does not yet run on the TS 7 native compiler. The Next.js docs tell you
 to alias `typescript` to `@typescript/typescript6@6.0.2` and install
 `@typescript/native` (TS 7) next to it [S6]. If you use typed ESLint, pin TS 6 for
-linting until typescript-eslint issue #10940 is resolved. Biome-only projects can use TS 7 directly.
+linting until typescript-eslint issue #10940 is resolved. Projects on Biome or Oxlint can use TS 7 directly.
 
 #### Typed ESLint skeleton
 
@@ -170,7 +176,7 @@ lives in `src-tauri/`. Use the Vite layout for the frontend. See rust.md for `sr
 
 ### Anti-patterns
 
-- Running Prettier and Biome on the same files. An `.eslintrc*` file (ESLint 10 ignores it).
+- Running two formatters on the same files. An `.eslintrc*` file (ESLint 10 ignores it).
 - `skipLibCheck: false` together with heavy `any` escapes. `// @ts-ignore` where `// @ts-expect-error` would work.
 - Relying on `baseUrl` (deprecated in 6.0) [S1]. Deep `../../..` imports across package boundaries [S12].
 - Lint, type-check or test only in a pre-commit hook and never in CI.
@@ -190,18 +196,20 @@ lives in `src-tauri/`. Use the Vite layout for the frontend. See rust.md for `sr
 - [S12] https://turborepo.dev/docs/crafting-your-repository/structuring-a-repository (Turborepo 2.x), accessed 2026-12-15
 - [S13] https://nextjs.org/docs/app/getting-started/project-structure (Next 16.x, updated 2026-07-21), accessed 2026-12-15
 - [S14] https://v2.tauri.app/start/project-structure/ (Tauri 2, updated 2026-12-06), accessed 2026-12-15
+- [S15] https://oxc.rs/blog/2026-07-22-type-aware-linting-stable (Oxlint type-aware linting), accessed 2026-12-30
+- [S16] https://oxc.rs/blog/2026-02-24-oxfmt-beta (Oxfmt beta), accessed 2026-12-30
 - Versions: `npm view <pkg> version`, run 2026-12-15
 
 ### Applicability
-TypeScript 6.0 to 7.0, ESLint 9 to 10 (flat config), Biome 2.x, Next 16, Expo SDK 53+,
+TypeScript 6.0 to 7.1, ESLint 9 to 10 (flat config), Biome 2.x, Next 16, Expo SDK 53+,
 Vitest 4 to 5, Node >= 22.12. Use with care for TS 5.x or ESLint 8 (eslintrc) projects.
 
 ### Review by
 2027-06-15
 
 ### Refresh trigger
-A TypeScript 7.1 release (programmatic API) or typescript-eslint support for TS 7. An ESLint 11 release. A Biome 3 release
-or official type-aware lint. Next 17. An Expo SDK that changes lint or test presets. Vitest 6.
+A TypeScript 7.2 release or typescript-eslint support for TS 7. An ESLint 11 release. A Biome 3 release
+or official type-aware lint. An Oxfmt 1.0 release. Next 17. An Expo SDK that changes lint or test presets. Vitest 6.
 
 ## Related Documents
 

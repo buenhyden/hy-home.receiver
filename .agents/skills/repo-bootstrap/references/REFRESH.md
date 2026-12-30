@@ -1,10 +1,10 @@
 ---
 title: "Reference Refresh Procedure"
-version: "1.0.2"
+version: "1.0.3"
 type: "governance/skill-reference"
 status: "active"
 owner: "Platform Engineer"
-updated: "2026-12-22"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Reference Refresh Procedure
@@ -34,7 +34,7 @@ It applies to `references/stack/*.md` (typescript, python, rust, java, kotlin), 
    version snapshot table, and its Refresh trigger lines.
 
 2. **Collect current versions from registries (primary, machine-readable).**
-   - npm: `npm view <pkg> version` for typescript, typescript-eslint, eslint, `@biomejs/biome`,
+   - npm: `npm view <pkg> version` for typescript, typescript-eslint, eslint, oxlint, oxlint-tsgolint, oxfmt, `@biomejs/biome`,
      prettier, vitest, jest, vite, next, expo, `@tauri-apps/cli`, pnpm, turbo, lefthook.
      Plugins: wxt, web-ext, `@types/chrome`, webextension-polyfill, `@crxjs/vite-plugin`, obsidian, esbuild,
      eslint-plugin-obsidianmd, `@modelcontextprotocol/server`, `@modelcontextprotocol/client`,
