@@ -92,6 +92,23 @@ fn the_window_stays_inside_the_app() {
     }
 }
 
+fn others_that_make_windows(folder: &Path) -> Vec<String> {
+    let entries = fs::read_dir(folder).unwrap();
+    let look = |path: std::path::PathBuf| {
+        if path.is_dir() {
+            return others_that_make_windows(&path);
+        }
+        let text = fs::read_to_string(&path).unwrap();
+        let words = ["WindowBuilder", "WebviewBuilder", "Window::builder"];
+        let makes = words.iter().any(|word| text.contains(word));
+        let name = path.file_name().unwrap().to_str().unwrap().to_owned();
+        Vec::from_iter((makes && name != "window.rs").then_some(name))
+    };
+    entries
+        .flat_map(|entry| look(entry.unwrap().path()))
+        .collect()
+}
+
 /// The rule above holds only for a window that asks it, and the settings could make another one.
 #[test]
 fn every_window_asks_for_the_border() {
@@ -103,9 +120,12 @@ fn every_window_asks_for_the_border() {
     ] {
         assert_eq!(window.matches(part).count(), 1, "{part}");
     }
-    for other in ["src/lib.rs", "src/tray.rs", "src/commands/mod.rs"] {
-        assert!(!source(other).contains("WindowBuilder"), "{other}");
-    }
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    assert_eq!(others_that_make_windows(&here.join("src")), [""; 0]);
+    // Tauri would join a second file of settings, such as tauri.windows.conf.json, to the first.
+    let names = fs::read_dir(here).unwrap();
+    let names = names.map(|entry| entry.unwrap().file_name().into_string().unwrap());
+    assert_eq!(names.filter(|name| name.contains("auri.")).count(), 1);
     let settings: Value = serde_json::from_str(&source("tauri.conf.json")).unwrap();
     let csp = "default-src 'self'; connect-src ipc: http://ipc.localhost; \
         img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; \
