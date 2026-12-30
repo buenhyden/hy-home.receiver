@@ -358,6 +358,36 @@ fn a_folder_that_is_not_the_one_of_the_bundle() {
     assert!(!place.record_file(FIRST).exists());
 }
 
+/// Else a report would count as one whose note a person removed, and leave the queue.
+#[test]
+fn a_note_behind_a_link_is_not_a_removed_one() {
+    let place = Place::new(BUNDLE.folder);
+    place.place(FIRST, TEXT).unwrap();
+    let reports = "vault/30_PARA/33_Resources/R-Synthetic/reports";
+    fs::rename(place.0.file(reports), place.0.file("moved")).unwrap();
+    place.0.junction(reports, "moved");
+    for (run, text) in [(FIRST, TEXT), (FIRST, LATER), (SECOND, MORE)] {
+        place.refuses(run, text, "UNSAFE_PATH");
+    }
+    // The disk behind the link is away.
+    fs::rename(place.0.file("moved"), place.0.file("away")).unwrap();
+    for (run, text) in [(FIRST, TEXT), (FIRST, LATER), (SECOND, MORE)] {
+        let done = place.place(run, text);
+        assert_eq!(done, Err("UNSAFE_PATH"), "{run}");
+    }
+    fs::remove_dir(place.0.file(reports)).unwrap();
+    assert_eq!(place.place(FIRST, LATER), Ok(Done::Absent));
+}
+
+#[test]
+fn a_foreign_file_with_the_name_of_the_note() {
+    let place = Place::new(BUNDLE.folder);
+    fs::create_dir_all(place.note_file().parent().unwrap()).unwrap();
+    fs::write(place.note_file(), "남의 글").unwrap();
+    place.refuses(FIRST, TEXT, "NOTE_EXISTS");
+    place.refuses(SECOND, MORE, "BLOCK_CHANGED");
+}
+
 #[test]
 fn a_record_that_does_not_fit() {
     let place = Place::new(BUNDLE.folder);
@@ -373,6 +403,10 @@ fn a_record_that_does_not_fit() {
         place.refuses(FIRST, LATER, "ROUND_MOVED");
         place.refuses(SECOND, MORE, "ROUND_MOVED");
     }
+    let mut last = record.clone();
+    last["current"]["revision"] = json!(u32::MAX);
+    fs::write(place.record_file(FIRST), last.to_string()).unwrap();
+    place.refuses(FIRST, LATER, "STATE_INVALID");
     for text in ["", "{", "[]", "\u{feff}{}"] {
         fs::write(place.record_file(FIRST), text).unwrap();
         place.refuses(FIRST, LATER, "STATE_INVALID");
@@ -429,6 +463,7 @@ fn a_file_that_appears_while_the_note_is_made() {
     };
     assert_eq!(place.step(FIRST, TEXT, &foreign), Err("NOTE_EXISTS"));
     assert_eq!(place.note(), "남의 글");
+    place.refuses(FIRST, TEXT, "NOTE_EXISTS");
     fs::remove_file(place.note_file()).unwrap();
     place.place(FIRST, TEXT).unwrap();
     let edited = place.note() + "방금 쓴 글\n";

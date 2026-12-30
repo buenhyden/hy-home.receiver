@@ -136,6 +136,9 @@ struct Job<'a> {
 
 impl Places<'_> {
     /// Decides what a report asks for and does it. The caller holds the lock.
+    ///
+    /// A report whose sources could not be read is placed too, and its note says so. The caller has to
+    /// keep it in the queue.
     pub fn place(&self, report: &Report) -> Result<Done, &'static str> {
         let path = report.run.note_path(report.bundle.folder);
         Job {
@@ -174,6 +177,8 @@ impl Job<'_> {
         if !bundle.try_exists().or(Err(FILES))? {
             return Err("BUNDLE_MISSING");
         }
+        // Behind a link whose disk is away, a note would look removed.
+        self.folder(false)?;
         let Some(note) = read(&self.target)? else {
             if written(&state) || written(&first) {
                 return Ok(Done::Absent);
@@ -194,11 +199,15 @@ impl Job<'_> {
             return Ok(Done::Added);
         }
 
-        let old = read_block(&note, run.repeat).ok_or("BLOCK_CHANGED")?;
+        let foreign = !addition && !written(&state);
+        let old = read_block(&note, run.repeat).ok_or(match foreign {
+            true => "NOTE_EXISTS",
+            false => "BLOCK_CHANGED",
+        })?;
         let settled = state.as_ref().is_some_and(|r| r.pending.is_none());
         let current = self.standing(old, state)?;
         if current.sha256 != self.report.sha256 {
-            let revision = current.revision + 1;
+            let revision = current.revision.checked_add(1).ok_or("STATE_INVALID")?;
             let mut corrections = corrections_of(old);
             corrections.push(self.export.correction_line(revision));
             let block = self.export.block(revision, &corrections);
@@ -257,7 +266,7 @@ impl Job<'_> {
         let note = self
             .export
             .note(self.report.bundle, &block, self.places.today);
-        self.folder()?;
+        self.folder(true)?;
         self.save(None, Some(self.version(1, &block)))?;
         (self.places.after)(Step::Pending)?;
         self.publish(&note, |part| {
@@ -283,7 +292,7 @@ impl Job<'_> {
     ) -> Result<(), &'static str> {
         let next = change(note, block, self.places.today, self.report.run.repeat)
             .ok_or("FRONTMATTER_CHANGED")?;
-        self.folder()?;
+        self.folder(true)?;
         self.save(current, Some(self.version(revision, block)))?;
         (self.places.after)(Step::Pending)?;
         self.publish(&next, |part| {
@@ -299,8 +308,9 @@ impl Job<'_> {
         (self.places.after)(Step::Current)
     }
 
-    /// Makes the folder of the note. A link or another letter case below the bundles is refused.
-    fn folder(&self) -> Result<(), &'static str> {
+    /// Checks the folder of the note as far as it exists, and makes the rest when asked to. A link or
+    /// another letter case below the bundles is refused.
+    fn folder(&self, make: bool) -> Result<(), &'static str> {
         let mut folder = self.places.vault.join(RESOURCES);
         let mut real = fs::canonicalize(&folder).or(Err(FILES))?;
         let inside = self.path.strip_prefix(RESOURCES).unwrap_or(&self.path);
@@ -308,12 +318,18 @@ impl Job<'_> {
         for name in inside.split('/').filter(|name| !name.is_empty()) {
             folder.push(name);
             real.push(name);
-            match fs::create_dir(&folder) {
-                Err(error) if error.kind() != ErrorKind::AlreadyExists => return Err(FILES),
-                _ => {}
+            // The entry itself, because a link can lead nowhere.
+            match fs::symlink_metadata(&folder) {
+                Err(error) if error.kind() == ErrorKind::NotFound => match make {
+                    true => fs::create_dir(&folder).or(Err(FILES))?,
+                    false => return Ok(()),
+                },
+                Err(_) => return Err(FILES),
+                Ok(_) => {}
             }
             // As text, because paths compare without the difference that counts here.
-            if fs::canonicalize(&folder).or(Err(FILES))?.as_os_str() != real.as_os_str() {
+            let found = fs::canonicalize(&folder).or(Err("UNSAFE_PATH"))?;
+            if found.as_os_str() != real.as_os_str() {
                 return Err("UNSAFE_PATH");
             }
         }
