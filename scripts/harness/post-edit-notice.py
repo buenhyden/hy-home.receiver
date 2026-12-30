@@ -13,13 +13,16 @@ checkout's own tools, and settings of that worktree are read only where they are
 data.
 """
 
+import importlib.util
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
@@ -39,6 +42,8 @@ OXFMT_TYPES = (".ts", ".tsx", ".js", ".mjs", ".css", ".html", ".json")
 OXLINT = ".oxlintrc.json"
 OXLINT_BIN = "node_modules/oxlint/bin/oxlint"
 OXLINT_TYPES = (".ts", ".tsx")
+CHECKS = "scripts/project/checks.py"
+BASELINE = ".secrets.baseline"
 BINDING = ".agents/config/stack-profile-bindings.json"
 RUFF_SETTINGS = "ruff.toml"
 RUSTFMT_SETTINGS = "src-tauri/rustfmt.toml"
@@ -56,21 +61,27 @@ def run(args: list[str], cwd: Path, end: float) -> tuple[int, str]:
     tool = shutil.which(args[0], path=search)
     if left <= 0 or not tool:
         return 0, ""
-    try:
-        done = subprocess.run(
-            [tool, *args[1:]],
-            cwd=cwd,
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=left,
-            check=False,
-            stdin=subprocess.DEVNULL,
-            env={**os.environ, "PATH": search, "PYTHONDONTWRITEBYTECODE": "1"},
-        )
-    except OSError, subprocess.SubprocessError:
-        return 0, ""
-    return done.returncode, (done.stdout + done.stderr).strip()
+    # Python reads Korean text with the code page of Windows unless told otherwise, and
+    # detect-secrets silently skips a file that it cannot read.
+    own = {"PATH": search, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
+    # A file and no pipe: a program that is stopped can leave a child that keeps the pipe
+    # open, and Python would wait for it.
+    with tempfile.TemporaryFile() as said:
+        try:
+            done = subprocess.run(
+                [tool, *args[1:]],
+                cwd=cwd,
+                stdout=said,
+                stderr=subprocess.STDOUT,
+                timeout=left,
+                check=False,
+                stdin=subprocess.DEVNULL,
+                env={**os.environ, **own},
+            )
+        except OSError, subprocess.SubprocessError:
+            return 0, ""
+        said.seek(0)
+        return done.returncode, said.read().decode(errors="replace").strip()
 
 
 def edited(event: dict) -> list[Path]:
@@ -119,7 +130,9 @@ def oxlint(path: Path, root: Path) -> tuple[list[str], Path] | None:
         if not package.is_relative_to(ROOT):
             break
         if (package / OXLINT).is_file() and (package / OXLINT_BIN).is_file():
-            if path.is_relative_to(package / "src"):
+            # The fixtures are wrong on purpose.
+            mine = path.relative_to(package).parts
+            if mine[0] in ("src", "tests") and "fixtures" not in mine:
                 own = ["-c", OXLINT, "--disable-nested-config"]
                 return ["node", OXLINT_BIN, *own], package
             break
@@ -152,48 +165,98 @@ def project_checks(path: Path, root: Path) -> dict[str, list[str]]:
     return found
 
 
+def secrets(path: Path, relative: str, end: float) -> str:
+    """What the secret scan says. A fault in it must not cost the other notices."""
+    try:
+        return scan(path, relative, end)
+    except Exception as error:  # noqa: BLE001 - its text could hold a part of the file
+        return f"the scan could not run: {type(error).__name__}"
+
+
+def scan(path: Path, relative: str, end: float) -> str:
+    """The secret scan of the commit. It names the kind and the line only."""
+    spec = importlib.util.spec_from_file_location("checks", ROOT / CHECKS)
+    assert spec and spec.loader
+    checks = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checks)
+    if checks.scan_excluded(relative) or checks.scan_accepted(
+        relative, path.read_bytes
+    ):
+        return ""
+    with tempfile.TemporaryDirectory() as folder:
+        # The scanner can write into its baseline, and it passes a file of that name.
+        baseline = shutil.copy(ROOT / BASELINE, folder)
+        args = [*checks.SECRET_SCANNER, "--baseline", baseline, "--", str(path)]
+        code, out = run(args, ROOT, end)
+    return out if code else ""
+
+
 def notices(path: Path, root: Path, end: float) -> list[str]:
     """What each quick check of the file says, empty when it passes."""
-    relative, found = path.relative_to(root).as_posix(), []
+    relative = path.relative_to(root).as_posix()
     if relative.endswith(".invalid.json") or path.stat().st_size > MAX_SIZE:
-        return found
-    if path.suffix in (".py", ".json"):
-        try:
-            text = path.read_text(encoding="utf-8")
-            if path.suffix == ".py":
-                compile(text, relative, "exec", dont_inherit=True)
-            else:
-                json.loads(text)
-        except (SyntaxError, ValueError, RecursionError) as error:
-            return [f"{relative} does not parse: {error}"]
+        return []
+    with ThreadPoolExecutor() as pool:
+        # At the same time, so that an edit waits only for the slowest one.
+        scanned = pool.submit(secrets, path, relative, end)
+        said = parsed(path) or [
+            (name, out)
+            for name, (code, out) in pool.map(
+                lambda check: (check[0], run(check[1], check[2], end)),
+                quick_checks(path, root, relative),
+            )
+            if code
+        ]
+    if secret := scanned.result():
+        # The other tools can show the line with the secret.
+        said = [(name, "see the file") for name, _ in said]
+        said.append(("secret-scan", secret))
+    return [f"{name} ({relative}):\n{out[:MAX_TEXT]}".rstrip() for name, out in said]
+
+
+def parsed(path: Path) -> list[tuple[str, str]]:
+    """Why a Python or JSON file cannot be read at all."""
+    if path.suffix not in (".py", ".json"):
+        return []
+    try:
+        text = path.read_text(encoding="utf-8")
+        if path.suffix == ".py":
+            compile(text, path.name, "exec", dont_inherit=True)
+        else:
+            json.loads(text)
+    except (SyntaxError, ValueError, RecursionError) as error:
+        return [("does not parse", str(error))]
+    return []
+
+
+def quick_checks(
+    path: Path, root: Path, relative: str
+) -> list[tuple[str, list[str], Path]]:
+    """The name, the command and the folder of each check of the file."""
     checks: list[tuple[str, list[str], Path]] = []
     if tool := oxfmt(path, root):
         checks.append(("oxfmt", [*tool, f"./{relative}"], root))
-    if linter := oxlint(
-        path, root
-    ):  # it finds its type checker from the package's folder
+    # It finds its type checker from the package's folder.
+    if linter := oxlint(path, root):
         checks.append(("oxlint", [*linter[0], str(path)], linter[1]))
     # These start here, so that no program of another checkout runs; what ShellCheck
     # and the workflow linters may read beside the file is data.
     for name, tool in project_checks(path, root).items():
         checks.append((name, [*tool, str(path)], ROOT))
-    for name, args, cwd in checks:
-        code, out = run(args, cwd, end)
-        if code:
-            found.append(f"{name} ({relative}):\n{out[:MAX_TEXT]}".rstrip())
-    return found
+    return checks
 
 
 def main() -> int:
+    sys.dont_write_bytecode = True  # also for the scan's settings, which are a module
+    found = []
     try:
         event = json.loads(sys.stdin.buffer.read())
         end = time.monotonic() + BUDGET
-        found = []
         for path in edited(event):
             root = checkout(path, end)
             found += notices(path, root, end) if root else []
-    except Exception:  # noqa: BLE001 - advisory: an event it cannot read gets no notice
-        return 0
+    except Exception:  # noqa: BLE001,S110 - advisory: what it cannot read gets no notice
+        pass
     if found:
         head = "Quick checks after the edit (advisory; no file was changed):"
         context = "\n".join([head, *found])

@@ -1,6 +1,6 @@
 """Ways in which the secret scan of scripts/project/checks.py once missed a secret.
 
-Run: python -m unittest discover -s tests (needs git and detect-secrets on PATH).
+Run: python -m unittest discover -s tests (needs git and uvx on PATH).
 """
 
 import contextlib
@@ -86,7 +86,7 @@ class SecretScan(unittest.TestCase):
         real, seen = subprocess.run, []
 
         def run(argv, **options):
-            if "detect-secrets-hook" not in str(argv[0]):
+            if "detect-secrets-hook" not in argv:
                 return real(argv, **options)
             done = real(argv, **options, capture_output=True, encoding="utf-8")
             seen.append(done.stdout)

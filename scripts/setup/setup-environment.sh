@@ -85,8 +85,7 @@ check_tool "gh" "optional" "local PR creation, PR inspection, and CI status revi
 
 echo "[ Checks of this project ]"
 check_tool "pre-commit" "core" "commit and push hooks"
-check_tool "detect-secrets-hook" "core" "secret scan of every commit and pull request"
-check_tool "uvx" "core" "Python, shell, YAML and workflow linters at the versions the stack binding pins"
+check_tool "uvx" "core" "secret scan, and the Python, shell, YAML and workflow linters, at pinned versions"
 check_tool "node" "core" "screen: type check, lint, format, tests and build"
 check_tool "npm" "core" "screen: locked packages"
 check_tool "cargo" "core" "app: lint, tests and build"

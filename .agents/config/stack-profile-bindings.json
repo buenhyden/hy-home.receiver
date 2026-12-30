@@ -52,7 +52,12 @@
           "argv": [
             "node",
             "node_modules/oxlint/bin/oxlint",
-            "src/"
+            "--ignore-pattern",
+            "tests/fixtures/",
+            "--ignore-pattern",
+            "tests/*.mjs",
+            "src/",
+            "tests/"
           ],
           "cwd": "frontend",
           "timeout_seconds": 300,
@@ -221,10 +226,15 @@
           "impact_paths": [
             "src-tauri/src/**",
             "src-tauri/tests/**",
+            "src-tauri/examples/**",
+            "src-tauri/build.rs",
+            "src-tauri/capabilities/**",
+            "src-tauri/tauri.conf.json",
             "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
-            "src-tauri/rustfmt.toml"
+            "src-tauri/rustfmt.toml",
+            "rust-toolchain.toml"
           ],
           "argv": [
             "cargo",
@@ -244,15 +254,21 @@
           "impact_paths": [
             "src-tauri/src/**",
             "src-tauri/tests/**",
+            "src-tauri/examples/**",
+            "src-tauri/build.rs",
+            "src-tauri/capabilities/**",
+            "src-tauri/tauri.conf.json",
             "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
-            "src-tauri/rustfmt.toml"
+            "src-tauri/rustfmt.toml",
+            "rust-toolchain.toml"
           ],
           "argv": [
             "cargo",
             "clippy",
             "--locked",
+            "--all-targets",
             "--",
             "-D",
             "warnings"
@@ -271,10 +287,15 @@
           "impact_paths": [
             "src-tauri/src/**",
             "src-tauri/tests/**",
+            "src-tauri/examples/**",
+            "src-tauri/build.rs",
+            "src-tauri/capabilities/**",
+            "src-tauri/tauri.conf.json",
             "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
-            "src-tauri/rustfmt.toml"
+            "src-tauri/rustfmt.toml",
+            "rust-toolchain.toml"
           ],
           "argv": [
             "cargo",
@@ -295,10 +316,15 @@
           "impact_paths": [
             "src-tauri/src/**",
             "src-tauri/tests/**",
+            "src-tauri/examples/**",
+            "src-tauri/build.rs",
+            "src-tauri/capabilities/**",
+            "src-tauri/tauri.conf.json",
             "modules/**",
             "src-tauri/Cargo.toml",
             "src-tauri/Cargo.lock",
-            "src-tauri/rustfmt.toml"
+            "src-tauri/rustfmt.toml",
+            "rust-toolchain.toml"
           ],
           "argv": [
             "cargo",

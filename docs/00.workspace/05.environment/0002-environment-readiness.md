@@ -1,10 +1,10 @@
 ---
 title: "Environment Readiness"
-version: "4.17.18"
+version: "4.17.19"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ENV-0002"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -73,10 +73,9 @@ The base template provides these reusable assets:
 | Class | Tools | Required When | Failure Semantics |
 | --- | --- | --- | --- |
 | Core governance runtime | `git`, `bash`, `python3` 3.14 or later, `rg`, Python `yaml` module | Every maintained template workspace and normal agent session | Missing tools block reliable local validation and must be reported before closure. |
-| Selected-profile validation runtime | `detect-secrets-hook` 1.5.0 | Validation profiles that include the governed secret scan | A missing command blocks only a profile whose registered leaves require it |
 | Review and publishing | `gh` | Local PR creation, PR inspection, and CI status review | Missing `gh` blocks local GitHub workflow actions only; it does not make the template invalid. |
 | Project scripts and workflows | `uv` 0.14.0, which runs Ruff 0.17.8 and ty 1.5.0 (Python), ShellCheck 0.11.0 (shell), yamllint 1.38.0 (YAML) and actionlint 1.7.12 (workflows) at the versions the binding pins | Every commit and pull request | A missing `uvx` fails the checks |
-| Security checks | `detect-secrets` 1.5.0 and, through `uv`, `zizmor` 1.33.1 | Every commit and pull request | A missing scanner fails the check |
+| Security checks | `detect-secrets` 1.5.0 and `zizmor` 1.33.1, both through `uv` | Every commit and pull request | A missing `uvx` fails the check |
 | Derived stack runtime | Any language, framework, package manager, emulator, SDK, database, or deployment tool declared by intake | Only after a derived project adopts the corresponding stack | Missing tools block only stack-specific tasks and must be tied to declared intake or manifests. |
 
 `.python-version` and `.nvmrc`, where a repository has them, name the runtime lines (3.14 and 26 here).

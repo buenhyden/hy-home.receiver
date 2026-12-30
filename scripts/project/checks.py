@@ -70,6 +70,9 @@ GRADLE_DISTRIBUTION_SHA256 = {
     "9.9.4": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",  # pragma: allowlist secret
 }
 WRAPPER_FILES = ("gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties")
+# uv runs it at this version, as it runs the linters the binding names. Not from the
+# Template either.
+SECRET_SCANNER = ["uvx", "--from", "detect-secrets==1.5.0", "detect-secrets-hook"]  # pragma: allowlist secret
 # A direct push to an integration branch runs only the merge stage, and a
 # release runs the pr stage first, so each of these must scan on its own.
 SECRET_SCAN_STAGES = ("commit", "push", "pr", "merge")
@@ -206,7 +209,7 @@ def scan_files(files: list[str], cwd: Path, baseline: str = ".secrets.baseline")
     status = 0
     for batch in batches(files, ARGV_BUDGET):
         # After "--" no file name can be read as an option.
-        code = call(["detect-secrets-hook", "--baseline", baseline, "--", *batch], cwd, INSTALL_TIMEOUT)
+        code = call([*SECRET_SCANNER, "--baseline", baseline, "--", *batch], cwd, INSTALL_TIMEOUT)
         status = status or code
     return status
 
