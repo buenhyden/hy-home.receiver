@@ -10,5 +10,19 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 
-[lints.clippy]
+[lints]
+workspace = true
+
+[workspace]
+members = ["../modules/vault-receiver"]
+default-members = [".", "../modules/vault-receiver"]
+
+# Every module takes its versions from here.
+[workspace.dependencies]
+serde_json = "1"
+sha2 = "0.11"
+unicode-normalization = "0.1"
+url = "2"
+
+[workspace.lints.clippy]
 all = { level = "warn", priority = -1 }

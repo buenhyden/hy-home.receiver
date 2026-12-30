@@ -1,8 +1,8 @@
 ---
 title: "Module Workspace and Item IDs"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 initial_authorization: "SPEC-0001-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-30"
@@ -62,7 +62,7 @@ The nine decisions:
 
 #### Integration Authorization
 
-The owner gave this instruction beforehand. The question of 2026-12-30: "이 앱 작업의 커밋, 작업 브랜치 push, PR 생성, `main` 병합을 매번 묻지 않고 맡기시겠습니까?" with the proposed answer "맡깁니다. 병합은 PR 검사와 독립 리뷰가 모두 통과했을 때만 합니다. 강제 push, `main` 직접 push, 태그, 릴리스, 원격 브랜치 삭제는 제외합니다." The owner answered "전부 예" the same day. Pull request 2 records it as well.
+The owner gave this instruction beforehand. The question of 2026-12-30: "이 앱 작업의 커밋, 작업 브랜치 push, PR 생성, `main` 병합을 매번 묻지 않고 맡기시겠습니까?" with the proposed answer "맡깁니다. 병합은 PR 검사와 독립 리뷰가 모두 통과했을 때만 합니다. 강제 push, `main` 직접 push, 태그, 릴리스, 원격 브랜치 삭제는 제외합니다." The owner's answer of the same day began with "전부 예". Pull request 2 records it as well.
 
 - Package and pull requests: SPEC-0001, the approving pull request and the seven of the Plan. The approval request above named the approving pull request and its merge once review and checks pass.
 - Target branch: `main`.
@@ -72,7 +72,10 @@ The owner gave this instruction beforehand. The question of 2026-12-30: "이 앱
 
 ### Work Performed
 
-- 2026-12-30: Spec, Plan and contract document written, reviewed and approved. The implementation has not started.
+- 2026-12-30: Spec, Plan and contract document written, reviewed and approved.
+- 2026-12-30: Package `modules/vault-receiver` with `item_id`, in the workspace of `src-tauri`; versions and lints come from the workspace. Tests came first and failed against empty functions.
+- 2026-12-30: The two vector files copied without change, and the list `SCAN_ACCEPTED` in `scripts/project/checks.py`. Its test failed first.
+- 2026-12-30: `modules/` added to the paths of the stack profile, whose format, lint and test commands now reach the module. A badly formatted line in the module failed the format check, and a dependency on `tauri` failed the border test; both were removed again.
 
 ### Blockers and Decisions
 
@@ -86,10 +89,17 @@ The owner gave this instruction beforehand. The question of 2026-12-30: "이 앱
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | none | WU1 | review | Spec and Plan 0.3.0, contract document 0.2.0 | independent read-only reviewer | review | n/a | PASS | this Task | true | none |
 | EVD-0002 | none | WU1 | review | Spec, Plan and contract document 1.0.0, this Task 0.1.0 | independent read-only reviewer | review | n/a | FAIL | this Task | true | none |
+| EVD-0003 | none | WU1 | review | This Task 0.2.0 at `a31e9fb` | independent read-only reviewer | review | n/a | PASS | this Task | true | EVD-0002 |
+| EVD-0004 | AC-0001 | WU1 | automated | Tests with empty functions | cargo 1.100.1 | `cargo test -p vault-receiver` | 101 | FAIL | `modules/vault-receiver/tests/item_id.rs` | true | none |
+| EVD-0005 | AC-0001, AC-0010 | WU1 | automated | The module of this change | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `modules/vault-receiver/tests/` | true | EVD-0004 |
+| EVD-0006 | AC-0014 | WU1 | automated | The new test with the scan before this change | detect-secrets 1.5.0 | `python -m unittest tests.test_secret_scan.SecretScan.test_accepted_files_pass_only_as_they_are` | 1 | FAIL | `tests/test_secret_scan.py` | true | none |
+| EVD-0007 | AC-0014 | WU1 | automated | The scan of this change, 11 tests | detect-secrets 1.5.0 | `python -m unittest discover -s tests` | 0 | PASS | `tests/test_secret_scan.py` | true | EVD-0006 |
 
 ### Resolution Links
 
-Two earlier review rounds asked for changes, which are in the reviewed versions. Three small remarks of the last round were corrected afterwards, as the reviewer proposed. EVD-0002 found them correct and asked for one change: this Task claimed the merge authority without a quotation. Version 0.2.0 quotes it. The row that resolves EVD-0002 comes with the implementation, because a review cannot stand in the version it judges.
+Two earlier review rounds asked for changes, which are in the reviewed versions. Three small remarks of the last round were corrected afterwards, as the reviewer proposed. EVD-0002 found them correct and asked for one change: this Task claimed the merge authority without a quotation. Version 0.2.0 quotes it. EVD-0003 confirms it.
+
+EVD-0005 and EVD-0007 resolve the failures that the tests showed before the code existed.
 
 ## Acceptance Decision
 
@@ -102,7 +112,7 @@ Two earlier review rounds asked for changes, which are in the reviewed versions.
 
 ### Remaining Conditions
 
-The implementation and all its checks. WU7 decides AC-0010; this Task gives its dependency part.
+The independent review of the implementation. WU7 decides AC-0010; this Task gives its dependency part.
 
 ## Handoff
 
@@ -112,4 +122,4 @@ This Task promotes nothing.
 
 ### Next Owner
 
-The Backend Engineer starts the implementation when the approving pull request is merged.
+After the review the Backend Engineer completes this Task and starts WU2, which needs the operator's path to the present receiver.

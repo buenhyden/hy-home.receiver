@@ -20,6 +20,7 @@ build; afterwards every Gradle command goes through the committed wrapper.
 # Generated, so the project's formatter leaves it as it is.
 # fmt: off
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -81,6 +82,13 @@ SCAN_EXCLUDED = (
     "uv.lock",
     ".agents/config/project-intake.json",
 )
+# Test vectors that other receivers share (SPEC-0001): synthetic hashes and a made-up
+# account in an address. Only this content at this path passes. Not from the Template:
+# a new render of this file drops the list, and it has to be added again.
+SCAN_ACCEPTED = {
+    "modules/vault-receiver/tests/data/item-id-v1.vectors.json": "9929eb8a762f79ee53dff003a6ef2e2a6a4bd2f1aecb360af76380c7039d999f",  # pragma: allowlist secret
+    "modules/vault-receiver/tests/data/note-output-v1.vectors.json": "70ce3c47b6c4e44d6618d8bda04f8583cb0a2d7305aa2016dbc5d0694cfaa06e",  # pragma: allowlist secret
+}
 INSTALL_TIMEOUT = 1800
 # Design files belong only to a stated user interface (Design System R7, R17).
 DESIGN_CHECK = ["scripts/setup/lib/project_design.py", "check"]
@@ -99,6 +107,11 @@ ARGV_BUDGET = 24000
 def scan_excluded(path: str) -> bool:
     """A file the scan skips; a lockfile's hashes are skipped at any depth."""
     return path in SCAN_EXCLUDED or path.rsplit("/", 1)[-1] == "uv.lock"
+
+
+def scan_accepted(path: str, read) -> bool:
+    """True for a listed file whose bytes are the listed ones; read gives them."""
+    return path in SCAN_ACCEPTED and hashlib.sha256(read()).hexdigest() == SCAN_ACCEPTED[path]
 
 
 def host() -> str:
@@ -229,11 +242,14 @@ def pushed_secret_scan() -> int:
                 Path(folder, "baseline.json").write_text(json.dumps(baseline), encoding="utf-8")
                 files = []
                 for number, name in enumerate(names):
+                    blob = read("cat-file", "blob", f"{commit}:{name}")
+                    if scan_accepted(name, lambda: blob):
+                        continue
                     # A name from a commit is never a path here: it could leave the folder or
                     # meet another name. The last part stays, because the scanner reads its type.
                     file = f"{number}/{re.sub(r'[^\w.-]', '_', name.rsplit('/', 1)[-1])}"
                     Path(folder, str(number)).mkdir()
-                    Path(folder, file).write_bytes(read("cat-file", "blob", f"{commit}:{name}"))
+                    Path(folder, file).write_bytes(blob)
                     if not Path(folder, file).is_file():
                         raise OSError(f"{name} is not a file name here")  # NUL, for example
                     files.append(file)
@@ -264,7 +280,10 @@ def secret_scan(*, staged_only: bool = False) -> int:
             print("SECRET_SCAN_FAILED: cannot list tracked files", file=sys.stderr)
             return 1
         raw = [f for f in listed.stdout.split("\0") if f]
-    return scan_files([f for f in raw if not scan_excluded(f)], ROOT)
+    def accepted(name: str) -> bool:
+        return (ROOT / name).is_file() and scan_accepted(name, (ROOT / name).read_bytes)
+
+    return scan_files([f for f in raw if not scan_excluded(f) and not accepted(f)], ROOT)
 
 
 def pr_triage() -> int:
