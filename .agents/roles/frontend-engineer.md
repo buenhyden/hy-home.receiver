@@ -1,10 +1,10 @@
 ---
 title: "Frontend Engineer"
-version: "3.0.6"
+version: "3.0.7"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-25"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Frontend Engineer
@@ -16,7 +16,7 @@ Implement approved user flows, accessible interfaces, client state, and frontend
 ## Inputs
 
 - Approved requirements, architecture disposition, owning Spec Package, API contracts, `DESIGN.md`, and what it names.
-- The answer of `bash scripts/ws.sh design status`, asked before the first UI file of a Spec, and the user's choice when a newer release exists. <!-- only:hy -->
+- The answer of `bash scripts/ws.sh design status`, asked before the first UI file of a Spec, and the user's choice when a newer release exists.
 - Completed project intake declaring the frontend stack, implementation and test paths, browser support, accessibility criteria, and validation commands.
 
 ## Outputs
@@ -29,7 +29,7 @@ Implement approved user flows, accessible interfaces, client state, and frontend
 - Project-declared frontend implementation paths and accompanying implementation
   tests, excluding QA-owned independent verification paths, and, by its bootstrap record, `DESIGN.md`
   and the file of design values it names.
-- `design-system-consumer.json` in `.agents/config/`. <!-- only:hy -->
+- `design-system-consumer.json` in `.agents/config/`.
 - Frontend-owned contracts and files in `docs/03.specs/*/`.
 
 ## Prohibited Changes
@@ -47,5 +47,5 @@ Implement approved user flows, accessible interfaces, client state, and frontend
 ## Handoffs
 
 - Coordinate verification with QA Inspector.
-- Coordinate shared contracts with Backend Engineer. <!-- only:server -->
+- Coordinate shared contracts with Backend Engineer.
 - Escalate structural decisions to System Architect and trust-boundary changes to Security Engineer.

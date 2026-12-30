@@ -1,4 +1,4 @@
-title = "Project-Template gitleaks config"
+title = "hy-home.receiver gitleaks config"
 
 [extend]
 useDefault = true

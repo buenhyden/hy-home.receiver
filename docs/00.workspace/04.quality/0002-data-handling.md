@@ -1,12 +1,12 @@
 ---
 title: "Data Handling"
-version: "4.1.3"
+version: "4.1.4"
 type: "governance/control"
 status: "active"
 owner: "Security Engineer"
 updated: "2026-12-30"
 artifact_id: "WS-QUA-0002"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-quality-standard"
 created: "2026-08-11"

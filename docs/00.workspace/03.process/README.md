@@ -1,11 +1,11 @@
 ---
 title: "Workspace Process Policies"
-version: "2.0.6"
+version: "2.0.7"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Process Policies
 

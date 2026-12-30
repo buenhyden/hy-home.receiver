@@ -1,11 +1,11 @@
 ---
 title: "Codex Runtime Surface"
-version: "3.2.10"
+version: "3.2.11"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template provider support", "layer": "provider"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver provider support", "layer": "provider"}
 ---
 # Codex Runtime Surface
 

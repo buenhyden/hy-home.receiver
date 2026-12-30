@@ -1,37 +1,48 @@
 ---
-title: "Project-Template"
-version: "3.1.11"
+title: "hy-home.receiver"
+version: "3.1.12"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template", "layer": "product"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver", "layer": "product"}
 ---
-# Project-Template
+# hy-home.receiver
 
-> 언어와 프레임워크를 강제하지 않는 AI-native 프로젝트 거버넌스 템플릿.
+> 대기열의 문서를 받아 Obsidian 노트로 저장하는 Windows 데스크톱 앱.
 
 ## Purpose
 
 ### Audience
 
-- 이 템플릿에서 새 저장소를 시작하는 프로젝트 소유자
+- 이 프로젝트의 소유자
 - SDLC 문서와 품질 검증을 운영하는 maintainer
 - `AGENTS.md`, `CLAUDE.md`를 통해 작업하는 AI agents
 - GitHub metadata, CI/CD, 보안 검증을 검토하는 운영자
 
 ### Outcome
 
-이 저장소(`Project-Template`)는 새 프로젝트가 복제해 사용할 수 있는 language-agnostic,
-governed autonomous SDLC workspace입니다. 애플리케이션 스택 대신 문서 생명주기, AI agent
-진입점, 검증 명령, Git/CI 경계, 재사용 가능한 문서 양식을 제공합니다.
+`hy-home.receiver`는 Rust와 Tauri 2로 만드는 Windows 앱입니다. 문서를 HTTPS로 받아 로컬 Obsidian Vault에 노트로 쓰고
+수신을 확인합니다. 지금은 초기 골격만 있고 수신 기능은 아직 없습니다. 저장소는 거버넌스 템플릿에서 시작했습니다. 제품의 목적과
+범위는 Stage 01 요구사항(`docs/01.requirements/`)에, 선택한 스택은 초기화 기록
+(`.agents/config/project-intake.json`)에 있습니다. 문서 생명주기, AI agent 진입점, 검증
+명령, Git/CI 경계, 재사용 가능한 문서 양식은 템플릿에서 물려받았습니다.
 
-| 브랜치 | 역할 | 담는 것 |
-| --- | --- | --- |
-| `main` | 다른 프로젝트의 시작점 | 새 프로젝트에 필요한 것만 담고 버전을 붙여 발행합니다. 여기서 직접 개발하지 않습니다. |
-| `dev` | `main`을 위한 개발과 유지보수 | 템플릿의 기능을 고도화하고 유지보수하며, 그 기록과 검사를 갖습니다. 검증한 배포본으로만 `main`에 갑니다. |
+#### Configuration
 
-새 프로젝트는 `main`에서 시작합니다. product와 stack intake를 완료한 뒤 Stage 01 요구사항부터 씁니다.
+초기화할 때 고른 값입니다. 고르지 않은 언어와 목적의 안내 자료는 지웠고, 기계가 읽는
+목록(`docs/99.templates/01.contracts/`)에는 남아 있습니다. 나중에 필요해지면 이 프로젝트가 시작한 템플릿 배포본에서 가져옵니다.
+
+- 언어: rust, typescript
+- 프레임워크: tauri
+- 목적: desktop-app
+- 화면: 있음 (`DESIGN.md`를 따름)
+- 디자인 시스템: `hy.design-system`
+- Git 전략: github-flow
+- 배포 환경: none
+- 검사: build, format, lint, test, typecheck, secret-scan
+- 구현 역할: backend-engineer, frontend-engineer
+- 시작한 템플릿: v0.8.2 다음의 배포본. 아직 버전이 없던 때
 
 #### Boundaries
 
@@ -44,20 +55,17 @@ governed autonomous SDLC workspace입니다. 애플리케이션 스택 대신 �
 - `docs/99.templates/`의 문서 contract, governance, reusable forms
 - `.claude/`, `.codex/`와 Antigravity(`.agents/providers/antigravity/`, `.agents/agents/`, `.agents/rules/`, `.agents/hooks.json`)의 provider-native adapter와 `scripts/` validation automation
 
-기본 application framework, database, deployment platform, production scaffold, 사용자
-전역 설정과 credential은 범위 밖입니다. `.workspace/**`는 분석과 dry-run 같은
+database, deployment platform, 사용자 전역 설정과 credential은 범위 밖입니다. `.workspace/**`는 분석과 dry-run 같은
 임시 산출물을 격리하며 log, token, auth file, shell history 저장소가 아닙니다.
 
 ## Getting Started
 
 ### Prerequisites
 
-새 프로젝트에서는 [Project Initialization Intake](docs/00.workspace/03.process/0008-project-initialization-intake.md)를
-완료하고 [Repo Bootstrap](.agents/skills/repo-bootstrap/SKILL.md)의 순서대로 초기화를 미리 실행해 검토한 뒤
-실제로 실행합니다. 생성된 Stage 01 draft를 프로젝트 사실로 채우고, upstream 문서가 승인될 때만
-다음 stage 문서를 만듭니다.
-
-`main`에서 새 프로젝트를 생성·초기화(`bootstrap`)할 때는 워크스페이스 목적(`purpose_id`)과 팀 환경에 맞춰 `delivery.git_strategy`(`git-flow-lite` 기본 / `github-flow` / `trunk-based`)를 선택할 수 있으며, 선택한 전략에 연동된 로컬 pre-commit 훅 설정, 전략별 PR 템플릿·`CODEOWNERS`, 5단계 비중복 CI/CD(`edit` → `commit --staged` → `push`/`pr` → `merge` Build-Once → `deploy` 승격)가 일관되게 생성됩니다. 선택 기준과 단계별 매트릭스는 [Git Workflow](docs/00.workspace/03.process/0006-git-workflow.md)와 [CI/CD Workflow](docs/00.workspace/03.process/0001-ci-cd-workflow.md)를 따릅니다.
+이 저장소의 초기화는 끝났으며 다시 실행하지 않습니다. 고른 값은 초기화 기록
+(`.agents/config/project-intake.json`)에 있습니다. Stage 01 요구사항의 초안을 프로젝트의 사실로 채우고,
+상위 문서가 승인될 때만 다음 단계의 문서를 만듭니다. 스택을 골랐다면 처음 한 번 `python scripts/project/checks.py lock`으로
+잠금 파일을 만들어 커밋합니다. 브랜치와 검사의 순서는 [CONTRIBUTING.md](CONTRIBUTING.md)를 따릅니다.
 
 ### First Use
 
@@ -86,13 +94,6 @@ governed autonomous SDLC workspace입니다. 애플리케이션 스택 대신 �
 전체 파일 hook 검사는 hook 자체나 설정을 변경했을 때 별도 입력으로 확인합니다.
 같은 입력의 전체 검증을 commit·push·merge마다 반복하지 않습니다. 단계별 소유자는
 [Validation Lifecycle](docs/00.workspace/04.quality/0007-validation-lifecycle.md)을 따릅니다.
-
-<!-- only:template:start -->
-CI는 workspace identity와 대상 브랜치에 따라 유지보수 원본, 배포 skeleton,
-초기화된 파생 프로젝트를 구분합니다. 적용 경계는
-[CI/CD Workflow](docs/00.workspace/03.process/0001-ci-cd-workflow.md)를 따릅니다.
-기본 템플릿의 application stack 부재는 측정된 application coverage를 의미하지 않습니다.
-<!-- only:template:end -->
 
 실제 secret은 환경 또는 secret store에서 관리하고 repository에는 placeholder 이름만 둡니다.
 외부 배포나 publish는 명시적 승인과 보호된 environment 승인 요건을 통과해야 합니다.

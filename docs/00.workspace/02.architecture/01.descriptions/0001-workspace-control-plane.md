@@ -1,12 +1,12 @@
 ---
 title: "워크스페이스 통제 평면"
-version: "1.5.1"
+version: "1.5.2"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
 updated: "2026-12-30"
 artifact_id: "WS-AD-0001"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-architecture-description"
 created: "2026-11-20"

@@ -1,11 +1,11 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.5.4"
+version: "1.5.5"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # GitHub Repository Surface
 
@@ -13,8 +13,7 @@ scope: {"subject": "Project-Template", "layer": "workspace"}
 
 ### Purpose and Readers
 
-이 디렉터리는 최소 구성의 언어 중립 governance template을 위한 GitHub 전용
-metadata를 보관합니다. 기본 application stack을 전제하지 않고 저장소
+이 디렉터리는 이 프로젝트의 GitHub 전용 metadata를 보관하며, 저장소
 governance를 설명하고 검증합니다.
 
 루트에 README가 없으면 GitHub가 `.github/`에서 저장소 README를 찾기 때문에 이
@@ -47,7 +46,7 @@ issue 및 PR form은 협업 입력을 제공합니다. 아래 Documents 표는 �
 | --- | --- |
 | `ISSUE_TEMPLATE/` | 구조화된 bug 및 feature request form |
 | [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md) | PR 추적성, validation evidence, `Review Risk` 분류 및 의미 리뷰 체크리스트(자동화 검증 항목은 훅·CI에 위임) |
-| [CODEOWNERS](./CODEOWNERS) | placeholder ownership map(CI·보안·전달 가드·계약 테스트 표면 포함)이며, `@your-org/*`가 교체될 때까지 비활성입니다 |
+| [CODEOWNERS](./CODEOWNERS) | 소유자 지정(CI·보안·전달 가드·계약 테스트 표면 포함)이며, 개인 저장소라 모든 경로를 `@buenhyden`이 소유합니다 |
 | [SECURITY.md](./SECURITY.md) | 취약점 보고 정책 |
 | `dependabot.yml` | dependency update 일정, 그룹, native cooldown 구성 |
 | `dependency-policy.json` | dependency cooldown 일수, 비어 있는 trusted allowlist, 봇 PR의 계정·branch·base·경로 범위 |

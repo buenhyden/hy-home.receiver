@@ -1,6 +1,6 @@
-site_name: Project-Template Documentation
+site_name: hy-home.receiver Documentation
 site_dir: .workspace/previews/docs-site
-site_description: Language-agnostic AI-native project governance template with no default application stack
+site_description: Requirements, design, decisions and operations of this project
 extra:
   project_template_root_sources: true
 theme:

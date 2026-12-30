@@ -1,11 +1,11 @@
 ---
 title: "Project Test Surface"
-version: "1.3.1"
+version: "1.3.2"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Project Test Surface
 

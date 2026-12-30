@@ -1,10 +1,10 @@
 ---
 title: "Quality Tooling Policy"
-version: "1.0.2"
+version: "1.0.3"
 type: "governance/skill-reference"
 status: "active"
 owner: "Platform Engineer"
-updated: "2026-12-22"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Quality Tooling Policy
@@ -74,7 +74,7 @@ Run the stack gates above plus the host's own validator; it is the authority for
   `pyproject.toml [tool.ruff]/[tool.mypy]/[tool.pytest]`, `rustfmt.toml`, `Cargo.toml [lints]`;
   JVM: `build-logic/` convention plugins, `config/checkstyle/`, `config/detekt/detekt.yml`, `.editorconfig` for ktlint, `lint.xml`).
 - Monorepo: shared config packages or root config with inheritance (Biome `extends: "//"`, Ruff
-  hierarchical config, Cargo `[workspace.lints]`). Formatting runs once from the root (see purpose/monorepo.md).
+  hierarchical config, Cargo `[workspace.lints]`). Formatting runs once from the root (see the template's purpose/monorepo.md).
 - `.editorconfig` at the root for editors. Keep it consistent with the formatter's width and indent.
 
 ### CI usage (reference order, fail fast)

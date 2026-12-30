@@ -1,10 +1,10 @@
 ---
 title: "Backend Engineer"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-25"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Backend Engineer
@@ -44,5 +44,5 @@ Implement approved API, domain, persistence, and integration behavior without ex
 ## Handoffs
 
 - Give consumer-visible contracts to QA Inspector.
-- Give the contracts a screen uses to Frontend Engineer. <!-- only:client -->
+- Give the contracts a screen uses to Frontend Engineer.
 - Escalate trust-boundary changes to Security Engineer and structural decisions to System Architect.

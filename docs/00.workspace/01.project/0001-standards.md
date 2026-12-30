@@ -1,12 +1,12 @@
 ---
 title: "AI Agent Standards"
-version: "6.2.4"
+version: "6.2.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
 updated: "2026-12-30"
 artifact_id: "WS-PRJ-0001"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-project-doc"
 created: "2026-03-25"

@@ -1,0 +1,11 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.md"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space"
+  }
+}

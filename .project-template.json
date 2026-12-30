@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
-  "workspace_mode": "template",
-  "project_name": "Project-Template"
+  "workspace_mode": "derived",
+  "project_name": "hy-home.receiver",
+  "repository_visibility": "public"
 }

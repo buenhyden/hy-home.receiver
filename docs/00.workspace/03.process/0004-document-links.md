@@ -1,12 +1,12 @@
 ---
 title: "Document Links"
-version: "1.4.5"
+version: "1.4.6"
 type: "governance/rule"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-29"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0004"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-process-policy"
 created: "2026-12-01"

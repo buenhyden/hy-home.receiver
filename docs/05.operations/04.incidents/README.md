@@ -1,11 +1,11 @@
 ---
 title: "Operations Incidents Index"
-version: "4.0.1"
+version: "4.0.2"
 type: "common/readme"
 status: "active"
 owner: "SRE Ops"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template", "layer": "product"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver", "layer": "product"}
 ---
 # Operations Incidents Index
 

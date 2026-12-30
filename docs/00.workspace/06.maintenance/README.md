@@ -1,11 +1,11 @@
 ---
 title: "Workspace Maintenance"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-23"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-30"
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Maintenance
 

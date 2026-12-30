@@ -1,10 +1,10 @@
 ---
 title: "Purpose Reference: Desktop Application"
-version: "1.0.2"
+version: "1.0.3"
 type: "governance/skill-reference"
 status: "active"
 owner: "Platform Engineer"
-updated: "2026-12-22"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Purpose Reference: Desktop Application
@@ -77,7 +77,7 @@ domain crates free of Tauri so you can test them without a webview.
 | Layout | `shared/` UI module (`commonMain`) + `desktopApp/` with `main.kt` calling `application { Window { App() } }` [D2] | `src/main/java/<pkg>/{ui,core}`; FXML/CSS in `src/main/resources` |
 | Layering | UI composables -> ViewModel/state -> core (no Compose imports) | controllers thin; core without `javafx.*` imports |
 | Packaging | Compose Gradle plugin native distributions (jpackage based) | `org.openjfx` artifacts (JavaFX 27.0.1 on Maven Central) + jlink/jpackage |
-| Lint/format, tests | stack/kotlin.md; JUnit/kotest for core, Compose UI tests | stack/java.md; JUnit for core, TestFX for UI (not re-checked) |
+| Lint/format, tests | the template's stack/kotlin.md; JUnit/kotest for core, Compose UI tests | the template's stack/java.md; JUnit for core, TestFX for UI (not re-checked) |
 
 ### Sources
 - [D1] https://v2.tauri.app/start/project-structure/ (Tauri 2, updated 2026-12-06), accessed 2026-12-15

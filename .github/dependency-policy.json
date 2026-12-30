@@ -11,20 +11,17 @@
     "dependabot[bot]": {
       "id": 49699333,
       "branch_prefix": "dependabot/",
-      "base": ["dev"],
+      "base": ["main"],
       "paths": [
         ".github/workflows/*.yml",
         ".github/workflows/*.yaml",
-        ".github/actions/*/action.yml"
+        ".github/actions/*/action.yml",
+        "frontend/package.json",
+        "frontend/package-lock.json",
+        "src-tauri/Cargo.toml",
+        "src-tauri/Cargo.lock"
       ],
       "release_age": true
-    },
-    "github-actions[bot]": {
-      "id": 41898282,
-      "branch_prefix": "release/",
-      "base": ["main"],
-      "paths": ["*"],
-      "release_age": false
     }
   }
 }

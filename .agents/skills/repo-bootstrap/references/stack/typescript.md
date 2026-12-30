@@ -1,10 +1,10 @@
 ---
 title: "Stack Reference: TypeScript and JavaScript"
-version: "1.0.5"
+version: "1.0.6"
 type: "governance/skill-reference"
 status: "active"
 owner: "Platform Engineer"
-updated: "2026-12-28"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Stack Reference: TypeScript and JavaScript
@@ -109,7 +109,7 @@ export default defineConfig([
 package.json  tsconfig.json  eslint.config.mjs|biome.json
 src/
   index.ts            # composition root / entry
-  <feature>/...       # see purpose/service.md for layering
+  <feature>/...       # see the template's purpose/service.md for layering
 test/ or co-located *.test.ts
 ```
 `"type": "module"`, `module: nodenext`. Run with `node --env-file`, or use tsx in dev only.

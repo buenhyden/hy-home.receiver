@@ -1,12 +1,12 @@
 ---
 title: "SDLC Gates"
-version: "9.1.0"
+version: "9.1.1"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0011"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-process-policy"
 created: "2026-08-11"

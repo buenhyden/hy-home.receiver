@@ -1,11 +1,11 @@
 ---
 title: "Workspace Architecture"
-version: "1.1.3"
+version: "1.1.4"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
 updated: "2026-12-30"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Architecture
 

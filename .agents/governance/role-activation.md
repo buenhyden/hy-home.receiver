@@ -1,10 +1,10 @@
 ---
 title: "Role Activation"
-version: "5.5.3"
+version: "5.5.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Role Activation
@@ -124,15 +124,6 @@ The text is canonical; `Where` names the item or section that states each rule.
     erasure) and provider runtime (native hooks, projections and adapters)
     belong to Platform Engineer, with Agent Evaluator judging whether an
     adapter behaves as declared.
-    <!-- only:template:start -->
-    The initial setup of a derived project (its
-    folder structure and its format, lint and type-check settings for the
-    stack and purpose intake names) also belongs to Platform Engineer; the
-    common projection manifest renders it as the task agent
-    `project-initializer` for Claude, Codex and Antigravity, which routes to
-    Platform Engineer and reads the repo-bootstrap Skill's `SKILL.md` first,
-    which routes it to the reference index, and is not a canonical role.
-    <!-- only:template:end -->
     Delivery review belongs to Code Reviewer for
     the pre-merge verdict and to QA Inspector for release and acceptance
     evidence.

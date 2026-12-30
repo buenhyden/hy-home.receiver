@@ -1,12 +1,12 @@
 ---
 title: "Agent Quality and Safety Standards"
-version: "9.3.4"
+version: "9.3.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
+updated: "2026-12-30"
 artifact_id: "WS-QUA-0006"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
 kind: "ws-quality-standard"
 created: "2026-03-26"
