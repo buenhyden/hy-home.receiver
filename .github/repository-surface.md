@@ -54,7 +54,7 @@ issue 및 PR form은 협업 입력을 제공합니다. 아래 Documents 표는 �
 ### Classification
 
 
-하위 구분: issue·PR form은 협업 입력, `CODEOWNERS`·`SECURITY.md`·scanner 설정은 저장소
+하위 구분: issue·PR form은 협업 입력, `CODEOWNERS`·`SECURITY.md`는 저장소
 정책 파일입니다. 정본은 이 파일들 자체이며, 이 문서와 Workflow Inventory는 그 위치를
 안내하는 비권위 기록입니다. 디렉터리 항목은 생성된 site index가 아니라 원본 저장소
 위치를 가리킵니다.
