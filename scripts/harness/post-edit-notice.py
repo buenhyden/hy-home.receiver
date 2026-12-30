@@ -42,7 +42,6 @@ YAMLLINT = ((".yamllint",), ("yamllint", "--format", "parsable"))
 SHELL = (((), ("bash", "-n")), ((), ("shellcheck", "--format", "gcc")))
 TOOLS = {
     ".py": (RUFF,),
-    ".json": (((".prettierrc.json",), ("prettier", "--check", "--log-level", "warn")),),
     ".sh": SHELL,
     ".bash": SHELL,
     ".yaml": (YAMLLINT,),
@@ -50,7 +49,12 @@ TOOLS = {
     ".md": (((".markdownlint-cli2.yaml",), ("markdownlint-cli2", "--")),),
 }
 # These load configuration files that are code, also from the file's own folder.
-LOADS_CODE = ("prettier", "markdownlint-cli2")
+LOADS_CODE = ("markdownlint-cli2",)
+# The formatter of a package. Its settings can name plugins, which are code, so only
+# the settings and the program of this checkout are used, also for another worktree.
+OXFMT = ".oxfmtrc.json"
+OXFMT_BIN = "node_modules/oxfmt/bin/oxfmt"
+OXFMT_TYPES = (".ts", ".tsx", ".js", ".mjs", ".css", ".html", ".json")
 
 
 def run(args: list[str], cwd: Path, end: float) -> tuple[int, str]:
@@ -60,6 +64,8 @@ def run(args: list[str], cwd: Path, end: float) -> tuple[int, str]:
     # by this script and by every program it starts.
     search = os.environ.get("PATH", "").split(os.pathsep)
     search = os.pathsep.join(filter(os.path.isabs, search))
+    # Windows looks in the current folder first, also here, unless this is set.
+    os.environ["NoDefaultCurrentDirectoryInExePath"] = "1"
     tool = shutil.which(args[0], path=search)
     if left <= 0 or not tool:
         return 0, ""
@@ -113,6 +119,20 @@ def configured(root: Path, names: tuple[str, ...]) -> bool:
     return not names
 
 
+def oxfmt(path: Path, root: Path) -> list[str]:
+    """The read-only format check of the package that holds the file, if it has one."""
+    for folder in path.parents:
+        if path.suffix not in OXFMT_TYPES or not folder.is_relative_to(root):
+            break
+        package = ROOT / folder.relative_to(root)
+        program, settings = package / OXFMT_BIN, package / OXFMT
+        if settings.is_file() and program.is_file():
+            own = ["-c", str(settings), "--disable-nested-config"]
+            quiet = ["--no-error-on-unmatched-pattern", "--check"]
+            return ["node", str(program), *own, *quiet]
+    return []
+
+
 def notices(path: Path, root: Path, end: float) -> list[str]:
     """What each quick check of the file says, empty when it passes."""
     relative, found = path.relative_to(root).as_posix(), []
@@ -134,6 +154,8 @@ def notices(path: Path, root: Path, end: float) -> list[str]:
         and configured(root, configs)
         and (root == ROOT or tool[0] not in LOADS_CODE)
     ]
+    if formatter := oxfmt(path, root):
+        checks.append([*formatter, f"./{relative}"])
     validator = str(ROOT / DOCUMENTS)
     if path.suffix == ".md" and Path(validator).is_file():
         contract = [sys.executable, "-IB", validator, "contracts", "--root", str(root)]
@@ -143,6 +165,7 @@ def notices(path: Path, root: Path, end: float) -> list[str]:
         # The contract check exits 2 for a document no profile owns.
         if code and not (validator in args and code == 2):
             name = "document contract" if validator in args else " ".join(args[:-1])
+            name = "oxfmt --check" if args[0] == "node" else name
             found.append(f"{name} ({relative}):\n{out[:MAX_TEXT]}".rstrip())
     return found
 

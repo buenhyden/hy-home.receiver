@@ -72,6 +72,7 @@
             "frontend/package.json",
             "frontend/package-lock.json",
             "frontend/.oxlintrc.json",
+            "frontend/index.html",
             "frontend/tsconfig.json",
             "frontend/.oxfmtrc.json"
           ],
@@ -80,7 +81,11 @@
             "node_modules/oxfmt/bin/oxfmt",
             "--check",
             "src/",
-            "tests/"
+            "tests/",
+            "package.json",
+            "tsconfig.json",
+            "index.html",
+            ".oxlintrc.json"
           ],
           "cwd": "frontend",
           "timeout_seconds": 300,

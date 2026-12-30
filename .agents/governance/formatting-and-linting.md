@@ -1,10 +1,10 @@
 ---
 title: "Formatting and Linting Ownership"
-version: "3.1.5"
+version: "3.1.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
+updated: "2026-12-30"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Formatting and Linting Ownership
@@ -182,7 +182,7 @@ states which schemes and why.
 
 Run the checks the project's selected stack provides.
 Check each formatter against its declared scope:
-Prettier preserves its refused Markdown and YAML inputs and protected fixtures,
+Oxfmt claims the `frontend/` files its check names and refuses Markdown,
 while read-only Ruff checks the Python files its hook claims and explicit
 manual formatting writes only requested inputs. Confirm that claimed
 types reach a formatting fixed point and that fixture exclusions resolve to

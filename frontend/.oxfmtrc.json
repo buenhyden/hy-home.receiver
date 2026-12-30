@@ -1,6 +1,4 @@
 {
   "printWidth": 80,
-  "ignorePatterns": [
-    "**/*.md"
-  ]
+  "ignorePatterns": ["**/*.md"]
 }
