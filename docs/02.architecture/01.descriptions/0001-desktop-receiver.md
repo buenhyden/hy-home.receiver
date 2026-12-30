@@ -1,6 +1,6 @@
 ---
 title: "Desktop Receiver Architecture"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/architecture-description"
 status: "draft"
 owner: "System Architect"
@@ -44,7 +44,7 @@ The app core knows its modules; a module knows neither the core nor another modu
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| Queue API 1.1.0 | Gateway | `vault-receiver` | List and acknowledge, Bearer token | Retry after 30 s and 120 s for offline, timeout and server errors; other errors end the run or the item |
+| Queue API 1.1.0 | Gateway | `vault-receiver` | List and acknowledge, Bearer token | Retry after 30 s and 120 s for offline, timeout and server errors, but not for a restore hold (503 `RESTORE_HOLD`), which ends the run; other errors end the run or the item |
 | Vault files | `vault-receiver` | The person, other receivers | Note format 1, lock and state contract 1 | Nothing is acknowledged unless its note is in place or was removed by a person |
 | Signals | `vault-receiver` | Collector | OTLP/HTTP JSON gauges, no labels | Never changes the result of a run |
 | Commands | core | `frontend/` | Typed requests; a token goes in and never comes out | A stable code, without address, path or token |
@@ -55,13 +55,14 @@ The app core knows its modules; a module knows neither the core nor another modu
 
 1. The core starts a run every 15 minutes when the module is on. It reads the tokens and passes them with the settings.
 2. The module takes the lock and lists the queue.
-3. For each report it checks the hash, saves `pending`, writes the note, saves `current` and acknowledges.
-4. It releases the lock, writes counts and codes to the log and sends the signals.
+3. For each report it checks the hash, saves `pending`, writes the note, saves `current` and acknowledges. A repeated run comes after the first runs and adds its own block to the note of its round. A report whose sources cannot be read is written and marked, but not acknowledged.
+4. It releases the lock, writes counts and codes to the log and sends the signals. A run stopped by the lock of another receiver sends no run signal, but still sends a waiting backup signal.
 
 ### Failure and Recovery
 
 - A stop between `pending` and `current` is told apart from an edit by a person through the hash of the block.
-- A stale lock is recovered only when its process is gone or it is older than the last start of the PC.
+- A stale lock is recovered only when its process is gone or it is older than the last start of the PC. A lock with an incomplete owner record is never recovered.
+- A block edited by a person, broken marks, a foreign file with the name of the note, unsafe front matter, a note that changes during the write or a wrong hash leave the file as it is and the report in the queue.
 - Rollback to the earlier receiver works because both read the same lock and state.
 
 ## Quality Scenarios
@@ -90,7 +91,7 @@ Nothing here is implemented yet. The Specs that implement it name this document.
 
 | Requirement | Owner |
 | --- | --- |
-| REQ-0002-FR-0001 to FR-0004, FR-0007, NFR-0003 | `modules/vault-receiver` |
-| REQ-0002-FR-0005, FR-0006, FR-0008, FR-0009, NFR-0001 | `src-tauri/` core |
-| REQ-0002-NFR-0002 | `modules/vault-receiver` and `src-tauri/` core |
+| REQ-0002-FR-0001 to FR-0004, FR-0007, FR-0010, FR-0011, NFR-0003 | `modules/vault-receiver` |
+| REQ-0002-FR-0005, FR-0006, FR-0008, FR-0009 | `src-tauri/` core |
+| REQ-0002-NFR-0001, NFR-0002 | `modules/vault-receiver` and `src-tauri/` core |
 | REQ-0002-NFR-0004 | `frontend/` |
