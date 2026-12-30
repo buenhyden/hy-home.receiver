@@ -1,6 +1,6 @@
 ---
 title: "Vault Receiver Module"
-version: "1.3.1"
+version: "1.3.2"
 type: "sdlc/spec"
 status: "approved"
 owner: "Backend Engineer"
@@ -57,7 +57,8 @@ Rust 패키지 `modules/vault-receiver`가 수신 한 번을 처음부터 끝까
 | `time` | 한국 날짜, 시각 검사, 로그 이름 |
 | `uuid` | 잠금의 `nonce`와 임시 파일 이름 |
 | `windows-sys` | 프로세스와 부팅 시각, 파일과 볼륨의 식별 |
-| `rcgen`, `rustls` (시험 전용) | 모의 Gateway의 인증서와 TLS 서버 |
+| `rustls` | `ureq`가 쓰는 TLS. 암호 패키지로 `ring`을 고르고 인증서 거부를 구별합니다. 시험에서는 TLS 서버입니다 |
+| `rcgen` (시험 전용) | 모의 Gateway의 인증서 |
 
 ### Out of Scope
 

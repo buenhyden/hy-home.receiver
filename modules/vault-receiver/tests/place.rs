@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::fs;
+use std::os::windows::fs::symlink_file;
 use std::path::{Path, PathBuf};
 use vault_receiver::note::{Bundle, Run, read_block, sha256};
 use vault_receiver::place::{Done, Places, Report, Step};
@@ -377,6 +378,23 @@ fn a_note_behind_a_link_is_not_a_removed_one() {
     }
     fs::remove_dir(place.0.file(reports)).unwrap();
     assert_eq!(place.place(FIRST, LATER), Ok(Done::Absent));
+}
+
+/// Windows lets only an administrator or a developer make such a link. The hosted checks do.
+#[test]
+fn a_note_that_is_a_dead_link_is_not_a_removed_one() {
+    let place = Place::new(BUNDLE.folder);
+    place.place(FIRST, TEXT).unwrap();
+    fs::remove_file(place.note_file()).unwrap();
+    if let Err(error) = symlink_file(place.0.file("gone"), place.note_file()) {
+        const NO_RIGHT: i32 = 1314;
+        assert_eq!(error.raw_os_error(), Some(NO_RIGHT));
+        assert!(std::env::var_os("CI").is_none(), "not checked");
+        return;
+    }
+    for run in [FIRST, SECOND] {
+        assert_eq!(place.place(run, LATER), Err("UNSAFE_PATH"), "{run}");
+    }
 }
 
 #[test]

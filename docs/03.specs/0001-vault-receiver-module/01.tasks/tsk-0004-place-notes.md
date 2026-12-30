@@ -1,8 +1,8 @@
 ---
 title: "Placing Notes"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0001-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-30"
@@ -46,11 +46,12 @@ The Backend Engineer owns this Task.
 - 2026-12-30: `insert_block` asks for the whole block of the first run in the body, as SPEC-0001-TSK-0002 left it to this Task.
 - 2026-12-30: The app and the earlier receiver got the same reports and the same edits of a person, in random order, in temporary folders. No real Vault was used.
 - 2026-12-30: The independent review of pull request 9 asked for changes. A note behind a link whose disk is away looked like a note that a person removed, and its report would have left the queue. Now the folder is checked before the note is read.
+- 2026-12-30: Pull request 9 merged into `main` as `b5aa3f7` after the second review, the checks and the approval.
 
 ### Blockers and Decisions
 
 - `Report::read` checks the whole item, its address and its time among them, before anything of it reaches a path or a note.
-- The contract document 1.0.1 describes `FRONTMATTER_CHANGED` as the code behaves: it also covers a front matter without an end and a block that begins in it. The operator has to approve it before the merge.
+- The contract document 1.0.1 describes `FRONTMATTER_CHANGED` as the code behaves: it also covers a front matter without an end and a block that begins in it. The operator approved it on 2026-12-30 with "승인", in answer to the question that named the contract document 1.0.1 and the merge of pull request 9.
 - A note or a record that is no UTF-8 text gives `FILESYSTEM` or `STATE_INVALID` and stays as it is.
 - Windows can deny the replacement of a file for a moment. The report then stays in the queue with `FILESYSTEM`, the note stays as it was, and the next run goes on from `pending`. There is no retry within a run.
 - An editor that saves between the last check and the rename loses that change, as with the earlier receiver. The time between them is that of one system call.
@@ -72,10 +73,12 @@ The Backend Engineer owns this Task.
 | EVD-0005 | AC-0004 | WU4 | automated | The added tests on the code of `bba4a04` | cargo 1.100.1 | `cargo test -p vault-receiver --test place` | 101 | FAIL | 4 of 15 | true | none |
 | EVD-0006 | AC-0002, AC-0004, AC-0005, AC-0006 | WU4 | automated | This change | cargo 1.100.1 | `cargo test -p vault-receiver` | 0 | PASS | `modules/vault-receiver/tests/place.rs` | true | EVD-0005 |
 | EVD-0007 | AC-0002, AC-0003 | WU4 | automated | This change and the earlier receiver, 6391 reports in 1003 random sequences | Node 26.15.1 | the script of EVD-0003 | 0 | PASS | this PC only; equal but for 12 times `NOTE_EXISTS` in place of `BLOCK_CHANGED` | true | none |
+| EVD-0008 | AC-0002, AC-0003, AC-0004, AC-0005, AC-0006 | WU4 | review | Pull request 9 at `5816292` | independent read-only code reviewer | review | n/a | PASS | no blocking finding | true | EVD-0004 |
+| EVD-0009 | AC-0002, AC-0003, AC-0004, AC-0005, AC-0006 | WU4 | automated | Pull request 9 at `5816292` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the scan tests | 0 | PASS | Checks (windows) of pull request 9 | true | none |
 
 ### Resolution Links
 
-EVD-0002 resolves the failure that the tests showed before the code existed, and EVD-0006 that of the added tests. EVD-0004 waits for the next review.
+EVD-0002 resolves the failure that the tests showed before the code existed, and EVD-0006 that of the added tests. EVD-0008 resolves the findings of the first review.
 
 ## Acceptance Decision
 
@@ -83,15 +86,15 @@ EVD-0002 resolves the failure that the tests showed before the code existed, and
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0002 | undecided | pending | EVD-0002 to EVD-0004, EVD-0006, EVD-0007 | Await the independent review | none | Backend Engineer | none |
-| AC-0003 | undecided | pending | EVD-0003, EVD-0007 and SPEC-0001-TSK-0003 | Await the independent review | none | Backend Engineer | none |
-| AC-0004 | undecided | pending | EVD-0002, EVD-0004, EVD-0006 | Await the independent review, and the next report of WU7 | none | Backend Engineer | none |
-| AC-0005 | undecided | pending | EVD-0002, EVD-0004, EVD-0006 | Await the independent review, and the acknowledgement of WU7 | none | Backend Engineer | none |
-| AC-0006 | undecided | pending | EVD-0002, EVD-0004, EVD-0006 | Await the independent review, and the acknowledgement of WU7 | none | Backend Engineer | none |
+| AC-0002 | accept | accepted | EVD-0002, EVD-0003, EVD-0006 to EVD-0009 | Every step of the shared vectors gives the same note, result and record | QA Inspector | Backend Engineer | none |
+| AC-0003 | accept | accepted | EVD-0003, EVD-0007 to EVD-0009 and SPEC-0001-TSK-0003 | Both receivers read the records and the locks of the other | QA Inspector | Backend Engineer | none |
+| AC-0004 | undecided | pending | EVD-0002, EVD-0006, EVD-0008, EVD-0009 | Placing is proven; the next report belongs to the run | none | Backend Engineer | SPEC-0001-TSK-0007 |
+| AC-0005 | undecided | pending | EVD-0002, EVD-0006, EVD-0008, EVD-0009 | Placing is proven; the acknowledgement belongs to the run | none | Backend Engineer | SPEC-0001-TSK-0007 |
+| AC-0006 | undecided | pending | EVD-0002, EVD-0006, EVD-0008, EVD-0009 | Placing is proven; the acknowledgement belongs to the run | none | Backend Engineer | SPEC-0001-TSK-0007 |
 
 ### Remaining Conditions
 
-The independent review, and the operator's approval of the contract document 1.0.1.
+None for this Task. WU7 proves the rest of AC-0004, AC-0005 and AC-0006.
 
 ## Handoff
 
@@ -101,4 +104,4 @@ This Task promotes nothing.
 
 ### Next Owner
 
-The Backend Engineer goes on with WU5, the connection to the Gateway.
+The Backend Engineer goes on with SPEC-0001-TSK-0005.
