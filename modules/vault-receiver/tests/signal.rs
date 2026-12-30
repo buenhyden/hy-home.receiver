@@ -9,6 +9,8 @@ use serde_json::{Value, json as value};
 use server::{Reply, Server, json, with_header};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use vault_receiver::gateway::Client;
@@ -180,8 +182,9 @@ fn a_backup_that_ends_during_the_request_is_not_lost() {
         ("{".to_owned(), true),
     ] {
         let (_folder, file) = waiting(&gauges(5.0));
-        let answer = b"HTTP/1.1 200 X\r\nContent-Length: 8\r\n\r\n".to_vec();
-        let server = Server::new(vec![Reply::Slowly(answer, vec![b' '; 8])]);
+        let answer = b"HTTP/1.1 200 X\r\nContent-Length: 0\r\n\r\n".to_vec();
+        let allowed = Arc::new(AtomicBool::new(false));
+        let server = Server::new(vec![Reply::Held(allowed.clone(), answer)]);
         thread::scope(|scope| {
             let sending = scope.spawn(|| with(&server, |s| s.send_backup(&file, now())));
             while server.requests().is_empty() && !sending.is_finished() {
@@ -190,6 +193,7 @@ fn a_backup_that_ends_during_the_request_is_not_lost() {
             let part = file.with_extension("part");
             fs::write(&part, &next).unwrap();
             fs::rename(&part, &file).unwrap();
+            allowed.store(true, Ordering::SeqCst);
             assert_eq!(sending.join().unwrap(), Ok(true));
         });
         assert_eq!(file.exists(), stays, "{next}");
