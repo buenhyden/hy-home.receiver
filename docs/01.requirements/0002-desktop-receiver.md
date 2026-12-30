@@ -1,8 +1,8 @@
 ---
 title: "Desktop Receiver"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/requirement"
-status: "draft"
+status: "in-review"
 owner: "Product Manager"
 updated: "2026-12-30"
 layer: "requirements"

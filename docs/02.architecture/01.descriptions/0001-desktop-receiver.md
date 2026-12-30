@@ -1,8 +1,8 @@
 ---
 title: "Desktop Receiver Architecture"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/architecture-description"
-status: "draft"
+status: "in-review"
 owner: "System Architect"
 updated: "2026-12-30"
 layer: "architecture"
