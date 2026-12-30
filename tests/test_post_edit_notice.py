@@ -41,6 +41,20 @@ class PostEditNotice(unittest.TestCase):
         self.assertEqual(self.told("frontend/a.ts", "export const a = { b: 1 };\n"), [])
         self.assertEqual(self.told("a.json", '{"a":\n1}\n'), [])
 
+    def test_a_worktree_inside_this_folder_runs_none_of_its_own_programs(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            package = Path(folder).resolve() / "frontend"
+            for name in (notice.OXLINT_BIN, notice.OXFMT_BIN):
+                (package / name).parent.mkdir(parents=True)
+                (package / name).write_text("process.exit(1)")
+            (package / notice.OXLINT).write_text("{}")
+            (package / notice.OXFMT).write_text("{}")
+            (package / "src").mkdir()
+            (package / "src/a.ts").write_bytes(b"export const a = 1;\n")
+            end = time.monotonic() + 30
+            found = notice.notices(package / "src/a.ts", package.parent, end)
+        self.assertEqual(found, [])
+
     @unittest.skipUnless(shutil.which("uvx"), "uv is not installed")
     def test_it_asks_ruff_with_the_settings_of_this_checkout(self):
         found = self.told("scripts/a.py", "def f(x=[]):\n    return  x\n")

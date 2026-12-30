@@ -129,10 +129,13 @@ def oxfmt(path: Path, root: Path) -> list[str]:
     return []
 
 
-def oxlint(path: Path) -> tuple[list[str], Path] | None:
+def oxlint(path: Path, root: Path) -> tuple[list[str], Path] | None:
     """The lint check of a source file of this checkout, and the folder it runs in."""
+    # Another worktree can lie inside this folder, with its own program and settings.
+    if root != ROOT or path.suffix not in OXLINT_TYPES:
+        return None
     for package in path.parents:
-        if path.suffix not in OXLINT_TYPES or not package.is_relative_to(ROOT):
+        if not package.is_relative_to(ROOT):
             break
         if (package / OXLINT).is_file() and (package / OXLINT_BIN).is_file():
             if path.is_relative_to(package / "src"):
@@ -185,7 +188,9 @@ def notices(path: Path, root: Path, end: float) -> list[str]:
     ]
     if tool := oxfmt(path, root):
         checks.append(("oxfmt", [*tool, f"./{relative}"], root))
-    if linter := oxlint(path):  # it finds its type checker from the package's folder
+    if linter := oxlint(
+        path, root
+    ):  # it finds its type checker from the package's folder
         checks.append(("oxlint", [*linter[0], str(path)], linter[1]))
     # A tool that starts here reads no settings of another checkout.
     for name, tool in project_checks(path, root).items():
