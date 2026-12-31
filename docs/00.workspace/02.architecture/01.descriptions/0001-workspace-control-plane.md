@@ -1,10 +1,10 @@
 ---
 title: "워크스페이스 통제 평면"
-version: "1.5.2"
+version: "1.5.3"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -21,7 +21,7 @@ created: "2026-11-20"
 
 하네스는 새 프로젝트에 실리는 제품이기도 합니다. 재사용하는 동작, 공개 인터페이스와 지속 구조는 이 허브와 5개 서브시스템 기술서, [워크스페이스 결정](../02.decisions/README.md)과 Stage 00 정책이 구속합니다. 임시 설계나 Spec 패키지가 지속 규칙을 적은 유일한 곳이 되는 일은 없습니다.
 
-유지 관리자, 아키텍트, QA와 에이전트는 이 허브로 관심사의 소유자와 세부 기술서를 찾습니다. 재사용하는 용어는 [공통 어휘집](../../../../.agents/knowledge/glossary.md)이 정의하고, `dev`·`main`·파생의 지역 의미는 [워크스페이스 용어집](../../01.project/0002-glossary.md)이 소유합니다. 프로젝트 자기 제품의 아키텍처는 [제품 아키텍처 허브](../../../02.architecture/README.md)에 둡니다.
+유지 관리자, 아키텍트, QA와 에이전트는 이 허브로 관심사의 소유자와 세부 기술서를 찾습니다. 재사용하는 용어는 [공통 어휘집](../../../../.agents/knowledge/glossary.md)이 정의하고, `dev`·`main`·파생의 지역 의미는 [워크스페이스 용어집](../../01.project/0002-glossary.md)이 소유합니다. 이 프로젝트가 만드는 제품의 지금 구조는 [데스크톱 수신 앱](./0007-desktop-receiver.md)에, 아직 구현하지 않은 설계는 [제품 설계 허브](../../../02.architecture/README.md)에 둡니다.
 
 ### Constraints
 

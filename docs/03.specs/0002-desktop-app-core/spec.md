@@ -1,6 +1,6 @@
 ---
 title: "Desktop App Core"
-version: "1.1.1"
+version: "1.1.2"
 type: "sdlc/spec"
 status: "approved"
 owner: "Backend Engineer"
@@ -19,7 +19,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 #### Owning Requirements
 
-[REQ-0002](../../01.requirements/0002-desktop-receiver.md) 가운데 [SPEC-0001](../0001-vault-receiver-module/spec.md)이 남긴 설정, 토큰, 트레이, 스위치, 접근성을 다룹니다. 구조는 [PROD-AD-0001](../../02.architecture/01.descriptions/0001-desktop-receiver.md)과 [PROD-ADR-0001](../../02.architecture/02.decisions/0001-feature-modules.md)을 따릅니다.
+[REQ-0002](../../01.requirements/0002-desktop-receiver.md) 가운데 [SPEC-0001](../0001-vault-receiver-module/spec.md)이 남긴 설정, 토큰, 트레이, 스위치, 접근성을 다룹니다. 구조는 [WS-AD-0007](../../00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md)과 [WS-ADR-0001](../../00.workspace/02.architecture/02.decisions/0001-feature-modules.md)을 따릅니다.
 
 ### Consumers
 

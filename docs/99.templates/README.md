@@ -1,10 +1,10 @@
 ---
 title: "Template Catalog"
-version: "7.7.3"
+version: "7.7.4"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-29"
+updated: "2026-12-31"
 scope: {"subject": "Project-Template document templates", "layer": "template"}
 ---
 # Template Catalog
@@ -22,8 +22,8 @@ Stage 99는 registry, machine-readable schema, 재사용 가능한 문서 양식
 
 Stage 00 governance 문서는 rules, controls, roles, provider 차이, 재사용
 가능한 절차를 정의합니다; provider adapter는 policy owner가 되지 않습니다.
-Stage 01은 검증 가능한 이해관계자 요구사항을 기록합니다. Stage 02는 프로젝트가
-만드는 제품의 Architecture Description과 ADR을 소유합니다. Stage 03은 경계가
+Stage 01은 검증 가능한 이해관계자 요구사항을 기록합니다. Stage 02는 아직
+구현하지 않은 제품 설계의 Architecture Description과 ADR을 소유합니다. Stage 03은 경계가
 정해진 Spec Package와 그 하위의 Plan, Task, native contract를 소유합니다.
 Stage 05는 Guide, Operations Policy, Runbook, Incident, Postmortem을
 소유합니다. Stage 90은 non-authoritative한 Audit, Research, Data 증거를

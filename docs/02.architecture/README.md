@@ -1,6 +1,6 @@
 ---
 title: "Architecture Hub"
-version: "4.1.5"
+version: "4.2.0"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -13,7 +13,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 ### Purpose
 
-Stage 02는 이 프로젝트가 만드는 제품, 서비스나 인프라의 구조 설명과 구조 결정을 담습니다. 프로젝트가 첫 문서를 쓰기 전에는 비어 있고, 채우려고 문서를 만들지 않습니다. 구조를 정하고 평가하는 아키텍트, Spec 작성자, 리뷰어와 agent가 대상입니다.
+Stage 02는 이 프로젝트가 만들 제품, 서비스나 인프라의 설계와 결정 가운데 아직 구현하지 않은 것만 담습니다. 남은 설계가 없으면 비어 있고, 채우려고 문서를 만들지 않습니다. 구조를 정하고 평가하는 아키텍트, Spec 작성자, 리뷰어와 agent가 대상입니다.
 
 #### Inputs and Outputs
 
@@ -21,9 +21,9 @@ Stage 02는 이 프로젝트가 만드는 제품, 서비스나 인프라의 구�
 
 ### Excluded Responsibilities
 
-작업 환경과 에이전트 하네스의 구조와 그것을 고른 이유는 [Workspace Architecture](../00.workspace/02.architecture/README.md)가, 유지 절차는 [Workspace Maintenance](../00.workspace/06.maintenance/README.md)가 소유합니다.
+지금 있는 제품의 구조와, 작업 환경과 에이전트 하네스의 구조와 그것을 고른 이유는 [Workspace Architecture](../00.workspace/02.architecture/README.md)가, 유지 절차는 [Workspace Maintenance](../00.workspace/06.maintenance/README.md)가 소유합니다.
 
-여기의 문서는 임시 설계입니다. 오래 남을 내용은 구현한 뒤 지속 문서로 옮기고, 지속 문서는 이 폴더의 설계 문서를 링크하지 않습니다.
+여기의 문서는 임시 설계입니다. 구현한 부분은 그 작업을 완료하기 전에 [Document Lifecycle](../00.workspace/03.process/0003-document-lifecycle.md) 7절의 기준과 순서로 옮기고 원본을 지웁니다. 지속 문서는 이 폴더의 설계 문서를 링크하지 않습니다.
 
 ## Current Contents
 
@@ -36,8 +36,7 @@ Stage 02는 이 프로젝트가 만드는 제품, 서비스나 인프라의 구�
 | Path | Purpose |
 | --- | --- |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
-| [01.descriptions/0001-desktop-receiver.md](./01.descriptions/0001-desktop-receiver.md) | Desktop Receiver Architecture |
-| [02.decisions/0001-feature-modules.md](./02.decisions/0001-feature-modules.md) | Features as Separate Cargo Crates |
+| [01.descriptions/0001-desktop-receiver.md](./01.descriptions/0001-desktop-receiver.md) | Wiki Module of the Desktop App |
 | [02.decisions/0002-shared-https-client.md](./02.decisions/0002-shared-https-client.md) | One HTTPS Client for All Modules |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
@@ -47,7 +46,7 @@ Stage 02는 이 프로젝트가 만드는 제품, 서비스나 인프라의 구�
 
 #### Classification
 
-`01.descriptions/`는 현재 구조와 요구사항 배분을, `02.decisions/`는 구조적인 선택을 담습니다. `AGENTS.md`는 이 폴더에서 작업하는 agent에게 소유 role, 절차, 양식과 검증을 안내합니다.
+`01.descriptions/`는 만들 구조와 요구사항 배분을, `02.decisions/`는 구조적인 선택을 담습니다. `AGENTS.md`는 이 폴더에서 작업하는 agent에게 소유 role, 절차, 양식과 검증을 안내합니다.
 
 ## Usage
 
@@ -64,7 +63,7 @@ Stage 02는 이 프로젝트가 만드는 제품, 서비스나 인프라의 구�
 
 개별 구조 설명과 결정은 위 Documents 표의 해당 컬렉션에서 찾습니다. 작성 절차와 양식은 다음 정본을 따릅니다.
 
-Architecture Description이 있으면 그 문서의 Requirement Disposition 표가 요구사항마다 어느 문서가 답하는지 적습니다. 하나도 없으면 요구사항은 아키텍처 소유자를 적지 않고, Spec은 아키텍처를 `none`으로 추적합니다.
+Architecture Description이 있으면 그 문서의 Requirement Disposition 표가 아직 구현하지 않은 요구사항마다 어느 문서가 답하는지 적습니다. 구현한 요구사항은 지금 구조의 기술서가 번호로 적습니다. 둘 다 없으면 요구사항은 아키텍처 소유자를 적지 않고, Spec은 아키텍처를 `none`으로 추적합니다.
 
 - [문서 작성 절차](../00.workspace/03.process/0005-documentation-protocol.md)
 - [문서 양식 안내](../99.templates/README.md)

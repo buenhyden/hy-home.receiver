@@ -1,10 +1,10 @@
 ---
 title: "Workspace Architecture Decisions"
-version: "1.2.1"
+version: "1.3.0"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Architecture Decisions
@@ -13,7 +13,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 ### Purpose
 
-현재 governance workspace 구조를 왜 이렇게 선택했는지, 즉 문제·선택·이유·대안·결과를
+현재 governance workspace와 제품의 구조를 왜 이렇게 선택했는지, 즉 문제·선택·이유·대안·결과를
 결정 단위로 담습니다. 과거 Spec이나 Git history를 읽지 않아도 현재 결정을 이해할 수
 있게 합니다.
 
@@ -28,7 +28,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 ### Excluded Responsibilities
 
-운영 규칙 본문, 현재 구조 설명, 작업 이력·시험별 승인 기록, 제품의 배포 인터페이스는
+운영 규칙 본문, 현재 구조 설명, 작업 이력·시험별 승인 기록, 아직 구현하지 않은 결정은
 각 정본을 따릅니다. 내용이 없는 결정 파일을 양식을 채우기 위해 만들지 않습니다.
 
 ## Current Contents
@@ -41,7 +41,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 | Path | Purpose |
 | --- | --- |
-| None | 직접 하위 문서가 없습니다. |
+| [0001-feature-modules.md](./0001-feature-modules.md) | 기능마다 나눈 Cargo crate: 앱의 기능을 창과 서로에게서 떼어 두는 배치 |
 
 ### Owners
 

@@ -1,6 +1,6 @@
 ---
 title: "Desktop App Core Plan"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/plan"
 status: "approved"
 owner: "Backend Engineer"
@@ -24,14 +24,14 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 - `modules/vault-receiver/src/config.rs`: 주소의 서버를 알려 주는 함수
 - `.github/workflows/project-ci.yml`, `.github/dependabot.yml`: 비공개 패키지의 설치와 제외, 결과물을 올리는 단계의 삭제
 - `.agents/config/design-system-consumer.json`: 디자인 시스템의 버전
-- `docs/01.requirements/0002-desktop-receiver.md`, `docs/02.architecture/01.descriptions/0001-desktop-receiver.md`: 구현 증거
+- `docs/01.requirements/0002-desktop-receiver.md`, `docs/00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md`: 구현 증거
 - `docs/03.specs/0002-desktop-app-core/**`
 - `docs/03.specs/README.md`, `docs/99.templates/registry.json`: 새 package의 목록과 번호. TSK-0001을 만드는 PR에서 고칩니다
 
 #### Related Documents
 
-- [PROD-AD-0001](../../02.architecture/01.descriptions/0001-desktop-receiver.md)
-- [PROD-ADR-0001](../../02.architecture/02.decisions/0001-feature-modules.md)
+- [WS-AD-0007](../../00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md)
+- [WS-ADR-0001](../../00.workspace/02.architecture/02.decisions/0001-feature-modules.md)
 
 ### Constraints
 
@@ -126,7 +126,7 @@ WU1, WU2, WU3, WU6, WU4, WU5의 차례로 이어집니다. WU6은 WU3의 보안 
 
 | Promotion ID | Origin | Target Owner | Target Document | Consumer Update | Verification | Receipt Task |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRM-0001 | AC-0007 | System Architect | `docs/02.architecture/01.descriptions/0001-desktop-receiver.md` | 구현된 범위와 명령을 고칩니다 | 독립 리뷰 | SPEC-0002-TSK-0005 |
+| PRM-0001 | AC-0007 | System Architect | `docs/00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md` | 구현된 범위와 명령을 고칩니다 | 독립 리뷰 | SPEC-0002-TSK-0005 |
 
 #### Durable Meaning
 

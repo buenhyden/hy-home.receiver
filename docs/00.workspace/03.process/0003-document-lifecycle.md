@@ -1,10 +1,10 @@
 ---
 title: "Document Lifecycle"
-version: "1.10.8"
+version: "1.11.0"
 type: "governance/rule"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0003"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -87,6 +87,7 @@ owns language and file naming. The SDLC Transition Events table in
 | R43 | A persistent document | 7. Architecture split, identifiers, archive and reference reset | manual review | none |
 | R44 | `docs/90.references/` | 7. Architecture split, identifiers, archive and reference reset | manual review | the owning Task |
 | R45 | A Task delivered by a pull request | 2. Current status, execution and completion | manual review | The Task's Criterion Decisions, Promotion Receipt and Final candidate (section 2). |
+| R46 | A design under `docs/02.architecture/` that is implemented, wholly or in part, before its Spec Package is completed | 7. Architecture split, identifiers, archive and reference reset | manual review | The Task's Promotion Receipt, or the pull request body when no Spec Package exists (section 7). |
 
 The text is canonical; `Where` names the item or section that states each rule.
 
@@ -265,7 +266,8 @@ unwritten declaration and an empty one stay distinguishable.
 Promotion does not choose a stage; the kind of contract does. The receiving stage
 is the one that already owns that kind of rule under the Documentation Protocol's
 stage boundaries, so a reusable agent-governance rule is stated in Stage 00, a
-stakeholder need in Stage 01, a structural decision in Stage 02, and a stable
+stakeholder need in Stage 01, an implemented structure or structural decision in
+`docs/00.workspace/02.architecture/` as section 7 states, and a stable
 operating procedure in Stage 05. A Registry-realized contract is stated by the
 Stage 00, 01, or 02 rule that delegates it to Stage 99, never by a restatement of
 the mechanic. Stage 00 is an authority a package may promote into; it does not
@@ -449,16 +451,77 @@ history before it is not validated as current.
 
 #### 7. Architecture split, identifiers, archive and reference reset
 
-Two architecture folders hold different documents. `docs/00.workspace/02.architecture/`
-is persistent: it describes the workspace control plane, agent harness and governance
-structure, moves `draft` to `active` to `deprecated`, and other persistent documents
-and `.agents/` may cite it. `docs/02.architecture/` is ephemeral: it designs product,
-service or infrastructure work, and once that work is implemented and its lasting
-knowledge is promoted to a persistent owner, it leaves the tree through Git history
-rather than the archive. A persistent document (`docs/00.workspace/`,
+Two architecture folders hold different documents. `docs/02.architecture/` holds only
+design that is not implemented yet, and `docs/00.workspace/02.architecture/` only the
+structure that exists now: that of the workspace, its harness and governance, and that of
+the product, each in its own file. Code and settings show whether a design is implemented,
+not the `status` of its document. `docs/00.workspace/02.architecture/` is persistent: it
+moves `draft` to `active` to `deprecated`, and other persistent documents and `.agents/`
+may cite it. `docs/02.architecture/` is ephemeral: its content moves as the next
+subsection states, and the document leaves the tree through Git history rather than the
+archive. A persistent document (`docs/00.workspace/`,
 `docs/05.operations/`, `.agents/` and the root `README.md`) never links a file under
 `docs/02.architecture/` or `docs/98.archive/` other than the index `README.md`; it states the promoted rule itself or
 names the owner that holds it.
+
+##### Moving an implemented design
+
+The content moves before the Spec Package that implemented it is completed. When only a
+part is implemented, only that part moves; the design keeps the rest, and its first
+section names what it will change in the description of the current structure. A withdrawn
+design does not move; only a choice that is likely to be proposed again stays, as a
+rejected option. When no Spec Package implemented the design, the body of the pull request
+holds the plan and the record of the move.
+
+One description (`WS-AD`) holds the current structure of the product. When it is too large
+to read at once, it is divided by building block, and one file stays the map.
+
+| Content of the design | Receiving owner |
+| --- | --- |
+| Building blocks, borders, dependencies, main flows | The description of the product |
+| Invariants, trust boundaries, behavior when another system fails or refuses, the store that is the source of a fact, accepted risks, code that clears traces of an earlier design | The description of the product |
+| Quality targets | The target in the Requirement; how the structure keeps it in the Quality Scenarios of the description |
+| Constraints such as license, host and budget; owners and operators of the parts | Context and Boundaries of the description |
+| A rule that operators or many files use as current | The policy that owns the control, in Stage 05 or Stage 00, with its reason and rejected options |
+| Any other decision in force | A policy, a row of the description or a `WS-ADR`, chosen as below |
+| The requirements that the structure answers | Adoption Boundaries of the description, by number |
+| Procedures, checks and values of settings | Stage 05 or the file that is executed |
+| Behavior, interfaces and formats promised to others | The Requirement or the contract file of the product, which may be outside `docs/` |
+| A function that is switched off on purpose | The row of its decision, with the condition for switching it on |
+| Requirement Disposition table, review history, work records, replaced text | Not moved; Git history keeps them |
+
+For each decision: when a policy owns the control that it sets, the reason and the
+rejected options go there. Otherwise one row of the description states the choice, the
+reason, the rejected options and the condition for another look. It becomes a `WS-ADR`
+instead of a row when it is hard to undo, binds several building blocks, keeps a trust
+boundary, or has parts that depend on each other.
+
+A sentence moves only when all three answers are yes; a rejected option needs only the
+second and the third:
+
+1. Does it agree with the present implementation? An exception in the code moves with it.
+2. Does it limit later changes, or would a person who does not know it change something
+   wrongly?
+3. Is it absent from every current document?
+
+The order is: list the content by the table in the Promotion Map, with the removal of the
+source; compare each sentence with the implementation, and where they differ decide first
+which is right; write new text in the form of the receiving document, under a new
+identifier, by a role that may write there; repair the consumers, first the checks that
+read the design as authority; let someone who did not write it compare the source with the
+new document; remove the source and correct the index; record the path and commit of the
+source, the new documents, and what did not move and why, in the Task's Promotion Receipt.
+Completed Specs, Tasks, incidents and change records keep their text; only a link becomes
+an identifier or a path.
+
+One pull request does this. When the consumers do not fit into one, three steps do, each
+with its Task: the meaning moves and the source says in its first lines that the new
+document is current; the consumers follow, in more than one pull request if needed; the
+source leaves and the last Task records it. A decision and its amendments move together.
+The source is on the default branch before it is removed. Approval of the plan that lists
+the removal is the approval of the removal.
+
+##### Identifiers and the archive
 
 Each folder issues its own identifier prefix, and a document's file name is
 `NNNN-slug.md` where `NNNN` is the number of its identifier: `01.project/` `WS-PRJ`,

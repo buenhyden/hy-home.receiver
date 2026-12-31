@@ -1,10 +1,10 @@
 ---
 title: "AI Agent Standards"
-version: "6.2.5"
+version: "6.2.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRJ-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -60,8 +60,8 @@ created: "2026-03-25"
 | Term | Meaning or owning stage |
 | --- | --- |
 | Requirement | 측정할 수 있는 이해관계자의 성과나 제약. Stage 01 |
-| Architecture Description | 현재 시스템의 구조와 중요한 경계. Stage 02 |
-| Architecture Decision Record (ADR) | 중요한 아키텍처 선택과 그 맥락, 결과. Stage 02 |
+| Architecture Description | 시스템의 구조와 중요한 경계. 지금 있는 구조는 `docs/00.workspace/02.architecture/`, 아직 구현하지 않은 설계는 Stage 02 |
+| Architecture Decision Record (ADR) | 중요한 아키텍처 선택과 그 맥락, 결과. 구현한 결정은 `docs/00.workspace/02.architecture/`, 아직 구현하지 않은 결정은 Stage 02 |
 | Spec | 승인된 변경 범위와 인수 계약. Stage 03 |
 | Plan | 한 Spec의 순서를 정한 작업, 의존, 검증과 되돌리기. Stage 03 |
 | Task | Stage 03이며 한 Plan 안에 있음. 의미는 Repository Vocabulary(TERM-TASK)에 있음 |
