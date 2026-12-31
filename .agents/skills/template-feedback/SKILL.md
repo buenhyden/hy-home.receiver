@@ -3,7 +3,7 @@ name: "template-feedback"
 description: "Register what this repository had to improve in the files of its template as issues of the template's repository, once a week and only while the user has it switched on. Use this Skill when the session start says that a week passed without a report, when the user asks to report, send or collect improvements for the template, or when they want these reports on, off or explained."
 metadata:
   title: "Template Feedback"
-  version: "1.0.0"
+  version: "1.0.3"
   type: "governance/skill"
   status: "active"
   owner: "Ops Manager"
@@ -55,6 +55,7 @@ that a newer edition of the Skill can replace the rest.
    repository that was not made from it starts with the day of the decision.
 3. Work on a new branch from the newest default branch and stay on its commit until step
    7, because the note names it and a commit that a squash replaces cannot be found again.
+   Run `feedback` again there: the list must end at the commit that the note will name.
 4. Read the changes that the command lists, and add what the sessions and Tasks since
    the last report show, in the places that the project's reference names. Leave out what
    only this project needs.
@@ -89,8 +90,10 @@ that a newer edition of the Skill can replace the rest.
 - STOP before a text that holds a secret, personal data, an internal address or the code
   of the project; from a private project also its name, its commit subjects, branch names
   and links. Describe the case in general words instead.
-- When the history is cut off or the template cannot be read, say what is missing and do
-  not note the day; the next session reminds again.
+- When the history is cut off, the template cannot be read, or a search or registration
+  fails, say what is missing and do not run `feedback record`; the next session reminds
+  again.
+- Ask the user when it is not clear whether a text may leave the project.
 
 ## Outputs
 
