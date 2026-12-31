@@ -2,7 +2,7 @@
 const CODES = new Map([
   ["ALREADY_RUNNING", "이미 받는 중입니다."],
   ["NOT_READY", "아직 받을 준비가 되지 않았습니다. 설정을 확인하세요."],
-  ["UNEXPECTED", "예상하지 못한 오류입니다. 다음 시각에 다시 시도합니다."],
+  ["UNEXPECTED", "예상하지 못한 오류입니다. 되풀이되면 로그를 확인하세요."],
 
   ["SAVING", "앞선 저장이 아직 끝나지 않았습니다. 잠시 뒤에 다시 저장하세요."],
   [
@@ -24,7 +24,7 @@ const CODES = new Map([
     "쓸 수 없는 주소입니다. https로 시작하고, Gateway 주소에는 경로가 없어야 합니다.",
   ],
   ["TOKEN_MISSING", "토큰이 없습니다."],
-  ["TOKEN_STORE", "Windows 자격 증명 저장소를 읽지 못했습니다."],
+  ["TOKEN_STORE", "Windows 자격 증명 저장소를 이용하지 못했습니다."],
   ["UNSAFE_PATH", "링크가 있거나 허용되지 않는 경로입니다."],
   ["VAULT_MISSING", "Vault에서 자료 폴더를 찾지 못했습니다."],
 

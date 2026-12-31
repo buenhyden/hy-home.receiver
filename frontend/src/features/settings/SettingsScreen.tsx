@@ -6,7 +6,7 @@ import {
   ModalDialogShell,
   SwitchToggle,
 } from "@buenhyden/design-system";
-import { type SetStateAction, useEffect, useState } from "react";
+import { type SetStateAction, useEffect, useRef, useState } from "react";
 import {
   type AppState,
   type Bundle,
@@ -31,6 +31,9 @@ interface Notice {
   text: string;
 }
 
+/** The module refuses the other places. */
+const OUTSIDE = "Vault와 Git 저장소의 밖이어야 합니다.";
+
 /** The switch of the design system tells it by color and place alone, faint in the dark. */
 const inWords = (on: boolean) => (on ? "켜짐." : "꺼짐.");
 
@@ -45,11 +48,12 @@ export function SettingsScreen({
   state: AppState;
   refresh: () => Promise<void>;
   /** What the person changed and did not save. `null` shows the saved settings. */
-  draft: Settings | null;
-  setDraft: (next: SetStateAction<Settings | null>) => void;
+  draft: Partial<Settings> | null;
+  setDraft: (next: SetStateAction<Partial<Settings> | null>) => void;
 }) {
   const saved = state.settings;
-  const shown = draft ?? saved;
+  const shown = { ...saved, ...draft };
+  const saving = useRef(false);
   const [saves, setSaves] = useState(0);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
@@ -59,15 +63,17 @@ export function SettingsScreen({
     if (focus) document.getElementById(focus.id)?.focus();
   }, [focus]);
 
-  const change = (next: (now: Settings) => Settings) => {
+  const change = (next: Partial<Settings>) => {
     setNotice(null);
-    setDraft((now) => next(now ?? saved));
+    setDraft((now) => ({ ...now, ...next }));
   };
   const failed = (title: string) => (error: unknown) => {
     setNotice({ tone: "danger", title, text: explain(codeOf(error)) });
   };
 
   const save = async (confirmed: boolean) => {
+    if (saving.current) return;
+    saving.current = true;
     setNotice(null);
     try {
       await saveSettings(shown, confirmed);
@@ -87,10 +93,12 @@ export function SettingsScreen({
           text: explain(code),
         });
       return;
+    } finally {
+      saving.current = false;
     }
     await refresh();
     // What was typed after the save stays.
-    setDraft((now) => (now === shown || now === null ? null : now));
+    setDraft((now) => (now === draft ? null : now));
     setSaves((count) => count + 1);
   };
 
@@ -108,16 +116,15 @@ export function SettingsScreen({
         : {
             tone: "info",
             title: "이전 설정을 채웠습니다",
-            text: "값을 확인하고 저장해야 적용됩니다. 토큰, 묶음의 research_id와 제목은 직접 넣으세요.",
+            text: "값을 확인하고 저장해야 적용됩니다. 파일에 없는 토큰, 묶음의 research_id와 제목, 신호의 서비스 이름, 백업 확인 파일은 직접 넣으세요.",
           },
     );
   };
 
   /** Why a saved value is wrong. It says nothing about a value that changed since. */
   const wrong = (setting: string) => {
-    const same =
-      !(setting in shown) ||
-      shown[setting as keyof Settings] === saved[setting as keyof Settings];
+    const key = setting as keyof Settings;
+    const same = draft?.[key] === undefined || draft[key] === saved[key];
     const problem = state.problems.find((found) => found.setting === setting);
     return same && problem ? explain(problem.code) : undefined;
   };
@@ -139,7 +146,7 @@ export function SettingsScreen({
         fieldClassName="min-w-0 flex-1"
         className="md:min-h-11"
         onChange={({ target }) => {
-          change((now) => ({ ...now, [setting]: target.value }));
+          change({ [setting]: target.value });
         }}
       />
       {pick && (
@@ -149,7 +156,7 @@ export function SettingsScreen({
           aria-label={`${nameOf(setting)} 고르기`}
           onClick={() => {
             pickPath(pick === "folder").then((path) => {
-              if (path !== null) change((now) => ({ ...now, [setting]: path }));
+              if (path !== null) change({ [setting]: path });
             }, failed("고르지 못했습니다"));
           }}
         >
@@ -169,7 +176,7 @@ export function SettingsScreen({
       description={`${inWords(shown[setting])} ${description}`}
       checked={shown[setting]}
       onChange={(on) => {
-        change((now) => ({ ...now, [setting]: on }));
+        change({ [setting]: on });
       }}
     />
   );
@@ -221,14 +228,19 @@ export function SettingsScreen({
         <Section id="connection" title="연결">
           {text(
             "gateway",
-            "https로 시작합니다. 바꾸면 Windows 창에서 한 번 더 묻습니다.",
+            "https로 시작하고 뒤에 경로가 없습니다. 다른 서버로 바꾸면 Windows 창에서 한 번 더 묻습니다.",
           )}
-          {text("ca_file", "서버가 사설 인증서를 쓸 때만 고릅니다.", "file")}
+          {text(
+            "ca_file",
+            `서버가 사설 인증서를 쓸 때만 고릅니다. ${OUTSIDE}`,
+            "file",
+          )}
           <FieldInput
             id="timeout_seconds"
             type="number"
             min={1}
             label="제한 시간(초)"
+            hint="1초에서 120초까지입니다."
             error={wrong("timeout_seconds")}
             value={shown.timeout_seconds}
             className="md:min-h-11"
@@ -236,24 +248,31 @@ export function SettingsScreen({
               // The app takes whole numbers only, and judges them.
               const seconds = Math.trunc(Number(target.value));
               const most = Number.MAX_SAFE_INTEGER;
-              change((now) => ({
-                ...now,
-                timeout_seconds: Math.min(Math.max(seconds, 0), most),
-              }));
+              change({ timeout_seconds: Math.min(Math.max(seconds, 0), most) });
             }}
           />
         </Section>
 
         <Section id="folders" title="폴더">
-          {text("vault", "노트를 만들 Obsidian Vault입니다.", "folder")}
-          {text("staging", "Vault와 같은 드라이브에 둡니다.", "folder")}
-          {text("state", "받은 기록과 로그를 둡니다.", "folder")}
+          {text(
+            "vault",
+            "노트를 만들 Obsidian Vault의 맨 위 폴더입니다.",
+            "folder",
+          )}
+          {text(
+            "staging",
+            `Vault와 같은 드라이브에 둡니다. ${OUTSIDE}`,
+            "folder",
+          )}
+          {text("state", `받은 기록과 로그를 둡니다. ${OUTSIDE}`, "folder")}
         </Section>
 
-        <Section id="bundles" title="묶음">
-          {wrong("bundles") && (
-            <p className="text-sm text-danger">{wrong("bundles")}</p>
-          )}
+        <Section
+          id="bundles"
+          title="묶음"
+          hint="하나 이상 있어야 하고, 묶음마다 세 칸을 모두 채웁니다. 폴더 이름은 서로 달라야 하며 Windows 폴더 이름으로 쓸 수 있어야 합니다."
+          error={wrong("bundles")}
+        >
           {shown.bundles.map((bundle, index) => (
             <BundleFields
               // A bundle has no name of its own while someone types it.
@@ -262,12 +281,11 @@ export function SettingsScreen({
               number={index + 1}
               bundle={bundle}
               change={(next) => {
-                change((now) => ({
-                  ...now,
-                  bundles: now.bundles.map((old, at) =>
+                change({
+                  bundles: shown.bundles.map((old, at) =>
                     at === index ? { ...old, ...next } : old,
                   ),
-                }));
+                });
               }}
               remove={() => {
                 setQuestion({
@@ -275,10 +293,9 @@ export function SettingsScreen({
                   text: `${bundle.folder || "이름 없는 묶음"}: 저장하면 이 묶음의 보고서를 더 받지 않습니다. 이미 만든 노트는 그대로 있습니다.`,
                   yes: "지우기",
                   act: () => {
-                    change((now) => ({
-                      ...now,
-                      bundles: now.bundles.filter((_, at) => at !== index),
-                    }));
+                    change({
+                      bundles: shown.bundles.filter((_, at) => at !== index),
+                    });
                     setFocus({ id: "bundles" });
                   },
                 });
@@ -290,7 +307,7 @@ export function SettingsScreen({
             size="lg"
             onClick={() => {
               const empty = { folder: "", research_id: "", title: "" };
-              change((now) => ({ ...now, bundles: [...now.bundles, empty] }));
+              change({ bundles: [...shown.bundles, empty] });
               setFocus({ id: `bundle-${shown.bundles.length + 1}-folder` });
             }}
           >
@@ -299,11 +316,14 @@ export function SettingsScreen({
         </Section>
 
         <Section id="signals" title="신호">
-          {text("signal_address")}
+          {text(
+            "signal_address",
+            "https로 시작합니다. 다른 서버로 바꾸면 Windows 창에서 한 번 더 묻습니다.",
+          )}
           {text("signal_service")}
           {text(
             "backup_file",
-            "백업이 끝난 때를 신호에 함께 보낼 때만 고릅니다.",
+            `백업 프로그램이 신호를 남기는 파일입니다. 보낸 뒤 앱이 지웁니다. 아직 없으면 경로를 직접 적으세요. ${OUTSIDE}`,
             "file",
           )}
         </Section>
@@ -317,7 +337,7 @@ export function SettingsScreen({
           />
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <ActionButton type="submit" size="lg">
+          <ActionButton id="save" type="submit" size="lg">
             저장
           </ActionButton>
           {draft !== null && (
@@ -327,6 +347,7 @@ export function SettingsScreen({
               onClick={() => {
                 setDraft(null);
                 setNotice(null);
+                setFocus({ id: "save" });
               }}
             >
               변경 취소

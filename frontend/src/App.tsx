@@ -19,15 +19,24 @@ export interface Read {
 /** `null` until the first answer, `"failed"` when the app does not answer. */
 function useAppState() {
   const [read, setRead] = useState<Read | "failed" | null>(null);
-  const asked = useRef(0);
+  const newest = useRef<Promise<void>>(undefined);
   const refresh = useCallback(async (refused: string | null = null) => {
-    const mine = ++asked.current;
-    const answer = await readState().then(
-      (state) => ({ state, at: Date.now(), refused }),
-      () => "failed" as const,
-    );
-    // An older answer must not replace a newer one.
-    if (mine === asked.current) setRead(answer);
+    const reading: Promise<void> = readState()
+      .then(
+        (state) => ({ state, at: Date.now(), refused }),
+        () => "failed" as const,
+      )
+      .then((answer) => {
+        // An older answer must not replace a newer one.
+        if (newest.current === reading) setRead(answer);
+      });
+    newest.current = reading;
+    // Who asked goes on only when the newest state is there, not when its own answer was late.
+    let seen;
+    do {
+      seen = newest.current;
+      await seen;
+    } while (seen !== newest.current);
   }, []);
 
   useEffect(() => {
@@ -53,8 +62,9 @@ function useAppState() {
 export function App() {
   const { read, refresh } = useAppState();
   const [page, setPage] = useState<"status" | "settings">("status");
-  // Kept here, so that looking at the other screen loses nothing that was typed.
-  const [draft, setDraft] = useState<Settings | null>(null);
+  // Only the settings that changed, so that all others stay those that the app has. Kept here, so
+  // that looking at the other screen loses none of them. A typed token is not kept.
+  const [draft, setDraft] = useState<Partial<Settings> | null>(null);
   const link = (to: typeof page, name: string) => (
     <ActionButton
       variant={page === to ? "secondary" : "ghost"}

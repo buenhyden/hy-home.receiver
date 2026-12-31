@@ -45,14 +45,17 @@ The standing delegation covers the commits, the pull request and the merge once 
 
 ### Work Performed
 
-- 2026-12-31: The settings screen: switches, connection, folders, bundles, signals, tokens, the start at sign-in and the import of an earlier file. What a person typed stays when the app sends a notice and when they look at the other screen. The rules of the values stay in the module; the screen shows its reasons.
+- 2026-12-31: The settings screen: switches, connection, folders, bundles, signals, tokens, the start at sign-in and the import of an earlier file. Settings that a person typed stay when the app sends a notice and when they look at the other screen; a typed token does not stay. The rules of the values stay in the module; the screen shows its reasons.
 - 2026-12-31: The state screen says that a run goes on after the switch went off, and drops the refusal of a run that ended meanwhile.
 - 2026-12-31: The development app was tried with the mock Gateway through a debugging port that only this try had: a changed value and folder saved, the question before leaving a folder with records, the reason at the field, a synthetic token saved and deleted, a bundle added, light and dark, 420 wide and 200% zoom. The token was in no part of the page after it was saved, nothing ran over the side, and every target of the screen itself was at least 44 high. The settings, tokens and folders of the try were deleted.
+- 2026-12-31: The review of `60fa919` failed. After a save the screen could fall back to the old values, and the next edit could undo the save. The reason beside the bundles went away with a new read, and the hints did not say what the rules ask for. The screen now holds only the changed settings and waits for the newest read. Six tests failed first.
 
 ### Blockers and Decisions
 
 - The switch of the design system tells its state by color and place, which are faint in the dark theme. The screen says it in words beside each switch.
 - The close button of the dialog of the design system is 36 high with a mouse. WCAG 2.2 AA asks for 24, the Spec for 44. The `취소` button beside it does the same and is 44 high. Both points go to the design system as requests.
+- The screen uses `FieldInput`, because the design system calls the `TextField` that the Spec names deprecated. It is the same field.
+- Hints tell the rules of the module in words. The module alone judges the values.
 - Values that were typed and not saved are lost when the window closes, because closing removes the window. The screen says that they are not saved.
 
 ## Verification Evidence
@@ -62,12 +65,15 @@ The standing delegation covers the commits, the pull request and the merge once 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | AC-0001, AC-0002, AC-0004 | WU5 | automated | The tests with an empty settings screen | vitest 5.1.2 | `vitest run` | 1 | FAIL | `frontend/tests/settings.test.tsx` | true | none |
-| EVD-0002 | AC-0001, AC-0002, AC-0004 | WU5 | automated | This change | vitest 5.1.2 | `vitest run` | 0 | PASS | `frontend/tests/` | true | EVD-0001 |
+| EVD-0002 | AC-0001, AC-0002, AC-0004 | WU5 | automated | `60fa919` | vitest 5.1.2 | `vitest run` | 0 | PASS | `frontend/tests/` | true | EVD-0001 |
 | EVD-0003 | AC-0001, AC-0004, AC-0010 | WU5 | manual-review | The development app and the mock Gateway, tried by the Frontend Engineer | Windows 11, WebView2 | the app with a script that takes pictures | n/a | PASS | Work Performed | true | none |
+| EVD-0004 | AC-0001, AC-0002, AC-0004 | WU5 | review | `60fa919` | independent read-only code reviewer | review | n/a | FAIL | three blocking findings | true | none |
+| EVD-0005 | AC-0001 | WU5 | automated | The tests of the findings before the correction | vitest 5.1.2 | `vitest run` | 1 | FAIL | `frontend/tests/`, 6 of 33 | true | none |
+| EVD-0006 | AC-0001, AC-0002, AC-0004 | WU5 | automated | The correction | vitest 5.1.2 | `vitest run` | 0 | PASS | `frontend/tests/` | true | EVD-0005 |
 
 ### Resolution Links
 
-EVD-0002 resolves the tests of the settings screen.
+EVD-0002 resolves the tests of the settings screen, and EVD-0006 those of the findings. The next review resolves EVD-0004.
 
 ## Acceptance Decision
 

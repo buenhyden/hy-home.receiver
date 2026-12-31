@@ -121,7 +121,7 @@ function Known({
           </ActionButton>
         )}
       </div>
-      {state.running && !on && (
+      {state.running && !on && state.settings_error === null && (
         <p className="text-sm text-ink-secondary">
           수신을 껐습니다. 지금 도는 수신은 끝까지 가고, 새 수신은 시작하지
           않습니다. 바로 멈추려면 트레이에서 앱을 종료하세요.

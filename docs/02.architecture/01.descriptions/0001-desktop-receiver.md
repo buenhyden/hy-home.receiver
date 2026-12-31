@@ -87,7 +87,7 @@ An editor that saves a note in the moment between the last check and the rename 
 
 ### Adoption Boundaries
 
-`modules/vault-receiver` is implemented under SPEC-0001, the core, the commands and the screens under SPEC-0002. The app calls two functions of the module: `check_config` checks the settings before each run, and `run` receives once and returns counts and codes. The settings are one file without a token, the tokens stay in Credential Manager, and the screens judge no value themselves. A later module follows the same borders.
+`modules/vault-receiver` is implemented under SPEC-0001, the core, the commands and the screens under SPEC-0002. The app works through two functions of the module: `check_config` checks the settings before each run, and `run` receives once and returns counts and codes. Two small ones, `server` and `on_a_drive`, let the core compare addresses and paths by the same rules. The settings are one file without a token, the tokens stay in Credential Manager, and the screens judge no value themselves. A later module follows the same borders.
 
 | Requirement | Owner |
 | --- | --- |

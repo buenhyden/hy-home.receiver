@@ -16,6 +16,8 @@ let state: AppState;
 let changed: () => void;
 let refuse: Record<string, string>;
 let answers: Record<string, unknown>;
+/** Answers of the reads to come. Without one the app gives `state` at once. */
+let reads: Promise<AppState>[];
 
 const asked = (command: string) =>
   calls.filter((call) => call.command === command).map((call) => call.payload);
@@ -45,6 +47,7 @@ beforeEach(async () => {
   state = READY;
   refuse = {};
   answers = {};
+  reads = [];
   const command = (name: string) => () => {
     const code = refuse[name];
     // The app answers with a code, not with an error object.
@@ -53,13 +56,13 @@ beforeEach(async () => {
     return answers[name] ?? null;
   };
   changed = mockApp({
-    read_state: () => state,
+    read_state: () => reads.shift() ?? state,
     save_settings: (payload) => {
       if (refuse.save_settings === "CONFIRM_RECORDS" && payload.confirmed)
         refuse = {};
-      command("save_settings")();
+      const answer = command("save_settings")();
       state = { ...state, settings: payload.settings as Settings };
-      return null;
+      return answer;
     },
     save_token: command("save_token"),
     delete_token: command("delete_token"),
@@ -113,6 +116,70 @@ test("a notice does not replace what a person is typing, on either screen", asyn
   expect(field("Vault 폴더").value).toBe("D:\\new");
   await press("변경 취소");
   expect(field("Vault 폴더").value).toBe("C:\\vault");
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "저장" }),
+  );
+});
+
+test("a save whose first read answers late never shows the old values again", async () => {
+  const problems = [{ setting: "vault", code: "VAULT_MISSING" }];
+  state = { ...READY, problems };
+  await settle(() => {
+    changed();
+  });
+  await type("Vault 폴더", "D:\\new");
+  let late: (state: AppState) => void = () => undefined;
+  let newer: (state: AppState) => void = () => undefined;
+  reads = [
+    new Promise((resolve) => (late = resolve)),
+    new Promise((resolve) => (newer = resolve)),
+  ];
+  // The app saves, and tells of the change while the window still waits for its own read.
+  await press("저장");
+  await settle(() => {
+    changed();
+  });
+  await settle(() => {
+    late({ ...READY, problems });
+  });
+  expect(field("Vault 폴더").value).toBe("D:\\new");
+  expect(screen.queryByText("저장했습니다.")).toBeNull();
+  expect(screen.queryByRole("group", { name: /확인할 설정/ })).toBeNull();
+  await settle(() => {
+    newer({ ...READY, settings: { ...READY.settings, vault: "D:\\new" } });
+  });
+  expect(field("Vault 폴더").value).toBe("D:\\new");
+  expect(screen.getByText("저장했습니다.")).toBeTruthy();
+});
+
+test("what is typed or pressed during a save is neither lost nor saved twice", async () => {
+  await type("Vault 폴더", "D:\\new");
+  let done: (value: null) => void = () => undefined;
+  answers = { save_settings: new Promise((resolve) => (done = resolve)) };
+  await press("저장");
+  await press("저장");
+  expect(asked("save_settings")).toHaveLength(1);
+  await type("임시 폴더", "D:\\typed");
+  await settle(() => {
+    done(null);
+  });
+  expect(field("임시 폴더").value).toBe("D:\\typed");
+  expect(screen.getByText("저장하지 않은 변경이 있습니다.")).toBeTruthy();
+});
+
+test("an edit keeps every other setting that the app has by then", async () => {
+  await type("Vault 폴더", "D:\\new");
+  state = {
+    ...READY,
+    settings: { ...READY.settings, gateway: "https://by-now.test" },
+  };
+  await settle(() => {
+    changed();
+  });
+  await press("저장");
+  expect(asked("save_settings")).toMatchObject([
+    { settings: { vault: "D:\\new", gateway: "https://by-now.test" } },
+  ]);
 });
 
 test("each wrong setting has its reason until a person changes it", async () => {
@@ -139,6 +206,16 @@ test("each wrong setting has its reason until a person changes it", async () => 
   expect(screen.queryByRole("group", { name: /확인할 설정/ })).toBeNull();
   await type("Vault 폴더", "D:\\new");
   expect(field("Vault 폴더").getAttribute("aria-invalid")).not.toBe("true");
+  // A new read of the same bundles does not make them right.
+  state = structuredClone(state);
+  await settle(() => {
+    changed();
+  });
+  expect(
+    screen
+      .getByRole("heading", { name: "묶음" })
+      .getAttribute("aria-describedby"),
+  ).toBe("bundles-error");
   await press("저장");
   const wrong = screen.getByRole("group", { name: /확인할 설정/ });
   expect(document.activeElement).toBe(wrong);
@@ -185,6 +262,13 @@ test("a token goes to the app once and leaves the window", async () => {
   expect(field("읽기 토큰").value).toBe("");
   expect(document.body.innerHTML).not.toContain("marked-token");
   expect(asked("save_settings")).toEqual([]);
+});
+
+test("a typed token is gone after a look at the other screen", async () => {
+  await type("읽기 토큰", "marked-token");
+  await press("상태");
+  await press("설정");
+  expect(field("읽기 토큰").value).toBe("");
 });
 
 test("a token that could not be stored is told", async () => {

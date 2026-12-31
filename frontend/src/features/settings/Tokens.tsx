@@ -30,7 +30,8 @@ export function Tokens(shared: Shared) {
     <Section id="tokens" title="토큰">
       <p className="text-sm text-ink-secondary">
         위의 저장과 상관없이 바로 적용됩니다. Windows 자격 증명 저장소에 두며,
-        넣은 토큰은 다시 보이지 않습니다.
+        넣은 토큰은 다시 보이지 않습니다. 토큰은 공백 없는 영문, 숫자, 기호
+        16자에서 512자입니다.
       </p>
       {KINDS.map((kind) => (
         <TokenField key={kind} kind={kind} {...shared} />
@@ -54,7 +55,8 @@ function TokenField({
   const there = state.tokens[kind];
   const run = async (action: Promise<void>) => {
     const code = await action.then(() => null, codeOf);
-    if (code === null) setToken("");
+    // What was typed meanwhile stays.
+    if (code === null) setToken((now) => (now === token ? "" : now));
     setRefused(code);
     await refresh();
   };

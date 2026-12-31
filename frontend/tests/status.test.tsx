@@ -202,6 +202,12 @@ test("a run goes on after the switch went off, and the screen says so", async ()
   expect(screen.getByText(/끝까지 가고/)).toBeTruthy();
 });
 
+test("a run beside damaged settings does not say that someone switched it off", async () => {
+  app([{ ...READY, settings_error: "SETTINGS_DAMAGED", running: true }]);
+  await show();
+  expect(screen.queryByText(/수신을 껐습니다/)).toBeNull();
+});
+
 test("a run that another receiver kept out does not say that it receives", async () => {
   const last = { ended_ms: 0, counts: COUNTS, log_failed: false };
   app([{ ...READY, last: { ...last, failed: "ALREADY_RUNNING" } }]);
