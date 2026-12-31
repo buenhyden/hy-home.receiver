@@ -3,11 +3,11 @@ name: "repo-bootstrap"
 description: "Initialize a clean released Project-Template clone from explicit intake, or diagnose incomplete clone setup while preserving inherited governance. Use for the template-to-derived transition, including the portable intake choices it needs: project identity, repository visibility and license, security contact, selected stack or an explicit undecided marker, the project purpose that sets its folder structure and quality settings, which stack checks to activate, and confirming the shipped agent permissions. Use it too when a derived clone has partial setup, missing hooks or an unactivated stack. Opening or resuming an approved change package belongs to spec-driven-sdlc."
 metadata:
   title: "Repo Bootstrap"
-  version: "4.11.0"
+  version: "4.11.1"
   type: "governance/skill"
   status: "active"
   owner: "Governance Architect"
-  updated: "2026-12-24"
+  updated: "2026-12-31"
 ---
 
 # Repo Bootstrap
@@ -56,7 +56,7 @@ Do not use this Skill for later package lifecycle changes; they use
    bootstrap validates it against its intake contract and refuses any other
    shape. Record repository visibility as
    [Project Initialization Intake](../../../docs/00.workspace/03.process/0008-project-initialization-intake.md)
-   R20 and R21 state it: a public project gets MIT and GitHub private
+   R21 states it: a public project gets MIT and GitHub private
    vulnerability reporting, a private project the no-grant notice and a
    confidential channel with its contact; an existing LICENSE is kept. Name the
    stack recipes and framework, and the project purpose `project.purpose_id`
@@ -163,7 +163,9 @@ Do not use this Skill for later package lifecycle changes; they use
    other operating system the project supports as unobserved until it is
    actually checked there. Confirm that the Registry's issued identity
    high-water holds only the seed Requirement (`REQ` 1), so the project's own
-   records number from `0001` rather than continuing the template's.
+   records do not continue the template's numbers: its first Requirement is
+   `REQ-0002`, and every other prefix of that map starts at `0001`. A Stage 00
+   document follows the highest number in its folder.
 
 #### Inputs
 

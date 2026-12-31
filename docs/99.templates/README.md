@@ -1,6 +1,6 @@
 ---
 title: "Template Catalog"
-version: "7.7.5"
+version: "7.8.0"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -299,7 +299,9 @@ Registry에서 도출하고, 수동 fixture는 좁은 범위의 negative 또는 
 1. 문서 경로와 복합 `type` classifier로부터 정확히 하나의 registry profile을
    결정합니다.
 2. 그 profile의 `lifecycle_class`와 `stable_identity` 선언을 읽습니다.
-3. profile에 등록된 양식을 복사합니다.
+3. profile에 등록된 양식을 복사합니다. 양식의 경로는 [registry.json](./registry.json)에서
+   `"id": "operation:runbook"`처럼 profile ID를 찾아 그 항목의 `template`에서 읽습니다.
+   Stage 01, 02, 03, 05, 90 폴더의 `AGENTS.md`가 주로 쓰는 profile ID를 적습니다.
 4. Frontmatter, section, link, lifecycle, repository control을 검증합니다.
 
 #### Frontmatter and Sections

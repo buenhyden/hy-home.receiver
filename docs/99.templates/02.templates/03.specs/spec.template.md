@@ -21,7 +21,7 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "product"}
 
 #### Owning Requirements
 
-<!-- 작성 안내: Name the Architecture views or decisions that constrain this change and why it serves its Requirements. The Criteria table traces each criterion to its Requirement ID and the Verification Strategy table traces it to its check; repeat neither trace here. -->
+<!-- 작성 안내: Name the Architecture views or decisions that constrain this change and why it serves its Requirements. The Criteria table traces each criterion to its Requirement ID and the Verification Strategy table traces it to its check; repeat neither trace here. 요구사항이 아니라 정책을 바꾸는 Spec은 바꿀 정책을 여기에 링크하고, Criteria 표의 요구사항 칸에는 none을, scope의 layer에는 workspace를 적습니다. -->
 
 ### Consumers
 

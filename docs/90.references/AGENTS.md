@@ -20,7 +20,8 @@ Work outside this folder routes to its own folder router or the root router.
   [Researcher](../../.agents/roles/researcher.md) gathers evidence read-only
 - Procedure: [Research Brief](../../.agents/skills/research-brief/SKILL.md) and
   [Governance Audit](../../.agents/skills/governance-audit/SKILL.md)
-- Forms: the reference profiles in the [Registry](../99.templates/registry.json)
+- Forms: the profiles `reference:audit`, `reference:research` and `reference:data` in the
+  [Registry](../99.templates/registry.json), each with its `-pack` profile for the folder
 - Claude: [Technical Writer](../../.claude/agents/technical-writer.md),
   [Researcher](../../.claude/agents/researcher.md) and
   [Skill](../../.claude/skills/research-brief/SKILL.md)

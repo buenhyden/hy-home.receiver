@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/rule"
 status: "active"
 owner: "Docs Governance"
@@ -354,7 +354,8 @@ reviews this when it closes the package and records the reason to keep it under 
 Remaining Conditions; the Stage 03 index carries no status. Without a reason, the Task
 asks the user to authorize the removal. When a recorded reason ends later, the live
 Task that finds it records that and asks in the same way. The package leaves only under that
-authorization, removed by a Task of the next package.
+authorization, removed by a Work Unit of its own in
+the next package.
 
 The disposition kinds are fixed as follows. A `superseded/` body names its
 replacement. A `retired/` body names why it was withdrawn; citing it or a Tombstone
@@ -550,7 +551,7 @@ Section 4 applies to the removal of the source with these differences:
 
 A decision about the workspace itself, such as a new instruction surface or document
 family, is no product design. It is written in
-`docs/00.workspace/02.architecture/02.decisions/` from the start and accepted before its
+`docs/00.workspace/02.architecture/02.decisions/` from the start and active before its
 Spec runs.
 
 ##### Identifiers and the archive
@@ -569,7 +570,7 @@ that names the document does, and a numbered document no profile names is refuse
 
 The archive keeps only a document from a `move-frozen-body` stage (a Stage 01
 Requirement or a Stage 05 operations document) that was formally deprecated and is
-still needed as audit, security or historical evidence; a Stage 00 document is edited
+still needed as audit, security or historical evidence, and a closed Incident bundle; a Stage 00 document is edited
 in place under its `retain-in-place` profile. An ephemeral product architecture
 document, a completed Spec Package and a one-off `.workspace/**` artifact are not
 archived; they leave through Git history once their lasting content is

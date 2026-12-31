@@ -1,6 +1,6 @@
 ---
 title: "Operations Incidents Index"
-version: "5.0.0"
+version: "5.1.0"
 type: "common/readme"
 status: "active"
 owner: "SRE Ops"
@@ -43,7 +43,7 @@ Incident 기록은 영향, 시간 순서, 대응, 복구, 학습, 시정 조치�
 
 #### Year Folders
 
-직접 하위 항목은 연도 폴더 `YYYY/`이며, 그 해의 첫 incident가 생길 때 등록됩니다. 각 incident는 그 아래 `inc-####-slug/` 폴더를 소유합니다. 연도 segment는 이 저장소가 허용하는 유일한 날짜 기반 경로입니다. `topology_controls.date_path_exceptions`는 이 package와 그 archive 위치 `docs/98.archive/03.resolved/05.operations/04.incidents` 아래에서만 이를 허용하며, 그 외 모든 문서는 날짜가 없는 안정적인 경로를 유지합니다.
+직접 하위 항목은 연도 폴더 `YYYY/`이며, 그 해의 첫 incident가 생길 때 등록됩니다. 각 incident는 그 아래 `inc-####-slug/` 폴더를 소유합니다. 번호는 그 해의 가장 큰 번호 다음이며 `0001`에서 시작합니다. 보관 폴더로 옮긴 그 해의 incident도 함께 셉니다. 연도 segment는 이 저장소가 허용하는 유일한 날짜 기반 경로입니다. `topology_controls.date_path_exceptions`는 이 package와 그 archive 위치 `docs/98.archive/03.resolved/05.operations/04.incidents` 아래에서만 이를 허용하며, 그 외 모든 문서는 날짜가 없는 안정적인 경로를 유지합니다.
 
 ### Owners
 

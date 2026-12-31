@@ -24,7 +24,9 @@ Work outside this folder routes to its own folder router or the root router.
   self-hosted runner documents.
 - Procedure: [Ops SOP](../../.agents/skills/ops-sop/SKILL.md) and
   [CI/CD Workflow](../00.workspace/03.process/0001-ci-cd-workflow.md)
-- Forms: the operations profiles in the [Registry](../99.templates/registry.json)
+- Forms: the profiles `operation:guide`, `operation:policy`, `operation:runbook`,
+  `operation:incident` and `operation:postmortem` in the
+  [Registry](../99.templates/registry.json)
 - Claude: [Ops Manager](../../.claude/agents/ops-manager.md),
   [SRE Ops](../../.claude/agents/sre-ops.md) and
   [Skill](../../.claude/skills/ops-sop/SKILL.md)

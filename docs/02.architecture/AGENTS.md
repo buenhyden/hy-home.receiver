@@ -35,7 +35,7 @@ belongs to `docs/00.workspace/02.architecture/`.
 
 - A new instruction surface, document family or stage is a workspace decision. It
   belongs to `docs/00.workspace/02.architecture/02.decisions/`, not here, and is
-  accepted before its Spec runs. This is the one design that starts there.
+  active before its Spec runs. This is the one design that starts there.
 - A new ADR that starts as `accepted` carries `initial_authorization` and a
   `Lifecycle Authorizations` row in its owning Task.
 - Where an Architecture Description exists, its Requirement Disposition table is
