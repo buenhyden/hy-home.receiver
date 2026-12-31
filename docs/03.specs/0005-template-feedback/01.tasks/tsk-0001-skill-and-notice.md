@@ -1,8 +1,8 @@
 ---
 title: "Skill and Notice"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "Ops Manager"
 updated: "2026-12-31"
 layer: "specs"
@@ -34,11 +34,25 @@ The Ops Manager owns the Skill and the maintenance policy, the Platform Engineer
 | --- | --- | --- |
 | Change kind | New Skill, changed hook and policy | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
 | Review risk | high: a procedure that writes outside this repository | [Independent Review](../../../00.workspace/04.quality/0004-independent-review.md) |
-| Plan authority and execution scope | The owner approved the implementation; the documents wait for approval | Lifecycle Authorizations below |
+| Plan authority and execution scope | Approved Spec and Plan | Lifecycle Authorizations below |
 
 #### Lifecycle Authorizations
 
-On 2026-12-31 the owner was asked, in Korean, whether to turn pull request 29 into the Skill `template-feedback` with its scripts, tests, form, example and project notes in its own folder, a switch, a state file without the name of the template, and a session start that calls the script directly, and to start switched on, so that improvements are registered every week as issues of the template when there are any. The answer was "승인" (approved). The approval of the documents below is still open.
+On 2026-12-31 the owner was asked, in Korean, whether to turn pull request 29 into the Skill `template-feedback` with its scripts, tests, form, example and project notes in its own folder, a switch, a state file without the name of the template, and a session start that calls the script directly, and to start switched on, so that improvements are registered every week as issues of the template when there are any. The answer was "승인" (approved).
+
+The owner was then asked, in Korean, whether to approve SPEC-0005 with its Plan and the changed maintenance policy, and, once the checks pass, to record the acceptance of pull request 29 and merge it into `main`. The answer on 2026-12-31 was "승인" (approved).
+
+| Artifact | Path | Approving instruction | Authority | Evidence |
+| --- | --- | --- | --- | --- |
+| SPEC-0005 | `docs/03.specs/0005-template-feedback/spec.md` | "승인" | Repository owner | EVD-0010 |
+| SPEC-0005-PLAN-0001 | `docs/03.specs/0005-template-feedback/plan.md` | "승인" | Repository owner | EVD-0010 |
+| SPEC-0005-TSK-0001 | This document | "승인" | Repository owner | EVD-0010 |
+
+#### Integration Authorization
+
+The approval above covers the merge of pull request 29 into `main`, only when an independent review and the hosted checks pass.
+
+Final candidate: `c5223d3ff1e0a020fd17e8742f6a4c09d0a94dbe`, the verified head of pull request 29.
 
 ## Execution Log
 
@@ -71,10 +85,12 @@ On 2026-12-31 the owner was asked, in Korean, whether to turn pull request 29 in
 | EVD-0007 | AC-0003 | WU1 | automated | The tests of the Skill, with `GIT_DIR` of a decoy repository | Python 3.14 | `python -m unittest discover -s .agents/skills/template-feedback/scripts` | 0 | PASS | the decoy did not change | true | none |
 | EVD-0008 | AC-0004 | WU1 | automated | The generated files of both providers | PyYAML 6.0.3 | `uvx --with pyyaml==6.0.3 python scripts/harness/render-provider-projections.py --check` | 0 | PASS | current | true | none |
 | EVD-0009 | AC-0001, AC-0002, AC-0003, AC-0004 | WU1 | review | The first version of this change | independent read-only reviewer | review | n/a | FAIL | the switch was not brought to `main`, and changes between the list and the record were lost | true | none |
+| EVD-0010 | AC-0001, AC-0002, AC-0003, AC-0004 | WU1 | review | `c5223d3` | independent read-only reviewer | review | n/a | PASS | nothing blocking | true | EVD-0009 |
+| EVD-0011 | AC-0001, AC-0002 | WU1 | automated | Pull request 29 at `c5223d3` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr --installed`, the script tests and the Skill tests | 0 | PASS | run 52900363342, Checks (windows) | true | none |
 
 ### Resolution Links
 
-EVD-0002 resolves the failure of the tests before the change, and EVD-0005 and EVD-0006 the failures in the environment of a hook. The review of the corrected version resolves EVD-0009.
+EVD-0002 resolves the failure of the tests before the change, and EVD-0005 and EVD-0006 the failures in the environment of a hook. EVD-0010, the review of the corrected version, resolves EVD-0009.
 
 ## Acceptance Decision
 
@@ -82,20 +98,22 @@ EVD-0002 resolves the failure of the tests before the change, and EVD-0005 and E
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0002 | Waits for the owner | none | Ops Manager | none |
-| AC-0002 | undecided | pending | EVD-0005 | Waits for the owner | none | Ops Manager | none |
-| AC-0003 | undecided | pending | EVD-0005, EVD-0006, EVD-0007 | Waits for the owner | none | Ops Manager | none |
-| AC-0004 | undecided | pending | EVD-0008 | Waits for the review and the owner | none | Ops Manager | none |
+| AC-0001 | accept | accepted | EVD-0002, EVD-0010, EVD-0011 | The owner answered "승인" on 2026-12-31 to the acceptance once the checks pass; review and checks have passed | Repository owner | Ops Manager | none |
+| AC-0002 | accept | accepted | EVD-0005, EVD-0010, EVD-0011 | The owner answered "승인" on 2026-12-31 to the acceptance once the checks pass; review and checks have passed | Repository owner | Ops Manager | none |
+| AC-0003 | accept | accepted | EVD-0005, EVD-0006, EVD-0007, EVD-0010 | The owner answered "승인" on 2026-12-31 to the acceptance once the checks pass; review and checks have passed | Repository owner | Ops Manager | none |
+| AC-0004 | accept | accepted | EVD-0008, EVD-0010 | The owner answered "승인" on 2026-12-31 to the acceptance once the checks pass; review and checks have passed | Repository owner | Ops Manager | none |
 
 ### Remaining Conditions
 
-The review, the hosted checks and the approval of the owner.
+None. The completed package stays in Stage 03, because nobody has authorized its removal.
 
 ## Handoff
 
 ### Promotion Receipt
 
-Recorded when the owner has accepted the result.
+| Promotion ID | Durable contract | Promoted to | Where | Target Commit | Consumer Updated | Verification Result | Accepted By | Residual |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PRM-0001 | The switch, the procedure and what never leaves the project | `.agents/skills/template-feedback/SKILL.md` | The whole document | `c5223d3ff1e0a020fd17e8742f6a4c09d0a94dbe` | yes | PASS | Ops Manager | none |
 
 ### Next Owner
 

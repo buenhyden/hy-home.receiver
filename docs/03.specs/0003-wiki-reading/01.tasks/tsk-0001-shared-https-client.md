@@ -1,8 +1,8 @@
 ---
 title: "Shared HTTPS Client"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0003-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-31"
@@ -80,6 +80,7 @@ The standing instruction that [the first Task of SPEC-0001](../../0001-vault-rec
 
 - The restore hold, the error texts and the retries stay in the receiver, because only the Gateway means them.
 - Of the tests of the receiver only `tests/borders.rs` changed: it allows the one local name `https-client`.
+- `.agents/config/stack-profile-bindings.json` was edited outside the scope of the Plan: it lists the paths of every crate, and without the new ones the checks would not know them.
 
 ## Verification Evidence
 
@@ -93,7 +94,10 @@ The standing instruction that [the first Task of SPEC-0001](../../0001-vault-rec
 | EVD-0004 | none | WU1 | review | The approved documents and this Task, `b62b431` | independent read-only reviewer | review | n/a | PASS | two small notes, taken over here | true | none |
 | EVD-0005 | none | WU1 | automated | Pull request 27 at `b62b431` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the script tests | 0 | PASS | Checks (windows) of pull request 27 | true | none |
 | EVD-0006 | AC-0001 | WU1 | automated | The client without the headers | cargo 1.100.1 | `cargo test -p https-client` | 101 | FAIL | `modules/https-client/tests/client.rs` | true | none |
-| EVD-0007 | AC-0001 | WU1 | automated | This change | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `modules/*/tests/`, `src-tauri/tests/` | true | EVD-0006 |
+| EVD-0007 | AC-0001 | WU1 | automated | `cb359a9` | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `modules/*/tests/`, `src-tauri/tests/` | true | EVD-0006 |
+| EVD-0008 | AC-0001 | WU1 | automated | `cb359a9` | clippy 1.100.1 | `cargo clippy --locked --workspace --all-targets -- -D warnings` | 0 | PASS | terminal | true | none |
+| EVD-0009 | AC-0001 | WU1 | review | `cb359a9` | independent read-only reviewer | review | n/a | PASS | small notes, taken over in WU2 | true | none |
+| EVD-0010 | AC-0001 | WU1 | automated | Pull request 28 at `cb359a9` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the script tests | 0 | PASS | Checks (windows) of pull request 28 | true | none |
 
 ### Resolution Links
 
@@ -105,11 +109,11 @@ EVD-0003 confirms the corrections of both earlier reviews. EVD-0007 resolves the
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0007 | The move is proven; the wiki module belongs to WU2 | none | Backend Engineer | none |
+| AC-0001 | undecided | pending | EVD-0007 to EVD-0010 | The move is proven; the rest, the wiki module, belongs to WU2 | none | Backend Engineer | SPEC-0003-TSK-0002 |
 
 ### Remaining Conditions
 
-The review and the hosted checks of this change. The part of AC-0001 about the wiki module belongs to SPEC-0003-TSK-0002.
+None for this Task. The part of AC-0001 about the wiki module belongs to SPEC-0003-TSK-0002.
 
 ## Handoff
 
@@ -119,4 +123,4 @@ This Task promotes nothing.
 
 ### Next Owner
 
-The Backend Engineer implements WU1.
+The Backend Engineer goes on with SPEC-0003-TSK-0002.

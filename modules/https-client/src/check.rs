@@ -61,7 +61,13 @@ pub fn local(path: &Path) -> Result<PathBuf, &'static str> {
     // A short name and a replaced drive letter have another real name.
     let real = path.ancestors().find_map(|known| {
         let rest = path.strip_prefix(known).ok()?;
-        Some(fs::canonicalize(known).ok()?.join(rest))
+        let known = fs::canonicalize(known).ok()?;
+        // Joining nothing would add a `\` and turn a file into a folder.
+        Some(if rest.as_os_str().is_empty() {
+            known
+        } else {
+            known.join(rest)
+        })
     });
     let on_disk = |real: &PathBuf| {
         // Not a share of the network behind a drive letter.
