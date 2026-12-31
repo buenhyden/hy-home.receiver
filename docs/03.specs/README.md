@@ -1,10 +1,10 @@
 ---
 title: "Spec Packages"
-version: "8.0.164"
+version: "8.0.166"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Spec Packages
@@ -42,6 +42,8 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [0001-vault-receiver-module/spec.md](./0001-vault-receiver-module/spec.md) | Vault Receiver Module |
 | [0002-desktop-app-core/spec.md](./0002-desktop-app-core/spec.md) | Desktop App Core |
+| [0003-wiki-reading/spec.md](./0003-wiki-reading/spec.md) | Wiki Reading |
+| [0004-design-and-present-structure/spec.md](./0004-design-and-present-structure/spec.md) | Design and Present Structure |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
 #### Classification

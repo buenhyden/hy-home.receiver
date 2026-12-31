@@ -1,10 +1,10 @@
 ---
 title: "Design System Governance"
-version: "4.3.5"
+version: "4.4.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0003"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -72,7 +72,9 @@ The text is canonical; `Where` names the item or section that states each rule.
   when frontend, mobile, app, or UI implementation is in scope.
 - Frontend Spec Tasks must capture evidence that implementation
   uses the tokens and components of the design's owner.
-- Design deviations that the design system cannot express require an ADR in `docs/02.architecture/02.decisions/`.
+- Design deviations that the design system cannot express require an ADR in `docs/02.architecture/02.decisions/`;
+  once implemented, the decision moves as
+  [Document Lifecycle](../03.process/0003-document-lifecycle.md) section 7 states.
 
 #### Constraints
 

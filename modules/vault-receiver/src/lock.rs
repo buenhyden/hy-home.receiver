@@ -4,6 +4,7 @@
 //! only delete the file of its own run, and a crash leaves no lock. The recovery below is for the
 //! locks of the earlier receiver and of a PC that lost its power.
 
+use https_client::check::no_link;
 use serde_json::{Value, json};
 use std::fs::{File, OpenOptions};
 use std::io::{self, ErrorKind, Read, Seek, Write};
@@ -53,18 +54,6 @@ impl Lock {
         }
         Err(BUSY)
     }
-}
-
-/// Neither the path nor a folder above it may be a link.
-pub(crate) fn no_link(path: &Path) -> io::Result<()> {
-    for part in path.ancestors() {
-        match part.symlink_metadata() {
-            Ok(found) if found.is_symlink() => return Err(ErrorKind::InvalidInput.into()),
-            Err(error) if error.kind() != ErrorKind::NotFound => return Err(error),
-            _ => {}
-        }
-    }
-    Ok(())
 }
 
 /// A new file that is deleted when it is closed, or `None` when there is one already. Others may

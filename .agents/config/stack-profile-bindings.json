@@ -197,6 +197,7 @@
       "package_root": "src-tauri",
       "manifests": [
         "src-tauri/Cargo.toml",
+        "modules/https-client/Cargo.toml",
         "modules/vault-receiver/Cargo.toml"
       ],
       "lockfiles": [
@@ -204,10 +205,12 @@
       ],
       "source_paths": [
         "src-tauri/src/",
+        "modules/https-client/src/",
         "modules/vault-receiver/src/"
       ],
       "test_paths": [
         "src-tauri/tests/",
+        "modules/https-client/tests/",
         "modules/vault-receiver/tests/"
       ],
       "dependency_profile_ids": [

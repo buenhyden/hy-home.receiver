@@ -20,8 +20,8 @@ environment and temporary runs, shared memory, session capture and scheduled
 analysis. In the Template maintenance workspace these support template
 development. A derived workspace uses its own declared toolset and adopted
 runtime bindings. The [workspace control-plane view](../02.architecture/01.descriptions/0001-workspace-control-plane.md)
-owns the structural relationships; the [product architecture hub](../../02.architecture/README.md)
-holds the structure of the product that workspace builds.
+owns the structural relationships; the [descriptions](../02.architecture/01.descriptions/README.md)
+hold the present structure of the product as well.
 
 Ops Manager owns this operating procedure. Environment preparation, data
 handling and common memory behavior remain at the policy owners linked below;
@@ -318,8 +318,8 @@ changes implemented behavior.
   [analysis](../../../scripts/harness/session-analysis.py) and
   [analysis support](../../../scripts/lib/session_analysis_support.py): actual
   operational consumers.
-- [Product Architecture hub](../../02.architecture/README.md): the
-  structure of the product this workspace builds, once it has one.
+- [Product design hub](../../02.architecture/README.md): design of the
+  product that is not implemented yet.
 - [Spec Packages hub](../../03.specs/README.md): navigation to the affected
   workspace's actual execution, checks and acceptance records.
 - [Registry hub](../../99.templates/README.md): current document-form owner.

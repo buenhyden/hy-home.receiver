@@ -1,10 +1,10 @@
 ---
 title: "Vault Receiver Module Plan"
-version: "1.0.1"
+version: "1.0.2"
 type: "sdlc/plan"
 status: "approved"
 owner: "Backend Engineer"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "specs"
 artifact_id: "SPEC-0001-PLAN-0001"
 parent_ids: ["SPEC-0001"]
@@ -29,8 +29,8 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 #### Related Documents
 
-- [PROD-AD-0001](../../02.architecture/01.descriptions/0001-desktop-receiver.md)
-- [PROD-ADR-0001](../../02.architecture/02.decisions/0001-feature-modules.md)
+- PROD-AD-0001
+- PROD-ADR-0001
 
 ### Constraints
 
