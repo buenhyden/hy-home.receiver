@@ -1,8 +1,9 @@
 ---
 title: "Wiki Sending"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/spec"
-status: "draft"
+status: "approved"
+initial_authorization: "SPEC-0008-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-31"
 layer: "specs"

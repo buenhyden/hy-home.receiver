@@ -2,7 +2,7 @@
 title: "Wiki in the Desktop App"
 version: "1.1.0"
 type: "sdlc/requirement"
-status: "in-review"
+status: "approved"
 owner: "Product Manager"
 updated: "2026-12-31"
 layer: "requirements"
@@ -122,7 +122,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 운영자는 승인과 관리까지 웹 화면 전체를 옮기는 일을 승인했습니다(2026-12-30). 묶음의 순서, 두 토큰, 3D 그림의 움직임, 테마는 2026-12-31에 정했습니다.
 
-보내기(FR-0013 ~ FR-0015)는 위키에 자료를 받는 기능이 생겨 2026-12-31에 더했습니다. 운영자가 초안을 쓰는 일을 승인했습니다.
+보내기(FR-0013 ~ FR-0015)는 위키에 자료를 받는 기능이 생겨 2026-12-31에 더했습니다. 운영자가 같은 날 승인했습니다.
 
 [REQ-0002](0002-desktop-receiver.md)가 따로 다루기로 한 위키를 정합니다.
 

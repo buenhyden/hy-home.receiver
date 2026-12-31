@@ -2,7 +2,7 @@
 title: "Wiki Module of the Desktop App"
 version: "2.1.0"
 type: "sdlc/architecture-description"
-status: "in-review"
+status: "active"
 owner: "System Architect"
 updated: "2026-12-31"
 layer: "architecture"
