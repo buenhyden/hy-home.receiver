@@ -245,6 +245,50 @@ pub async fn open_link(
     .await
 }
 
+#[tauri::command]
+pub async fn wiki_library_projects(reader: State<'_, Arc<Reader>>) -> Answer<Vec<String>> {
+    apart(reader, Reader::takers).await
+}
+
+#[tauri::command]
+pub async fn wiki_library(
+    reader: State<'_, Arc<Reader>>,
+    project: String,
+) -> Answer<types::Library> {
+    apart(reader, move |reader| reader.library(&project)).await
+}
+
+/// The person chooses the file here, so the window never names a path.
+#[tauri::command]
+pub async fn wiki_send_file(
+    window: WebviewWindow,
+    reader: State<'_, Arc<Reader>>,
+    project: String,
+) -> Answer<types::Sent> {
+    let dialog = window.dialog().file().set_parent(&window);
+    let dialog = dialog.add_filter("PDF", &["pdf"]);
+    let pick = move || path(dialog.blocking_pick_file());
+    let accepts = move |text: &str| accepts(&window, "위키로 파일 보내기", text);
+    apart(reader, move |reader| {
+        reader.send_file(&project, pick, accepts)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn wiki_send_link(
+    window: WebviewWindow,
+    reader: State<'_, Arc<Reader>>,
+    project: String,
+    address: String,
+) -> Answer<types::Sent> {
+    let accepts = move |text: &str| accepts(&window, "위키로 주소 보내기", text);
+    apart(reader, move |reader| {
+        reader.send_link(&project, &address, accepts)
+    })
+    .await
+}
+
 /// Opens an address that was checked in the browser of the person. Windows wants COM for this, and
 /// the main thread has it.
 fn browse(app: &AppHandle, address: &str) -> bool {

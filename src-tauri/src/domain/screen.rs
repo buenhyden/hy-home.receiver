@@ -30,6 +30,7 @@ pub struct Present {
     pub ack: &'static str,
     pub signal: &'static str,
     pub wiki: &'static str,
+    pub wiki_send: &'static str,
 }
 
 #[derive(PartialEq, Serialize)]
@@ -64,6 +65,7 @@ pub fn screen(receiver: &Receiver) -> Screen {
             ack: present(&tokens.ack),
             signal: present(&tokens.signal),
             wiki: present(&tokens.wiki),
+            wiki_send: present(&tokens.wiki_send),
         },
         problems: problems
             .map(|problem| Reason {
@@ -148,7 +150,7 @@ pub fn question(servers: &[NewServer]) -> String {
     for new in servers {
         text += match new.setting {
             "gateway" => "Gateway (읽기, 수신 확인 토큰)",
-            "wiki_address" => "위키 (위키 읽기 토큰)",
+            "wiki_address" => "위키 (위키 읽기, 보내기 토큰)",
             _ => "신호 (신호 토큰)",
         };
         text += "\n";

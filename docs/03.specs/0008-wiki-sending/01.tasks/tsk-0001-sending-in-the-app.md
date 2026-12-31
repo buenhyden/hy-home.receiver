@@ -1,8 +1,8 @@
 ---
 title: "Sending in the App"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 initial_authorization: "SPEC-0008-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-31"
@@ -60,11 +60,22 @@ The same approval covers the merges into `main`, only when an independent review
 ### Work Performed
 
 - 2026-12-31: Requirement, design, Spec and Plan written, reviewed and approved by the owner.
+- 2026-12-31: The tests came first. With the sending itself left out, ten of the new tests failed: five of the module and five of the app.
+- 2026-12-31: `modules/wiki/src/library.rs` speaks with the wiki, and `src-tauri/src/domain/library.rs` lets a person choose, asks and sends. The dialogs come in as arguments, so no test opens one.
+- 2026-12-31: `modules/https-client` got one more function, which sends bytes of a given media type. The tests of the receiver pass unchanged, except for the line that names the new token.
+- 2026-12-31: Fourteen faults were put into the code one after another. The tests noticed thirteen, and the last one after one more case was added.
+- 2026-12-31: After the reviews the dialogs name the project first and the long text last, a space after a space is written out, and the app leaves out a project whose name is blank, has control characters or is longer than 200 characters.
 
 ### Blockers and Decisions
 
 - The wiki confirmed that the right to add documents is enough to read the list, that a changed PDF is kept beside the old one, and that it drops what follows `#` in an address.
 - After the last review only optional remarks of that review were applied: the notices of both dialogs and the button that opens a document became part of the criteria, and names in the list write out characters that cannot be seen.
+- The tests of the app stand in `src-tauri/tests/library.rs`, not in `wiki.rs` as the Spec names it, because each of the two files is long already.
+- The client does not tell a connection that never stood from one that broke, so both are `SENT_UNKNOWN` after the rights were read. The Spec asks for this where it is not certain.
+- The client reads an answer only after it wrote the whole file. A refusal that comes earlier, such as `TOO_SLOW`, can therefore show as `SENT_UNKNOWN`. How the real wiki closes a connection is to be looked at before the connection.
+- A refusal counts without the header of the contract, because only a 202 needs it.
+- The Plan asks that the development app sends to the mock wiki in this work unit. That moves to SPEC-0008-TSK-0002, because without a screen nothing calls the commands. Until then the real dialogs for the file and the question are unproven. An address of 2,048 characters is to be tried there too.
+- Remaining risk: changed code of the window can open the question again after each no, and can influence when it appears and where its buttons land. The default button is the one that cancels, and saving the settings and opening a link have the same risk.
 
 ## Verification Evidence
 
@@ -75,10 +86,15 @@ The same approval covers the merges into `main`, only when an independent review
 | EVD-0001 | AC-0001 | WU1 | review | The first drafts of the documents | independent read-only reviewer | review | n/a | FAIL | [finding: adds-only-is-false], [finding: unknown-after-send], [finding: token-warning], [finding: which-token], [finding: codes-not-listed], [finding: dialog-and-link-risk], [finding: architecture-owner] | true | none |
 | EVD-0002 | AC-0001 | WU1 | review | The corrected drafts | the same reviewer | review | n/a | PASS | all findings closed | true | EVD-0001 |
 | EVD-0003 | AC-0001 | WU1 | review | The drafts with the answers of the wiki | the same reviewer | review | n/a | PASS | no must-fix finding | true | none |
+| EVD-0004 | AC-0001, AC-0002, AC-0003, AC-0004, AC-0005, AC-0006, AC-0008 | WU1 | automated | The code with the sending left out | cargo 1.100.1 | `cargo test --locked -p wiki -p https-client -p hy_home_receiver --no-fail-fast` | 101 | FAIL | `modules/wiki/tests/library.rs`, `src-tauri/tests/library.rs` | true | none |
+| EVD-0005 | AC-0001, AC-0002, AC-0003, AC-0004, AC-0005, AC-0006, AC-0008 | WU1 | review | The first version, uncommitted | independent read-only reviewer | review | n/a | PASS | six optional remarks, four of them about the tests | true | none |
+| EVD-0006 | AC-0002, AC-0005, AC-0006 | WU1 | review | The first version, uncommitted | independent read-only security reviewer | review | n/a | PASS | four optional remarks about the dialogs and the names | true | none |
+| EVD-0007 | AC-0001, AC-0002, AC-0003, AC-0004, AC-0005, AC-0006, AC-0008 | WU1 | automated | The version after the reviews, uncommitted | cargo and clippy 1.100.1 | `cargo clippy --locked --workspace --all-targets -- -D warnings` and `cargo test --locked --workspace --no-fail-fast` | 0 | PASS | `modules/*/tests/`, `src-tauri/tests/` | true | EVD-0004 |
+| EVD-0008 | AC-0001, AC-0002, AC-0003, AC-0004, AC-0005, AC-0006, AC-0008 | WU1 | review | The version after the reviews, uncommitted | the reviewers of EVD-0005 and EVD-0006 | review | n/a | PASS | no must-fix finding in the code or in this record | true | none |
 
 ### Resolution Links
 
-EVD-0002 confirms the corrections after EVD-0001.
+EVD-0002 confirms the corrections after EVD-0001. EVD-0007 resolves the failure that the tests showed before the sending was written.
 
 ## Acceptance Decision
 
@@ -86,17 +102,17 @@ EVD-0002 confirms the corrections after EVD-0001.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | The implementation follows | none | Backend Engineer | none |
-| AC-0002 | undecided | pending | none | The implementation follows | none | Backend Engineer | SPEC-0008-TSK-0002 |
-| AC-0003 | undecided | pending | none | The implementation follows | none | Backend Engineer | SPEC-0008-TSK-0002 |
-| AC-0004 | undecided | pending | none | The implementation follows | none | Backend Engineer | SPEC-0008-TSK-0002 |
-| AC-0005 | undecided | pending | none | The implementation follows | none | Backend Engineer | SPEC-0008-TSK-0002 |
-| AC-0006 | undecided | pending | none | The implementation follows | none | Backend Engineer | SPEC-0008-TSK-0002 |
-| AC-0008 | undecided | pending | none | The implementation follows | none | Backend Engineer | SPEC-0008-TSK-0002 |
+| AC-0001 | undecided | pending | EVD-0007 | The sending is proven in the tests | none | Backend Engineer | none |
+| AC-0002 | undecided | pending | EVD-0007, EVD-0008 | The app is proven except for the real dialogs; they and the screen belong to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
+| AC-0003 | undecided | pending | EVD-0007 | The app is proven; the screen belongs to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
+| AC-0004 | undecided | pending | EVD-0007 | The app is proven; the screen belongs to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
+| AC-0005 | undecided | pending | EVD-0007 | The app is proven; the screen belongs to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
+| AC-0006 | undecided | pending | EVD-0007 | The app is proven; the screen belongs to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
+| AC-0008 | undecided | pending | EVD-0007 | The app is proven; the screen belongs to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
 
 ### Remaining Conditions
 
-The implementation, its tests, the review and the hosted checks.
+The hosted checks. The dialogs are pressed in the development app in SPEC-0008-TSK-0002.
 
 ## Handoff
 

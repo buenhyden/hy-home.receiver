@@ -1,11 +1,13 @@
-//! Reads the wiki: search, answers, evidence and documents.
+//! Speaks with the wiki: search, answers, evidence and documents, and sending material to it.
 //!
 //! Every value comes in as an argument, and every failure is a stable code. No text of the wiki is
 //! ever used as a code.
 
+pub mod library;
 pub mod types;
 
-use https_client::{Client, check};
+use https_client::Client;
+pub use https_client::check;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -40,6 +42,8 @@ const CODES: [&str; 12] = [
 pub struct Times {
     pub usual: Duration,
     pub answer: Duration,
+    pub file: Duration,
+    pub link: Duration,
 }
 
 impl Default for Times {
@@ -47,6 +51,9 @@ impl Default for Times {
         Self {
             usual: Duration::from_secs(60),
             answer: Duration::from_secs(180),
+            // The wiki gives up after 60 seconds for a file and 80 for a page.
+            file: Duration::from_secs(75),
+            link: Duration::from_secs(100),
         }
     }
 }
@@ -101,6 +108,8 @@ impl Model {
 pub struct Wiki {
     usual: Client,
     answer: Client,
+    file: Client,
+    link: Client,
     address: String,
     token: String,
 }
@@ -147,6 +156,8 @@ impl Wiki {
         Ok(Self {
             usual: Client::new(ca, times.usual)?,
             answer: Client::new(ca, times.answer)?,
+            file: Client::new(ca, times.file)?,
+            link: Client::new(ca, times.link)?,
             address: check::origin(address)?,
             token: token.to_owned(),
         })
@@ -154,13 +165,17 @@ impl Wiki {
 
     /// The projects whose evidence may be read.
     pub fn projects(&self) -> Result<Vec<String>, &'static str> {
+        self.projects_with("evidence:read")
+    }
+
+    fn projects_with(&self, right: &str) -> Result<Vec<String>, &'static str> {
         #[derive(Deserialize)]
         struct Me {
             projects: BTreeMap<String, Vec<String>>,
         }
         let me: Me = self.get("/v1/auth/me")?;
-        let readable = |rights: &Vec<String>| rights.iter().any(|right| right == "evidence:read");
-        let projects = me.projects.into_iter().filter(|(_, r)| readable(r));
+        let has = |rights: &Vec<String>| rights.iter().any(|one| one == right);
+        let projects = me.projects.into_iter().filter(|(_, rights)| has(rights));
         Ok(projects.map(|(project, _)| project).collect())
     }
 
@@ -224,13 +239,17 @@ impl Wiki {
         if answer.status != 200 {
             return Err(refusal(answer.status, answer.body.as_ref()));
         }
-        let contract = answer.headers.get("wiki-contract");
-        if !contract.is_some_and(|number| number.as_bytes().starts_with(b"1.")) {
+        if !is_the_contract(&answer) {
             return Err("CONTRACT");
         }
         let body = answer.body.ok_or("INVALID_RESPONSE")?;
         serde_json::from_value(body).or(Err("INVALID_RESPONSE"))
     }
+}
+
+fn is_the_contract(answer: &https_client::Answer) -> bool {
+    let contract = answer.headers.get("wiki-contract");
+    contract.is_some_and(|number| number.as_bytes().starts_with(b"1."))
 }
 
 fn refusal(status: u16, body: Option<&Value>) -> &'static str {
@@ -248,15 +267,23 @@ pub fn check_question(question: &Question) -> Result<(), &'static str> {
     body_of(question).map(drop)
 }
 
+/// Of a usual length and more than spaces.
+fn is_short(text: &str) -> bool {
+    !text.trim().is_empty() && text.chars().count() <= 200
+}
+
+fn is_a_project(name: &str) -> bool {
+    is_short(name) && !name.contains(char::is_control)
+}
+
 fn body_of(question: &Question) -> Result<Value, &'static str> {
-    let short = |text: &str| !text.trim().is_empty() && text.chars().count() <= 200;
     let project = match question.scope {
         Scope::Everything => None,
         Scope::Project(name) => Some(name),
     };
-    let good = short(question.text)
+    let good = is_short(question.text)
         && !question.text.contains('\0')
-        && project.is_none_or(|name| short(name) && !name.contains(char::is_control))
+        && project.is_none_or(is_a_project)
         && question.day.is_none_or(is_a_day);
     // The wiki takes a day as its end in Korea, and today as now.
     good.then(|| json!({"query": question.text, "project": project, "as_of": question.day}))

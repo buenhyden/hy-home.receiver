@@ -65,6 +65,7 @@ fn main() {
         tokens.save(Kind::Read, "synthetic-read-token").unwrap();
         tokens.save(Kind::Ack, "synthetic-ack-token").unwrap();
         tokens.save(Kind::Wiki, wiki::TOKEN).unwrap();
+        tokens.save(Kind::WikiSend, wiki::SEND_TOKEN).unwrap();
         println!("The development app has these settings now.");
     }
     println!("Ctrl+C ends both.");

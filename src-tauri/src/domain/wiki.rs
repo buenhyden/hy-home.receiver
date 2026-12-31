@@ -5,7 +5,7 @@
 
 use super::receiver::Receiver;
 use super::screen::only;
-use super::settings;
+use super::settings::{self, Token, Tokens};
 use serde::Deserialize;
 use std::sync::{Arc, Mutex};
 use tauri::Url;
@@ -52,6 +52,8 @@ pub struct Reader {
     answering: Mutex<()>,
     /// Held while a source is opened.
     opening: Mutex<()>,
+    /// Held while material is chosen, shown and sent.
+    pub(super) sending: Mutex<()>,
 }
 
 impl Reader {
@@ -60,6 +62,7 @@ impl Reader {
             receiver,
             answering: Mutex::default(),
             opening: Mutex::default(),
+            sending: Mutex::default(),
         }
     }
 
@@ -133,16 +136,29 @@ impl Reader {
         open(address.as_str()).then_some(()).ok_or("BROWSER")
     }
 
-    /// The wiki of the settings of this moment. Nothing keeps it.
     fn wiki(&self) -> Result<Wiki, &'static str> {
+        self.wiki_with(|tokens| &tokens.wiki)
+    }
+
+    /// The wiki with the token that may add documents, for nothing but sending and its list.
+    pub(super) fn sender(&self) -> Result<Wiki, &'static str> {
+        self.wiki_with(|tokens| &tokens.wiki_send)
+    }
+
+    /// The wiki of the settings of this moment. Nothing keeps it.
+    fn wiki_with(&self, token: fn(&Tokens) -> &Token) -> Result<Wiki, &'static str> {
         let settings = self.receiver.settings().load()?.unwrap_or_default();
         if !settings.wiki {
             return Err("WIKI_OFF");
         }
-        settings::wiki(&settings, &self.receiver.tokens()).or(Err("WIKI_SETTINGS"))
+        settings::wiki(&settings, token(&self.receiver.tokens())).or(Err("WIKI_SETTINGS"))
     }
 
-    fn ask(&self, accepts: impl FnOnce(&str) -> bool, text: &str) -> Result<(), &'static str> {
+    pub(super) fn ask(
+        &self,
+        accepts: impl FnOnce(&str) -> bool,
+        text: &str,
+    ) -> Result<(), &'static str> {
         let _one = only(&self.receiver.asking).ok_or("ASKING")?;
         accepts(text).then_some(()).ok_or("CANCELLED")
     }
@@ -175,10 +191,13 @@ fn about_a_link(address: &Url) -> String {
     )
 }
 
-/// The text with every sign that cannot be seen, or that breaks the line, as `[U+000A]`.
-fn shown(text: &str) -> String {
+/// The text with every sign that cannot be seen, or that breaks the line, as `[U+000A]`. So is a
+/// space after another one: many of them would move the rest to a line of its own.
+pub(super) fn shown(text: &str) -> String {
     let mut shown = String::new();
+    let mut before = None;
     for sign in text.chars() {
+        let again = before.replace(sign) == Some(' ') && sign == ' ';
         // Letters for Unicode, and empty on the screen.
         let empty = matches!(
             sign,
@@ -186,7 +205,7 @@ fn shown(text: &str) -> String {
         );
         // Rust writes what cannot be printed as an escape. A quote and a backslash get one too.
         let escaped = !matches!(sign, '"' | '\'' | '\\') && sign.escape_debug().count() > 1;
-        if empty || escaped {
+        if empty || escaped || again {
             shown += &format!("[U+{:04X}]", u32::from(sign));
         } else {
             shown.push(sign);
@@ -195,7 +214,7 @@ fn shown(text: &str) -> String {
     shown
 }
 
-fn link(text: &str) -> Option<Url> {
+pub(super) fn link(text: &str) -> Option<Url> {
     let address = (text.len() <= LONGEST).then(|| Url::parse(text).ok())??;
     let good = address.scheme() == "https"
         && address.username().is_empty()
