@@ -1,0 +1,92 @@
+---
+title: "Rule and First Move"
+version: "0.1.0"
+type: "sdlc/task"
+status: "draft"
+owner: "System Architect"
+updated: "2026-12-31"
+layer: "specs"
+artifact_id: "SPEC-0004-TSK-0001"
+parent_ids: ["SPEC-0004-PLAN-0001"]
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
+lifecycle: "draft"
+---
+# Rule and First Move
+
+## Scope
+
+### Objective and Parent
+
+WU1 of the [Plan](../plan.md): the rule for moving an implemented design, and the first move by that rule.
+
+#### Related Documents
+
+- [Spec](../spec.md)
+- [Document Lifecycle](../../../00.workspace/03.process/0003-document-lifecycle.md)
+
+### Inputs and Authority
+
+#### Ownership
+
+The Governance Architect owns the policies, the System Architect the two architecture folders, and Docs Governance the Registry and the guides of Stages 90 and 99.
+
+| Input | Required state | Source |
+| --- | --- | --- |
+| Change kind | Policy change and move of documents; high Review risk | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
+| Plan authority and execution scope | Waits for the approval of the owner | Lifecycle Authorizations below |
+| Sources | `docs/02.architecture/01.descriptions/0001-desktop-receiver.md` and `docs/02.architecture/02.decisions/0001-feature-modules.md` at `9548d7f` | `main` |
+
+#### Lifecycle Authorizations
+
+The owner asked for the move on 2026-12-31: "아키텍처 옮기기 먼저, 이후에 템플릿 개선점 등록 구현" (move the architecture first, then implement the registration of improvements to the template). The approval of the documents below is still open.
+
+## Execution Log
+
+### Work Performed
+
+- 2026-12-31: Policies, guides, the two new documents, links and the removal were drafted on a work branch before this package was written. The rule that a changed policy needs a Spec Package was noticed only after the review. Nothing of it takes effect before the package is approved and the branch merged.
+
+### Blockers and Decisions
+
+- The approval of the owner, and the answer whether anything speaks for keeping the source, are open.
+- What did not move: the design of the wiki, because it is not implemented; the trial of 2026-12-30 in `PROD-ADR-0001`, because it is no present structure; `PROD-ADR-0002`, because SPEC-0003 is open.
+- Conditions for another look at a decision are only written where a source names them.
+
+## Verification Evidence
+
+### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EVD-0001 | AC-0001, AC-0002 | WU1 | review | `de8174a` | independent read-only reviewer | review | n/a | FAIL | five blocking findings | true | none |
+| EVD-0002 | AC-0001, AC-0002 | WU1 | review | `cc8e4fe` | independent read-only reviewer | review | n/a | FAIL | one blocking finding: removal before acceptance | true | none |
+| EVD-0003 | AC-0001, AC-0002 | WU1 | review | `b498fe0` | independent read-only reviewer | review | n/a | PASS | nothing open in the files | true | EVD-0001, EVD-0002 |
+| EVD-0004 | AC-0003 | WU1 | manual | The source at `9548d7f` and the removed file | Git | `git merge-base --is-ancestor 9548d7f origin/main`, `git show`, `cmp` | 0 | PASS | reachable from the fetched `origin/main`, equal byte for byte | true | none |
+
+### Resolution Links
+
+EVD-0003 confirms the corrections of both earlier reviews.
+
+## Acceptance Decision
+
+### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0001 | undecided | pending | EVD-0003 | Waits for the owner | none | System Architect | none |
+| AC-0002 | undecided | pending | EVD-0003 | Waits for the owner | none | System Architect | none |
+| AC-0003 | undecided | pending | EVD-0004 | Waits for the owner | none | System Architect | none |
+
+### Remaining Conditions
+
+The approval of the owner, the review of the final documents and the hosted checks.
+
+## Handoff
+
+### Promotion Receipt
+
+Recorded when the owner has accepted the result.
+
+### Next Owner
+
+The Backend Engineer goes on with SPEC-0003, whose completion follows the new rule.

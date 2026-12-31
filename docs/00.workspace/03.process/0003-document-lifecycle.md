@@ -473,7 +473,9 @@ part is implemented, only that part moves; the design keeps the rest, and its fi
 section names what it will change in the description of the current structure. A withdrawn
 design does not move; only a choice that is likely to be proposed again stays, as a
 rejected option. When no Spec Package implemented the design, the body of the pull request
-holds the plan and the record of the move.
+holds the plan and the record of the move, and the message of the commit that removes the
+source repeats the record, because Git keeps no pull request body. This is about moving
+content; a change of a policy needs its Spec Package as [SDLC](0010-sdlc.md) states.
 
 One description (`WS-AD`) holds the current structure of the product. When it is too large
 to read at once, it is divided by building block, and one file stays the map.
@@ -498,8 +500,9 @@ reason, the rejected options and the condition for another look. It becomes a `W
 instead of a row when it is hard to undo, binds several building blocks, keeps a trust
 boundary, or has parts that depend on each other.
 
-A sentence moves only when all three answers are yes; a rejected option needs only the
-second and the third:
+A sentence moves only when all three answers are yes; a reason or a rejected option needs
+only the second and the third. When the source names no condition for another look, the
+row says so, and none is made up:
 
 1. Does it agree with the present implementation? An exception in the code moves with it.
 2. Does it limit later changes, or would a person who does not know it change something
@@ -510,15 +513,18 @@ The order is: list the content by the table in the Promotion Map, with the remov
 source; compare each sentence with the implementation, and where they differ decide first
 which is right; write new text in the form of the receiving document, under a new
 identifier, by a role that may write there; repair the consumers, first the checks that
-read the design as authority; let someone who did not write it compare the source with the
-new document; remove the source and correct the index; record the path and commit of the
-source, the new documents, and what did not move and why, in the Task's Promotion Receipt.
+read the design as authority; let someone who did not write it compare the source, the
+new document and the implementation; remove the source and correct the index; record the
+path and commit of the source, the new documents, and what did not move and why, in the
+Task's Promotion Receipt.
+In one pull request the record may also come before the removal; acceptance comes last.
 Completed Specs, Tasks, incidents and change records keep their text; only a link becomes
 an identifier or a path.
 
 One pull request does this. When the consumers do not fit into one, three steps do, each
 with its Task: the meaning moves and the source says in its first lines that the new
-document is current; the consumers follow, in more than one pull request if needed; the
+document is current, once that one is `active`, and the comparison is done before this
+step is merged; the consumers follow, in more than one pull request if needed; the
 source leaves and the last Task records it. A decision and its amendments move together.
 
 Section 4 applies to the removal of the source with these differences:
@@ -530,7 +536,8 @@ Section 4 applies to the removal of the source with these differences:
   retained delivery branch.
 - The approval of the plan that lists the removal, or of the pull request without a Spec
   Package that names it, is the authorization of the removal.
-- Without a Spec Package, the body of the pull request stands for the record of the Task.
+- Without a Spec Package, the body of the pull request and the message of the removing
+  commit stand for the record of the Task.
 
 A decision about the workspace itself, such as a new instruction surface or document
 family, is no product design. It is written in
