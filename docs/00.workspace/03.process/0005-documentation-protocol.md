@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "21.0.0"
+version: "21.1.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -79,6 +79,7 @@ follow [Document Lifecycle](0003-document-lifecycle.md).
 | R36 | Document verification | Verification | manual review | none |
 | R37 | A Task's envelope `lifecycle: draft` | 2. Stage boundaries | manual review | none |
 | R38 | Reusing CI, review, release or artifact evidence | 2. Stage boundaries | manual review | The owning Task's Evidence rows (section 2). |
+| R39 | A diagram for an architecture document or a policy | 2. Stage boundaries, Architecture diagrams | manual review | none |
 
 The text is canonical; `Where` names the item or section that states each rule.
 
@@ -306,6 +307,32 @@ changelog when applicable, Git tag, and hosted release evidence own a specific
 release event.
 
 Each Stage holds only the authority its row gives it.
+
+##### Architecture diagrams
+
+The words of a document are the authority; a diagram that differs from them is drawn
+again or removed.
+
+The file stands in `03.diagrams/` of the architecture folder that owns the document:
+`docs/00.workspace/02.architecture/03.diagrams/` for every document of Stage 00, and
+`docs/02.architecture/03.diagrams/` for a design of Stage 02. No other folder beside a
+document holds one. The change that adds the first diagram makes the folder and registers
+its path.
+
+What the diagram shows decides its section in an Architecture Description:
+
+| The diagram shows | Section |
+| --- | --- |
+| What is inside and outside, who uses it, which systems it meets | Context and Boundaries |
+| Components, folders, layers, directions of dependency | Structure |
+| Steps, requests, states or a deployment in their order | Normal Flow |
+| What fails, and how it recovers | Failure and Recovery |
+
+In a policy the diagram stands in the section that states the same rule. A decision
+record holds none; the description of the structure that the decision chose does.
+
+The owner of the document owns its diagrams. A change of the structure or flow that a
+diagram shows corrects the diagram in the same pull request.
 
 #### 3. Spec Package removal
 
