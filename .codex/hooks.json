@@ -110,6 +110,16 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/harness/template-feedback.py\" notice 2>/dev/null || true",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [

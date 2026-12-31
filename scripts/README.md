@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.10.44"
+version: "3.10.45"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -199,6 +199,7 @@ bash scripts/ws.sh help
 | active-ws     | `harness/dispatch-subagent.sh`              | Basis: ws consumer. `ws dispatch`로 무시되는 일시적 서브에이전트 디스패치 패킷을 만듭니다. |
 | active-direct | `harness/parallel-dispatch.py`              | Basis: documented direct governance use. 병렬 작업용 direct command: Task 작업 단위의 Git 변경을 worktree로 분리하고, 검증 환경과 공유하는 합산 자원 예약·강제 CPU/메모리 한도, 경로 lease·fencing, 취소·소유 자원 복구와 통합 검사를 수행합니다. worktree 자체는 접근 sandbox가 아닙니다. |
 | active-ws     | `harness/generate-repo-intelligence.py`     | Basis: ws consumer. 하드코딩된 템플릿 체크아웃 이름이 아니라 `.project-template.json`에 기록된 프로젝트 이름이나 저장소 루트 이름을 사용해 `ws intelligence`로 저장소 인텔리전스 아티팩트를 생성합니다. |
+| active-ws     | `harness/template-feedback.py` | Basis: ws consumer and provider hook consumer. `ws feedback`가 템플릿에서 받은 파일의 변경 이력을 보여 주고 등록한 날을 적습니다. Claude와 Codex의 `SessionStart`가 `notice`를 불러 일주일이 지나면 한 줄로 알립니다. 네트워크를 쓰지 않으며 이슈는 agent가 사용자의 승인을 받아 씁니다. |
 | active-direct | `harness/render-provider-projections.py`     | Basis: documented direct governance use and release-prep consumer. 공통 역할 의도, 양쪽 provider 매니페스트와 등록된 Stage 99 폼으로부터 결정적인 역할·Skill 어댑터를 확인하거나 명시적으로 쓰는 direct command(직접 명령)입니다. 복사된 릴리스 미리보기 안에서만 `--derive-intake`가 provider 모델 선택을 비우고 어댑터를 다시 생성합니다. |
 | active-direct | `harness/correction-loop.py`                 | Basis: documented direct governance use. 자신이 실행하는 반복에 명시된 보정 루프(correction-loop) 중단 조건을 적용하는 direct command(직접 명령)를 제공합니다. 이름이 지정된 검사에 대해 계속 또는 중단을 결정하며, 스케줄링하거나 추적 파일을 변경하지 않고, 자신이 실행하지 않는 루프는 제한하지 않습니다. |
 | active-direct | `harness/memory-store.py` | Basis: documented direct governance use. [Memory and Context](../.agents/governance/memory-and-context.md) Requirements item 10이 지정한 두 provider 공용 기억 저장소의 direct command(직접 명령)입니다. 의도한 linked worktree는 메인 worktree의 무시되는 `.workspace-memory/memory.sqlite3` 하나를 공유하고 독립 clone은 분리합니다. 원자적 개정·멱등성·할당량, 실제 Task 범위의 현재 조회와 명시적 삭제를 제공하며 Task 상태·승인을 만들지 않습니다. native 자동 기억은 비활성 상태를 유지합니다. |

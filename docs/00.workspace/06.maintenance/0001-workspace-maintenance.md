@@ -1,10 +1,10 @@
 ---
 title: "Workspace Maintenance"
-version: "2.10.8"
+version: "2.10.9"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-MNT-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -261,6 +261,30 @@ its actual target, result and remaining conditions.
    time renews its folder with `tmp new`; no hook removes a folder. The path check
    does not look inside a session's folder, so keep no secret there: move what is
    worth keeping to its owner.
+
+9. **Improvements of the template.** What this project had to correct in the
+   files it received, and what cost its sessions time, shows what the template
+   should do better. When a week has passed, the session start says so in
+   Claude Code and Codex; in Antigravity run `bash scripts/ws.sh feedback notice`.
+
+   1. Compare the repository in `.agents/config/template-feedback.json` with the
+      template this project came from. The user's answer is the approval, and the
+      file only a note of it: ask again when the name changed or no answer is
+      known. The note is public here.
+   2. List the changes with `bash scripts/ws.sh feedback`, and add what the
+      sessions and Tasks since the last report show. Leave out what only this
+      project needs.
+   3. Compare each candidate with the newest release of the template, and search
+      its open and closed issues. Report only what still holds and is not there;
+      add new evidence to an issue that is.
+   4. Write one issue for each cause: the problem, the evidence, a proposal and
+      what was not checked. Never copy a secret, personal data, an internal
+      address or the code of this project, and never copy the text of a private
+      template into this public repository. Read the text again before
+      `gh issue create`; GitHub keeps the history of an edited issue.
+   5. Note the day with `bash scripts/ws.sh feedback record --repository
+      <owner/name>`, also when nothing was found, and tell the user the numbers
+      of the new issues. `--decline` ends the notices.
 
 ## Validation
 

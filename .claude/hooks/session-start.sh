@@ -11,6 +11,8 @@ SCRIPT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)" || fa
 PROJECT_DIR="$(cd -- "${CLAUDE_PROJECT_DIR:-$SCRIPT_ROOT}" 2>/dev/null && pwd -P)" || fail 'invalid project root'
 [[ "$PROJECT_DIR" == "$SCRIPT_ROOT" ]] || fail 'project root does not own this hook'
 GIT_ROOT="$(git -C "$PROJECT_DIR" rev-parse --show-toplevel 2>/dev/null)" || fail 'cannot inspect repository root'
+# On Windows Git writes D:/x where the shell writes /d/x.
+GIT_ROOT="$(cd -- "$GIT_ROOT" 2>/dev/null && pwd -P)" || fail 'cannot inspect repository root'
 [[ "$GIT_ROOT" == "$PROJECT_DIR" ]] || fail 'project directory is not the repository root'
 
 BRANCH="$(git -C "$PROJECT_DIR" branch --show-current 2>/dev/null)" || fail 'cannot inspect branch'
@@ -35,3 +37,5 @@ printf 'Approval:  docs/00.workspace/04.quality/0001-approval-boundaries.md\n'
 printf 'Postflight: docs/00.workspace/04.quality/0005-postflight.md (checks follow purpose and final inputs)\n'
 # One line when the scheduled session analysis failed, stalled or is overdue.
 python3 "$PROJECT_DIR/scripts/harness/session-analysis.py" notice 2>/dev/null || true
+# One line when a week has passed without a report of improvements to the template.
+python3 -B "$PROJECT_DIR/scripts/harness/template-feedback.py" notice 2>/dev/null || true

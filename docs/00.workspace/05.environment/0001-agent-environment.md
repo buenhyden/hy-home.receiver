@@ -1,6 +1,6 @@
 ---
 title: "Agent Environment"
-version: "1.4.7"
+version: "1.4.8"
 type: "governance/rule"
 status: "active"
 owner: "Infra DevOps"
@@ -164,7 +164,7 @@ used as a block.
 | SubagentStart | `*` | `folder-router-context.py` | clears the delivery record | non-blocking |
 | PostToolUse | `Bash` | `session-capture.py hook --provider codex` | observes | non-blocking |
 | PostToolUse | `apply_patch` | `post-edit-notice.py` | observes (quick checks of the edited files as context; changes no file) | non-blocking (`\|\| true`) |
-| SessionStart | `*` | `session-capture.py`; `session-analysis.py notice` | observes | non-blocking |
+| SessionStart | `*` | `session-capture.py`; `session-analysis.py notice`; `template-feedback.py notice` | observes | non-blocking |
 | UserPromptSubmit | `*` | `session-capture.py`; `native-request-brief.py` | observes (context) | non-blocking |
 | Stop, SubagentStop, PreCompact, SessionEnd | `*` | `session-capture.py hook --provider codex` | observes | non-blocking |
 

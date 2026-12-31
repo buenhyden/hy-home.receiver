@@ -69,6 +69,7 @@ show_help() {
   echo "  verify-bootstrap - Confirm the derived workspace identity bootstrap wrote"
   echo "  lineage    - Show the template release this project started from, or compare it with another (ws lineage [--against <checkout or manifest>]); changes nothing"
   echo "  design     - Compare the design system release in use with the published ones, or take a newer one (ws design <status|upgrade>); an upgrade is left uncommitted for review"
+  echo "  feedback   - Show the changes to files of the template since the last report, or note a report (ws feedback [status|notice|record]); sends nothing"
   echo "  tmp        - Make or clean this session's temporary folder (ws tmp <new|clean> --task <id> --session <id>); clean only shows until --apply"
   echo "  check      - Run the checks of the workspace mode (template: fast profile and projections; derived: scripts/project/checks.py, default --stage pr)"
   echo "  test       - Run the tests of the workspace mode (template: regression; derived: scripts/project/checks.py --stage push)"
@@ -101,7 +102,7 @@ case "$COMMAND" in
       exit 2
     fi
     ;;
-  dispatch|bootstrap|lineage|tmp|design) ;;
+  dispatch|bootstrap|lineage|tmp|design|feedback) ;;
   *) echo "ERROR: unknown workspace command" >&2; exit 2 ;;
 esac
 
@@ -118,6 +119,9 @@ case "$COMMAND" in
   design)
     # In this process, so that a stop reaches the upgrade and it can put files back.
     exec python3 -B "$REPO_ROOT/scripts/setup/lib/design_version.py" "${@:2}"
+    ;;
+  feedback)
+    python3 -B "$REPO_ROOT/scripts/harness/template-feedback.py" "${@:2}"
     ;;
   tmp)
     python3 -B "$REPO_ROOT/scripts/lib/session_folder.py" "${@:2}"
