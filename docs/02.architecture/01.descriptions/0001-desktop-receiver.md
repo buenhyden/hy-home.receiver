@@ -1,6 +1,6 @@
 ---
 title: "Desktop Receiver Architecture"
-version: "1.1.0"
+version: "1.2.0"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "System Architect"
@@ -13,11 +13,11 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 ## Context and Boundaries
 
-This is the structure for [REQ-0002](../../01.requirements/0002-desktop-receiver.md). All blocks below exist. The app is not installed and not connected to the real queue yet.
+This is the structure for [REQ-0002](../../01.requirements/0002-desktop-receiver.md) and [REQ-0003](../../01.requirements/0003-wiki-desktop.md). All blocks below exist, except those that say "planned". The app is not installed and not connected to the real queue yet.
 
 ### System Boundary
 
-One Windows 11 PC, one user, one app. Outside it are the queue Gateway and the signal collector, both over HTTPS, the local Vault, and the backup program that leaves a signal file.
+One Windows 11 PC, one user, one app. Outside it are the queue Gateway, the signal collector and, planned, the wiki, all over HTTPS, the local Vault, and the backup program that leaves a signal file.
 
 ### Constraints
 
@@ -36,9 +36,9 @@ The app core knows its modules; a module knows neither the core nor another modu
 | `frontend/` | Screens, with React and `hy.design-system` in the `console` theme | Tauri commands |
 | `src-tauri/` commands | Thin calls between screens and domain code, each allowed one by one | core, modules |
 | `src-tauri/` core | Tray, schedule, ordinary settings, token store, module switches | modules |
-| `modules/vault-receiver` | Queue, note, lock, state and signals, with no Tauri import | none of the above |
-
-`modules/wiki` comes later under its own Spec.
+| `modules/vault-receiver` | Queue, note, lock, state and signals, with no Tauri import | none of the above; `modules/https-client` once it exists |
+| `modules/wiki`, planned | The API of the wiki: requests, the check of its contract, limits and codes, with no Tauri import | `modules/https-client` |
+| `modules/https-client`, planned | The one HTTPS client that carries a token. It knows no API | none of the above |
 
 ### Interfaces
 
@@ -47,6 +47,7 @@ The app core knows its modules; a module knows neither the core nor another modu
 | Queue API 1.1.0 | Gateway | `vault-receiver` | List and acknowledge, Bearer token | Retry after 30 s and 120 s for offline, timeout and server errors, but not for a restore hold (503 `RESTORE_HOLD`), which ends the run; other errors end the run or the item |
 | Vault files | `vault-receiver` | The person, other receivers | Note format 1, lock and state contract 1 | Nothing is acknowledged unless its note is in place or was removed by a person |
 | Signals | `vault-receiver` | Collector | OTLP/HTTP JSON gauges, no labels | Never changes the result of a run |
+| Wiki API, planned | Wiki | `modules/wiki` | `Wiki-Contract` 1, Bearer token. One command for each function, and none that takes an address of the API | A stable code on the screen. No retry: the person asks again. It never holds up a run of the receiver |
 | Commands | core | `frontend/` | Eight commands: read the state, save the settings, change the start at sign-in, save and delete a token, pick a path, read an earlier settings file, receive now. A token goes in and never comes out. A new server that would get a token is confirmed in a dialog of Windows, which the code of the window cannot answer | A stable code, without address, path or token |
 
 ## Runtime Behavior
@@ -84,6 +85,7 @@ An editor that saves a note in the moment between the last check and the rename 
 ### Decisions
 
 - [PROD-ADR-0001](../02.decisions/0001-feature-modules.md): features are separate Cargo crates.
+- [PROD-ADR-0002](../02.decisions/0002-shared-https-client.md), proposed: all modules use one HTTPS client.
 
 ### Adoption Boundaries
 
@@ -95,3 +97,6 @@ An editor that saves a note in the moment between the last check and the rename 
 | REQ-0002-FR-0005, FR-0006, FR-0008, FR-0009 | `src-tauri/` core |
 | REQ-0002-NFR-0001, NFR-0002 | `modules/vault-receiver` and `src-tauri/` core |
 | REQ-0002-NFR-0004 | `frontend/` |
+| REQ-0003-FR-0001 to FR-0009, FR-0011, FR-0012 | `modules/wiki` and `frontend/`, planned |
+| REQ-0003-FR-0010, NFR-0001 to NFR-0003 | `src-tauri/` core and `modules/wiki`, planned |
+| REQ-0003-NFR-0004 | `frontend/`, planned |
