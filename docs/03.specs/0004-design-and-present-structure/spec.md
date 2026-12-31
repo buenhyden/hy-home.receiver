@@ -24,7 +24,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 #### Owning Requirements
 
-앱의 요구사항에 답하는 일이 아니라 저장소 소유자가 요청한 정책 변경입니다. 그래서 아래 기준에는 요구사항 번호가 없습니다. 정본은 [Document Lifecycle](../../00.workspace/03.process/0003-document-lifecycle.md)입니다.
+앱의 요구사항에 답하는 일이 아니라 정책 변경입니다. 저장소 소유자는 아키텍처를 먼저 옮기라고 했고, 정책의 새 뜻은 이 Spec을 승인해야 정해집니다. 그래서 아래 기준에는 요구사항 번호가 없습니다. 정본은 [Document Lifecycle](../../00.workspace/03.process/0003-document-lifecycle.md)입니다.
 
 ### Consumers
 

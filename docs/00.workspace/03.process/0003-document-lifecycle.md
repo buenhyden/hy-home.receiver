@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle"
-version: "1.11.0"
+version: "2.0.0"
 type: "governance/rule"
 status: "active"
 owner: "Docs Governance"
@@ -87,7 +87,7 @@ owns language and file naming. The SDLC Transition Events table in
 | R43 | A persistent document | 7. Architecture split, identifiers, archive and reference reset | manual review | none |
 | R44 | `docs/90.references/` | 7. Architecture split, identifiers, archive and reference reset | manual review | the owning Task |
 | R45 | A Task delivered by a pull request | 2. Current status, execution and completion | manual review | The Task's Criterion Decisions, Promotion Receipt and Final candidate (section 2). |
-| R46 | A design under `docs/02.architecture/` that is implemented, wholly or in part, before its Spec Package is completed | 7. Architecture split, identifiers, archive and reference reset | manual review | The Task's Promotion Receipt, or the pull request body when no Spec Package exists (section 7). |
+| R46 | A design under `docs/02.architecture/` that is implemented, wholly or in part, before its Spec Package is completed | 7. Architecture split, identifiers, archive and reference reset | manual review | The Task's Promotion Receipt, or the pull request body and the message of the removing commit when no Spec Package exists (section 7). |
 
 The text is canonical; `Where` names the item or section that states each rule.
 
@@ -501,13 +501,14 @@ instead of a row when it is hard to undo, binds several building blocks, keeps a
 boundary, or has parts that depend on each other.
 
 A sentence moves only when all three answers are yes; a reason or a rejected option needs
-only the second and the third. When the source names no condition for another look, the
-row says so, and none is made up:
+only the second and the third:
 
 1. Does it agree with the present implementation? An exception in the code moves with it.
 2. Does it limit later changes, or would a person who does not know it change something
    wrongly?
 3. Is it absent from every current document?
+
+When the source names no condition for another look, the row says so, and none is made up.
 
 The order is: list the content by the table in the Promotion Map, with the removal of the
 source; compare each sentence with the implementation, and where they differ decide first
@@ -517,7 +518,8 @@ read the design as authority; let someone who did not write it compare the sourc
 new document and the implementation; remove the source and correct the index; record the
 path and commit of the source, the new documents, and what did not move and why, in the
 Task's Promotion Receipt.
-In one pull request the record may also come before the removal; acceptance comes last.
+In one pull request the removal and the record may come in either order; acceptance and
+the Promotion Receipt follow section 2.
 Completed Specs, Tasks, incidents and change records keep their text; only a link becomes
 an identifier or a path.
 
@@ -529,8 +531,8 @@ source leaves and the last Task records it. A decision and its amendments move t
 
 Section 4 applies to the removal of the source with these differences:
 
-- The comparison of the source with the new document, by someone who did not write it,
-  replaces its steps 1 and 2. The package may still be open, and the Promotion Receipt
+- The comparison of the source, the new document and the implementation, by someone who
+  did not write the new document, replaces its steps 1 and 2. The package may still be open, and the Promotion Receipt
   follows in the same pull request as the removal.
 - The source is on the default branch before it is removed, and that branch is the
   retained delivery branch.

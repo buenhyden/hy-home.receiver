@@ -1,6 +1,6 @@
 ---
 title: "Architecture Hub"
-version: "4.2.0"
+version: "5.0.0"
 type: "common/readme"
 status: "active"
 owner: "System Architect"

@@ -17,7 +17,7 @@ lifecycle: "draft"
 
 ### Objective and Parent
 
-WU1 of the [Plan](../plan.md): the rule for moving an implemented design, and the first move by that rule.
+WU1 of the [Plan](../plan.md): every architecture document stands in the folder that its content belongs to, by a rule that says how content moves.
 
 #### Related Documents
 
@@ -32,7 +32,8 @@ The Governance Architect owns the policies, the System Architect the two archite
 
 | Input | Required state | Source |
 | --- | --- | --- |
-| Change kind | Policy change and move of documents; high Review risk | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
+| Change kind | Policy change and move of documents | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
+| Review risk | high: the meaning of a policy changes | [Independent Review](../../../00.workspace/04.quality/0004-independent-review.md) |
 | Plan authority and execution scope | Waits for the approval of the owner | Lifecycle Authorizations below |
 | Sources | `docs/02.architecture/01.descriptions/0001-desktop-receiver.md` and `docs/02.architecture/02.decisions/0001-feature-modules.md` at `9548d7f` | `main` |
 
@@ -44,7 +45,7 @@ The owner asked for the move on 2026-12-31: "아키텍처 옮기기 먼저, 이�
 
 ### Work Performed
 
-- 2026-12-31: Policies, guides, the two new documents, links and the removal were drafted on a work branch before this package was written. The rule that a changed policy needs a Spec Package was noticed only after the review. Nothing of it takes effect before the package is approved and the branch merged.
+- 2026-12-31: Policies, guides, the two new documents, links and the removal were drafted on a work branch before this package was written. The rule that a changed policy needs a Spec Package was named by the second review, after the first commits. Nothing of it takes effect before the package is approved and the branch merged.
 
 ### Blockers and Decisions
 
@@ -60,8 +61,11 @@ The owner asked for the move on 2026-12-31: "아키텍처 옮기기 먼저, 이�
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | AC-0001, AC-0002 | WU1 | review | `de8174a` | independent read-only reviewer | review | n/a | FAIL | five blocking findings | true | none |
 | EVD-0002 | AC-0001, AC-0002 | WU1 | review | `cc8e4fe` | independent read-only reviewer | review | n/a | FAIL | one blocking finding: removal before acceptance | true | none |
-| EVD-0003 | AC-0001, AC-0002 | WU1 | review | `b498fe0` | independent read-only reviewer | review | n/a | PASS | nothing open in the files | true | EVD-0001, EVD-0002 |
-| EVD-0004 | AC-0003 | WU1 | manual | The source at `9548d7f` and the removed file | Git | `git merge-base --is-ancestor 9548d7f origin/main`, `git show`, `cmp` | 0 | PASS | reachable from the fetched `origin/main`, equal byte for byte | true | none |
+| EVD-0003 | AC-0001, AC-0002 | WU1 | review | `b498fe0` | independent read-only reviewer | review | n/a | PASS | the open points and the text of the pull request, in which two points were corrected | true | EVD-0001, EVD-0002 |
+| EVD-0004 | AC-0003 | WU1 | automated | The source at `9548d7f` and the removed file | Git | `git merge-base --is-ancestor 9548d7f origin/main`, `git show`, `cmp` | 0 | PASS | reachable from the fetched `origin/main`, equal byte for byte | true | none |
+| EVD-0005 | AC-0001, AC-0002 | WU1 | review | `df39a0f` | independent read-only reviewer | review | n/a | FAIL | two blocking points: the order of acceptance, the work table of the Plan | true | none |
+| EVD-0006 | AC-0003 | WU1 | automated | Every Markdown file of this change | Python 3.14 | A script that opens the target of each relative link | 0 | PASS | no broken link | true | none |
+| EVD-0007 | AC-0003 | WU1 | automated | The files of SPEC-0001 against `9548d7f` | Git | `git diff 9548d7f -- docs/03.specs/0001-vault-receiver-module` | 0 | PASS | only links became identifiers | true | none |
 
 ### Resolution Links
 

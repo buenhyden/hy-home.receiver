@@ -55,7 +55,7 @@ SPEC-0002와 SPEC-0003의 Plan을 함께 고칩니다. 정책은 Governance Arch
 
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
-| WU1 | 규칙이 있고, 앱의 구조가 지금 구조의 문서에 있습니다 | none | System Architect, Governance Architect, Docs Governance | 위의 Scope | AC-0001 ~ AC-0003 | V-0004-01 ~ V-0004-03 |
+| WU1 | 모든 아키텍처 문서가 내용에 맞는 폴더에 있습니다 | none | System Architect | 위의 Scope | AC-0001 ~ AC-0003 | V-0004-01 ~ V-0004-03 |
 
 ### Work Units
 
@@ -63,11 +63,13 @@ SPEC-0002와 SPEC-0003의 Plan을 함께 고칩니다. 정책은 Governance Arch
 | --- | --- |
 | WU1 | SPEC-0004-TSK-0001 |
 
+작업을 나누지 않습니다. 규칙만 먼저 병합하면 저장소가 그 규칙을 어긴 채로 남기 때문입니다.
+
 #### Reading and Handoff
 
 | Work Unit | Read First | Done When | Hands Over | Over Limit |
 | --- | --- | --- | --- | --- |
-| WU1 | Document Lifecycle 3, 4, 7절과 옮길 문서 두 개 | 리뷰와 검사를 통과하고 소유자가 받아들입니다 | 다음 Spec이 완료할 때 따를 규칙 | none |
+| WU1 | `docs/00.workspace/03.process/0003-document-lifecycle.md`, `docs/02.architecture/01.descriptions/0001-desktop-receiver.md`, `docs/02.architecture/02.decisions/0001-feature-modules.md` | 리뷰와 검사를 통과하고 소유자가 받아들입니다 | 다음 Spec이 완료할 때 따를 규칙 | none |
 
 ### Dependency Edges
 

@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "20.9.6"
+version: "21.0.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"

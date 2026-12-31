@@ -1,6 +1,6 @@
 ---
 title: "Workspace Architecture"
-version: "1.2.0"
+version: "2.0.0"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
