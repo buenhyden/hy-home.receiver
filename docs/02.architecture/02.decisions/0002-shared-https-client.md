@@ -1,8 +1,8 @@
 ---
 title: "One HTTPS Client for All Modules"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "System Architect"
 updated: "2026-12-31"
 layer: "architecture"
@@ -43,7 +43,7 @@ The client moves from `modules/vault-receiver` to `modules/https-client`, with t
 
 ### Authority and Effect
 
-Proposed to the user with SPEC-0003. It takes effect when the user accepts it. PROD-ADR-0001 stays in force and is not replaced.
+The user accepted it on 2026-12-31 together with SPEC-0003; SPEC-0003-TSK-0001 quotes the approval. PROD-ADR-0001 stays in force and is not replaced.
 
 ## Consequences
 

@@ -85,7 +85,7 @@ An editor that saves a note in the moment between the last check and the rename 
 ### Decisions
 
 - [PROD-ADR-0001](../02.decisions/0001-feature-modules.md): features are separate Cargo crates.
-- [PROD-ADR-0002](../02.decisions/0002-shared-https-client.md), proposed: all modules use one HTTPS client.
+- [PROD-ADR-0002](../02.decisions/0002-shared-https-client.md): all modules use one HTTPS client.
 
 ### Adoption Boundaries
 

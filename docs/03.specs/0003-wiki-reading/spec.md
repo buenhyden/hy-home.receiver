@@ -1,8 +1,8 @@
 ---
 title: "Wiki Reading"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/spec"
-status: "draft"
+status: "approved"
 owner: "Backend Engineer"
 updated: "2026-12-31"
 layer: "specs"
