@@ -1,8 +1,8 @@
 ---
 title: "Skill and Notice"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Ops Manager"
 updated: "2026-12-31"
 layer: "specs"
@@ -52,6 +52,8 @@ The owner was then asked, in Korean, whether to approve SPEC-0005 with its Plan 
 
 The approval above covers the merge of pull request 29 into `main`, only when an independent review and the hosted checks pass.
 
+Final candidate: `c5223d3ff1e0a020fd17e8742f6a4c09d0a94dbe`, the verified head of pull request 29.
+
 ## Execution Log
 
 ### Work Performed
@@ -84,6 +86,7 @@ The approval above covers the merge of pull request 29 into `main`, only when an
 | EVD-0008 | AC-0004 | WU1 | automated | The generated files of both providers | PyYAML 6.0.3 | `uvx --with pyyaml==6.0.3 python scripts/harness/render-provider-projections.py --check` | 0 | PASS | current | true | none |
 | EVD-0009 | AC-0001, AC-0002, AC-0003, AC-0004 | WU1 | review | The first version of this change | independent read-only reviewer | review | n/a | FAIL | the switch was not brought to `main`, and changes between the list and the record were lost | true | none |
 | EVD-0010 | AC-0001, AC-0002, AC-0003, AC-0004 | WU1 | review | `c5223d3` | independent read-only reviewer | review | n/a | PASS | nothing blocking | true | EVD-0009 |
+| EVD-0011 | AC-0001, AC-0002 | WU1 | automated | Pull request 29 at `c5223d3` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr --installed`, the script tests and the Skill tests | 0 | PASS | run 52900363342, Checks (windows) | true | none |
 
 ### Resolution Links
 
@@ -95,20 +98,22 @@ EVD-0002 resolves the failure of the tests before the change, and EVD-0005 and E
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0002 | Waits for the owner | none | Ops Manager | none |
-| AC-0002 | undecided | pending | EVD-0005 | Waits for the owner | none | Ops Manager | none |
-| AC-0003 | undecided | pending | EVD-0005, EVD-0006, EVD-0007 | Waits for the owner | none | Ops Manager | none |
-| AC-0004 | undecided | pending | EVD-0008 | Waits for the review and the owner | none | Ops Manager | none |
+| AC-0001 | accept | accepted | EVD-0002, EVD-0010, EVD-0011 | The owner answered "승인" on 2026-12-31 to the acceptance once the checks pass; review and checks have passed | Repository owner | Ops Manager | none |
+| AC-0002 | accept | accepted | EVD-0005, EVD-0010, EVD-0011 | The owner answered "승인" on 2026-12-31 to the acceptance once the checks pass; review and checks have passed | Repository owner | Ops Manager | none |
+| AC-0003 | accept | accepted | EVD-0005, EVD-0006, EVD-0007, EVD-0010 | The owner answered "승인" on 2026-12-31 to the acceptance once the checks pass; review and checks have passed | Repository owner | Ops Manager | none |
+| AC-0004 | accept | accepted | EVD-0008, EVD-0010 | The owner answered "승인" on 2026-12-31 to the acceptance once the checks pass; review and checks have passed | Repository owner | Ops Manager | none |
 
 ### Remaining Conditions
 
-The hosted checks. The owner accepts the result beforehand when they pass.
+None. The completed package stays in Stage 03, because nobody has authorized its removal.
 
 ## Handoff
 
 ### Promotion Receipt
 
-Recorded when the owner has accepted the result.
+| Promotion ID | Durable contract | Promoted to | Where | Target Commit | Consumer Updated | Verification Result | Accepted By | Residual |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PRM-0001 | The switch, the procedure and what never leaves the project | `.agents/skills/template-feedback/SKILL.md` | The whole document | `c5223d3ff1e0a020fd17e8742f6a4c09d0a94dbe` | yes | PASS | Ops Manager | none |
 
 ### Next Owner
 
