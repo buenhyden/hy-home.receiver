@@ -34,9 +34,14 @@ export interface Settings {
   signal_address: string;
   signal_service: string;
   backup_file: string;
+  wiki: boolean;
+  wiki_address: string;
+  wiki_ca_file: string;
+  /** Where a search starts. Empty is the whole wiki. */
+  wiki_project: string;
 }
 
-export type TokenKind = "read" | "ack" | "signal";
+export type TokenKind = "read" | "ack" | "signal" | "wiki";
 
 export interface AppState {
   settings: Settings;
@@ -44,6 +49,8 @@ export interface AppState {
   /** `set`, `missing`, or why the store did not answer. */
   tokens: Record<TokenKind, string>;
   problems: { setting: string; code: string }[];
+  /** Apart from the others, because they do not stop the receiver. */
+  wiki_problems: { setting: string; code: string }[];
   running: boolean;
   next_seconds: number | null;
   last: {
