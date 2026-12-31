@@ -16,6 +16,10 @@ const COMMANDS: &[&str] = &[
     "wiki_document",
     "wiki_beside",
     "wiki_open_source",
+    "wiki_library_projects",
+    "wiki_library",
+    "wiki_send_file",
+    "wiki_send_link",
     "open_link",
 ];
 

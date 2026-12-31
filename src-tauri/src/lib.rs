@@ -55,6 +55,10 @@ pub fn run() {
             commands::wiki_document,
             commands::wiki_beside,
             commands::wiki_open_source,
+            commands::wiki_library_projects,
+            commands::wiki_library,
+            commands::wiki_send_file,
+            commands::wiki_send_link,
             commands::open_link,
         ])
         .setup(set_up)

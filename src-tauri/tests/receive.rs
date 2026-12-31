@@ -70,6 +70,7 @@ impl World {
                     ack: token("ack"),
                     signal: token("signal"),
                     wiki: Ok(None),
+                    wiki_send: Ok(None),
                 }
             },
             run,

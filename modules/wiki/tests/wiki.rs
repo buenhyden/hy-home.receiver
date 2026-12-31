@@ -29,7 +29,11 @@ fn wiki(server: &Server) -> Wiki {
 }
 
 fn within(server: &Server, usual: Duration, answer: Duration) -> Wiki {
-    let times = Times { usual, answer };
+    let times = Times {
+        usual,
+        answer,
+        ..Times::default()
+    };
     Wiki::new(&server.address, Some(server.ca.as_bytes()), TOKEN, times).unwrap()
 }
 

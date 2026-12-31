@@ -23,6 +23,10 @@
     "allow-wiki-document",
     "allow-wiki-beside",
     "allow-wiki-open-source",
+    "allow-wiki-library-projects",
+    "allow-wiki-library",
+    "allow-wiki-send-file",
+    "allow-wiki-send-link",
     "allow-open-link"
   ]
 }

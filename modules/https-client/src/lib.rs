@@ -79,6 +79,29 @@ impl Client {
         body: Option<&Value>,
         limit: u64,
     ) -> Result<Answer, &'static str> {
+        let body = body.map(Value::to_string);
+        let body = body.as_ref().map(|b| ("application/json", b.as_bytes()));
+        self.run(url, token, body, limit)
+    }
+
+    /// One POST with these bytes, which are of this media type.
+    pub fn post(
+        &self,
+        url: &str,
+        token: &str,
+        body: (&str, &[u8]),
+        limit: u64,
+    ) -> Result<Answer, &'static str> {
+        self.run(url, token, Some(body), limit)
+    }
+
+    fn run(
+        &self,
+        url: &str,
+        token: &str,
+        body: Option<(&str, &[u8])>,
+        limit: u64,
+    ) -> Result<Answer, &'static str> {
         let request = Request::builder()
             .uri(url)
             .header(header::AUTHORIZATION, format!("Bearer {token}"))
@@ -87,11 +110,11 @@ impl Client {
             None => self
                 .0
                 .run(request.method("GET").body(()).or(Err("CONFIG_INVALID"))?),
-            Some(body) => self.0.run(
+            Some((kind, body)) => self.0.run(
                 request
                     .method("POST")
-                    .header(header::CONTENT_TYPE, "application/json")
-                    .body(body.to_string())
+                    .header(header::CONTENT_TYPE, kind)
+                    .body(body)
                     .or(Err("CONFIG_INVALID"))?,
             ),
         };

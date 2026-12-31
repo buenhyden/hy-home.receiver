@@ -35,6 +35,7 @@ fn app(server: Option<&Server>, token: Option<&'static str>) -> App {
         ack: Ok(Some("synthetic-ack-token".into())),
         signal: Ok(None),
         wiki: Ok(token.map(Into::into)),
+        wiki_send: Ok(None),
     };
     let store = SettingsStore::new(folder.0.join("app"));
     let receiver = Arc::new(Receiver::new(store, tokens, |_| Summary::default()));
@@ -319,6 +320,7 @@ fn a_token_deleted_during_the_question_stays_here() {
         ack: Ok(None),
         signal: Ok(None),
         wiki: Ok(now.load(Ordering::SeqCst).then(|| TOKEN.into())),
+        wiki_send: Ok(None),
     };
     app.reader = Reader::new(Arc::new(Receiver::new(store, tokens, |_| {
         Summary::default()

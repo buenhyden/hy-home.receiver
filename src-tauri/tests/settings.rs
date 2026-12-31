@@ -177,6 +177,7 @@ fn tokens(read: Option<&str>, ack: Option<&str>, signal: Option<&str>) -> Tokens
         ack: token(ack),
         signal: token(signal),
         wiki: Ok(None),
+        wiki_send: Ok(None),
     }
 }
 

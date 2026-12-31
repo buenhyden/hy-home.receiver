@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use vault_receiver::config::{Config, Problem, Signal, check_config, on_a_drive};
 use vault_receiver::note;
-use wiki::{Question, Scope, Wiki};
+use wiki::{Question, Scope, Wiki, check};
 
 const FILE: &str = "settings.json";
 
@@ -160,6 +160,7 @@ pub struct Tokens {
     pub ack: Token,
     pub signal: Token,
     pub wiki: Token,
+    pub wiki_send: Token,
 }
 
 /// `None` when there is no token, or the code of the store.
@@ -172,6 +173,7 @@ impl Tokens {
             ack: store.load(Kind::Ack),
             signal: store.load(Kind::Signal),
             wiki: store.load(Kind::Wiki),
+            wiki_send: store.load(Kind::WikiSend),
         }
     }
 }
@@ -244,16 +246,18 @@ pub fn problems(settings: &Settings, tokens: &Tokens) -> Vec<Problem> {
     found
 }
 
-/// The wiki of the settings. Its faults never keep the receiver from working.
-pub fn wiki(settings: &Settings, tokens: &Tokens) -> Result<Wiki, Vec<wiki::Problem>> {
+/// The wiki of the settings with one of its tokens. Its faults never keep the receiver from
+/// working.
+pub fn wiki(settings: &Settings, token: &Token) -> Result<Wiki, Vec<wiki::Problem>> {
     let ca = &settings.wiki_ca_file;
     let ca = (!ca.is_empty()).then(|| Path::new(ca));
-    wiki::connect(&settings.wiki_address, ca, text(&tokens.wiki))
+    wiki::connect(&settings.wiki_address, ca, text(token))
 }
 
-/// Every setting that keeps the app from reading the wiki.
+/// Every setting that keeps the app from reading the wiki, and a token for sending that is no good.
+/// One that is missing is no fault, because the person may only want to read.
 pub fn wiki_problems(settings: &Settings, tokens: &Tokens) -> Vec<wiki::Problem> {
-    let mut found = wiki(settings, tokens).err().unwrap_or_default();
+    let mut found = wiki(settings, &tokens.wiki).err().unwrap_or_default();
     let without = match &tokens.wiki {
         Ok(Some(_)) => None,
         Ok(None) => Some("TOKEN_MISSING"),
@@ -265,6 +269,14 @@ pub fn wiki_problems(settings: &Settings, tokens: &Tokens) -> Vec<wiki::Problem>
     ) {
         problem.code = code;
     }
+    let sending = match &tokens.wiki_send {
+        Ok(token) => token.as_deref().and_then(|token| check::token(token).err()),
+        Err(code) => Some(*code),
+    };
+    found.extend(sending.map(|code| wiki::Problem {
+        setting: "wiki_send_token",
+        code,
+    }));
     let start = Question {
         text: "x",
         scope: Scope::Project(&settings.wiki_project),

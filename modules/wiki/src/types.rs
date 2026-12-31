@@ -6,12 +6,12 @@
 use serde::{Deserialize, Serialize};
 
 macro_rules! values {
-    ($(#[$note:meta])* $name:ident { $($value:ident),+ }) => {
+    ($(#[$note:meta])* $name:ident { $($(#[$rename:meta])* $value:ident),+ }) => {
         $(#[$note])*
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
         #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
         pub enum $name {
-            $($value,)+
+            $($(#[$rename])* $value,)+
             #[serde(other)]
             Unknown,
         }
@@ -65,6 +65,66 @@ values!(
         ExternalLimit
     }
 );
+
+values!(
+    /// What became of material that was sent.
+    State {
+        Waiting,
+        Searchable,
+        Refused
+    }
+);
+values!(
+    /// Why the wiki does not take the text of material.
+    Refusal {
+        NoText,
+        PagesWithoutText,
+        Encrypted,
+        Unreadable,
+        TooComplex,
+        /// The app has another `TOO_LARGE`, for an answer.
+        #[serde(rename(deserialize = "TOO_LARGE", serialize = "MATERIAL_TOO_LARGE"))]
+        TooLarge,
+        SensitiveContent
+    }
+);
+values!(
+    /// Why the wiki collects nothing at the moment.
+    Stop {
+        FolderShrank,
+        FolderWasMissing,
+        SourceTooLarge
+    }
+);
+
+/// The wiki has the material. That it can be found comes later.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Sent {
+    /// The same content was there before, and nothing new was kept.
+    pub already: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Material {
+    pub path: String,
+    pub size: u64,
+    pub stored_at: String,
+    pub state: State,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub reason: Option<Refusal>,
+    /// The document to open, once it can be found.
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub document: Option<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Library {
+    pub items: Vec<Material>,
+    /// There are older ones that the wiki does not list.
+    pub more: bool,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub stopped: Option<Stop>,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
