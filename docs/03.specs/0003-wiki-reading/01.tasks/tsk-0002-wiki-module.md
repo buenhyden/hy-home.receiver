@@ -1,8 +1,8 @@
 ---
 title: "Wiki Module"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0003-TSK-0002"
 owner: "Backend Engineer"
 updated: "2026-12-31"
@@ -75,6 +75,7 @@ The Backend Engineer owns the code.
 | EVD-0007 | AC-0001, AC-0002, AC-0003, AC-0009, AC-0012 | WU2 | automated | `4b6f437`, with `main` merged in | cargo 1.100.1 | `cargo test --locked --workspace` | 0 | PASS | `modules/*/tests/`, `src-tauri/tests/` | true | none |
 | EVD-0008 | none | WU2 | automated | `4b6f437`, with `main` merged in | clippy 1.100.1 | `cargo clippy --locked --workspace --all-targets -- -D warnings` | 0 | PASS | terminal | true | none |
 | EVD-0009 | none | WU2 | review | `4b6f437` | independent read-only reviewer | review | n/a | PASS | inexact words in EVD-0005, corrected here | true | none |
+| EVD-0010 | AC-0001, AC-0002, AC-0003, AC-0009, AC-0012 | WU2 | automated | Pull request 31 at `630e6df` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the script tests | 0 | PASS | Checks (windows) of pull request 31, run 52900941681 | true | none |
 
 ### Resolution Links
 
@@ -94,7 +95,7 @@ EVD-0002 resolves the failure that the tests showed before the module sent reque
 
 ### Remaining Conditions
 
-The hosted checks of this change.
+None for this Task. The open parts of the criteria belong to the Tasks named above.
 
 ## Handoff
 

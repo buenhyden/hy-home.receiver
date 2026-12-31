@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use vault_receiver::config::{Config, Problem, Signal, check_config, on_a_drive};
 use vault_receiver::note;
+use wiki::{Question, Scope, Wiki};
 
 const FILE: &str = "settings.json";
 
@@ -29,6 +30,12 @@ pub struct Settings {
     pub signal_address: String,
     pub signal_service: String,
     pub backup_file: String,
+    /// The switch of the wiki.
+    pub wiki: bool,
+    pub wiki_address: String,
+    pub wiki_ca_file: String,
+    /// Where a search starts. Empty is the whole wiki.
+    pub wiki_project: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,6 +62,10 @@ impl Default for Settings {
             signal_address: String::new(),
             signal_service: String::new(),
             backup_file: String::new(),
+            wiki: false,
+            wiki_address: String::new(),
+            wiki_ca_file: String::new(),
+            wiki_project: String::new(),
         }
     }
 }
@@ -148,6 +159,7 @@ pub struct Tokens {
     pub read: Token,
     pub ack: Token,
     pub signal: Token,
+    pub wiki: Token,
 }
 
 /// `None` when there is no token, or the code of the store.
@@ -159,6 +171,7 @@ impl Tokens {
             read: store.load(Kind::Read),
             ack: store.load(Kind::Ack),
             signal: store.load(Kind::Signal),
+            wiki: store.load(Kind::Wiki),
         }
     }
 }
@@ -227,6 +240,41 @@ pub fn problems(settings: &Settings, tokens: &Tokens) -> Vec<Problem> {
         if let Some(code) = without(problem.setting) {
             problem.code = code;
         }
+    }
+    found
+}
+
+/// The wiki of the settings. Its faults never keep the receiver from working.
+pub fn wiki(settings: &Settings, tokens: &Tokens) -> Result<Wiki, Vec<wiki::Problem>> {
+    let ca = &settings.wiki_ca_file;
+    let ca = (!ca.is_empty()).then(|| Path::new(ca));
+    wiki::connect(&settings.wiki_address, ca, text(&tokens.wiki))
+}
+
+/// Every setting that keeps the app from reading the wiki.
+pub fn wiki_problems(settings: &Settings, tokens: &Tokens) -> Vec<wiki::Problem> {
+    let mut found = wiki(settings, tokens).err().unwrap_or_default();
+    let without = match &tokens.wiki {
+        Ok(Some(_)) => None,
+        Ok(None) => Some("TOKEN_MISSING"),
+        Err(code) => Some(*code),
+    };
+    if let (Some(code), Some(problem)) = (
+        without,
+        found.iter_mut().find(|p| p.setting == "wiki_token"),
+    ) {
+        problem.code = code;
+    }
+    let start = Question {
+        text: "x",
+        scope: Scope::Project(&settings.wiki_project),
+        day: None,
+    };
+    if !settings.wiki_project.is_empty() && wiki::check_question(&start).is_err() {
+        found.push(wiki::Problem {
+            setting: "wiki_project",
+            code: "CONFIG_PROJECT",
+        });
     }
     found
 }

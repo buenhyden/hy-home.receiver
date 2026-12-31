@@ -26,6 +26,8 @@ pub fn open(app: &AppHandle) {
         let _ = WebviewWindowBuilder::new(&app, MAIN, WebviewUrl::default())
             .title(title)
             .inner_size(1080.0, 760.0)
+            // Windows would keep what a person types into a field.
+            .general_autofill_enabled(false)
             .on_navigation(is_own)
             .on_new_window(|_, _| NewWindowResponse::Deny)
             .build();

@@ -69,6 +69,7 @@ impl World {
                     read: token("read"),
                     ack: token("ack"),
                     signal: token("signal"),
+                    wiki: Ok(None),
                 }
             },
             run,

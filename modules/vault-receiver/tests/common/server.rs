@@ -66,7 +66,7 @@ impl Server {
     }
 
     /// Takes one answer for each connection.
-    fn start<A: FnOnce(&str) -> Reply>(
+    fn start<A: FnOnce(&str) -> Reply + Send + 'static>(
         certificate: CertificateParams,
         answers: impl Iterator<Item = A> + Send + 'static,
     ) -> Self {
@@ -98,14 +98,18 @@ impl Server {
                 let (mut socket, _) = listener.accept().unwrap();
                 *connections.lock().unwrap() += 1;
                 let mut tls = ServerConnection::new(config.clone()).unwrap();
-                let mut stream = Stream::new(&mut tls, &mut socket);
-                if let Some(request) = request(&mut stream) {
-                    let reply = reply(&request);
-                    requests.lock().unwrap().push(request);
-                    answer(&mut stream, &reply);
-                }
-                tls.send_close_notify();
-                let _ = tls.complete_io(&mut socket);
+                let requests = requests.clone();
+                // An answer that is held back does not hold up the next one.
+                thread::spawn(move || {
+                    let mut stream = Stream::new(&mut tls, &mut socket);
+                    if let Some(request) = request(&mut stream) {
+                        let reply = reply(&request);
+                        requests.lock().unwrap().push(request);
+                        answer(&mut stream, &reply);
+                    }
+                    tls.send_close_notify();
+                    let _ = tls.complete_io(&mut socket);
+                });
             }
         });
         server

@@ -7,6 +7,7 @@ use domain::receiver::Receiver;
 use domain::screen::{News, screen};
 use domain::settings::{SettingsStore, Tokens};
 use domain::tokens::TokenStore;
+use domain::wiki::Reader;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 use std::thread;
@@ -46,6 +47,15 @@ pub fn run() {
             commands::pick_path,
             commands::import_settings,
             commands::receive_now,
+            commands::wiki_projects,
+            commands::wiki_search,
+            commands::wiki_answer_models,
+            commands::wiki_answer,
+            commands::wiki_evidence,
+            commands::wiki_document,
+            commands::wiki_beside,
+            commands::wiki_open_source,
+            commands::open_link,
         ])
         .setup(set_up)
         .build(context)
@@ -83,6 +93,7 @@ fn set_up(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     );
     let receiver = Arc::new(receiver);
     app.manage(receiver.clone());
+    app.manage(Arc::new(Reader::new(receiver.clone())));
     app.manage(News::default());
     app.manage(TokenStore::new(&name));
 
