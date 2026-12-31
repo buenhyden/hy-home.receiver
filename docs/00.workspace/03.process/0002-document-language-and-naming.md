@@ -1,10 +1,10 @@
 ---
 title: "Document Language and Naming"
-version: "1.8.6"
+version: "1.9.0"
 type: "governance/rule"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0002"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -118,8 +118,9 @@ has an independent review.
 Every classification folder under a Stage is numbered `NN.name`; an entity folder that
 already carries `####-slug` or `YYYY` keeps its name, and a folder is created only when it
 holds a document. The numbered layout is: Stage 00 `01.project`, `02.architecture` with
-`01.descriptions` and `02.decisions`, `03.process`, `04.quality`, `05.environment` and
-`06.maintenance`; Stage 02 `01.descriptions` and `02.decisions`; each
+`01.descriptions` and `02.decisions` (and `03.diagrams` once a diagram exists),
+`03.process`, `04.quality`, `05.environment` and `06.maintenance`; Stage 02
+`01.descriptions` and `02.decisions` (and `03.diagrams` once a diagram exists); each
 Spec Package `01.tasks` and `02.contracts`; Stage 05 `01.guides`, `02.policies`,
 `03.runbooks` and `04.incidents`; Stage 90 `01.research`, `02.audits` and `03.data`; Stage
 98 `01.superseded`, `02.retired`, `03.resolved` and `04.tombstones`, numbering their

@@ -1,0 +1,100 @@
+---
+title: "Diagram Rule"
+version: "0.1.0"
+type: "sdlc/task"
+status: "in-progress"
+owner: "Governance Architect"
+updated: "2026-12-31"
+layer: "specs"
+artifact_id: "SPEC-0006-TSK-0001"
+parent_ids: ["SPEC-0006-PLAN-0001"]
+initial_authorization: "SPEC-0006-TSK-0001"
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
+lifecycle: "draft"
+---
+# Diagram Rule
+
+## Scope
+
+### Objective and Parent
+
+WU1 of the [Plan](../plan.md): the policy states where a diagram stands and who keeps it.
+
+#### Related Documents
+
+- [Spec](../spec.md)
+- [Documentation Protocol](../../../00.workspace/03.process/0005-documentation-protocol.md)
+
+### Inputs and Authority
+
+#### Ownership
+
+The Governance Architect owns the policy, and Docs Governance the Registry.
+
+| Input | Required state | Source |
+| --- | --- | --- |
+| Change kind | Policy, an added obligation for new diagrams | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
+| Review risk | high: a changed policy | [Independent Review](../../../00.workspace/04.quality/0004-independent-review.md) |
+| Plan authority and execution scope | Approved Spec and Plan | Lifecycle Authorizations below |
+
+#### Lifecycle Authorizations
+
+On 2026-12-31 the owner was shown the rule in Korean: the files stand only in `03.diagrams` of the architecture folder, the kind of diagram decides its place in the document, a decision holds none, a pull request that changes the structure corrects the diagram, and no automatic check comes before the first diagram. The owner was asked whether to put it into the documentation policy with a small pull request and to merge that into `main` once review and checks pass. The answer was "승인" (approved). The Spec and the Plan state this content. Three clarifications were added and named to the owner afterwards: the words win over a diagram, a diagram in a policy stands with the rule that it shows, and the owner of a document owns its diagrams.
+
+| Artifact | Path | Approving instruction | Authority | Evidence |
+| --- | --- | --- | --- | --- |
+| SPEC-0006 | `docs/03.specs/0006-architecture-diagrams/spec.md` | "승인" | Repository owner | The question and answer above |
+| SPEC-0006-PLAN-0001 | `docs/03.specs/0006-architecture-diagrams/plan.md` | "승인" | Repository owner | The question and answer above |
+| SPEC-0006-TSK-0001 | This document | "승인" | Repository owner | The question and answer above |
+
+#### Integration Authorization
+
+The approval above covers the merge into `main`, only when an independent review and the hosted checks pass.
+
+## Execution Log
+
+### Work Performed
+
+- 2026-12-31: The rule was written into section 2 of the Documentation Protocol.
+- 2026-12-31: After the first review a restriction to one file format, which nobody had approved, left the rule, and the list of folders in Document Language and Naming names `03.diagrams`.
+
+### Blockers and Decisions
+
+- The section names of the table are those of both forms of an Architecture Description, so no form changes.
+- Versions of both policies: a minor one, because a rule or a folder was added and no earlier one changed.
+- The first diagram registers its path and widens the write scope of the System Architect, which names the two present folders.
+
+## Verification Evidence
+
+### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EVD-0001 | AC-0001 | WU1 | review | The first version, uncommitted | independent read-only reviewer | review | n/a | FAIL | the list of folders, a file format nobody approved, a missing key | true | none |
+| EVD-0002 | AC-0001 | WU1 | review | The corrected version, uncommitted | independent read-only reviewer | review | n/a | PASS | the place of brackets and the Promotion Map, corrected afterwards | true | EVD-0001 |
+
+### Resolution Links
+
+EVD-0002 confirms the corrections of the first review.
+
+## Acceptance Decision
+
+### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0001 | undecided | pending | none | Waits for the owner | none | Governance Architect | none |
+
+### Remaining Conditions
+
+The hosted checks and the acceptance of the owner.
+
+## Handoff
+
+### Promotion Receipt
+
+Recorded when the owner has accepted the result.
+
+### Next Owner
+
+The System Architect follows the rule with the first diagram.
