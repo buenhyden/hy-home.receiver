@@ -51,7 +51,9 @@ completion.
 ### Secrets and External Effects
 
 Every change here is a protected Stage 99 contract change and needs
-explicit approval.
+explicit approval. The one line of the Registry that raises a number follows
+[Documentation Protocol](../00.workspace/03.process/0005-documentation-protocol.md):
+the author of the new document writes it.
 
 ## Verification
 

@@ -25,11 +25,12 @@ lifecycle: "draft"
 
 #### Ownership
 
-<!-- Author prompt: Name one accountable role, approved scope and current source of authority. -->
+<!-- Author prompt: Name one accountable role, approved scope and current source of authority. Review risk is exactly low, medium or high; a reason goes to Blockers and Decisions. -->
 
 | Input | Required state | Source |
 | --- | --- | --- |
 | Change kind | {{CHANGE_KIND}} | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
+| Review risk | {{REVIEW_RISK}} | [Independent Review](../../../00.workspace/04.quality/0004-independent-review.md) |
 | Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
 
 <!-- Single Tasks require frontmatter status; multi-item Tasks remove it. If an initial non-default status was actually authorized, use initial_authorization and H4 Lifecycle Authorizations with Artifact | Path | Approving instruction | Authority | Evidence. A cross-runtime handoff puts the closed handoff_assignment JSON here. A cancelled Task/item retains the closed cancellation object with reason, authorization_ref and criteria_disposition. These receipts route evidence; none authenticates consent. -->

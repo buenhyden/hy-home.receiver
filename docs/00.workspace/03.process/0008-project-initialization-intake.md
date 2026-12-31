@@ -1,10 +1,10 @@
 ---
 title: "Project Initialization Intake"
-version: "4.17.9"
+version: "4.18.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0008"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -56,7 +56,7 @@ In a project that has started, the intake record `project-intake.json` in `.agen
 states what was chosen,
 the README states it, and a bootstrap is refused. What the project did not choose is not in
 its policies, roles and Skills. A later choice, such as another language or a first screen, is a
-change of the Stage 01 Requirement with the user's approval; its rules and references come
+change of a Stage 01 Requirement of the product with the user's approval; its rules and references come
 back from the template release the project started from.
 
 #### 2. Template-to-derived transition
@@ -76,7 +76,9 @@ recorded at intake. An existing LICENSE is never changed. Without a recorded
 visibility neither the license nor the channel is set, and `--security-email`
 is no longer required.
 
-Generated TODOs are draft intake prompts, not approved requirements.
+Generated TODOs are draft intake prompts, not approved requirements. The Requirement
+that bootstrap writes, `REQ-0001`, stays a draft: it records what was chosen first. The
+requirements of the product take new numbers, from `REQ-0002`.
 
 #### 3. Release-template boundary
 

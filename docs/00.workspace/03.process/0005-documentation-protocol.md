@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "21.1.0"
+version: "21.2.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -136,9 +136,12 @@ that the high-water covers every current owner applies.
 
 New owner IDs allocate sequentially above the floor, starting at `floor + 1`.
 Each new owner document and the matching Registry increase form one atomic
-logical change. Lower unused numbers and gaps are never reusable. Gaps and
+logical change. The author of the document raises that one number, also when the
+role may not change Stage 99 otherwise, and the approval of the scope under which
+the document is written covers it. Lower unused numbers and gaps are never reusable. Gaps and
 decreases fail validation. Plan, Task, evidence-member and other component IDs
-compose their owner and do not advance this map.
+compose their owner and do not advance this map. A numbered Stage 00 document has no
+entry in the map: its number is the one after the highest in its folder.
 
 Raising `baseline_namespace` starts a new Baseline Namespace: nothing committed
 counts as issued in it, so each owner prefix's current owners run from 0001
@@ -190,6 +193,7 @@ part of this ledger.
 | 01 | Current stakeholder requirements and acceptance outcomes |
 | 02 | Product design and decisions that are not implemented yet |
 | 03 | Approved execution intent and evidence in a Spec Package |
+| 04 | Not used; the number is left out on purpose |
 | 05 | Current operational policies, runbooks, guides, incidents, and postmortems |
 | 90 | Reviewed Audit, Research, and Data evidence with a current consumer |
 | 98 | The Archive catalog and four non-current dispositions: superseded, retired, resolved, and Tombstone |

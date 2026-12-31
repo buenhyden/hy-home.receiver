@@ -13301,6 +13301,7 @@
           "{{LOCATION}}",
           "{{OWNER}}",
           "{{PARENT_ID}}",
+          "{{REVIEW_RISK}}",
           "{{SCOPE_SUBJECT}}",
           "{{TITLE}}",
           "{{TOOL}}",

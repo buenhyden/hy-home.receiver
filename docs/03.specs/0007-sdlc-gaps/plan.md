@@ -1,6 +1,6 @@
 ---
 title: "Gaps of the Development Procedure Plan"
-version: "1.0.2"
+version: "1.0.3"
 type: "sdlc/plan"
 status: "approved"
 initial_authorization: "SPEC-0007-TSK-0001"
@@ -23,7 +23,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 - WU1: `AGENTS.md`, `CONTRIBUTING.md`, `README.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/repository-surface.md`, `tests/README.md`, `.agents/prompts/request-intake.md`, `scripts/AGENTS.md`, `docs/01.requirements/AGENTS.md`, `docs/00.workspace/03.process/{0006,0009,0010}-*.md`, `docs/00.workspace/04.quality/{0001,0004,0005,0006}-*.md`, `.agents/skills/{spec-driven-sdlc,change-review,research-brief}/SKILL.md`
 - WU2: `docs/00.workspace/03.process/{0003,0011}-*.md`, `docs/05.operations/04.incidents/README.md`, `docs/99.templates/README.md`, `docs/99.templates/registry.json`의 설명 한 줄, `docs/99.templates/02.templates/05.operations/postmortem.template.md`, `.agents/skills/risk-report/SKILL.md`
-- WU3: `docs/00.workspace/03.process/{0005,0008}-*.md`, `docs/99.templates/AGENTS.md`, `docs/99.templates/README.md`, `docs/99.templates/02.templates/03.specs/{spec,task}.template.md`, `docs/05.operations/{AGENTS,README}.md`, `docs/05.operations/04.incidents/README.md`, `docs/90.references/AGENTS.md`, `.agents/skills/repo-bootstrap/SKILL.md`
+- WU3: `docs/00.workspace/03.process/{0003,0005,0008,0010}-*.md`, `docs/02.architecture/AGENTS.md`, `docs/99.templates/AGENTS.md`, `docs/99.templates/README.md`, `docs/99.templates/02.templates/03.specs/{spec,task}.template.md`, `docs/05.operations/{AGENTS,README}.md`, `docs/05.operations/04.incidents/README.md`, `docs/90.references/AGENTS.md`, `.agents/skills/repo-bootstrap/SKILL.md`
 - 모두: `docs/03.specs/**`, 바뀐 양식과 새 Spec의 번호를 적는 `docs/99.templates/registry.json`, 생성기가 만드는 제공자 파일
 
 ### Constraints
