@@ -1,10 +1,10 @@
 ---
 title: "Documentation Protocol"
-version: "20.9.5"
+version: "21.0.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0005"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -185,9 +185,9 @@ part of this ledger.
 
 | Stage | Authority |
 | --- | --- |
-| 00 | Workspace policy shared by people and agents in `docs/00.workspace/` (layer W), and the agent surface in `.agents/`: agent governance, roles, providers, Skills, owner navigation, admitted reviewed facts without another owner, and delegation contracts (layers A and I) |
+| 00 | Workspace policy shared by people and agents in `docs/00.workspace/` (layer W), the structure of the workspace and of the product that exists now in `docs/00.workspace/02.architecture/`, and the agent surface in `.agents/`: agent governance, roles, providers, Skills, owner navigation, admitted reviewed facts without another owner, and delegation contracts (layers A and I) |
 | 01 | Current stakeholder requirements and acceptance outcomes |
-| 02 | Current architecture descriptions and decisions |
+| 02 | Product design and decisions that are not implemented yet |
 | 03 | Approved execution intent and evidence in a Spec Package |
 | 05 | Current operational policies, runbooks, guides, incidents, and postmortems |
 | 90 | Reviewed Audit, Research, and Data evidence with a current consumer |
@@ -294,8 +294,8 @@ boundary, or an accepted quality trade-off, or when it adds an instruction
 surface, document family or stage. A change that refines a view without
 altering any of these amends the Architecture Description only.
 
-An accepted decision is reachable authority. Current Stage 01 or Stage 02
-authority names it, beyond its own body and the stage index that lists it. A
+An accepted decision is reachable authority. A current requirement or architecture
+document names it, beyond its own body and the stage index that lists it. A
 decision no current document reaches is indistinguishable from one that was never
 adopted, whatever its own status declares, so an amendment and the decision that
 authorized it are recorded in both places rather than in either one alone.
@@ -534,6 +534,6 @@ Governance Architect writes this policy. Amending it is a Stage 00 policy change
 - [Document Lifecycle](0003-document-lifecycle.md)
 - [Document Links](0004-document-links.md)
 - [Document Language and Naming](0002-document-language-and-naming.md)
-- Project Architecture (`docs/02.architecture/README.md`)
+- Product design that is not implemented yet (`docs/02.architecture/README.md`)
 - [Memory and Context](../../../.agents/governance/memory-and-context.md)
 - Stage 99 Templates (`docs/99.templates/README.md`)

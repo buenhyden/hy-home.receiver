@@ -1,10 +1,10 @@
 ---
 title: "Vault Receiver Contracts"
-version: "1.0.2"
+version: "1.0.3"
 type: "sdlc/data-model"
 status: "approved"
 owner: "Backend Engineer"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "specs"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
 ---
@@ -126,4 +126,4 @@ The effects below are those of queue requests and files. Signals follow the rule
 
 - [SPEC-0001](../spec.md)
 - [Plan](../plan.md)
-- [PROD-AD-0001](../../../02.architecture/01.descriptions/0001-desktop-receiver.md)
+- PROD-AD-0001

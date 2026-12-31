@@ -1,10 +1,10 @@
 ---
 title: "Documentation Hub Index"
-version: "3.0.6"
+version: "3.0.7"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Documentation Hub Index
@@ -64,7 +64,7 @@ stage 디렉터리의 하위 구분은 아래 Roles 트리가 보여 줍니다.
 docs/
 ├── 00.workspace/         # shared workspace policy, current binding views and maintenance
 ├── 01.requirements/      # product requirements
-├── 02.architecture/      # Architecture Descriptions and decisions
+├── 02.architecture/      # Product design that is not implemented yet
 ├── 03.specs/             # Spec Packages with Plans, Tasks, and optional native contracts
 ├── 05.operations/        # guides, incident packages, policies, runbooks
 ├── 90.references/        # research, audits, and data evidence

@@ -1,6 +1,6 @@
 ---
 title: "One HTTPS Client for All Modules"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "System Architect"
@@ -15,7 +15,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 ### Problem and Drivers
 
-`modules/vault-receiver` holds an HTTPS client that carries a token: HTTPS only, no redirect, no proxy of the environment, a CA file that must be read whole, a limit for each answer, and codes that name no address. `modules/wiki` needs the same rules for another token. [PROD-ADR-0001](0001-feature-modules.md) forbids that one module uses another. The checks of the values it takes (address, token, path of the CA file) belong to the same rules: a network path would make Windows sign in to another computer.
+`modules/vault-receiver` holds an HTTPS client that carries a token: HTTPS only, no redirect, no proxy of the environment, a CA file that must be read whole, a limit for each answer, and codes that name no address. `modules/wiki` needs the same rules for another token. [WS-ADR-0001](../../00.workspace/02.architecture/02.decisions/0001-feature-modules.md) forbids that one module uses another. The checks of the values it takes (address, token, path of the CA file) belong to the same rules: a network path would make Windows sign in to another computer.
 
 ### Decision Scope
 
@@ -43,7 +43,7 @@ The client moves from `modules/vault-receiver` to `modules/https-client`, with t
 
 ### Authority and Effect
 
-The user accepted it on 2026-12-31 together with SPEC-0003; SPEC-0003-TSK-0001 quotes the approval. PROD-ADR-0001 stays in force and is not replaced.
+The user accepted it on 2026-12-31 together with SPEC-0003; SPEC-0003-TSK-0001 quotes the approval. WS-ADR-0001 stays in force and is not replaced.
 
 ## Consequences
 
