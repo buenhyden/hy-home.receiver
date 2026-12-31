@@ -66,9 +66,9 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 | --- | --- | --- | --- | --- | --- | --- |
 | WU1 | HTTPS 부분과 주소, 토큰, 경로의 검사가 자기 crate에 있고 수신은 그대로입니다. 응답의 머리글도 넘겨줍니다 | none | Backend Engineer | `modules/https-client/`, `modules/vault-receiver/`, `src-tauri/`, 새 package의 목록과 번호 | AC-0001 | V-0003-01 |
 | WU2 | 모듈이 모의 위키에서 찾고, 답을 받고, 읽습니다 | WU1 | Backend Engineer | `modules/wiki/`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` | AC-0001 (위키 모듈), AC-0002 (응답), AC-0003 (요청), AC-0009 (모듈), AC-0012 (코드) | V-0003-01 ~ V-0003-03, V-0003-09, V-0003-12 |
-| WU3 | 앱에 위키 설정, 토큰, 명령, 링크 열기와 모의 위키가 있습니다 | WU2 | Backend Engineer | `src-tauri/` | AC-0003 (한 번에 하나, 확인), AC-0005 (앱), AC-0006 (앱), AC-0007 (앱), AC-0008 (앱), AC-0010 (수신과 다른 명령) | V-0003-03, V-0003-05 ~ V-0003-08, V-0003-10 |
+| WU3 | 앱에 위키 설정, 토큰, 명령, 링크 열기와 모의 위키가 있습니다 | WU2 | Backend Engineer | `src-tauri/` | AC-0003 (한 번에 하나, 확인), AC-0005 (앱), AC-0006 (앱), AC-0007 (앱), AC-0008 (앱), AC-0010 (수신과 다른 명령), AC-0012 (앱) | V-0003-03, V-0003-05 ~ V-0003-08, V-0003-10, V-0003-12 |
 | WU4 | 설정, 검색, 답변, 근거의 화면이 있습니다 | WU3 | Frontend Engineer | `frontend/` | AC-0002, AC-0003, AC-0006, AC-0008 ~ AC-0010, AC-0012 (화면) | V-0003-02, V-0003-03, V-0003-06, V-0003-08 ~ V-0003-10, V-0003-12 |
-| WU5 | 문서를 읽고 링크를 열며, 전체를 확인합니다 | WU4 | Frontend Engineer, Product Manager, System Architect | `frontend/`, 구현 증거 | AC-0004, AC-0005 (화면), AC-0007 (창), AC-0011 | V-0003-04, V-0003-05, V-0003-07, V-0003-11 |
+| WU5 | 문서를 읽고 링크를 열며, 전체를 확인합니다 | WU4 | Frontend Engineer, Product Manager, System Architect | `frontend/`, 구현 증거 | AC-0004, AC-0005 (화면), AC-0007 (창), AC-0011, AC-0012 (링크) | V-0003-04, V-0003-05, V-0003-07, V-0003-11, V-0003-12 |
 
 ### Work Units
 
@@ -123,7 +123,7 @@ WU1, WU2, WU3, WU4, WU5의 차례로 이어집니다.
 
 | Promotion ID | Origin | Target Owner | Target Document | Consumer Update | Verification | Receipt Task |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRM-0001 | AC-0001, AC-0005 | System Architect | `docs/02.architecture/01.descriptions/0001-desktop-receiver.md` | 구현된 블록과 명령, 링크를 여는 경계를 고칩니다 | 독립 리뷰 | SPEC-0003-TSK-0005 |
+| PRM-0001 | AC-0001, AC-0003, AC-0005 | System Architect | `docs/02.architecture/01.descriptions/0001-desktop-receiver.md` | 구현된 블록과 명령, 링크를 여는 경계, 다른 회사의 모델을 확인하는 창을 고칩니다 | 독립 리뷰 | SPEC-0003-TSK-0005 |
 
 #### Durable Meaning
 
