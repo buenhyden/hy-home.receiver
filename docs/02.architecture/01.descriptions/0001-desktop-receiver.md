@@ -77,7 +77,7 @@ The wiki is one more feature module behind the same core. It knows neither the r
 
 ### Trade-offs
 
-Changed code of the window could put a text it has read into an address and ask to open it. A person sees the address first; the risk that nobody reads it stays. Changed code can also show the dialog again and again, or open the GitHub page of a document that may be read many times.
+Changed code of the window could put a text it has read into an address and ask to open it. A person sees the address first; the risk that nobody reads it stays. Changed code can also show the dialog again and again, or open the GitHub pages of readable documents again and again.
 
 ## Decisions and Adoption
 

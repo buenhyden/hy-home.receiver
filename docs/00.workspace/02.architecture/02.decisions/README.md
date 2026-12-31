@@ -28,7 +28,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 ### Excluded Responsibilities
 
-운영 규칙 본문, 현재 구조 설명, 작업 이력·시험별 승인 기록, 아직 구현하지 않은 결정은
+운영 규칙 본문, 현재 구조 설명, 작업 이력·시험별 승인 기록, 아직 구현하지 않은 제품의 결정은
 각 정본을 따릅니다. 내용이 없는 결정 파일을 양식을 채우기 위해 만들지 않습니다.
 
 ## Current Contents

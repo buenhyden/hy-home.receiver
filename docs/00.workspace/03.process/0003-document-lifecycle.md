@@ -521,10 +521,16 @@ with its Task: the meaning moves and the source says in its first lines that the
 document is current; the consumers follow, in more than one pull request if needed; the
 source leaves and the last Task records it. A decision and its amendments move together.
 
-Section 4 applies to the removal of the source with two differences. The source is on the
-default branch before it is removed, and that branch is the retained delivery branch. The
-approval of the plan that lists the removal, or of the pull request without a Spec Package
-that names it, is the authorization of the removal.
+Section 4 applies to the removal of the source with these differences:
+
+- The comparison of the source with the new document, by someone who did not write it,
+  replaces its steps 1 and 2. The package may still be open, and the Promotion Receipt
+  follows in the same pull request as the removal.
+- The source is on the default branch before it is removed, and that branch is the
+  retained delivery branch.
+- The approval of the plan that lists the removal, or of the pull request without a Spec
+  Package that names it, is the authorization of the removal.
+- Without a Spec Package, the body of the pull request stands for the record of the Task.
 
 A decision about the workspace itself, such as a new instruction surface or document
 family, is no product design. It is written in
