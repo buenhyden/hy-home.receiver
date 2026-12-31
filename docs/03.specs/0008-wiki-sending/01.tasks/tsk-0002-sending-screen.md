@@ -1,8 +1,8 @@
 ---
 title: "Sending Screen"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Frontend Engineer"
 updated: "2026-12-31"
 layer: "specs"
@@ -37,6 +37,7 @@ The Frontend Engineer owns the screen, the System Architect the description of t
 | Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
 | Review risk | high | [Independent Review](../../../00.workspace/04.quality/0004-independent-review.md) |
 | Plan authority and execution scope | Approved Spec and Plan | [SPEC-0008-TSK-0001](tsk-0001-sending-in-the-app.md) |
+| Final candidate | `b0785aab1e030ff76c64843278a019fc60912c99` | Verified head of pull request 45 |
 
 #### Lifecycle Authorizations
 
@@ -99,6 +100,7 @@ The try in the development app, with synthetic texts only:
 | EVD-0008 | AC-0003; AC-0008 | WU2 | automated | Unmodified `frontend/` at `89bc3ed03a62496870d095185dd287c43484d481` | vitest 5.1.2, Node 26.15.1 | `node node_modules/vitest/vitest.mjs run tests/sending.test.tsx` | 0 | PASS | `frontend/tests/sending.test.tsx` (24 passed) | true | EVD-0007 |
 | EVD-0009 | AC-0002; AC-0003; AC-0004; AC-0005; AC-0006; AC-0007; AC-0008 | WU2 | review | First closure draft of `SPEC-0008` and `WS-AD-0007`, uncommitted | independent read-only reviewer (`SPEC-0008 Closure Reviewer`) | review | n/a | FAIL | [finding: rule-not-followed] Final candidate in prose, non-record edits bundled into closing commit, TSK-0001 pending rows while completed, missing RED-GREEN row in TSK-0002, spec.md version not raised, TSK-0001 Resolution Links incomplete; [finding: false-statement] AC-0002 cited EVD-0005; [finding: lost-duty] missing Stage 03 retention disposition | true | none |
 | EVD-0010 | AC-0002; AC-0003; AC-0004; AC-0005; AC-0006; AC-0007; AC-0008 | WU2 | review | Aligned pre-closure `SPEC-0008` (`spec.md` `1.0.1`, `plan.md` `1.0.1`, `TSK-0001` `0.3.0`, `TSK-0002` `0.2.0`) and `WS-AD-0007` (`1.1.1`), uncommitted | independent read-only reviewer (`SPEC-0008 Closure Reviewer`) | review | n/a | PASS | zero blocking or advisory findings remain across all 5 files | true | EVD-0009 |
+| EVD-0011 | AC-0002; AC-0003; AC-0004; AC-0005; AC-0006; AC-0007; AC-0008 | WU2 | automated | Pull request 45 at `b0785aab1e030ff76c64843278a019fc60912c99` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr --installed` | 0 | PASS | run 52987290395, Checks (windows) | true | none |
 
 ### Resolution Links
 
@@ -110,17 +112,17 @@ Independent review EVD-0004 confirmed the code corrections after EVD-0001, and i
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0002 | undecided | pending | EVD-0003; EVD-0006; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0008; SPEC-0008-TSK-0001::EVD-0009 | Real Windows dialogs verified in the development app and WU1 security/code reviews passed; awaits follow-up independent review and hosted checks on the aligned pre-closure head | none | Frontend Engineer | none |
-| AC-0003 | undecided | pending | EVD-0002; EVD-0005; EVD-0006; EVD-0008; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0009 | Awaits follow-up independent review and hosted checks on the aligned pre-closure head | none | Frontend Engineer | none |
-| AC-0004 | undecided | pending | EVD-0002; EVD-0005; EVD-0006; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0009 | Awaits follow-up independent review and hosted checks on the aligned pre-closure head | none | Frontend Engineer | none |
-| AC-0005 | undecided | pending | EVD-0002; EVD-0005; EVD-0006; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0009 | Awaits follow-up independent review and hosted checks on the aligned pre-closure head | none | Frontend Engineer | none |
-| AC-0006 | undecided | pending | EVD-0002; EVD-0003; EVD-0005; EVD-0006; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0009 | Awaits follow-up independent review and hosted checks on the aligned pre-closure head | none | Frontend Engineer | none |
-| AC-0007 | undecided | pending | EVD-0002; EVD-0005; EVD-0006 | Owner accepted the screenshots ("승인 및 계속"); awaits follow-up independent review and hosted checks on the aligned pre-closure head | none | Frontend Engineer | none |
-| AC-0008 | undecided | pending | EVD-0002; EVD-0005; EVD-0006; EVD-0008; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0009 | Awaits follow-up independent review and hosted checks on the aligned pre-closure head | none | Frontend Engineer | none |
+| AC-0002 | accept | accepted | EVD-0003; EVD-0006; EVD-0010; EVD-0011; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0008; SPEC-0008-TSK-0001::EVD-0009 | Real Windows dialogs verified in the development app, WU1 security/code reviews and follow-up independent review passed, and hosted PR 45 checks passed; accepted under the owner's "승인 및 계속" on 2026-12-31 and completion directive | Repository owner | Frontend Engineer | none |
+| AC-0003 | accept | accepted | EVD-0002; EVD-0005; EVD-0006; EVD-0008; EVD-0010; EVD-0011; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0009 | Proven by automated RED/GREEN tests, independent reviews, and hosted PR 45 checks; accepted under the owner's "승인 및 계속" on 2026-12-31 and completion directive | Repository owner | Frontend Engineer | none |
+| AC-0004 | accept | accepted | EVD-0002; EVD-0005; EVD-0006; EVD-0010; EVD-0011; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0009 | Proven by automated tests, independent reviews, and hosted PR 45 checks; accepted under the owner's "승인 및 계속" on 2026-12-31 and completion directive | Repository owner | Frontend Engineer | none |
+| AC-0005 | accept | accepted | EVD-0002; EVD-0005; EVD-0006; EVD-0010; EVD-0011; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0009 | Proven by automated tests, independent reviews, and hosted PR 45 checks; accepted under the owner's "승인 및 계속" on 2026-12-31 and completion directive | Repository owner | Frontend Engineer | none |
+| AC-0006 | accept | accepted | EVD-0002; EVD-0003; EVD-0005; EVD-0006; EVD-0010; EVD-0011; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0009 | Proven by automated tests, development-app inspection, independent reviews, and hosted PR 45 checks; accepted under the owner's "승인 및 계속" on 2026-12-31 and completion directive | Repository owner | Frontend Engineer | none |
+| AC-0007 | accept | accepted | EVD-0002; EVD-0005; EVD-0006; EVD-0010; EVD-0011 | Owner accepted the screenshots ("승인 및 계속"), and automated accessibility tests, independent reviews, and hosted PR 45 checks passed | Repository owner | Frontend Engineer | none |
+| AC-0008 | accept | accepted | EVD-0002; EVD-0005; EVD-0006; EVD-0008; EVD-0010; EVD-0011; SPEC-0008-TSK-0001::EVD-0007; SPEC-0008-TSK-0001::EVD-0009 | Proven by automated RED/GREEN contract tests, independent reviews, and hosted PR 45 checks; accepted under the owner's "승인 및 계속" on 2026-12-31 and completion directive | Repository owner | Frontend Engineer | none |
 
 ### Remaining Conditions
 
-1. Follow-up independent review and hosted PR 45 checks on the aligned pre-closure head, followed by the single R45 record-only closing commit for `SPEC-0008-TSK-0001` and `SPEC-0008-TSK-0002`.
+1. None for package execution or promotion. `SPEC-0008-TSK-0001` closes together with this Task.
 2. Stage 03 retention disposition (`0003-document-lifecycle.md` R20): after completion, `docs/03.specs/0008-wiki-sending/` remains in Stage 03 because live documents `docs/02.architecture/01.descriptions/0001-desktop-receiver.md` and `docs/01.requirements/0003-wiki-desktop.md` still reference this package and separate removal authorization has not yet been requested or granted.
 3. Real wiki connection, real token issuance, and app installation remain out of scope and require separate approval.
 
@@ -128,8 +130,10 @@ Independent review EVD-0004 confirmed the code corrections after EVD-0001, and i
 
 ### Promotion Receipt
 
-PRM-0001 is written in `docs/00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md` (`1.1.1`). The formal receipt table records the verified pre-closure head commit SHA in the PR 45 R45 record-only closing commit.
+| Promotion ID | Durable contract | Promoted to | Where | Target Commit | Consumer Updated | Verification Result | Accepted By | Residual |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PRM-0001 | Wiki sending token isolation, native dialog confirmation boundary, and `SENT_UNKNOWN` non-retry contract | `docs/00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md` | Building Blocks, Stored Data, Interfaces, Normal Flow, Trust Boundaries, Failure and Recovery, Scenarios, Adoption Boundaries | `b0785aab1e030ff76c64843278a019fc60912c99` | yes | PASS | System Architect | none |
 
 ### Next Owner
 
-Frontend Engineer records the single R45 closing commit for `SPEC-0008-TSK-0001` and `SPEC-0008-TSK-0002` once hosted PR 45 checks pass on this aligned head.
+None. Package execution and durable promotion are complete; Stage 03 retirement awaits separate owner authorization.

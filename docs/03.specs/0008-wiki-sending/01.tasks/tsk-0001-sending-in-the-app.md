@@ -1,8 +1,8 @@
 ---
 title: "Sending in the App"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Backend Engineer"
 updated: "2026-12-31"
 layer: "specs"
@@ -105,11 +105,11 @@ EVD-0002 confirms the corrections after EVD-0001. EVD-0007 resolves the automate
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0007; EVD-0008; EVD-0009 | The sending is proven in WU1 tests, independent reviews, and hosted PR 43 checks; closes in the PR 45 record-only commit | none | Backend Engineer | none |
+| AC-0001 | accept | accepted | EVD-0007; EVD-0008; EVD-0009 | The sending is proven in WU1 tests, independent reviews, and hosted PR 43 checks; accepted under the owner's "승인 및 계속" on 2026-12-31 and completion directive | Repository owner | Backend Engineer | none |
 
 ### Remaining Conditions
 
-Record final acceptance and completion in the PR 45 record-only closing commit once the aligned head passes hosted checks. AC-0002 through AC-0006 and AC-0008 are decided in SPEC-0008-TSK-0002 using qualified WU1 evidence from this Task.
+None for this Task. AC-0002 through AC-0006 and AC-0008 close in SPEC-0008-TSK-0002.
 
 ## Handoff
 
@@ -119,4 +119,4 @@ This Task promotes nothing. PRM-0001 belongs to SPEC-0008-TSK-0002.
 
 ### Next Owner
 
-Closes together with SPEC-0008-TSK-0002 in the PR 45 record-only commit.
+None. Closed together with SPEC-0008-TSK-0002.
