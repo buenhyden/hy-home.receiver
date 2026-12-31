@@ -70,8 +70,11 @@ The Backend Engineer owns the code.
 | EVD-0002 | AC-0001, AC-0002, AC-0003, AC-0009, AC-0012 | WU2 | automated | This change | cargo 1.100.1 | `cargo test --locked --workspace` | 0 | PASS | `modules/*/tests/`, `src-tauri/tests/` | true | EVD-0001 |
 | EVD-0003 | none | WU2 | automated | This change | clippy 1.100.1 | `cargo clippy --locked --workspace --all-targets -- -D warnings` | 0 | PASS | terminal | true | none |
 | EVD-0004 | none | WU2 | review | The first version, uncommitted | independent read-only reviewer | review | n/a | PASS | a misleading parameter name and missing tests, corrected here | true | none |
-| EVD-0005 | AC-0001, AC-0003 | WU2 | automated | The two corrected defects put back: the path of a file, the time of an answer | cargo 1.100.1 | `cargo test -p https-client --test check -p wiki --test wiki` | 101 | FAIL | four tests | true | none |
+| EVD-0005 | AC-0001, AC-0003 | WU2 | automated | The corrected defect put back, the path of a file, and one fault put in, the usual time limit for an answer | cargo 1.100.1 | `cargo test --locked --no-fail-fast -p https-client --test check -p wiki --test wiki` | 101 | FAIL | four tests | true | none |
 | EVD-0006 | AC-0001, AC-0003 | WU2 | automated | This change | cargo 1.100.1 | `cargo test --locked -p wiki -p https-client -p vault-receiver` | 0 | PASS | `modules/*/tests/` | true | EVD-0005 |
+| EVD-0007 | AC-0001, AC-0002, AC-0003, AC-0009, AC-0012 | WU2 | automated | `4b6f437`, with `main` merged in | cargo 1.100.1 | `cargo test --locked --workspace` | 0 | PASS | `modules/*/tests/`, `src-tauri/tests/` | true | none |
+| EVD-0008 | none | WU2 | automated | `4b6f437`, with `main` merged in | clippy 1.100.1 | `cargo clippy --locked --workspace --all-targets -- -D warnings` | 0 | PASS | terminal | true | none |
+| EVD-0009 | none | WU2 | review | `4b6f437` | independent read-only reviewer | review | n/a | PASS | inexact words in EVD-0005, corrected here | true | none |
 
 ### Resolution Links
 
@@ -91,7 +94,7 @@ EVD-0002 resolves the failure that the tests showed before the module sent reque
 
 ### Remaining Conditions
 
-The review and the hosted checks of this change.
+The hosted checks of this change.
 
 ## Handoff
 
