@@ -1,13 +1,13 @@
 ---
 title: "기능마다 나눈 Cargo crate"
-version: "0.2.0"
+version: "1.0.0"
 type: "governance/workspace-decision"
-status: "in-review"
+status: "active"
 owner: "System Architect"
 updated: "2026-12-31"
 artifact_id: "WS-ADR-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
-lifecycle: "in-review"
+lifecycle: "active"
 kind: "ws-architecture-decision"
 created: "2026-12-31"
 ---

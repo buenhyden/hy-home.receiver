@@ -1,8 +1,8 @@
 ---
 title: "Rule and First Move"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 owner: "System Architect"
 updated: "2026-12-31"
 layer: "specs"
@@ -73,6 +73,7 @@ The approval above covers the merge of pull request 30 into `main`, only when an
 ### Work Performed
 
 - 2026-12-31: Policies, guides, the two new documents, links and the removal were drafted on a work branch before this package was written. The rule that a changed policy needs a Spec Package was named by the second review, after the first commits. Nothing of it takes effect before the package is approved and the branch merged.
+- 2026-12-31: The owner approved the package. The two new documents went from draft to review and became active.
 
 ### Blockers and Decisions
 
@@ -105,13 +106,13 @@ EVD-0003 confirms the corrections of both earlier reviews, and EVD-0008 those of
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0003, EVD-0008 | Waits for the owner | none | System Architect | none |
-| AC-0002 | undecided | pending | EVD-0003, EVD-0008 | Waits for the owner | none | System Architect | none |
-| AC-0003 | undecided | pending | EVD-0004, EVD-0006, EVD-0007 | Waits for the owner | none | System Architect | none |
+| AC-0001 | undecided | pending | EVD-0003, EVD-0008 | Accepted beforehand on the conditions below | none | System Architect | none |
+| AC-0002 | undecided | pending | EVD-0003, EVD-0008 | Accepted beforehand on the conditions below | none | System Architect | none |
+| AC-0003 | undecided | pending | EVD-0004, EVD-0006, EVD-0007 | Accepted beforehand on the conditions below | none | System Architect | none |
 
 ### Remaining Conditions
 
-The approval of the owner, the review of the final documents and the hosted checks.
+The review of the final documents and the hosted checks. The owner accepts the result beforehand on these two conditions.
 
 ## Handoff
 
