@@ -1,8 +1,8 @@
 ---
 title: "Template Feedback Plan"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/plan"
-status: "draft"
+status: "approved"
 owner: "Ops Manager"
 updated: "2026-12-31"
 layer: "specs"
