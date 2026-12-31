@@ -126,4 +126,4 @@ The effects below are those of queue requests and files. Signals follow the rule
 
 - [SPEC-0001](../spec.md)
 - [Plan](../plan.md)
-- [PROD-AD-0001](../../../02.architecture/01.descriptions/0001-desktop-receiver.md)
+- PROD-AD-0001

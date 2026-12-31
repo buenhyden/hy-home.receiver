@@ -29,7 +29,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 #### Related Documents
 
-- [PROD-AD-0001](../../02.architecture/01.descriptions/0001-desktop-receiver.md)
+- PROD-AD-0001
 - PROD-ADR-0001
 
 ### Constraints

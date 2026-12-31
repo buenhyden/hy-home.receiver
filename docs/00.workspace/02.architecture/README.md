@@ -30,8 +30,8 @@ Template 유지보수 모드에서는 dev 작업환경의 실제 도구와 proje
 
 ### Excluded Responsibilities
 
-공통 용어 정의, 정책 본문, 제품 Requirement Disposition과 실행 일지는 각 정본이
-소유합니다. 현재 구조를 선택한 이유는 [02.decisions](./02.decisions/README.md)가 결정 단위로 담습니다.
+공통 용어 정의, 정책 본문과 실행 일지는 각 정본이 소유합니다. 제품의 기술서는 자기가 답하는
+요구사항의 번호만 적고, 요구사항의 뜻은 Stage 01이 소유합니다. 현재 구조를 선택한 이유는 [02.decisions](./02.decisions/README.md)가 결정 단위로 담습니다.
 
 ## Current Contents
 

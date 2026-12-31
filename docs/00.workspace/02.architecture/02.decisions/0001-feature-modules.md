@@ -43,7 +43,7 @@ workspace 폴더 밖에 crate를 두는 일은 덜 흔해서, 각 `Cargo.toml`�
 
 `src-tauri/Cargo.toml`이 workspace의 뿌리이고, 기능마다 `modules/<이름>`에 crate가 하나씩 있습니다. 기능 모듈은 Tauri와 다른 기능 모듈에 의존하지 않습니다. 모두 기본 구성원이라 린트와 시험 명령이 함께 닿습니다. 린트 규칙은 workspace에 한 번만 적습니다.
 
-예외는 하나입니다. 기능이 아닌 `modules/https-client`는 기능 모듈이 의존할 수 있습니다. 각 crate의 `tests/borders.rs`가 이 경계를 지킵니다.
+예외는 하나입니다. 기능이 아닌 `modules/https-client`는 기능 모듈이 의존할 수 있습니다. `modules/`에 있는 각 crate의 `tests/borders.rs`가 이 경계를 지킵니다.
 
 ### Authority and Effect
 
@@ -53,7 +53,7 @@ workspace 폴더 밖에 crate를 두는 일은 덜 흔해서, 각 `Cargo.toml`�
 
 ### Impacts
 
-모듈은 토큰, 경로, 시각을 인자로 받습니다. 그래서 시험에 자격 증명 저장소도 실제 Vault도 필요하지 않습니다. 새 crate를 더하면 workspace의 구성원과 `.agents/config/stack-profile-bindings.json`에도 적어야 검사가 닿습니다.
+모듈은 토큰, 경로, 시각을 인자로 받습니다. 그래서 시험에 자격 증명 저장소도 실제 Vault도 필요하지 않습니다. 새 crate는 workspace의 `members`와 `default-members`에 적어야 검사가 닿습니다. `.agents/config/stack-profile-bindings.json`에도 그 경로를 적습니다.
 
 ### Follow-up
 

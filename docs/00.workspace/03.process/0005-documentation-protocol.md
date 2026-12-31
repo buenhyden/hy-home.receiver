@@ -185,9 +185,9 @@ part of this ledger.
 
 | Stage | Authority |
 | --- | --- |
-| 00 | Workspace policy shared by people and agents in `docs/00.workspace/` (layer W), and the agent surface in `.agents/`: agent governance, roles, providers, Skills, owner navigation, admitted reviewed facts without another owner, and delegation contracts (layers A and I) |
+| 00 | Workspace policy shared by people and agents in `docs/00.workspace/` (layer W), the structure of the workspace and of the product that exists now in `docs/00.workspace/02.architecture/`, and the agent surface in `.agents/`: agent governance, roles, providers, Skills, owner navigation, admitted reviewed facts without another owner, and delegation contracts (layers A and I) |
 | 01 | Current stakeholder requirements and acceptance outcomes |
-| 02 | Current architecture descriptions and decisions |
+| 02 | Product design and decisions that are not implemented yet |
 | 03 | Approved execution intent and evidence in a Spec Package |
 | 05 | Current operational policies, runbooks, guides, incidents, and postmortems |
 | 90 | Reviewed Audit, Research, and Data evidence with a current consumer |

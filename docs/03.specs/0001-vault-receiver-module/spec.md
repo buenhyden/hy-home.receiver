@@ -19,7 +19,7 @@ Rust 패키지 `modules/vault-receiver`가 수신 한 번을 처음부터 끝까
 
 #### Owning Requirements
 
-[REQ-0002](../../01.requirements/0002-desktop-receiver.md)의 수신 요구사항을 다룹니다. 구조는 [PROD-AD-0001](../../02.architecture/01.descriptions/0001-desktop-receiver.md)과 PROD-ADR-0001을 따릅니다.
+[REQ-0002](../../01.requirements/0002-desktop-receiver.md)의 수신 요구사항을 다룹니다. 구조는 PROD-AD-0001과 PROD-ADR-0001을 따릅니다.
 
 ### Consumers
 

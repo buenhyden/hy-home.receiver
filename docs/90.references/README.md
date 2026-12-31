@@ -27,7 +27,7 @@ scope: {"subject": "hy-home.receiver reference evidence", "layer": "reference"}
 
 ### Excluded Responsibilities
 
-Stage 00은 정책을, Stage 01은 요구사항을, Stage 02는 Architecture Description과 decision을, Stage 03은 변경 계약과 실행 증거를, Stage 05는 운영 절차를 소유합니다. Stage 90 문서는 결정을 승인하거나, 작업을 실행하거나, 활성 권한을 override하지 않습니다. Stage 90은 구현을 인가하거나(cannot authorize implementation) 소유 권한을 대체할 수 없습니다.
+Stage 00은 정책을, Stage 01은 요구사항을, Stage 02는 아직 구현하지 않은 제품 설계와 결정을, Stage 03은 변경 계약과 실행 증거를, Stage 05는 운영 절차를 소유합니다. Stage 90 문서는 결정을 승인하거나, 작업을 실행하거나, 활성 권한을 override하지 않습니다. Stage 90은 구현을 인가하거나(cannot authorize implementation) 소유 권한을 대체할 수 없습니다.
 
 범위 밖에는 원시 생성 색인, 활성 런타임 정책, 자신의 Spec Package 바깥에 있는 구현 계획, 사용자 또는 테넌트 설정, 시크릿, 라이브 훅 실행, 호스팅 CI 시행, 배포 상태가 포함됩니다.
 

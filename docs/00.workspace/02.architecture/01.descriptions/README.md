@@ -70,7 +70,7 @@ System Architect가 이 컬렉션의 설명을 소유합니다.
 #### Create and Review
 
 workspace architecture profile을 사용하고, 파일 이름은 `0001-이름`처럼 다음 번호로
-시작합니다. 제품 Requirement Disposition 표는 만들지 않습니다.
+시작합니다. 구현한 요구사항은 제품 기술서의 Adoption Boundaries에 번호와 맡은 곳만 적습니다.
 
 #### Transition and Exit
 

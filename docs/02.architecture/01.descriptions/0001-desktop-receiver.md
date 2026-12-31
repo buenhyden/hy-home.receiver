@@ -17,13 +17,13 @@ This is design that is not implemented yet: the wiki in the desktop app, for [RE
 
 - System Boundary: the wiki becomes a further system behind HTTPS.
 - Building Blocks: `modules/wiki` is added, and the core, the commands and `frontend/` grow.
-- Stored Data: a token for reading the wiki joins the three others, and an address, a CA file and a first project join the settings.
-- Interfaces: the API of the wiki and nine commands are added.
+- Stored Data: a token for reading the wiki joins the three others, and later one for its administration. A switch, an address, a CA file and a first project join the settings.
+- Interfaces: the API of the wiki and nine commands are added, and the commands for the state, the settings, the tokens and the paths also take the values of the wiki.
 - Trust Boundaries: links that leave the app, and questions to the model of another company.
 
 ### System Boundary
 
-The wiki is another system of the same operator. The app reads it over HTTPS and stores nothing that it answers.
+The wiki is another system of the same operator. The app speaks with it over HTTPS and keeps nothing that it answers; only a person saves a file, in a later part.
 
 ### Constraints
 
@@ -53,10 +53,10 @@ The wiki is one more feature module behind the same core. It knows neither the r
 
 ### Normal Flow
 
-1. While the switch of the wiki is on, a screen calls a command with a question, a project or an identifier. No screen knows the address of the wiki.
+1. While the switch of the wiki is on, a screen calls a command with a question, a project or an identifier. Only the settings know the address of the wiki, and no command of the wiki takes one.
 2. The core reads the settings and the token and hands them to the module, on a thread that waits only for this request.
 3. The module checks the values, sends one request, checks the contract and the form of the answer, and hands it on.
-4. Before a question goes to the model of another company, and before a link leaves the app, a dialog of Windows asks. The code of the window cannot answer it.
+4. Before a question goes to the model of another company, and before an address that the window names opens in the browser, a dialog of Windows asks. The code of the window cannot answer it. The GitHub address of a document opens without a question, because the core builds it itself.
 
 ### Failure and Recovery
 
@@ -77,7 +77,7 @@ The wiki is one more feature module behind the same core. It knows neither the r
 
 ### Trade-offs
 
-Changed code of the window could put a text it has read into an address and ask to open it. A person sees the address first; the risk that nobody reads it stays.
+Changed code of the window could put a text it has read into an address and ask to open it. A person sees the address first; the risk that nobody reads it stays. Changed code can also show the dialog again and again, or open the GitHub page of a document that may be read many times.
 
 ## Decisions and Adoption
 

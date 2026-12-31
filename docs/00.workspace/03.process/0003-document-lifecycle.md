@@ -297,7 +297,8 @@ The order is fixed, and a failed step stops the candidate there:
 2. Promotion check: each durable meaning the Plan maps is receipted in its current
    owner.
 3. Hold and authorization: the accountable owner answers the hold question above,
-   and the removal has its own authorization. The receipt names who was asked and
+   and the removal has its own authorization, except as section 7 states for a moved
+   design. The receipt names who was asked and
    when ("owner X asked on DATE: no hold"); "none recorded" states only that
    nothing was found and does not answer it.
 4. Recovery proof: the `commit:path` source is reachable from the retained delivery
@@ -340,7 +341,8 @@ document that is no longer current leaves its stage. A `move-frozen-body` profil
 (Stages 01 and 05) moves it to the Stage 98 disposition that matches what
 happened; a `git-history-only` profile (Stages 02, 03 and 90) removes it from the tree;
 a `retain-in-place` profile (Stage 00) and Stage 99 documents are edited in place.
-Disposition requires its own authorization and is atomic with inbound-link
+Disposition requires its own authorization, except as section 7 states for a moved
+design, and is atomic with inbound-link
 reconciliation and any required replacement or current-owner record.
 
 Stage 03 holds open changes. A completed package stays only while a named live
@@ -518,8 +520,16 @@ One pull request does this. When the consumers do not fit into one, three steps 
 with its Task: the meaning moves and the source says in its first lines that the new
 document is current; the consumers follow, in more than one pull request if needed; the
 source leaves and the last Task records it. A decision and its amendments move together.
-The source is on the default branch before it is removed. Approval of the plan that lists
-the removal is the approval of the removal.
+
+Section 4 applies to the removal of the source with two differences. The source is on the
+default branch before it is removed, and that branch is the retained delivery branch. The
+approval of the plan that lists the removal, or of the pull request without a Spec Package
+that names it, is the authorization of the removal.
+
+A decision about the workspace itself, such as a new instruction surface or document
+family, is no product design. It is written in
+`docs/00.workspace/02.architecture/02.decisions/` from the start and accepted before its
+Spec runs.
 
 ##### Identifiers and the archive
 
