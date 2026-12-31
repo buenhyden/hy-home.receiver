@@ -96,7 +96,7 @@ EVD-0002 resolves the failure without the screens. EVD-0005 and EVD-0008 resolve
 | AC-0006 | undecided | pending | EVD-0008, EVD-0009 | The same | none | Frontend Engineer | SPEC-0003-TSK-0005 |
 | AC-0008 | undecided | pending | EVD-0008, EVD-0009 | The same | none | Frontend Engineer | SPEC-0003-TSK-0005 |
 | AC-0009 | undecided | pending | EVD-0008, EVD-0009 | The same | none | Frontend Engineer | SPEC-0003-TSK-0005 |
-| AC-0010 | undecided | pending | none | Tried in the development app | none | Frontend Engineer | SPEC-0003-TSK-0005 |
+| AC-0010 | undecided | pending | none | To be tried in the development app | none | Frontend Engineer | SPEC-0003-TSK-0005 |
 | AC-0012 | undecided | pending | EVD-0008, EVD-0009 | The words of search, answers and evidence are proven; links belong to WU5 | none | Frontend Engineer | SPEC-0003-TSK-0005 |
 
 ### Remaining Conditions

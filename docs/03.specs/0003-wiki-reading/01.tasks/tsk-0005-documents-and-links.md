@@ -55,7 +55,7 @@ The Frontend Engineer owns the code. The Product Manager and the System Architec
 ### Blockers and Decisions
 
 - A link to the outside stands in the page as a mark of the app with the encoded address, never as the address. Otherwise the browser could look the server up, or save it from its menu, before a person said yes in the dialog of Windows.
-- A text of HTML alone would look like an empty document, so it is shown raw. Blocks of HTML in other documents are left out without a notice, as the Spec says.
+- A text of HTML alone would look like an empty document, so it is shown raw. Blocks of HTML in other documents are left out, as the Spec says; that the reader is not told is our choice.
 - The choice of package versions for a worker holds for the whole app. Two packages have such a version today, and neither changes the page.
 - Known limit: the way back to an earlier document starts at its title, not at the place that was left.
 - Known limit: a link to a heading that another document does not have opens that document at its top without a word.
@@ -68,7 +68,7 @@ The Frontend Engineer owns the code. The Product Manager and the System Architec
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | AC-0004, AC-0005, AC-0012 | WU5 | review | The first version, uncommitted | independent read-only reviewer | review | n/a | FAIL | [finding: stuck-following] a wait without end, [finding: dns-prefetch] real addresses in the page, [finding: context-menu-link] a link saved from the menu | true | none |
 | EVD-0002 | AC-0004 | WU5 | automated | The built worker of the first version | vitest 5.1.2, vite 8.4.6 | `node node_modules/vitest/vitest.mjs run tests/worker.test.mjs` | 1 | FAIL | `document is not defined` | true | none |
-| EVD-0003 | AC-0004, AC-0005, AC-0012 | WU5 | automated | The corrected version, uncommitted | vitest 5.1.2, tsc 7.1.2, oxlint 1.99.0 | `node node_modules/vitest/vitest.mjs run` | 0 | PASS | 127 tests | true | EVD-0002 |
+| EVD-0003 | AC-0004, AC-0005, AC-0012 | WU5 | automated | The corrected version, uncommitted | vitest 5.1.2 | `node node_modules/vitest/vitest.mjs run` | 0 | PASS | 127 tests, run again after the last changes to two tests | true | EVD-0002 |
 | EVD-0004 | AC-0004, AC-0005, AC-0012 | WU5 | review | The corrected version but for a path and a focus in two tests and a comment | the same reviewer | review | n/a | PASS | none that blocks | true | EVD-0001 |
 
 ### Resolution Links
@@ -83,9 +83,11 @@ EVD-0003 resolves the worker that did not work. EVD-0004 confirms the correction
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0004 | undecided | pending | EVD-0003, EVD-0004 | The tests pass; the owner has not looked at the screens yet | none | Frontend Engineer | none |
 | AC-0005 | undecided | pending | EVD-0003, EVD-0004 | The same | none | Frontend Engineer | none |
-| AC-0007 | undecided | pending | none | Tried in the development app | none | Frontend Engineer | none |
-| AC-0011 | undecided | pending | none | Tried in the development app | none | Frontend Engineer | none |
+| AC-0007 | undecided | pending | none | To be tried in the development app | none | Frontend Engineer | none |
+| AC-0011 | undecided | pending | none | To be tried in the development app | none | Frontend Engineer | none |
 | AC-0012 | undecided | pending | EVD-0003, EVD-0004 | The words are proven; the owner has not looked yet | none | Frontend Engineer | none |
+
+AC-0002, AC-0003, AC-0006 and AC-0008 to AC-0010 come from SPEC-0003-TSK-0004. Their rows follow with the closing of the package.
 
 ### Remaining Conditions
 
