@@ -137,6 +137,7 @@ beforeEach(() => {
     wiki_answer: () => ANSWERED,
     wiki_evidence: () => ({ ...passage, body: "# 원문\n숨은\u200B글" }),
     wiki_open_source: () => null,
+    wiki_document: refuse("NOT_FOUND"),
   };
   const reply = (name: string) => (payload: Record<string, unknown>) =>
     replies[name]?.(payload);
@@ -614,4 +615,42 @@ test("a wrong setting of the wiki is named, but not while the wiki is off", asyn
   state = { ...state, settings: { ...state.settings, wiki: false } };
   await settle(changed);
   expect(screen.queryByText(/쓸 수 없는 주소입니다/)).toBeNull();
+});
+
+test("the document of an evidence takes the place of the search and gives it back", async () => {
+  Element.prototype.scrollIntoView = () => undefined;
+  replies.wiki_document = () => ({
+    document: ID,
+    project: "alpha",
+    source_kind: "document",
+    repository: "모음",
+    path: "a.txt",
+    first_commit: "",
+    observed_to: null,
+    body: "첫 줄\n둘째 줄\n셋째 줄\n넷째 줄",
+  });
+  await start();
+  await press("위키");
+  await find();
+  await press("합성 문서");
+  await press("문서에서 보기");
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("a.txt");
+  expect(document.querySelectorAll("mark")).toHaveLength(3);
+  expect(screen.queryByRole("button", { name: "찾기" })).toBeNull();
+  await press("검색으로");
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "문서에서 보기" }),
+  );
+  expect(asked("wiki_search")).toHaveLength(1);
+
+  // A document of the earlier wiki is not shown for another one.
+  await press("문서에서 보기");
+  state = {
+    ...state,
+    settings: { ...state.settings, wiki_address: "https://other.test" },
+  };
+  await settle(() => {
+    changed();
+  });
+  expect(screen.queryByText("넷째 줄")).toBeNull();
 });

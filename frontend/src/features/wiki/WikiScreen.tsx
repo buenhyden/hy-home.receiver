@@ -23,10 +23,12 @@ import {
   search,
 } from "../../lib/wiki";
 import { AnswerPanel, type Month } from "./AnswerPanel";
+import { DocumentView, type Spot } from "./DocumentView";
 import { EvidencePanel } from "./EvidencePanel";
 import {
   CARD,
   EvidenceButton,
+  type OpenDocument,
   type OpenEvidence,
   QUIET,
   Refused,
@@ -74,6 +76,11 @@ export function WikiScreen({
     /** Opening the same one again reads it again. */
     time: number;
   } | null>(null);
+  /** The documents a person went through, the open one last. */
+  const [trail, setTrail] = useState<{ from: string; spots: Spot[] } | null>(
+    null,
+  );
+  const reader = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const dayField = useRef<HTMLInputElement>(null);
@@ -162,6 +169,20 @@ export function WikiScreen({
     setEvidence(null);
   };
 
+  const openDocument: OpenDocument = (spot, from) => {
+    reader.current = from;
+    setTrail({ from: address, spots: [spot] });
+  };
+  // A document of another wiki is not shown.
+  const spots = trail?.from === address ? trail.spots : [];
+  const spot = spots.at(-1);
+  const reading = spot !== undefined;
+  useLayoutEffect(() => {
+    if (reading || !reader.current) return;
+    (reader.current.isConnected ? reader : heading).current?.focus();
+    reader.current = null;
+  }, [reading]);
+
   const now = last?.from === address ? last : null;
   // An answer belongs to what was searched, so it is not shown once the form says something else.
   const changed =
@@ -170,9 +191,9 @@ export function WikiScreen({
       JSON.stringify(now.ask.project) !== JSON.stringify(place) ||
       now.ask.day !== (day === "" ? null : day));
   const beside = now !== null && evidence !== null;
-  return (
+  const form = (
     <div
-      hidden={!shown}
+      hidden={reading}
       className={
         beside
           ? "mx-auto grid max-w-7xl gap-6 xl:grid-cols-3"
@@ -321,8 +342,30 @@ export function WikiScreen({
           key={evidence.time}
           address={evidence.address}
           close={close}
+          openDocument={openDocument}
           openSettings={openSettings}
         />
+      )}
+    </div>
+  );
+  return (
+    <div hidden={!shown}>
+      {form}
+      {spot && (
+        <div className="mx-auto max-w-7xl">
+          <DocumentView
+            key={spots.length}
+            spot={spot}
+            backTo={spots.length > 1 ? "앞 문서로" : "검색으로"}
+            back={() => {
+              setTrail({ from: address, spots: spots.slice(0, -1) });
+            }}
+            open={(next) => {
+              setTrail({ from: address, spots: [...spots, next] });
+            }}
+            openSettings={openSettings}
+          />
+        </div>
       )}
     </div>
   );

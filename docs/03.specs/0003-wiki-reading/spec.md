@@ -1,6 +1,6 @@
 ---
 title: "Wiki Reading"
-version: "1.0.1"
+version: "1.1.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "Backend Engineer"
@@ -36,7 +36,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 #### Dependencies
 
-새 패키지는 없습니다. 문서를 안전한 HTML로 바꾸는 일은 이미 쓰는 디자인 시스템 3.19.1의 `renderMarkdown`이 합니다. 그림을 이름으로 바꾸고 링크를 고르는 일은 웹에서 옮긴 코드가 이어서 합니다. 브라우저를 여는 일은 이미 쓰는 `windows-sys`의 기능을 하나 더 켜서 합니다.
+문서를 안전한 HTML로 바꾸는 일은 이미 쓰는 디자인 시스템 3.19.1의 `renderMarkdown`이 합니다. 이 기능은 디자인 시스템의 README가 적은 패키지 일곱 개를 앱이 직접 설치해야 동작합니다: `unified` 11.0.5, `remark-parse` 11.0.0, `remark-gfm` 4.0.1, `remark-rehype` 11.1.2, `rehype-slug` 6.0.0, `rehype-sanitize` 6.0.0, `rehype-stringify` 10.0.1. 판을 고정하며, 문서를 바꾸는 작업자만 불러옵니다. 그 밖의 새 패키지는 없습니다. 그림을 이름으로 바꾸고 링크를 고르는 일은 웹에서 옮긴 코드가 이어서 합니다. 브라우저를 여는 일은 이미 쓰는 `windows-sys`의 기능을 하나 더 켜서 합니다.
 
 이 Spec의 승인은 [SPEC-0002](../0002-desktop-app-core/spec.md)의 설정 표, 토큰의 종류, 명령의 허용 목록을 아래에 적은 만큼 넓힙니다. 그 밖의 경계는 그대로입니다.
 

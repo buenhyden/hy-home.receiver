@@ -126,3 +126,32 @@ export const openSource = (
   lastLine: number,
 ): Promise<void> =>
   invoke("wiki_open_source", { document, firstLine, lastLine });
+
+export interface SourceDocument {
+  document: string;
+  project: string;
+  source_kind: "git" | "document";
+  repository: string;
+  path: string;
+  first_commit: string;
+  /** `null`: the source still has this version. */
+  observed_to: string | null;
+  body: string;
+}
+
+export const document = (id: string): Promise<SourceDocument> =>
+  invoke("wiki_document", { document: id });
+
+/** The document that a link of this one leads to. `null`: the wiki does not have it. */
+export const beside = (
+  id: string,
+  path: string,
+): Promise<
+  Pick<SourceDocument, "source_kind" | "repository" | "first_commit"> & {
+    document: string | null;
+  }
+> => invoke("wiki_beside", { document: id, path });
+
+/** The app shows the address in a dialog of Windows, and opens it only after a yes. */
+export const openLink = (address: string): Promise<void> =>
+  invoke("open_link", { address });
