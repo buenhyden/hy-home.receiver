@@ -1,8 +1,8 @@
 ---
 title: "Wiki Commands of the App"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0003-TSK-0003"
 owner: "Backend Engineer"
 updated: "2026-12-31"
@@ -30,6 +30,8 @@ WU3 of the [Plan](../plan.md): the app has the settings and the token of the wik
 #### Ownership
 
 The Backend Engineer owns the code.
+
+Final candidate: `7a2ad8550f99d77ffed12e9271fd229d40b1464e`, the verified head of pull request 34.
 
 | Input | Required state | Source |
 | --- | --- | --- |
@@ -76,6 +78,7 @@ The Backend Engineer owns the code.
 | EVD-0005 | AC-0005, AC-0008 | WU3 | automated | The first version with the new tests | cargo 1.100.1 | `cargo test --locked --test wiki` | 101 | FAIL | the path, and a token deleted while the question was open | true | none |
 | EVD-0006 | AC-0003, AC-0005, AC-0006, AC-0007, AC-0008, AC-0010, AC-0012 | WU3 | automated | The corrected version, uncommitted | cargo and clippy 1.100.1 | `cargo clippy --locked --workspace --all-targets -- -D warnings` and `cargo test --locked --workspace` | 0 | PASS | `src-tauri/tests/`, `modules/*/tests/` | true | EVD-0005 |
 | EVD-0007 | AC-0003, AC-0005, AC-0006, AC-0007, AC-0008, AC-0010, AC-0012 | WU3 | review | The corrected version, uncommitted | independent read-only reviewer | review | n/a | PASS | four small notes, taken over here | true | EVD-0004 |
+| EVD-0008 | AC-0003, AC-0005, AC-0006, AC-0007, AC-0008, AC-0010, AC-0012 | WU3 | automated | Pull request 34 at `7a2ad85` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr --installed`, the script tests and the Skill tests | 0 | PASS | run 52907059450, Checks (windows) | true | none |
 
 ### Resolution Links
 
@@ -87,17 +90,17 @@ EVD-0002 resolves the failure that the tests showed before the reader was writte
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0003 | undecided | pending | EVD-0006 | The commands are proven; the screen belongs to WU4 | none | Backend Engineer | SPEC-0003-TSK-0004 |
-| AC-0005 | undecided | pending | EVD-0006 | The decisions are proven; the dialogs are pressed in the development app in WU5 | none | Backend Engineer | SPEC-0003-TSK-0005 |
-| AC-0006 | undecided | pending | EVD-0006 | The app is proven; the screen belongs to WU4 | none | Backend Engineer | SPEC-0003-TSK-0004 |
-| AC-0007 | undecided | pending | EVD-0006 | The app is proven; the folder of the window is searched in WU5 | none | Backend Engineer | SPEC-0003-TSK-0005 |
-| AC-0008 | undecided | pending | EVD-0006 | The app is proven; the screen belongs to WU4 | none | Backend Engineer | SPEC-0003-TSK-0004 |
-| AC-0010 | undecided | pending | EVD-0006 | The receiver is proven; a late answer is tried in the development app in WU5 | none | Backend Engineer | SPEC-0003-TSK-0005 |
-| AC-0012 | undecided | pending | EVD-0006 | The codes of the app are proven; the words belong to WU4 | none | Backend Engineer | SPEC-0003-TSK-0004 |
+| AC-0003 | undecided | pending | EVD-0006, EVD-0008 | The commands are proven; the screen belongs to WU4 | none | Backend Engineer | SPEC-0003-TSK-0004 |
+| AC-0005 | undecided | pending | EVD-0006, EVD-0008 | The decisions are proven; the dialogs are pressed in the development app in WU5 | none | Backend Engineer | SPEC-0003-TSK-0005 |
+| AC-0006 | undecided | pending | EVD-0006, EVD-0008 | The app is proven; the screen belongs to WU4 | none | Backend Engineer | SPEC-0003-TSK-0004 |
+| AC-0007 | undecided | pending | EVD-0006, EVD-0008 | The app is proven; the folder of the window is searched in WU5 | none | Backend Engineer | SPEC-0003-TSK-0005 |
+| AC-0008 | undecided | pending | EVD-0006, EVD-0008 | The app is proven; the screen belongs to WU4 | none | Backend Engineer | SPEC-0003-TSK-0004 |
+| AC-0010 | undecided | pending | EVD-0006, EVD-0008 | The receiver is proven; a late answer is tried in the development app in WU5 | none | Backend Engineer | SPEC-0003-TSK-0005 |
+| AC-0012 | undecided | pending | EVD-0006, EVD-0008 | The codes of the app are proven; the words belong to WU4 | none | Backend Engineer | SPEC-0003-TSK-0004 |
 
 ### Remaining Conditions
 
-The hosted checks of this change. The development app has not been connected to the wiki of the example yet, although the Plan names it for this Task: without a screen nothing in the app calls the commands. The Frontend Engineer does it in SPEC-0003-TSK-0004.
+None for this Task. The open parts of the criteria belong to the Tasks named above. SPEC-0003-TSK-0004 connects the development app to the wiki of the example, because without a screen nothing in the app calls the commands.
 
 ## Handoff
 
