@@ -1,6 +1,7 @@
 //! HTTPS requests with a token, and the checks of what they need.
 //!
-//! Every failure is a stable code. No code and no other result holds an address or a token.
+//! Every failure is a stable code, which holds no address and no token. The headers and the body of
+//! an answer are untrusted data of the server: never log them or show them whole.
 
 pub mod check;
 
