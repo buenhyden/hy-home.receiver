@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle"
-version: "2.0.0"
+version: "3.0.0"
 type: "governance/rule"
 status: "active"
 owner: "Docs Governance"
@@ -74,7 +74,7 @@ owns language and file naming. The SDLC Transition Events table in
 | R30 | Retention modes and Stage 98 bodies | 5. Stage 98 dispositions and retention | none | none |
 | R31 | Parallel Tasks | 5. Stage 98 dispositions and retention | the named checks (section 5) | none |
 | R32 | A standing Incident or Postmortem | Exceptions | none | The owning Operations policy naming the need (Exceptions). |
-| R33 | Incidents and Postmortems | 6. Conditional lifecycle evidence | none | The Incident's Evidence > Follow-up Owners (section 6). |
+| R33 | Incidents and Postmortems | 6. Conditional lifecycle evidence | none | The Incident's Resolution > Remaining Work (section 6). |
 | R34 | Superseding a published Postmortem | 6. Conditional lifecycle evidence | SRE Ops judges the actual handoff of open actions (section 6) | Review grounds comparing cause scope, current tracking owner of each action and verification condition (section 6). |
 | R35 | Lifecycle dates, events and empty values | 6. Conditional lifecycle evidence | none | none |
 | R36 | New documents reviewed, approved or executed before their first Git commit | 6. Conditional lifecycle evidence | the provider/human boundary authenticates approval; local checks verify declared scope and structure (section 6) | The owning Task's record (section 6). |
@@ -189,7 +189,8 @@ proof. New work gets a new Task rather than reopening completed work.
 A final rewrite of the current description does not keep the execution
 authorization of the time as a repeated instruction. The original Task's
 failures, approvals, acceptance and remaining duties stay as they are, and the
-current meaning is handed to the owning Stage 00, 01, 02 or 05 owner. A changed
+current meaning is handed to the owning Stage 00, 01 or 05 owner; Stage 02 holds only
+design that is not implemented. A changed
 Scope is never accepted automatically on the strength of old completion evidence.
 The existing Contracts, AC meanings and IDs, Work Unit assignments, Check links and
 the completed Task text stay unchanged. An actual change of duty is never exempted
@@ -269,7 +270,7 @@ stage boundaries, so a reusable agent-governance rule is stated in Stage 00, a
 stakeholder need in Stage 01, an implemented structure or structural decision in
 `docs/00.workspace/02.architecture/` as section 7 states, and a stable
 operating procedure in Stage 05. A Registry-realized contract is stated by the
-Stage 00, 01, or 02 rule that delegates it to Stage 99, never by a restatement of
+Stage 00 or 01 rule that delegates it to Stage 99, never by a restatement of
 the mechanic. Stage 00 is an authority a package may promote into; it does not
 thereby become an SDLC stage.
 
@@ -348,10 +349,12 @@ reconciliation and any required replacement or current-owner record.
 Stage 03 holds open changes. A completed package stays only while a named live
 consumer, an unresolved hold, or a removal still awaiting its authorization keeps
 it. A live consumer is a current document or check that links or reads the package,
-or an open handoff that a later change will take up. The live Task that reviews
-Stage 03 retention records each kept package's reason; the Stage 03 index carries
-no status. When only the authorization remains, that review asks for it, and the
-package leaves only under its own removal authorization.
+or an open handoff that a later change will take up. The last Task of a package
+reviews this when it closes the package and records the reason to keep it under its
+Remaining Conditions; the Stage 03 index carries no status. Without a reason, the Task
+asks the user to authorize the removal. When a recorded reason ends later, the live
+Task that finds it records that and asks in the same way. The package leaves only under that
+authorization, removed by a Task of the next package.
 
 The disposition kinds are fixed as follows. A `superseded/` body names its
 replacement. A `retired/` body names why it was withdrawn; citing it or a Tombstone
@@ -406,10 +409,14 @@ history stay.
 
 Registry profiles declare fields only when their lifecycle needs the meaning. A
 resolved Incident records an actual timezone-qualified resolution timestamp and
-observed closure evidence. The current operations policy determines whether a
-Postmortem is needed from incident risk and actual follow-up consumers; the decision,
-rationale and owner are recorded in the Incident's Evidence > Follow-up Owners. A
-resolved Incident may stand without a Postmortem. An existing Postmortem retains its
+observed closure evidence. SRE Ops decides whether a Postmortem is needed, from the
+incident's risk, the importance of the recovery, the chance of a repetition and whether
+somebody will read the analysis; the decision,
+rationale and owner are recorded in the Incident's Resolution > Remaining Work. A
+resolved Incident may stand without a Postmortem. SRE Ops closes a resolved Incident
+once that decision is recorded, a chosen Postmortem is published or superseded and the
+corrective work has a current owner. Docs Governance moves the closed bundle to Stage 98 under the
+authorization that section 5 requires. An existing Postmortem retains its
 package identity and requires a resolved Incident before publication. Published
 Postmortems retain substantive analysis and corrective actions with accountable
 owner, observable review or resume trigger, current tracking owner and verification.
@@ -574,8 +581,10 @@ an archived document validation reads; the body stays frozen and is never checke
 against a current form. An archived document is a read-only snapshot and never
 current authority.
 
-`docs/90.references/` holds research, audits and data while they serve an open
-decision.
+`docs/90.references/` holds research, audits and data while something current uses them:
+an open decision, or a current document that cites them. The Task that records the
+decision also records whether the reference stays, and for whom. One that nothing uses
+leaves under the authorization that section 5 requires.
 Like a Stage 03 record, a reference record is dated evidence: it keeps the
 paths it was written with, and a renamed target resolves through the retired links.
 

@@ -1,6 +1,6 @@
 ---
 title: "Template Catalog"
-version: "7.7.4"
+version: "7.7.5"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -534,10 +534,7 @@ Postmortem은 `draft`→`in-review`→`published`를 거칩니다. 같은 원인
 분석해 열린 시정 조치를 모두 넘겨받은 다른 Incident 묶음의 게시 Postmortem이 있을
 때만 `published`→`superseded`로 이동하며, 대체는 양쪽의 `superseded_by`·`supersedes`로
 기록합니다. 이전 묶음이 `resolved/`로 이동한 뒤에는 그 본문을 바꾸지 않고 새
-Postmortem의 `supersedes`만 기록하며, 옮긴 묶음은 Git 이력으로 복구합니다. 현재
-Postmortem 양식은 `Corrective Actions` 아래 `Actions`에 시정 Task의
-링크, 책임자와 기대 검증을 기록하고, 게시 검사는 `Summary`, `Root Cause`와
-`Corrective Actions` 아래 `Actions` 표만 읽습니다.
+Postmortem의 `supersedes`만 기록하며, 옮긴 묶음은 Git 이력으로 복구합니다.
 
 Incident는 `open`→`investigating`→`mitigated`→`resolved`를 거치고, `resolved`에서
 `closed`로 가거나 실제 재발로 `investigating`으로 다시 열립니다. 재발로 다시 여는
