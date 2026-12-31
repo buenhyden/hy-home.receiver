@@ -345,6 +345,31 @@ test("an earlier file fills the screen, warns of study notes and saves nothing",
   expect(screen.getByRole("alert").textContent).toContain("이전 설정 파일");
 });
 
+test("an earlier file with the same bundles does not hide why they are wrong", async () => {
+  state = {
+    ...READY,
+    problems: [{ setting: "bundles", code: "CONFIG_INVALID" }],
+  };
+  await settle(() => {
+    changed();
+  });
+  const settings = structuredClone(READY.settings);
+  answers = { import_settings: { settings, study_notes: false } };
+  await press("이전 설정 가져오기");
+  expect(document.getElementById("bundles-error")).toBeTruthy();
+});
+
+test("nothing is built on defaults while the file cannot be read", async () => {
+  state = { ...READY, settings_error: "SETTINGS_FILE" };
+  await settle(() => {
+    changed();
+  });
+  for (const name of ["묶음 더하기", "이전 설정 가져오기"])
+    expect(screen.getByRole("button", { name }).hasAttribute("disabled")).toBe(
+      true,
+    );
+});
+
 test("damaged settings are told, and can be saved anew", async () => {
   state = { ...READY, settings_error: "SETTINGS_DAMAGED" };
   await settle(() => {

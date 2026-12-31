@@ -54,7 +54,7 @@ The standing delegation covers the commits, the pull request and the merge once 
 
 - The switch of the design system tells its state by color and place, which are faint in the dark theme. The screen says it in words beside each switch.
 - The close button of the dialog of the design system is 36 high with a mouse. WCAG 2.2 AA asks for 24, the Spec for 44. The `취소` button beside it does the same and is 44 high. Both points go to the design system as requests.
-- The screen uses `FieldInput`, because the design system calls the `TextField` that the Spec names deprecated. It is the same field.
+- The screen uses `FieldInput`, because the design system calls the `TextField` that the Spec names deprecated. It is the replacement that the design system names.
 - Hints tell the rules of the module in words. The module alone judges the values.
 - Values that were typed and not saved are lost when the window closes, because closing removes the window. The screen says that they are not saved.
 
@@ -66,14 +66,16 @@ The standing delegation covers the commits, the pull request and the merge once 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | AC-0001, AC-0002, AC-0004 | WU5 | automated | The tests with an empty settings screen | vitest 5.1.2 | `vitest run` | 1 | FAIL | `frontend/tests/settings.test.tsx` | true | none |
 | EVD-0002 | AC-0001, AC-0002, AC-0004 | WU5 | automated | `60fa919` | vitest 5.1.2 | `vitest run` | 0 | PASS | `frontend/tests/` | true | EVD-0001 |
-| EVD-0003 | AC-0001, AC-0004, AC-0010 | WU5 | manual-review | The development app and the mock Gateway, tried by the Frontend Engineer | Windows 11, WebView2 | the app with a script that takes pictures | n/a | PASS | Work Performed | true | none |
+| EVD-0003 | AC-0001, AC-0004, AC-0010 | WU5 | manual-review | The development app of `60fa919` and the mock Gateway, tried by the Frontend Engineer | Windows 11, WebView2 | the app with a script that takes pictures | n/a | PASS | Work Performed | true | none |
 | EVD-0004 | AC-0001, AC-0002, AC-0004 | WU5 | review | `60fa919` | independent read-only code reviewer | review | n/a | FAIL | three blocking findings | true | none |
 | EVD-0005 | AC-0001 | WU5 | automated | The tests of the findings before the correction | vitest 5.1.2 | `vitest run` | 1 | FAIL | `frontend/tests/`, 6 of 33 | true | none |
 | EVD-0006 | AC-0001, AC-0002, AC-0004 | WU5 | automated | The correction | vitest 5.1.2 | `vitest run` | 0 | PASS | `frontend/tests/` | true | EVD-0005 |
+| EVD-0007 | AC-0001, AC-0002, AC-0004 | WU5 | review | `9489027` | independent read-only code reviewer | review | n/a | PASS | three small proposals, none blocking; all are taken in the next commit | true | EVD-0004 |
+| EVD-0008 | AC-0001, AC-0004, AC-0010 | WU5 | manual-review | The development app of `9489027` and the mock Gateway, tried by the Frontend Engineer | Windows 11, WebView2 | the app with the same script, which also wrote down each value of a field after a save | n/a | PASS | The old value never came back | true | none |
 
 ### Resolution Links
 
-EVD-0002 resolves the tests of the settings screen, and EVD-0006 those of the findings. The next review resolves EVD-0004.
+EVD-0002 resolves the tests of the settings screen, and EVD-0006 those of the findings. EVD-0007 resolves EVD-0004.
 
 ## Acceptance Decision
 
@@ -81,11 +83,11 @@ EVD-0002 resolves the tests of the settings screen, and EVD-0006 those of the fi
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0002, EVD-0003 and SPEC-0002-TSK-0001 | Waits for the review and the hosted checks | none | Frontend Engineer | none |
-| AC-0002 | undecided | pending | EVD-0002 and SPEC-0002-TSK-0001 | Waits for the review and the hosted checks | none | Frontend Engineer | none |
-| AC-0004 | undecided | pending | EVD-0002, EVD-0003 and SPEC-0002-TSK-0003 | Waits for the review and the hosted checks | none | Frontend Engineer | none |
+| AC-0001 | undecided | pending | EVD-0006 to EVD-0008 and SPEC-0002-TSK-0001 | Waits for the review and the hosted checks | none | Frontend Engineer | none |
+| AC-0002 | undecided | pending | EVD-0006 to EVD-0008 and SPEC-0002-TSK-0001 | Waits for the review and the hosted checks | none | Frontend Engineer | none |
+| AC-0004 | undecided | pending | EVD-0006 to EVD-0008 and SPEC-0002-TSK-0003 | Waits for the review and the hosted checks | none | Frontend Engineer | none |
 | AC-0009 | undecided | pending | none | Waits for the operator | none | Frontend Engineer | none |
-| AC-0010 | undecided | pending | EVD-0003 | Waits for the operator | none | Frontend Engineer | none |
+| AC-0010 | undecided | pending | EVD-0003, EVD-0008 | Waits for the operator | none | Frontend Engineer | none |
 | AC-0011 | undecided | pending | SPEC-0002-TSK-0003 | The entry in Windows was never observed. The Spec that installs the app checks it | none | Frontend Engineer | none |
 
 ### Remaining Conditions

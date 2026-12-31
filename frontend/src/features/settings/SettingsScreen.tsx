@@ -32,7 +32,8 @@ interface Notice {
 }
 
 /** The module refuses the other places. */
-const OUTSIDE = "Vault와 Git 저장소의 밖이어야 합니다.";
+const OUTSIDE =
+  "Vault와 Git 저장소의 밖이어야 하고, Vault를 담은 폴더도 쓸 수 없습니다.";
 
 /** The switch of the design system tells it by color and place alone, faint in the dark. */
 const inWords = (on: boolean) => (on ? "켜짐." : "꺼짐.");
@@ -53,6 +54,8 @@ export function SettingsScreen({
 }) {
   const saved = state.settings;
   const shown = { ...saved, ...draft };
+  // The defaults on the screen are not what the file holds, and the file may come back.
+  const unknown = state.settings_error === "SETTINGS_FILE";
   const saving = useRef(false);
   const [saves, setSaves] = useState(0);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -124,7 +127,8 @@ export function SettingsScreen({
   /** Why a saved value is wrong. It says nothing about a value that changed since. */
   const wrong = (setting: string) => {
     const key = setting as keyof Settings;
-    const same = draft?.[key] === undefined || draft[key] === saved[key];
+    // By value, because each read brings a new list of bundles.
+    const same = JSON.stringify(shown[key]) === JSON.stringify(saved[key]);
     const problem = state.problems.find((found) => found.setting === setting);
     return same && problem ? explain(problem.code) : undefined;
   };
@@ -305,6 +309,7 @@ export function SettingsScreen({
           <ActionButton
             variant="secondary"
             size="lg"
+            disabled={unknown}
             onClick={() => {
               const empty = { folder: "", research_id: "", title: "" };
               change({ bundles: [...shown.bundles, empty] });
@@ -356,6 +361,7 @@ export function SettingsScreen({
           <ActionButton
             variant="secondary"
             size="lg"
+            disabled={unknown}
             onClick={() => {
               fill().catch(failed("가져오지 못했습니다"));
             }}
