@@ -1,10 +1,10 @@
 ---
 title: "SDLC Gates"
-version: "9.1.1"
+version: "9.1.2"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0011"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -77,7 +77,7 @@ The canonical SDLC transition names and related terms are:
 - `completion`: Task or package state derived from accepted criteria,
   final-input evidence and the review its Review risk requires, and for a package also from
   Promotion to durable owners;
-- `promotion`: moving a durable contract to its current Stage 00, 01, 02 or 05
+- `promotion`: moving a durable contract to its current Stage 00, 01 or 05
   owner, recorded once in the integrating Task;
 - `closure`: the exit of the last transition in the table above that is not
   into Operations;

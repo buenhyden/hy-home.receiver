@@ -3,11 +3,11 @@ name: "risk-report"
 description: "Assess and record the risk a change carries so that its owner, treatment, and monitoring signal are explicit. Use this Skill when a governance, architecture, or release decision needs scored risk with mitigation and monitoring rather than an informal caution."
 metadata:
   title: "Risk Report"
-  version: "4.1.7"
+  version: "4.1.8"
   type: "governance/skill"
   status: "active"
   owner: "Risk Manager"
-  updated: "2026-12-29"
+  updated: "2026-12-31"
 ---
 
 # Risk Report
@@ -57,7 +57,8 @@ a recommendation.
    is promoted to its current owner through the Plan's Promotion Map, citing
    the acceptance criterion it threatens or, when it has none, the risk
    identifier: a workspace risk to the owning `docs/00.workspace/` policy, a
-   requirement or architecture risk to its Stage 01 or 02 owner, a product
+   requirement risk to its Stage 01 owner, an architecture risk to the present
+   structure in `docs/00.workspace/02.architecture/`, a product
    operational risk to the owning `docs/05.operations/` document. That owner
    writes it; a kept document never depends on the Spec Package for it.
 

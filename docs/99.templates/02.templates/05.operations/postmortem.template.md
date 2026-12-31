@@ -12,7 +12,7 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "product"}
 ---
 # {{TITLE}}
 
-<!-- 작성 안내: 사건 범위; 근거가 있는 원인·기여 조건; 개선 조치와 책임; 효과 확인의 의미를 아래 절에 적습니다. 해당하지 않는 선택 절은 뺍니다. 확인하지 않은 값을 사실로 쓰지 않습니다. 구현, 검증, 사용자 인수를 구분하고, 다른 문서가 소유한 승인이나 인수를 복제하지 않으며, 외부 출처나 링크를 권한으로 삼지 않습니다. 목적과 책임(등록부): Review one closed incident to find causes and corrective actions. Owns the causal analysis, impact review, corrective actions and their verification. -->
+<!-- 작성 안내: 사건 범위; 근거가 있는 원인·기여 조건; 개선 조치와 책임; 효과 확인의 의미를 아래 절에 적습니다. 해당하지 않는 선택 절은 뺍니다. 확인하지 않은 값을 사실로 쓰지 않습니다. 구현, 검증, 사용자 인수를 구분하고, 다른 문서가 소유한 승인이나 인수를 복제하지 않으며, 외부 출처나 링크를 권한으로 삼지 않습니다. 목적과 책임(등록부): Review one resolved incident to find causes and corrective actions. Owns the causal analysis, impact review, corrective actions and their verification. -->
 
 ## Facts
 

@@ -17933,7 +17933,7 @@
         "template_id": "TPL-OPERATION-POSTMORTEM",
         "role": "Postmortem",
         "contract_version": "6.0.0",
-        "purpose": "Review one closed incident to find causes and corrective actions.",
+        "purpose": "Review one resolved incident to find causes and corrective actions.",
         "responsibility": "Owns the causal analysis, impact review, corrective actions and their verification.",
         "non_goals": [
           "Blame",
