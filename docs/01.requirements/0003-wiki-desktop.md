@@ -2,7 +2,7 @@
 title: "Wiki in the Desktop App"
 version: "0.1.0"
 type: "sdlc/requirement"
-status: "draft"
+status: "in-review"
 owner: "Product Manager"
 updated: "2026-12-31"
 layer: "requirements"
