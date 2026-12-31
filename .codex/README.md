@@ -94,7 +94,7 @@ Codex는 작업 디렉터리 아래의 폴더 `AGENTS.md`를 스스로 읽지 �
 명시적 intake를 사용하며 CLI 관측을 Desktop·SSH·Cloud 성공으로 확대하지 않습니다.
 `SessionStart`의 두 번째 hook은 `scripts/harness/session-analysis.py notice`를 호출해
 예약 분석이 실패·정체·지연됐을 때만 한 줄을 출력합니다(Requirements item 12).
-세 번째 hook은 `scripts/harness/template-feedback.py notice`를 호출해 템플릿의 개선점을
+세 번째 hook은 `.agents/skills/template-feedback/scripts/feedback.py notice`를 호출해 템플릿의 개선점을
 일주일 넘게 등록하지 않았을 때만 한 줄을 출력합니다.
 Claude 훅은 여기서 결코 재생(replay)되지 않습니다. 가장 가까운 파일의
 지시문 discovery, 프로젝트 신뢰(trust), 계정 모델 액세스, 네이티브

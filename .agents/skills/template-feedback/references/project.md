@@ -1,0 +1,41 @@
+---
+title: "Template Feedback of This Project"
+version: "1.0.0"
+type: "governance/skill-reference"
+status: "active"
+owner: "Ops Manager"
+updated: "2026-12-31"
+scope: {"subject": "hy-home.receiver", "layer": "agent"}
+---
+# Template Feedback of This Project
+
+## Purpose
+
+Step 1 of [Template Feedback](../SKILL.md) sends the reader here. The Skill is the same in every project; what is different here stands only in this file, so that a new version of the Skill keeps it.
+
+## Reference
+
+| Question | Answer |
+| --- | --- |
+| Relation to the template | The project was started from the template. `.agents/config/template-lineage.json` names the release |
+| Where to look | `.agents/`, `.claude/`, `.codex/`, `.github/`, `scripts/`, `tests/`, `docs/00.workspace/`, `docs/99.templates/` and the settings in the root |
+| Where the evidence stands | The execution logs and evidence rows of the Tasks in `docs/03.specs/`, the texts of the pull requests, and the runs of `project-ci.yml` |
+| What to leave out | The app in `src-tauri/`, `modules/` and `frontend/`, its Specs, and choices such as Oxlint, Oxfmt or the design system, unless a file of the template stood in the way |
+| Visibility | This repository is public, the template is private. No name, text or link of an issue of the template is written into a file, commit or pull request here |
+| What an issue must not hold | Names of the private repositories this app works with, their folders, subjects and notes, the addresses and names of computers, tokens, and code of this project |
+| How the switch and the day are merged | A work branch from the newest `main`, one commit with `.agents/config/template-feedback.json`, and a pull request that is merged with a merge commit |
+| How the tests run | `python -m unittest discover -s .agents/skills/template-feedback/scripts`; the hosted checks run it on Windows |
+
+What this project meets before others:
+
+- **Windows.** `python3` and `bash` may start something else, paths are written with `\` or as `/d/…`, texts need UTF-8 by name, and a deleted folder may still be open. Look at every script and hook that was corrected for one of these.
+- **Tools through uv.** Python tools run with `uvx` at an exact version and nothing is installed into the project. A script that expects an installed package shows itself here.
+- **A desktop app.** Forms and checks that take a server or a deployment for granted fit badly.
+- **Several sessions at once.** Work is done in more than one worktree, so a script that takes the main folder for granted shows itself here.
+
+## Related Documents
+
+| Relation | Target | Purpose |
+| --- | --- | --- |
+| implements | [Template Feedback](../SKILL.md) | The procedure these notes belong to |
+| requires | [Data Handling](../../../../docs/00.workspace/04.quality/0002-data-handling.md) | What may leave the project |

@@ -130,7 +130,7 @@ then be removed. This proof neither publishes nor resets `main`.
 
 Initially verified on 2026-12-13 against Claude Code 2.1.346, codex-cli 0.173.0 and agy
 1.5.30, and updated on 2026-12-24 for `post-edit-notice.py` and the Antigravity Git
-guard and on 2026-12-31 for `template-feedback.py`, natively seen in neither provider. Each loaded hook is listed once. Timeouts are seconds. "Blocks" means the
+guard and on 2026-12-31 for `feedback.py` of the Skill `template-feedback`, natively seen in neither provider. Each loaded hook is listed once. Timeouts are seconds. "Blocks" means the
 provider's supported deny stops the tool; "observes" means a failure is recorded
 or ignored and never stops work.
 
@@ -164,7 +164,7 @@ used as a block.
 | SubagentStart | `*` | `folder-router-context.py` | clears the delivery record | non-blocking |
 | PostToolUse | `Bash` | `session-capture.py hook --provider codex` | observes | non-blocking |
 | PostToolUse | `apply_patch` | `post-edit-notice.py` | observes (quick checks of the edited files as context; changes no file) | non-blocking (`\|\| true`) |
-| SessionStart | `*` | `session-capture.py`; `session-analysis.py notice`; `template-feedback.py notice` | observes | non-blocking |
+| SessionStart | `*` | `session-capture.py`; `session-analysis.py notice`; `feedback.py notice` | observes | non-blocking |
 | UserPromptSubmit | `*` | `session-capture.py`; `native-request-brief.py` | observes (context) | non-blocking |
 | Stop, SubagentStop, PreCompact, SessionEnd | `*` | `session-capture.py hook --provider codex` | observes | non-blocking |
 
