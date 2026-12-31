@@ -1,6 +1,6 @@
 ---
 title: "Wiki Reading Plan"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "Backend Engineer"
@@ -23,7 +23,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 - `modules/https-client/**`, `modules/wiki/**`
 - `modules/vault-receiver/**`: HTTPS 부분을 옮기는 데 필요한 만큼
 - `src-tauri/**`, `frontend/**`
-- `docs/01.requirements/0003-wiki-desktop.md`, `docs/02.architecture/01.descriptions/0001-desktop-receiver.md`: 구현 증거
+- `docs/01.requirements/0003-wiki-desktop.md`, `docs/00.workspace/02.architecture/**`, `docs/02.architecture/**`: 구현한 설계를 지금 구조의 문서로 옮기고 원본에서 뺍니다
 - `docs/03.specs/0003-wiki-reading/**`
 - `docs/03.specs/README.md`, `docs/99.templates/registry.json`: 새 package의 목록과 번호. TSK-0001을 만드는 PR에서 고칩니다
 
@@ -123,7 +123,8 @@ WU1, WU2, WU3, WU4, WU5의 차례로 이어집니다.
 
 | Promotion ID | Origin | Target Owner | Target Document | Consumer Update | Verification | Receipt Task |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRM-0001 | AC-0001, AC-0003, AC-0005 | System Architect | `docs/02.architecture/01.descriptions/0001-desktop-receiver.md` | 구현된 블록과 명령, 링크를 여는 경계, 다른 회사의 모델을 확인하는 창을 고칩니다 | 독립 리뷰 | SPEC-0003-TSK-0005 |
+| PRM-0001 | AC-0001, AC-0003, AC-0005 | System Architect | `docs/00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md` | 구현된 블록과 명령, 링크를 여는 경계, 다른 회사의 모델을 확인하는 창을 더하고, PROD-AD-0001에는 다음 묶음의 설계만 남깁니다 | 독립 리뷰 | SPEC-0003-TSK-0005 |
+| PRM-0002 | AC-0001 | System Architect | `docs/00.workspace/02.architecture/02.decisions/0001-feature-modules.md` | PROD-ADR-0002의 결정을 합치고 PROD-ADR-0002를 지웁니다 | 독립 리뷰 | SPEC-0003-TSK-0005 |
 
 #### Durable Meaning
 

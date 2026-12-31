@@ -1,6 +1,6 @@
 ---
 title: "hy-home.receiver"
-version: "3.1.13"
+version: "3.1.14"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -118,7 +118,7 @@ database, deployment platform, 사용자 전역 설정과 credential은 범위 �
 | `.github/` | repository metadata, pull request 양식, CI workflow |
 | `.agents/` | governance, roles, skills, provider routes를 소유하는 공통 governance 권위 |
 | `docs/01.requirements/` | 숫자 경로의 단일 Requirement Package |
-| `docs/02.architecture/` | 프로젝트가 만드는 제품의 architecture description과 decision record |
+| `docs/02.architecture/` | 아직 구현하지 않은 제품 설계와 결정. 지금 있는 구조는 `docs/00.workspace/02.architecture/`에 있습니다 |
 | `docs/03.specs/` | Spec Package와 그 안의 Spec, Plan, Task, 선택적 native contract 및 검증 증거 |
 | `docs/05.operations/` | 숫자 경로의 guide, policy, runbook과 incident/postmortem |
 | `docs/90.references/` | research, audit, data package의 비권위 증거 |

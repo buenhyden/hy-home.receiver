@@ -1,6 +1,6 @@
 ---
 title: "Project Map"
-version: "2.0.13"
+version: "2.0.14"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
@@ -43,7 +43,7 @@ requirements (`docs/01.requirements/`) and its stack by the intake record
 | What shape must this document have? | Stage 99 Registry (`docs/99.templates/registry.json`) | Resolve the profile, copy its template |
 | How do I run this procedure? | [Skills](../skills/README.md) | Read the selected `SKILL.md` before executing |
 | What is the current work? | Spec Packages (`docs/03.specs/README.md`) | The owning Tasks of the package |
-| What did we decide, and why? | Workspace decisions (`docs/00.workspace/02.architecture/02.decisions/`); in-flight product design stays in `docs/02.architecture/` | One accepted decision record per decision |
+| What did we decide, and why? | Decisions in force of the workspace and the product (`docs/00.workspace/02.architecture/`); design that is not implemented yet stays in `docs/02.architecture/` | One accepted decision record per decision |
 | Where does a reviewed fact belong? | [Memory and Context](../governance/memory-and-context.md) and [Common Knowledge](./README.md) | Keep its existing owner; common knowledge holds only reviewed facts without one, with source evidence in Stage 90 when needed |
 | What does a provider actually support? | [Provider Support Matrix](../governance/provider-support.md) | Product support, adoption, and evidence kept separate |
 | Which model may a role use? | [Model Policy](../governance/model-policy.md) | Abstract class intent and routes to native model sources |

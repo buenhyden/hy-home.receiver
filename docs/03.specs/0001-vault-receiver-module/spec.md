@@ -1,10 +1,10 @@
 ---
 title: "Vault Receiver Module"
-version: "1.3.3"
+version: "1.3.4"
 type: "sdlc/spec"
 status: "approved"
 owner: "Backend Engineer"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "specs"
 artifact_id: "SPEC-0001"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
@@ -19,7 +19,7 @@ Rust 패키지 `modules/vault-receiver`가 수신 한 번을 처음부터 끝까
 
 #### Owning Requirements
 
-[REQ-0002](../../01.requirements/0002-desktop-receiver.md)의 수신 요구사항을 다룹니다. 구조는 [PROD-AD-0001](../../02.architecture/01.descriptions/0001-desktop-receiver.md)과 [PROD-ADR-0001](../../02.architecture/02.decisions/0001-feature-modules.md)을 따릅니다.
+[REQ-0002](../../01.requirements/0002-desktop-receiver.md)의 수신 요구사항을 다룹니다. 구조는 PROD-AD-0001과 PROD-ADR-0001을 따릅니다.
 
 ### Consumers
 

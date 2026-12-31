@@ -1,6 +1,6 @@
 ---
 title: "Wiki Reading"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/spec"
 status: "approved"
 owner: "Backend Engineer"
@@ -19,7 +19,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 #### Owning Requirements
 
-[REQ-0003](../../01.requirements/0003-wiki-desktop.md)의 FR-0001 ~ FR-0004, FR-0010(읽기 토큰), FR-0011, FR-0012와 품질 요구사항을 다룹니다. 구조는 [PROD-AD-0001](../../02.architecture/01.descriptions/0001-desktop-receiver.md), [PROD-ADR-0001](../../02.architecture/02.decisions/0001-feature-modules.md), [PROD-ADR-0002](../../02.architecture/02.decisions/0002-shared-https-client.md)를 따릅니다.
+[REQ-0003](../../01.requirements/0003-wiki-desktop.md)의 FR-0001 ~ FR-0004, FR-0010(읽기 토큰), FR-0011, FR-0012와 품질 요구사항을 다룹니다. 구조는 [PROD-AD-0001](../../02.architecture/01.descriptions/0001-desktop-receiver.md), [WS-ADR-0001](../../00.workspace/02.architecture/02.decisions/0001-feature-modules.md), [PROD-ADR-0002](../../02.architecture/02.decisions/0002-shared-https-client.md)를 따릅니다.
 
 ### Consumers
 
