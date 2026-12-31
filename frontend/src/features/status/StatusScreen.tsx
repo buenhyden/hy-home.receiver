@@ -66,10 +66,7 @@ export function StatusScreen({
   read,
   refresh,
 }: {
-  read:
-    | { state: AppState; at: number; refused: string | null }
-    | "failed"
-    | null;
+  read: { state: AppState; at: number; refused: string | null };
   refresh: (refused: string | null) => Promise<void>;
 }) {
   const receive = async () => {
@@ -82,22 +79,12 @@ export function StatusScreen({
       <h1 className="font-heading text-2xl font-semibold text-ink">
         수신 상태
       </h1>
-      {read === "failed" && (
-        <FeedbackBanner
-          tone="danger"
-          statusLabel="오류"
-          title="앱의 상태를 읽지 못했습니다"
-          description="트레이에서 앱을 종료하고 다시 시작하세요."
-        />
-      )}
-      {read !== null && read !== "failed" && (
-        <Known
-          state={read.state}
-          at={read.at}
-          refused={read.refused}
-          receive={() => void receive()}
-        />
-      )}
+      <Known
+        state={read.state}
+        at={read.at}
+        refused={read.refused}
+        receive={() => void receive()}
+      />
     </div>
   );
 }
@@ -134,7 +121,13 @@ function Known({
           </ActionButton>
         )}
       </div>
-      {refused !== null && (
+      {state.running && !on && (
+        <p className="text-sm text-ink-secondary">
+          수신을 껐습니다. 지금 도는 수신은 끝까지 가고, 새 수신은 시작하지
+          않습니다. 바로 멈추려면 트레이에서 앱을 종료하세요.
+        </p>
+      )}
+      {refused !== null && (refused !== "ALREADY_RUNNING" || state.running) && (
         <FeedbackBanner
           tone="warning"
           statusLabel="알림"

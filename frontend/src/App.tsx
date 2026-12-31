@@ -1,7 +1,12 @@
-import { WorkspaceShell } from "@buenhyden/design-system";
+import {
+  ActionButton,
+  FeedbackBanner,
+  WorkspaceShell,
+} from "@buenhyden/design-system";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SettingsScreen } from "./features/settings";
 import { StatusScreen } from "./features/status";
-import { type AppState, onChange, readState } from "./lib/app";
+import { type AppState, onChange, readState, type Settings } from "./lib/app";
 
 export interface Read {
   state: AppState;
@@ -47,10 +52,52 @@ function useAppState() {
 
 export function App() {
   const { read, refresh } = useAppState();
+  const [page, setPage] = useState<"status" | "settings">("status");
+  // Kept here, so that looking at the other screen loses nothing that was typed.
+  const [draft, setDraft] = useState<Settings | null>(null);
+  const link = (to: typeof page, name: string) => (
+    <ActionButton
+      variant={page === to ? "secondary" : "ghost"}
+      size="lg"
+      aria-current={page === to ? "page" : undefined}
+      onClick={() => {
+        setPage(to);
+      }}
+    >
+      {name}
+    </ActionButton>
+  );
   return (
     <WorkspaceShell.Root skipLabel="본문으로 건너뛰기">
+      <WorkspaceShell.TopBar
+        breadcrumbSlot={
+          <nav aria-label="화면" className="flex gap-2">
+            {link("status", "상태")}
+            {link("settings", "설정")}
+          </nav>
+        }
+      />
       <WorkspaceShell.Main>
-        <StatusScreen read={read} refresh={refresh} />
+        {read === "failed" && (
+          <FeedbackBanner
+            tone="danger"
+            statusLabel="오류"
+            title="앱의 상태를 읽지 못했습니다"
+            description="트레이에서 앱을 종료하고 다시 시작하세요."
+          />
+        )}
+        {read !== null &&
+          read !== "failed" &&
+          (page === "status" ? (
+            <StatusScreen read={read} refresh={refresh} />
+          ) : (
+            <SettingsScreen
+              state={read.state}
+              refresh={refresh}
+              draft={draft}
+              setDraft={setDraft}
+            />
+          ))}
       </WorkspaceShell.Main>
     </WorkspaceShell.Root>
   );

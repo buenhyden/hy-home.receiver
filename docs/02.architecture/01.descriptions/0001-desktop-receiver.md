@@ -1,10 +1,10 @@
 ---
 title: "Desktop Receiver Architecture"
-version: "1.0.1"
+version: "1.1.0"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "architecture"
 artifact_id: "PROD-AD-0001"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
@@ -13,7 +13,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 ## Context and Boundaries
 
-This is the target structure for [REQ-0002](../../01.requirements/0002-desktop-receiver.md). Today `modules/vault-receiver` exists, and the Tauri project does not use it yet.
+This is the structure for [REQ-0002](../../01.requirements/0002-desktop-receiver.md). All blocks below exist. The app is not installed and not connected to the real queue yet.
 
 ### System Boundary
 
@@ -47,7 +47,7 @@ The app core knows its modules; a module knows neither the core nor another modu
 | Queue API 1.1.0 | Gateway | `vault-receiver` | List and acknowledge, Bearer token | Retry after 30 s and 120 s for offline, timeout and server errors, but not for a restore hold (503 `RESTORE_HOLD`), which ends the run; other errors end the run or the item |
 | Vault files | `vault-receiver` | The person, other receivers | Note format 1, lock and state contract 1 | Nothing is acknowledged unless its note is in place or was removed by a person |
 | Signals | `vault-receiver` | Collector | OTLP/HTTP JSON gauges, no labels | Never changes the result of a run |
-| Commands | core | `frontend/` | Typed requests; a token goes in and never comes out | A stable code, without address, path or token |
+| Commands | core | `frontend/` | Eight commands: read the state, save the settings, change the start at sign-in, save and delete a token, pick a path, read an earlier settings file, receive now. A token goes in and never comes out. A new server that would get a token is confirmed in a dialog of Windows, which the code of the window cannot answer | A stable code, without address, path or token |
 
 ## Runtime Behavior
 
@@ -87,7 +87,7 @@ An editor that saves a note in the moment between the last check and the rename 
 
 ### Adoption Boundaries
 
-`modules/vault-receiver` is implemented under SPEC-0001. The app will call two functions: `check_config` checks the settings before each run, and `run` receives once and returns counts and codes. The core, the commands and the screens are not implemented yet. The Specs that implement them name this document.
+`modules/vault-receiver` is implemented under SPEC-0001, the core, the commands and the screens under SPEC-0002. The app calls two functions of the module: `check_config` checks the settings before each run, and `run` receives once and returns counts and codes. The settings are one file without a token, the tokens stay in Credential Manager, and the screens judge no value themselves. A later module follows the same borders.
 
 | Requirement | Owner |
 | --- | --- |
