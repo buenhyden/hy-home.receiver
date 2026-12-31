@@ -2,7 +2,17 @@
 const CODES = new Map([
   ["ALREADY_RUNNING", "이미 받는 중입니다."],
   ["NOT_READY", "아직 받을 준비가 되지 않았습니다. 설정을 확인하세요."],
-  ["UNEXPECTED", "예상하지 못한 오류입니다. 다음 시각에 다시 시도합니다."],
+  ["UNEXPECTED", "예상하지 못한 오류입니다. 되풀이되면 로그를 확인하세요."],
+
+  ["SAVING", "앞선 저장이 아직 끝나지 않았습니다. 잠시 뒤에 다시 저장하세요."],
+  [
+    "ADDRESS_REFUSED",
+    "새 서버 주소를 확인하지 않았거나 주소가 너무 깁니다. 이전 설정이 그대로 있습니다.",
+  ],
+  ["PATH", "이 앱이 쓸 수 없는 이름의 경로입니다. 다른 곳을 고르세요."],
+  ["IMPORT_FILE", "고른 파일을 읽지 못했습니다."],
+  ["IMPORT_INVALID", "고른 파일이 이전 설정 파일의 형식이 아닙니다."],
+  ["AUTOSTART", "Windows의 시작 등록을 바꾸지 못했습니다."],
 
   ["SETTINGS_DAMAGED", "설정 파일의 형식이 잘못되었습니다."],
   ["SETTINGS_FILE", "설정 파일을 읽거나 쓰지 못했습니다."],
@@ -14,7 +24,7 @@ const CODES = new Map([
     "쓸 수 없는 주소입니다. https로 시작하고, Gateway 주소에는 경로가 없어야 합니다.",
   ],
   ["TOKEN_MISSING", "토큰이 없습니다."],
-  ["TOKEN_STORE", "Windows 자격 증명 저장소를 읽지 못했습니다."],
+  ["TOKEN_STORE", "Windows 자격 증명 저장소를 이용하지 못했습니다."],
   ["UNSAFE_PATH", "링크가 있거나 허용되지 않는 경로입니다."],
   ["VAULT_MISSING", "Vault에서 자료 폴더를 찾지 못했습니다."],
 

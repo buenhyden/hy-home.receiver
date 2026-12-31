@@ -1,8 +1,8 @@
 ---
 title: "State Screen"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0002-TSK-0004"
 owner: "Frontend Engineer"
 updated: "2026-12-31"
@@ -70,15 +70,17 @@ The standing delegation covers the commits, the pull request and the merge once 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | AC-0008 | WU4 | automated | The tests with an empty screen | vitest 5.1.2 | `vitest run` | 1 | FAIL | `frontend/tests/status.test.tsx` | true | none |
-| EVD-0002 | AC-0008 | WU4 | automated | This change | vitest 5.1.2 | `vitest run` | 0 | PASS | `frontend/tests/` | true | EVD-0001 |
-| EVD-0003 | AC-0008 | WU4 | manual-review | The development app and the mock Gateway, tried by the Frontend Engineer | Windows 11, WebView2 | the app with a script that takes pictures | n/a | PASS | Work Performed | true | none |
+| EVD-0002 | AC-0008 | WU4 | automated | `563d854` | vitest 5.1.2 | `vitest run` | 0 | PASS | `frontend/tests/` | true | EVD-0001 |
+| EVD-0003 | AC-0008 | WU4 | manual-review | The development app of `563d854` and the mock Gateway, tried by the Frontend Engineer | Windows 11, WebView2 | the app with a script that takes pictures | n/a | PASS | Work Performed | true | none |
 | EVD-0004 | AC-0008 | WU4 | review | `563d854` | independent read-only code reviewer | review | n/a | FAIL | two blocking findings, twelve proposals | true | none |
 | EVD-0005 | AC-0008 | WU4 | automated | The tests of the findings before the correction | vitest 5.1.2 | `vitest run` | 1 | FAIL | `frontend/tests/status.test.tsx` | true | none |
 | EVD-0006 | AC-0008 | WU4 | automated | The correction | vitest 5.1.2 | `vitest run` | 0 | PASS | `frontend/tests/` | true | EVD-0005 |
+| EVD-0007 | AC-0008 | WU4 | review | `78055ad` | independent read-only code reviewer | review | n/a | PASS | three small proposals, none blocking | true | EVD-0004 |
+| EVD-0008 | AC-0008 | WU4 | automated | Pull request 24 at `78055ad` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the script tests | 0 | PASS | Checks (windows) of pull request 24 | true | none |
 
 ### Resolution Links
 
-EVD-0002 resolves the ten tests of the screen. EVD-0006 resolves the four tests of the findings. The next review resolves EVD-0004.
+EVD-0002 resolves the ten tests of the screen. EVD-0006 resolves the four tests of the findings. EVD-0007 resolves EVD-0004.
 
 ## Acceptance Decision
 
@@ -86,11 +88,11 @@ EVD-0002 resolves the ten tests of the screen. EVD-0006 resolves the four tests 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0008 | undecided | pending | EVD-0002, EVD-0003 | Waits for the review and the hosted checks | none | Frontend Engineer | none |
+| AC-0008 | accept | accepted | EVD-0003, EVD-0006 to EVD-0008 | A report of the mock Gateway becomes a note on the schedule of the app, and its count stands on the screen | QA Inspector | Frontend Engineer | none |
 
 ### Remaining Conditions
 
-The review and the hosted checks, which install the private packages for the first time.
+None. The hosted checks can install the private packages. The app was not tried again at `78055ad`; SPEC-0002-TSK-0005 tries it with the settings screen.
 
 ## Handoff
 

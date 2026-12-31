@@ -1,10 +1,10 @@
 ---
 title: "Desktop Receiver"
-version: "1.0.1"
+version: "1.0.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "requirements"
 artifact_id: "REQ-0002"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
@@ -118,7 +118,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 | Requirement | Architecture owner | 구현 증거 |
 | --- | --- | --- |
-| REQ-0002-FR-0001 ~ FR-0004, FR-0007, FR-0010, FR-0011, NFR-0003 | `modules/vault-receiver`, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 모듈은 `modules/vault-receiver/tests/`가 확인합니다. 앱은 아직 부르지 않으며, 15분 간격은 구현하지 않았습니다 |
-| REQ-0002-FR-0005, FR-0006, FR-0008, FR-0009 | `src-tauri/` 공통부, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | FR-0005 가운데 값의 검사와 환경 변수를 읽지 않는 것만 모듈에 있으며, `modules/vault-receiver/tests/`의 `config.rs`와 `borders.rs`가 확인합니다. 나머지는 구현하지 않았습니다 |
-| REQ-0002-NFR-0001, NFR-0002 | `modules/vault-receiver`와 `src-tauri/` 공통부, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 모듈의 TLS와 로그는 `modules/vault-receiver/tests/`의 `gateway.rs`와 `run.rs`가 확인합니다. 토큰 보관은 구현하지 않았습니다 |
-| REQ-0002-NFR-0004 | `frontend/`, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 아직 구현하지 않았습니다 |
+| REQ-0002-FR-0001 ~ FR-0004, FR-0007, FR-0010, FR-0011, NFR-0003 | `modules/vault-receiver`, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 모듈은 `modules/vault-receiver/tests/`가, 앱의 일정과 수신은 `src-tauri/tests/`의 `schedule.rs`와 `receive.rs`가 확인합니다 |
+| REQ-0002-FR-0005, FR-0006, FR-0008, FR-0009 | `src-tauri/` 공통부, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 설정, 토큰, 스위치는 `src-tauri/tests/`의 `settings.rs`, `tokens.rs`, `receive.rs`와 `frontend/tests/settings.test.tsx`가, 값의 규칙은 `modules/vault-receiver/tests/`의 `config.rs`가 확인합니다. 트레이는 운영자가 확인하며 결과는 SPEC-0002-TSK-0005에 적습니다 |
+| REQ-0002-NFR-0001, NFR-0002 | `modules/vault-receiver`와 `src-tauri/` 공통부, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 모듈의 TLS와 로그는 `modules/vault-receiver/tests/`의 `gateway.rs`와 `run.rs`가 확인합니다. 토큰 보관은 `src-tauri/tests/tokens.rs`가, 화면과 앱의 경계는 `borders.rs`가 확인합니다 |
+| REQ-0002-NFR-0004 | `frontend/`, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | `frontend/tests/`의 `status.test.tsx`와 `settings.test.tsx`, SPEC-0002-TSK-0005의 화면 검토 |

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { act, cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { clearMocks } from "@tauri-apps/api/mocks";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, expect, test } from "vitest";
 import { App } from "../src/App";
 import type { AppState } from "../src/lib/app";
+import { calls, mockApp, READY as SET, settle } from "./app";
 
 const COUNTS = {
   placed: 11,
@@ -16,64 +17,36 @@ const COUNTS = {
   codes: {},
 };
 const READY: AppState = {
-  settings: { receiver: true, queue: true, signals: false },
-  settings_error: null,
-  problems: [],
-  running: false,
-  next_seconds: 600,
+  ...SET,
   last: { ended_ms: 0, counts: COUNTS, failed: null, log_failed: false },
 };
 
-let calls: string[];
 let changed: (() => void) | undefined;
+const commands = () => calls.map(({ command }) => command);
 
-/** Answers like the app. `answers` gives the state of each read, the last one again and again. */
+/** `answers` gives the state of each read, the last one again and again. */
 function app(
   answers: (AppState | Promise<AppState>)[],
   refusal?: string,
   listening: number | Promise<number> = 1,
 ) {
-  mockIPC((command, payload) => {
-    calls.push(command);
-    if (command === "plugin:event|listen") {
-      const { handler } = payload as { handler: number };
-      changed = () => {
-        const { runCallback } = Reflect.get(window, "__TAURI_INTERNALS__") as {
-          runCallback: (id: number, event: unknown) => void;
-        };
-        runCallback(handler, { event: "state-changed", id: 1, payload: null });
-      };
-      return listening;
-    }
-    if (command === "read_state")
-      return answers.length > 1 ? answers.shift() : answers[0];
-    // The app answers with a code, not with an error object.
-    // oxlint-disable-next-line typescript/only-throw-error
-    if (command === "receive_now" && refusal) throw refusal;
-    return undefined;
+  changed = mockApp({
+    "plugin:event|listen": () => listening,
+    read_state: () => (answers.length > 1 ? answers.shift() : answers[0]),
+    receive_now: () => {
+      // The app answers with a code, not with an error object.
+      // oxlint-disable-next-line typescript/only-throw-error
+      if (refusal) throw refusal;
+      return null;
+    },
   });
 }
-
-/** Does something and lets every answer arrive. */
-const settle = (action?: () => void) =>
-  act(async () => {
-    action?.();
-    await new Promise((resolve) => setTimeout(resolve));
-  });
 
 const show = async () => {
   render(<App />);
   await settle();
 };
 
-beforeEach(() => {
-  calls = [];
-  changed = undefined;
-  // The mock of Tauri leaves out what removes a listener.
-  Reflect.set(window, "__TAURI_EVENT_PLUGIN_INTERNALS__", {
-    unregisterListener: () => undefined,
-  });
-});
 afterEach(async () => {
   cleanup();
   await settle();
@@ -111,17 +84,17 @@ test("the state is not read before the app can send its notice", async () => {
   let ready: (id: number) => void = () => undefined;
   app([READY], undefined, new Promise<number>((resolve) => (ready = resolve)));
   await show();
-  expect(calls).toEqual(["plugin:event|listen"]);
+  expect(commands()).toEqual(["plugin:event|listen"]);
   await settle(() => {
     ready(1);
   });
-  expect(calls).toEqual(["plugin:event|listen", "read_state"]);
+  expect(commands()).toEqual(["plugin:event|listen", "read_state"]);
 });
 
 test("the screen listens before it reads, and reads again after a notice and on focus", async () => {
   app([READY, { ...READY, running: true }, READY]);
   await show();
-  expect(calls).toEqual(["plugin:event|listen", "read_state"]);
+  expect(commands()).toEqual(["plugin:event|listen", "read_state"]);
   await settle(() => changed?.());
   expect(screen.getByRole("status").textContent).toBe("받는 중");
   await settle(() => window.dispatchEvent(new Event("focus")));
@@ -179,7 +152,7 @@ test("missing settings are named, and nothing can be received", async () => {
 });
 
 test("a receiver that is off says so and lists no faults", async () => {
-  const settings = { receiver: false, queue: false, signals: false };
+  const settings = { ...READY.settings, receiver: false, queue: false };
   const problems = [{ setting: "gateway", code: "CONFIG_URL" }];
   app([{ ...READY, settings, problems, next_seconds: null, last: null }]);
   await show();
@@ -206,10 +179,33 @@ test("receiving now asks the app, and a refusal is explained until the state cha
   await settle(() => {
     button.click();
   });
-  expect(calls.slice(2)).toEqual(["receive_now", "read_state"]);
+  expect(commands().slice(2)).toEqual(["receive_now", "read_state"]);
   expect(screen.getByRole("alert").textContent).toContain("이미 받는 중입니다");
   await settle(() => changed?.());
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("a refusal of a run that ended meanwhile is not shown", async () => {
+  app([READY], "ALREADY_RUNNING");
+  await show();
+  await settle(() => {
+    screen.getByRole("button", { name: "지금 받기" }).click();
+  });
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("a run goes on after the switch went off, and the screen says so", async () => {
+  const settings = { ...READY.settings, receiver: false };
+  app([{ ...READY, settings, running: true }]);
+  await show();
+  expect(screen.getByRole("status").textContent).toBe("받는 중");
+  expect(screen.getByText(/끝까지 가고/)).toBeTruthy();
+});
+
+test("a run beside damaged settings does not say that someone switched it off", async () => {
+  app([{ ...READY, settings_error: "SETTINGS_DAMAGED", running: true }]);
+  await show();
+  expect(screen.queryByText(/수신을 껐습니다/)).toBeNull();
 });
 
 test("a run that another receiver kept out does not say that it receives", async () => {
@@ -222,9 +218,10 @@ test("a run that another receiver kept out does not say that it receives", async
 });
 
 test("an app that does not answer is told", async () => {
-  mockIPC(() => {
+  const gone = () => {
     throw new Error("gone");
-  });
+  };
+  mockApp({ "plugin:event|listen": gone, read_state: gone });
   await show();
   expect(screen.getByRole("alert").textContent).toContain("읽지 못했습니다");
 });
