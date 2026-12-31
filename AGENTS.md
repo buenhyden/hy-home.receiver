@@ -30,7 +30,7 @@ Obligations here are pointers to the sources above and the closest folder `AGENT
 
 ### Execution
 
-- Work only inside the owning Spec Task's scope.
+- Work only inside the owning Spec Task's scope, or inside the requested change where [SDLC](docs/00.workspace/03.process/0010-sdlc.md) needs no Spec Package; the pull request body is the record of such a change.
 - Before working inside a folder, read the closest folder `AGENTS.md` on its path when one exists; it names that folder's owning role, procedure and provider projections.
 
 ## Boundaries
@@ -53,8 +53,8 @@ At a final handoff with unresolved impact, run the checks the project's selected
 
 ### Reporting
 
-Record actual results, checks not run and acceptance in the owning Spec Task, as postflight requires.
+Record actual results, checks not run and acceptance in the owning Spec Task, or in the pull request body of a change that needs none, as postflight requires.
 
 #### Handoff
 
-The owning Spec Task alone records status, blockers, approvals and evidence; memory, chat and summaries never replace it.
+The owning Spec Task, or that pull request body, alone records status, blockers, approvals and evidence; memory, chat and summaries never replace it.

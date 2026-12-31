@@ -1,10 +1,10 @@
 ---
 title: "Approval Boundaries"
-version: "5.8.3"
+version: "5.9.0"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -80,6 +80,21 @@ default permission surface, not consent; the project's user confirms or narrows 
 intake. Where the settings allow more than the delegation, the delegation governs. On
 withdrawal or narrowing, the agent stops and asks at once, and the record and the
 settings are corrected in the same change.
+
+The delegation of this project is of 2026-12-30. An agent asked it in Korean, as one of
+ten numbered questions, each with a proposed answer:
+
+- The question: "이 앱 작업의 커밋, 작업 브랜치 push, PR 생성, `main` 병합을 매번 묻지 않고 맡기시겠습니까?"
+- The proposed answer: "맡깁니다. 병합은 PR 검사와 독립 리뷰가 모두 통과했을 때만 합니다. 강제 push, `main` 직접 push, 태그, 릴리스, 원격 브랜치 삭제는 제외합니다."
+- The user's whole answer to the ten: "전부 예. 화면 틀, 테마, 공통 컴포넌트만 1차로" (yes to
+  all; at first only the frame of the screens, the theme and the shared components). Its
+  second sentence chooses the files of another question.
+
+It covers commits, pushes of work branches, pull
+requests and merges into `main` for the work on this app that the user approved or
+requested, and a merge only after the checks of the pull request and an independent review
+have both passed. It does not cover a force push, a direct push to `main`, a tag, a release
+or the deletion of a remote branch, and it approves no Spec, policy or other content.
 
 Whatever is delegated, these limits hold:
 

@@ -3,11 +3,11 @@ name: "research-brief"
 description: "Run focused technical research before implementation and return an evidence-backed recommendation. Use this Skill when a library, pattern, API, or architectural option must be evaluated, or when prior art must be gathered before a technical decision."
 metadata:
   title: "Research Brief"
-  version: "6.1.5"
+  version: "6.2.0"
   type: "governance/skill"
   status: "active"
   owner: "Researcher"
-  updated: "2026-12-29"
+  updated: "2026-12-31"
 ---
 
 # Research Brief
@@ -119,7 +119,9 @@ needed. Handoff alone does not request another aggregate.
 ### Checks
 
 Most research ends in a Spec Task. The receiving owner records the
-recommendation and confirms that the Task carries the evidence it requires.
+recommendation and confirms that the Task carries the evidence it requires. Before a
+Task exists, the pull request body or the document that the research is for carries it,
+as [SDLC](../../../docs/00.workspace/03.process/0010-sdlc.md) states.
 
 
 Select fresh or

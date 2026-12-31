@@ -1,6 +1,6 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.5.7"
+version: "1.6.0"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
@@ -89,13 +89,13 @@ evidence와 조건부 application coverage를 소유합니다. validation profil
 - 로컬 검사 명령의 출력은 해당 checkout에서 저장소 로컬 명령이 어떻게 동작했는지만 증명합니다.
 - hosted workflow evidence에는 GitHub Actions run/check 식별 정보가 있어야 합니다. server-side 강제를 주장하려면 저장소 설정 또는 API evidence가 있어야 합니다.
 - derived project의 엄격한 검사는 placeholder가 교체되고 활성 stack manifest가 갖춰진 뒤에만 시작됩니다.
-- 활성 stack의 coverage 기준은 프로젝트가 위험·baseline·측정 환경에 맞게 선언합니다. 기준을 강제하려면 자기 검사에 추가합니다.
+- coverage 검사를 쓰기로 한 프로젝트만 위험·baseline·측정 환경에 맞는 기준을 선언하고 자기 검사에 추가합니다. 쓰지 않는 프로젝트에는 기준을 요구하지 않습니다.
 - coverage 자동 탐색은 예제·템플릿·빌드 출력 경로를 제외합니다. 그 위치의 보고서를 의도적으로 사용할 때는 경로를 명시하며, producer가 이번 실행에서 생성한 보고서여야 합니다.
 
 #### GitHub Governance Change Boundary
 - workflow와 GitHub metadata 변경은 governed intake, 활성 stack manifest, template-extension task가 구체적인 stack을 선언하지 않는 한 stack 중립을 유지해야 합니다.
 - 로컬 workflow validation은 저장소 파일의 동작만 증명하며, GitHub server-side branch protection, required check, environment protection, CODEOWNERS review 강제를 증명하지 않습니다.
-- 승인으로 `.github/**` 편집을 허가할 수 있지만, 각 변경에는 여전히 소유 Spec Task evidence, 명시적인 risk note, 그리고 프로젝트가 선택한 스택의 검사를 통한 대응 검증이 필요합니다.
+- 승인으로 `.github/**` 편집을 허가할 수 있지만, 각 변경에는 여전히 소유 Spec Task(SDLC가 Spec을 요구하지 않는 변경이면 PR 본문)의 evidence, 명시적인 risk note, 그리고 프로젝트가 선택한 스택의 검사를 통한 대응 검증이 필요합니다.
 - 외부 skill의 CI/CD, Docker, deployment, secret 패턴은 adapter 입력입니다. 별도의 governed activation record 없이 clone 시점 secret, 기본 deployment 대상, stack 전용 job을 base template에 추가해서는 안 됩니다.
 
 #### Working Agreement

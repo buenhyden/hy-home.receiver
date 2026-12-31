@@ -40,8 +40,9 @@ Work outside this folder routes to its own folder router or the root router.
 ### Execution
 
 - Shared code lives in `scripts/lib/`; reuse it before adding a helper.
-- A non-trivial cleanup, merge or helper change runs under an approved Plan
-  with the [Governance Audit](../.agents/skills/governance-audit/SKILL.md)
+- A cleanup, merge or helper change that needs a Spec under the Proportional
+  Records table of [SDLC](../docs/00.workspace/03.process/0010-sdlc.md) runs under
+  an approved Plan with the [Governance Audit](../.agents/skills/governance-audit/SKILL.md)
   Skill: start from `scripts/README.md`, `scripts/ws.sh`, workflow references
   and `.claude/**` hook consumers, and search active references before removing,
   moving or merging a tracked script.

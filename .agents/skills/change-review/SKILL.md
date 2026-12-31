@@ -3,11 +3,11 @@ name: "change-review"
 description: "Classify the findings of a proposed change by severity and issue a verdict from a fixed set, so that two reviews of the same change produce comparable output. Use this Skill when a diff is reviewed against its approved scope, its acceptance criteria, and its validation evidence."
 metadata:
   title: "Change Review"
-  version: "4.3.1"
+  version: "4.4.0"
   type: "governance/skill"
   status: "active"
   owner: "Code Reviewer"
-  updated: "2026-12-29"
+  updated: "2026-12-31"
 ---
 
 # Change Review
@@ -139,6 +139,12 @@ acceptance criteria, and its validation evidence.
    row's Input; the confirmation creates no further record or review. Any
    behavior, acceptance, mapping or authority change found in such a commit is
    a blocking finding.
+   One commit needs neither a review nor that confirmation: the closing record of
+   [Document Lifecycle](../../../docs/00.workspace/03.process/0003-document-lifecycle.md)
+   R45, when it only copies the acceptance that the user gave, the Promotion Receipt, the
+   completion and the hosted results of the checked head. A new `Resolves` link, or
+   a changed criterion, authorization or residual risk, takes the commit out of this
+   exception.
 
 The order in steps 4 through 6 carries the control. A verdict chosen first
 selects its findings: a review that has decided to approve reads a realized

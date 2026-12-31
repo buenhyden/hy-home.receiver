@@ -1,6 +1,6 @@
 ---
 title: "Project Test Surface"
-version: "1.3.7"
+version: "1.4.0"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -74,8 +74,8 @@ AI 에이전트의 검사 선택과 기록 절차는 [AGENTS.md](./AGENTS.md)가
 [Project Initialization Intake](../docs/00.workspace/03.process/0008-project-initialization-intake.md)가
 그 요건들이 언제부터 적용되는지를 소유합니다.
 
-커버리지 강제는 활성 스택 매니페스트가 있어야 조건부로 적용됩니다. 파생 프로젝트가
-매니페스트를 선언하기 전까지, 커버리지 검사는 통과했다고 보고하는 대신 적용되지
+커버리지 강제는 활성 스택이 있고 프로젝트가 커버리지 검사를 쓰기로 했을 때만
+적용됩니다. 그 전까지 커버리지 검사는 통과했다고 보고하는 대신 적용되지
 않았다고 보고합니다.
 
 ### Change and Retirement

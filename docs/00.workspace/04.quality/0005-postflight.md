@@ -1,10 +1,10 @@
 ---
 title: "Postflight"
-version: "6.4.2"
+version: "6.5.0"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0005"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -87,7 +87,8 @@ Broken links, failed required validation, unexplained scope drift, missing evide
 #### Evidence
 
 Retain commands, results, review disposition, residual risks, rollback state,
-and final artifact status in the owning Spec Task. The writer records the
+and final artifact status in the owning Spec Task. Where SDLC needs no Spec Package,
+the pull request body is that record, here and in the table above. The writer records the
 read-only reviewer's returned evidence under the [Independent Review](0004-independent-review.md) R7 contract;
 the reviewer does not edit the completion record or authorize protected actions.
 Name the executed command and relevant inputs under
