@@ -1,6 +1,6 @@
 ---
 title: "Template Feedback Plan"
-version: "1.1.0"
+version: "1.2.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "Ops Manager"
@@ -16,7 +16,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 ### Outcome
 
-[SPEC-0005](spec.md)의 기능을 만들고(WU1), 모든 저장소가 함께 쓰는 공통판으로 바꿉니다(WU2). 각각 PR 하나입니다.
+[SPEC-0005](spec.md)의 기능을 만들고(WU1), 모든 저장소가 함께 쓰는 공통판으로 바꾸고(WU2), 공통판의 새 판을 받습니다(WU3). 각각 PR 하나입니다.
 
 #### Scope
 
@@ -60,6 +60,7 @@ SPEC-0003의 작업과 `docs/03.specs/README.md`와 등록부를 함께 쓰므�
 | --- | --- | --- | --- | --- | --- | --- |
 | WU1 | 세션 시작이 등록할 때를 알리고 Skill이 등록을 맡습니다 | none | Ops Manager | 위의 Scope | AC-0001 ~ AC-0004 | V-0005-01 ~ V-0005-04 |
 | WU2 | Skill이 공통판 1.0.0이 되고 켜진 상태와 등록일은 그대로입니다 | WU1 | Ops Manager | 위의 Scope에서 `tests/`와 등록부를 뺀 것 | AC-0001, AC-0004 | V-0005-01, V-0005-02, V-0005-04 |
+| WU3 | Skill이 공통판 1.0.3이 되고 켜진 상태와 등록일은 그대로입니다 | WU2 | Ops Manager | `.agents/skills/template-feedback/**`, `docs/03.specs/0005-template-feedback/**` | AC-0001, AC-0004 | V-0005-01, V-0005-04 |
 
 ### Work Units
 
@@ -67,6 +68,7 @@ SPEC-0003의 작업과 `docs/03.specs/README.md`와 등록부를 함께 쓰므�
 | --- | --- |
 | WU1 | SPEC-0005-TSK-0001 |
 | WU2 | SPEC-0005-TSK-0002 |
+| WU3 | SPEC-0005-TSK-0003 |
 
 #### Reading and Handoff
 
@@ -74,10 +76,11 @@ SPEC-0003의 작업과 `docs/03.specs/README.md`와 등록부를 함께 쓰므�
 | --- | --- | --- | --- | --- |
 | WU1 | `.agents/skills/README.md`, `.claude/hooks/session-start.sh`, `docs/00.workspace/06.maintenance/0001-workspace-maintenance.md` | 리뷰와 검사를 통과하고 소유자가 받아들입니다 | 첫 등록 | none |
 | WU2 | `.agents/skills/template-feedback/references/project.md`, `.claude/hooks/session-start.sh` | 리뷰와 검사를 통과하고 소유자가 바뀐 Spec을 받아들입니다 | 다음 등록 | none |
+| WU3 | `.agents/skills/template-feedback/references/project.md`, `docs/03.specs/0005-template-feedback/spec.md` | 리뷰와 검사를 통과하고 소유자가 바뀐 Spec을 받아들입니다 | 다음 등록 | none |
 
 ### Dependency Edges
 
-WU2는 WU1이 병합된 뒤에 합니다.
+WU1, WU2, WU3의 차례로, 앞의 것이 병합된 뒤에 합니다.
 
 #### Change and Rollback
 
