@@ -1,8 +1,8 @@
 ---
 title: "Rule and First Move"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "ready"
 owner: "System Architect"
 updated: "2026-12-31"
 layer: "specs"
@@ -34,12 +34,39 @@ The Governance Architect owns the policies, the System Architect the two archite
 | --- | --- | --- |
 | Change kind | Policy change and move of documents | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
 | Review risk | high: the meaning of a policy changes | [Independent Review](../../../00.workspace/04.quality/0004-independent-review.md) |
-| Plan authority and execution scope | Waits for the approval of the owner | Lifecycle Authorizations below |
+| Plan authority and execution scope | Approved Spec and Plan | Lifecycle Authorizations below |
 | Sources | `docs/02.architecture/01.descriptions/0001-desktop-receiver.md` and `docs/02.architecture/02.decisions/0001-feature-modules.md` at `9548d7f` | `main` |
 
 #### Lifecycle Authorizations
 
-The owner asked for the move on 2026-12-31: "아키텍처 옮기기 먼저, 이후에 템플릿 개선점 등록 구현" (move the architecture first, then implement the registration of improvements to the template). The approval of the documents below is still open.
+The owner asked for the move on 2026-12-31: "아키텍처 옮기기 먼저, 이후에 템플릿 개선점 등록 구현" (move the architecture first, then implement the registration of improvements to the template).
+
+The owner was then asked, in Korean, whether to approve the changed policy with this Spec and its Plan, the two new documents, the changed Plans of SPEC-0002 and SPEC-0003, the removal of the one file with no reason to keep it separately, and, once review and checks pass, the acceptance of the result and the merge of pull request 30 into `main`. The answer on 2026-12-31 was "승인" (approved).
+
+| Artifact | Path | Approving instruction | Authority | Evidence |
+| --- | --- | --- | --- | --- |
+| SPEC-0004 | `docs/03.specs/0004-design-and-present-structure/spec.md` | "승인" | Repository owner | EVD-0005, EVD-0008 |
+| SPEC-0004-PLAN-0001 | `docs/03.specs/0004-design-and-present-structure/plan.md` | "승인" | Repository owner | EVD-0005, EVD-0008 |
+| SPEC-0004-TSK-0001 | This document | "승인" | Repository owner | EVD-0005, EVD-0008 |
+| WS-AD-0007 | `docs/00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md` | "승인" | Repository owner | EVD-0001 to EVD-0003, EVD-0008 |
+| WS-ADR-0001 | `docs/00.workspace/02.architecture/02.decisions/0001-feature-modules.md` | "승인" | Repository owner | EVD-0001 to EVD-0003, EVD-0008 |
+| SPEC-0002-PLAN-0001 | `docs/03.specs/0002-desktop-app-core/plan.md` | "승인" | Repository owner | EVD-0001 to EVD-0003, EVD-0008 |
+| SPEC-0003-PLAN-0001 | `docs/03.specs/0003-wiki-reading/plan.md` | "승인" | Repository owner | EVD-0001 to EVD-0003, EVD-0008 |
+
+#### Removal
+
+| Item | Value |
+| --- | --- |
+| File | `docs/02.architecture/02.decisions/0001-feature-modules.md` |
+| Source | The same path at `9548d7f`, reachable from `origin/main`; restored byte for byte (EVD-0004) |
+| Executed by | System Architect, on the approval above |
+| Hold | The owner was asked on 2026-12-31: no reason to keep it separately |
+| Consumers | `PROD-ADR-0002`, the border test of the receiver, SPEC-0001 and SPEC-0002, all repaired (EVD-0006, EVD-0007) |
+| Rollback | A commit that reverts pull request 30 |
+
+#### Integration Authorization
+
+The approval above covers the merge of pull request 30 into `main`, only when an independent review and the hosted checks pass.
 
 ## Execution Log
 
@@ -49,7 +76,6 @@ The owner asked for the move on 2026-12-31: "아키텍처 옮기기 먼저, 이�
 
 ### Blockers and Decisions
 
-- The approval of the owner, and the answer whether anything speaks for keeping the source, are open.
 - What did not move: the design of the wiki, because it is not implemented; the trial of 2026-12-30 in `PROD-ADR-0001`, because it is no present structure; `PROD-ADR-0002`, because SPEC-0003 is open.
 - Versions: a policy or guide whose meaning or obligation changed is raised by a major version, a widened one by a minor and a corrected link by a patch version.
 - Conditions for another look at a decision are only written where a source names them.

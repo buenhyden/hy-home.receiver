@@ -1,13 +1,13 @@
 ---
 title: "데스크톱 수신 앱"
-version: "0.1.0"
+version: "0.2.0"
 type: "governance/workspace-architecture"
-status: "draft"
+status: "in-review"
 owner: "System Architect"
 updated: "2026-12-31"
 artifact_id: "WS-AD-0007"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
-lifecycle: "draft"
+lifecycle: "in-review"
 kind: "ws-architecture-description"
 created: "2026-12-31"
 ---
