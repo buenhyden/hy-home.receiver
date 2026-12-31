@@ -1,6 +1,6 @@
 ---
 title: "Workspace Architecture Decisions"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -42,6 +42,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 | Path | Purpose |
 | --- | --- |
 | [0001-feature-modules.md](./0001-feature-modules.md) | 기능마다 나눈 Cargo crate: 앱의 기능을 창과 서로에게서 떼어 두는 배치 |
+| [0002-design-in-the-spec-package.md](./0002-design-in-the-spec-package.md) | 만들 설계는 Spec Package 안에: 아직 만들지 않은 설계의 자리 |
 
 ### Owners
 

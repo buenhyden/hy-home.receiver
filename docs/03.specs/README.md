@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.170"
+version: "8.0.171"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -48,6 +48,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0006-architecture-diagrams/spec.md](./0006-architecture-diagrams/spec.md) | Architecture Diagrams |
 | [0007-sdlc-gaps/spec.md](./0007-sdlc-gaps/spec.md) | Gaps of the Development Procedure |
 | [0008-wiki-sending/spec.md](./0008-wiki-sending/spec.md) | Wiki Sending |
+| [0009-document-standards/spec.md](./0009-document-standards/spec.md) | Document Standards |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
 #### Classification

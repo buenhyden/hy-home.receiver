@@ -42,7 +42,7 @@ Do not open a public issue for a security vulnerability. / 보안 취약점은 �
 
 1. **즉시 revoke**: 노출된 자격증명을 다른 조치보다 먼저 무효화합니다.
 2. **Rotate**: 최소 권한으로 새 자격증명을 발급합니다.
-3. **이력 제거**: `git filter-repo` 또는 GitHub 민감 데이터 제거 절차로 모든 브랜치에서 시크릿을 삭제합니다.
+3. **이력 재작성 검토(소유자 전담)**: 에이전트는 Git 이력을 재작성하거나 강제 푸시하지 않습니다. 이력 재작성이나 파괴적 정리가 필요하면 저장소 소유자가 `docs/00.workspace/03.process/0007-github-repository-governance.md` §4의 조건(대상 ref, 위험, 롤백, 조율 계획과 별도 명시 승인)에 따라 직접 결정하고 수행합니다.
 4. **감사**: 노출 기간 동안 해당 자격증명이 무단 사용되었는지 감사 로그를 확인합니다.
 5. **문서화**: `docs/05.operations/04.incidents/` 에 인시던트 기록을 남깁니다.
 

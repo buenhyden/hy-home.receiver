@@ -1,10 +1,10 @@
 ---
 title: "Data Handling"
-version: "4.1.4"
+version: "4.1.5"
 type: "governance/control"
 status: "active"
 owner: "Security Engineer"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0002"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -99,7 +99,7 @@ minimum necessary access.
 
 ### Mechanisms
 
-Pre-tool validation, sandbox boundaries, secret scanning, review, and the owning system's access controls enforce this control. Suspected exposure triggers revoke, rotate, purge, audit, and incident assessment.
+Pre-tool validation, sandbox boundaries, secret scanning, review, and the owning system's access controls enforce this control. Suspected exposure triggers immediate credential revocation first, then rotation, audit, and incident assessment; agents never rewrite Git history, and any history rewriting or destructive cleanup is decided and executed solely by the repository owner under [GitHub Repository Governance](../03.process/0007-github-repository-governance.md#4-tokens-secrets-and-incidents).
 
 #### Evidence
 
