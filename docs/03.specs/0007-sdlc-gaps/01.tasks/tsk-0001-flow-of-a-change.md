@@ -1,8 +1,8 @@
 ---
 title: "Flow of a Change"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Governance Architect"
 updated: "2026-12-31"
 layer: "specs"
@@ -30,6 +30,8 @@ WU1 of the [Plan](../plan.md): a change can be followed from the request to the 
 #### Ownership
 
 The Governance Architect owns the policies.
+
+Final candidate: `3633bbb0fcfba5168c394c1988dc419a02363d40`, the verified head of pull request 38.
 
 | Input | Required state | Source |
 | --- | --- | --- |
@@ -63,6 +65,7 @@ The approval above covers the merge into `main`, only when an independent review
 - The bootstrap script still writes `feature/*` for a new project. It is code of the template and out of scope.
 - SDLC gets a new major version, because the records that a fix needs changed, and so does Request Intake, because approvals left the count, and so does Independent Review, because a changed rule now needs a second reader.
 - The delegation is quoted as it was asked and answered. The sentence after it only says what the quotation covers.
+- This Task closes after the merge of pull request 38 and in another pull request, because the owner was asked to accept the result only when all three were merged.
 
 ## Verification Evidence
 
@@ -72,6 +75,7 @@ The approval above covers the merge into `main`, only when an independent review
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | AC-0001 | WU1 | review | The first version, uncommitted | independent read-only reviewer | review | n/a | FAIL | [finding: weaker-control] results without a review, [finding: rule-conflict] two answers about the closing record, [finding: missed-consumer] the coverage threshold in three files, [finding: false-statement] a proposed answer shown as the owner's words, [finding: rule-not-followed] versions not raised | true | none |
 | EVD-0002 | AC-0001 | WU1 | review | The corrected version, uncommitted | the same reviewer | review | n/a | PASS | all findings closed; the executor compared the owner's answer with the original conversation | true | EVD-0001 |
+| EVD-0003 | AC-0001 | WU1 | automated | Pull request 38 at `3633bbb` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr --installed`, the script tests and the Skill tests | 0 | PASS | run 52916779838, Checks (windows) | true | none |
 
 ### Resolution Links
 
@@ -83,11 +87,11 @@ EVD-0002 confirms the corrections of the first review.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0002 | G01 to G13 here; the rest follows in the next Tasks | none | Governance Architect | SPEC-0007-TSK-0002 |
+| AC-0001 | undecided | pending | EVD-0002, EVD-0003 | G01 to G13 are corrected here, with rests of G01 in SPEC-0007-TSK-0003; the rest belongs to the next Tasks | none | Governance Architect | SPEC-0007-TSK-0002 |
 
 ### Remaining Conditions
 
-The hosted checks.
+None here. SPEC-0007-TSK-0003 decides AC-0001.
 
 ## Handoff
 
