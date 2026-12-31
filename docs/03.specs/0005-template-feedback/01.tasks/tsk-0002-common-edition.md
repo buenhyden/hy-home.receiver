@@ -41,8 +41,12 @@ The Ops Manager owns the Skill and the maintenance policy, the Platform Engineer
 
 On 2026-12-31 the owner was asked, in Korean, whether to make a pull request that changes the Skill `template-feedback` of this repository to the common edition 1.0.0, and to merge it into `main` once review and checks pass. The answer was "승인" (approved).
 
+The owner was then shown, in Korean, what the common edition does differently, and asked whether to approve SPEC-0005 1.1.0 with its Plan and to merge the pull request into `main` once review and checks pass. The answer on 2026-12-31 was "승인" (approved).
+
 | Artifact | Path | Approving instruction | Authority | Evidence |
 | --- | --- | --- | --- | --- |
+| SPEC-0005 1.1.0 | `docs/03.specs/0005-template-feedback/spec.md` | "승인" | Repository owner | EVD-0007 |
+| SPEC-0005-PLAN-0001 1.1.0 | `docs/03.specs/0005-template-feedback/plan.md` | "승인" | Repository owner | EVD-0007 |
 | SPEC-0005-TSK-0002 | This document | "승인" | Repository owner | EVD-0002 |
 
 ## Execution Log
@@ -55,7 +59,7 @@ On 2026-12-31 the owner was asked, in Korean, whether to make a pull request tha
 
 ### Blockers and Decisions
 
-The common edition does these things differently. The approval above did not name them, so the owner is asked about them before the merge. SPEC-0005 and the Plan say what holds now.
+The common edition does these things differently. The first approval did not name them, so the owner was asked about them before the merge and approved them. SPEC-0005 and the Plan say what holds now.
 
 | Case | Until now | Common edition |
 | --- | --- | --- |
@@ -102,7 +106,7 @@ EVD-0002 resolves the failure of the unchanged edition on Windows, and EVD-0007 
 
 ### Remaining Conditions
 
-The independent review, the hosted checks, and the answer of the owner about the changed Spec.
+The hosted checks, and the acceptance of the owner.
 
 ## Handoff
 
