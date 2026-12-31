@@ -1,6 +1,6 @@
 ---
 title: "Workspace Maintenance"
-version: "2.10.9"
+version: "2.11.0"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Ops Manager"
@@ -261,6 +261,13 @@ its actual target, result and remaining conditions.
    time renews its folder with `tmp new`; no hook removes a folder. The path check
    does not look inside a session's folder, so keep no secret there: move what is
    worth keeping to its owner.
+
+9. **Improvements of the template.** When the session start says that template
+   feedback is due or not decided, follow the
+   [Skill](../../../.agents/skills/template-feedback/SKILL.md). It alone states
+   the procedure, the switch, which only the user of this repository sets, and
+   what never leaves the project. In a provider without this notice run
+   `python3 -B .agents/skills/template-feedback/scripts/feedback.py notice`.
 
 ## Validation
 

@@ -24,6 +24,10 @@ SPEC.loader.exec_module(checks)
 # Built from parts, so that this file holds no key.
 FAKE_KEY = 'aws = "' + "AKIA" + "Q3ZX7LMN2PVR8TKD" + '"\n'
 
+# A Git hook passes the real repository in these, and the tests make their own.
+for name in [name for name in os.environ if name.startswith("GIT_")]:
+    del os.environ[name]
+
 
 class SecretScan(unittest.TestCase):
     def setUp(self):

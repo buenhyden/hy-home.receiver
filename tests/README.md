@@ -1,6 +1,6 @@
 ---
 title: "Project Test Surface"
-version: "1.3.6"
+version: "1.3.7"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -30,6 +30,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 - `test_secret_scan.py`: `scripts/project/checks.py`의 비밀값 검사가 한글 파일, 나중에 지운 비밀값, 다른
   브랜치의 커밋을 놓치지 않는지 확인하는 시험. `python -m unittest discover -s tests`로 실행합니다.
 - `test_json_layout.py`: 포매터 없이 쓰는 JSON이 Oxfmt의 모양과 같은지 확인하는 시험. 실행 방법은 위와 같습니다.
+- `test_session_start.py`: Claude Code의 세션 시작 훅이 Windows에서도 끝까지 돌고 다른 폴더를 거절하는지 봅니다.
 - `test_design_version.py`: 디자인 시스템을 올리는 명령이 Windows에서도 npm을 실행하는지 봅니다.
 - `test_post_edit_notice.py`: 편집 뒤의 알림이 화면, Python, 셸, 워크플로 파일의 문제와 비밀값을 실제로 알리는지, 비밀값을
   되풀이하지 않는지 확인하는 시험. 화면 패키지나 `uvx`가 없으면 그것이 필요한 시험만 건너뜁니다.

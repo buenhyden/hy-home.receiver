@@ -1,10 +1,10 @@
 ---
 title: "Governed Skills Catalog"
-version: "3.1.3"
+version: "3.2.0"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-25"
+updated: "2026-12-31"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Governed Skills Catalog
@@ -55,6 +55,7 @@ Skill은 SDLC Gate가 아닙니다.
 | [rule-conformance-audit](./rule-conformance-audit/) | 선언한 규칙을 적용 대상 문서·이력과 대조해 측정 |
 | [skill-package-conformance](./skill-package-conformance/) | 리소스 완결성과 준비된 package의 정확한 보존 확인 |
 | [spec-driven-sdlc](./spec-driven-sdlc/) | 하나의 Spec Package를 작성·실행·검증·종결 |
+| [template-feedback](./template-feedback/) | 템플릿에서 받은 것을 고치며 알게 된 점을 매주, 있을 때만 템플릿에 등록 |
 
 ### Owners
 
