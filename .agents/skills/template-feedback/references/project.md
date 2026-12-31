@@ -23,9 +23,10 @@ Step 1 of [Template Feedback](../SKILL.md) sends the reader here. The Skill is t
 | What to leave out | The app in `src-tauri/`, `modules/` and `frontend/`, its Specs, and choices such as Oxlint, Oxfmt or the design system, unless a file of the template stood in the way |
 | Public or private | This repository is public, the template is private. No name, text or link of an issue of the template is written into a file, commit or pull request here. The record therefore names no template: switch on with `on --unnamed`, and ask the user for the name when a report is due and it is not known |
 | What an issue must not hold | Names of the private repositories this app works with, their folders, subjects and notes, the addresses and names of computers, tokens, and code of this project |
+| What this project adds to the steps | After step 3 run `feedback` again and use only that answer and that list. Stop and ask the user when it is unclear whether a text may leave the project. When a search or a registration fails, do not run `record`. In a clone with a cut history run `git fetch --unshallow` before `on` or `off`, because the first commit that is left would pass for the start of the project |
 | How the switch and the day are merged | A work branch from the newest `main`, one commit with `.agents/config/template-feedback.json`, and a pull request that is merged with a merge commit |
 | How the tests run | `python -m unittest discover -s .agents/skills/template-feedback/scripts`; the hosted checks run it on Windows |
-| What differs from the common edition | `test_a_git_that_hangs_holds_no_session` gives Git no time instead of putting a shell script in its place, which Windows does not start. Keep it until a common edition runs there |
+| What differs from the common edition | `test_a_git_that_hangs_holds_no_session` answers every call of Git itself instead of putting a shell script in its place, which Windows does not start. Keep it until a common edition runs there |
 
 What this project meets before others:
 

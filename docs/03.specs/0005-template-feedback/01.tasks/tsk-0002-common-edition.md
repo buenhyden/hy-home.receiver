@@ -51,11 +51,26 @@ On 2026-12-31 the owner was asked, in Korean, whether to make a pull request tha
 
 - 2026-12-31: The files of the common edition replaced ours. The notes of this project stayed, and the hooks, the policy and the notes about the providers name the new script.
 - 2026-12-31: The state file got the empty field for the name of the template. The switch, the day and the commit are the same.
-- 2026-12-31: One test of the common edition failed on Windows, because Windows does not start a shell script in the place of `git`. It gives Git no time now, which shows the same on every system.
+- 2026-12-31: One test of the common edition failed on Windows, because Windows does not start a shell script in the place of `git`. It answers every call of Git itself now and checks the limit of five seconds of each, on every system.
 
 ### Blockers and Decisions
 
-- The common edition takes a state file that it cannot read for one without an answer, asks the user again, and writes the file anew after the answer. SPEC-0005 promised the opposite, so its text and the Plan change here. The approval above did not name this, so the owner is asked about it before the merge.
+The common edition does these things differently. The approval above did not name them, so the owner is asked about them before the merge. SPEC-0005 and the Plan say what holds now.
+
+| Case | Until now | Common edition |
+| --- | --- | --- |
+| State file that cannot be read | Named as such, and not overwritten | Taken for no answer yet: the user is asked again, the answer writes the file anew, and the list starts at the beginning of the project. No notice in the first seven days of a project or when Git is too slow |
+| State file without the field `enabled` | Cannot be read | Counts as on |
+| State file with another value than true or false there | Cannot be read | Counts as off |
+| Clone without all its objects | Git fetched nothing | Git may fetch what is missing; the script still sends nothing |
+| `on` in this project | Needs nothing more | Needs `--unnamed`, because no name is kept here |
+| First `on` or `off` | Writes no day, so the first report is due at once | Writes the day and the commit of the start of the project |
+| `on` or `off` in a clone with a cut history | Writes no commit | Takes the first commit that is left for the start |
+| `status` while off | Says only "off" | Lists the changes too, and fails in a clone with a cut history |
+| Refused command | Ends with 1 | Ends with 2 |
+
+- The notes of this project keep three safeguards that the common procedure does not state: a new list after the change to the newest `main`, a question to the user when it is unclear whether a text may leave, and no `record` after a failed search or registration. They also ask for the whole history before `on` or `off`.
+- The Skill names version 1.0.0, as in the first one here, because that is the number of the common edition.
 
 ## Verification Evidence
 
@@ -67,6 +82,8 @@ On 2026-12-31 the owner was asked, in Korean, whether to make a pull request tha
 | EVD-0002 | AC-0001 | WU2 | automated | This change, uncommitted, on Windows | Python 3.14 | `python -B -m unittest` with the name of each of the 21 tests | 0 | PASS | 21 tests, six at a time | true | EVD-0001 |
 | EVD-0003 | AC-0001 | WU2 | automated | This change, uncommitted | Python 3.14 | `python -B -m unittest discover -s tests -p test_session_start.py` | 0 | PASS | three tests | true | none |
 | EVD-0004 | AC-0004 | WU2 | automated | The generated files of both providers | PyYAML 6.0.3 | `uvx --with pyyaml==6.0.3 python scripts/harness/render-provider-projections.py --check` | 0 | PASS | current | true | none |
+| EVD-0005 | AC-0001, AC-0004 | WU2 | review | The first version of this change | independent read-only reviewer | review | n/a | FAIL | differences that nobody had named, and three safeguards lost from the procedure | true | none |
+| EVD-0006 | AC-0001 | WU2 | automated | The corrected version, uncommitted, on Windows | Python 3.14 | `python -B -m unittest` with the name of each of the 21 tests | 0 | PASS | 21 tests; the changed one fails when the limit of a call is taken away | true | none |
 
 ### Resolution Links
 

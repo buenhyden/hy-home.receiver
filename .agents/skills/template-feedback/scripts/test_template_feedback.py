@@ -284,14 +284,16 @@ class TemplateFeedbackTests(unittest.TestCase):
         self.mode("derived", 40)
         self.run_it("on", "--repository", "owner/template")
         self.reported(7)
-        # No time at all makes every Git too slow, on Windows too, where nothing can stand
-        # in for the program by its name alone.
-        hurried = (
-            "import runpy, sys; script = runpy.run_path(sys.argv.pop(1));"
-            "main = script['main']; assert main.__globals__['WAIT'] == 5;"
-            "main.__globals__['WAIT'] = 0; sys.exit(main())"
+        # Windows starts no shell script in the place of Git, so every call is answered here.
+        late = (
+            "import runpy, subprocess, sys\n"
+            "def late(command, **given):\n"
+            "    assert given.get('timeout') == 5, command\n"
+            "    raise subprocess.TimeoutExpired(command, 5)\n"
+            "subprocess.run = late\n"
+            "sys.exit(runpy.run_path(sys.argv.pop(1))['main']())"
         )
-        command = [sys.executable, "-c", hurried, str(SCRIPT)]
+        command = [sys.executable, "-c", late, str(SCRIPT)]
         for words in ("owner/template", ""):
             with self.subTest(words=words):
                 done = subprocess.run(
