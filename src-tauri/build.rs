@@ -8,6 +8,15 @@ const COMMANDS: &[&str] = &[
     "pick_path",
     "import_settings",
     "receive_now",
+    "wiki_projects",
+    "wiki_search",
+    "wiki_answer_models",
+    "wiki_answer",
+    "wiki_evidence",
+    "wiki_document",
+    "wiki_beside",
+    "wiki_open_source",
+    "open_link",
 ];
 
 fn main() {

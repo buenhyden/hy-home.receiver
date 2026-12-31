@@ -1,11 +1,13 @@
-//! A Gateway on this PC with one synthetic report, to try the development app without the real
-//! queue: `cargo run --example gateway`. With `-- fill` it also gives its settings and synthetic
+//! A Gateway and a wiki on this PC with synthetic texts, to try the development app without the
+//! real ones: `cargo run --example gateway`. With `-- fill` it also gives its settings and synthetic
 //! tokens to the development app, and so replaces the ones that are there.
 
 #[path = "../tests/common/gateway.rs"]
 mod gateway;
 #[path = "../../modules/vault-receiver/tests/common/server.rs"]
 mod server;
+#[path = "../tests/common/wiki.rs"]
+mod wiki;
 
 use hy_home_receiver::domain::settings::{Bundle, Settings, SettingsStore};
 use hy_home_receiver::domain::tokens::{Kind, TokenStore};
@@ -23,6 +25,9 @@ fn main() {
     let acked = Arc::new(AtomicBool::new(false));
     let server = server::Server::answering(move |request| {
         println!("{}", request.lines().next().unwrap_or_default());
+        if let Some(answer) = wiki::answer(request) {
+            return answer;
+        }
         if request.starts_with("POST") {
             acked.store(true, Ordering::SeqCst);
             return gateway::acked();
@@ -45,6 +50,9 @@ fn main() {
             research_id: "synthetic".into(),
             title: "합성 묶음".into(),
         }],
+        wiki: true,
+        wiki_address: server.address.clone(),
+        wiki_ca_file: text("ca.pem"),
         ..Settings::default()
     };
     println!("{}", serde_json::to_string_pretty(&settings).unwrap());
@@ -56,9 +64,10 @@ fn main() {
         let tokens = TokenStore::new(DEVELOPMENT_APP);
         tokens.save(Kind::Read, "synthetic-read-token").unwrap();
         tokens.save(Kind::Ack, "synthetic-ack-token").unwrap();
+        tokens.save(Kind::Wiki, wiki::TOKEN).unwrap();
         println!("The development app has these settings now.");
     }
-    println!("Ctrl+C ends the Gateway.");
+    println!("Ctrl+C ends both.");
     loop {
         std::thread::park();
     }

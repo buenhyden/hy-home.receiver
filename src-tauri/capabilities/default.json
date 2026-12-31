@@ -14,6 +14,15 @@
     "allow-delete-token",
     "allow-pick-path",
     "allow-import-settings",
-    "allow-receive-now"
+    "allow-receive-now",
+    "allow-wiki-projects",
+    "allow-wiki-search",
+    "allow-wiki-answer-models",
+    "allow-wiki-answer",
+    "allow-wiki-evidence",
+    "allow-wiki-document",
+    "allow-wiki-beside",
+    "allow-wiki-open-source",
+    "allow-open-link"
   ]
 }

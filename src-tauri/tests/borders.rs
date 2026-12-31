@@ -16,15 +16,24 @@ use tauri::Url;
 use vault_receiver::config::Ready;
 use vault_receiver::run::Summary;
 
-const COMMANDS: [&str; 8] = [
+const COMMANDS: [&str; 17] = [
     "delete_token",
     "import_settings",
+    "open_link",
     "pick_path",
     "read_state",
     "receive_now",
     "save_settings",
     "save_token",
     "set_autostart",
+    "wiki_answer",
+    "wiki_answer_models",
+    "wiki_beside",
+    "wiki_document",
+    "wiki_evidence",
+    "wiki_open_source",
+    "wiki_projects",
+    "wiki_search",
 ];
 
 fn yes(_: &[NewServer]) -> bool {
@@ -123,6 +132,7 @@ fn every_window_asks_for_the_border() {
     let window = source("src/window.rs");
     for part in [
         "WebviewWindowBuilder::new(",
+        ".general_autofill_enabled(false)",
         ".on_navigation(is_own)",
         ".on_new_window(|_, _| NewWindowResponse::Deny)",
     ] {
@@ -174,6 +184,7 @@ fn marked() -> Tokens {
         read: token("read"),
         ack: token("ack"),
         signal: token("signal"),
+        wiki: token("wiki"),
     }
 }
 
@@ -189,17 +200,18 @@ fn an_answer_tells_that_a_token_is_there_and_never_the_token() {
     assert!(!found.to_string().contains("marked"));
     assert_eq!(
         found["tokens"],
-        json!({"read": "set", "ack": "set", "signal": "set"})
+        json!({"read": "set", "ack": "set", "signal": "set", "wiki": "set"})
     );
     let receiver = world(&folder, || Tokens {
         read: Ok(None),
         ack: Err("TOKEN_STORE"),
         signal: Ok(None),
+        wiki: Ok(None),
     });
     let found = answer(&receiver);
     assert_eq!(
         found["tokens"],
-        json!({"read": "missing", "ack": "TOKEN_STORE", "signal": "missing"})
+        json!({"read": "missing", "ack": "TOKEN_STORE", "signal": "missing", "wiki": "missing"})
     );
     let problems = found["problems"].as_array().unwrap();
     assert!(problems.contains(&json!({"setting": "read_token", "code": "TOKEN_MISSING"})));
@@ -210,6 +222,7 @@ fn a_kind_of_token_that_does_not_exist_is_not_repeated() {
     assert_eq!(Kind::parse("read"), Ok(Kind::Read));
     assert_eq!(Kind::parse("ack"), Ok(Kind::Ack));
     assert_eq!(Kind::parse("signal"), Ok(Kind::Signal));
+    assert_eq!(Kind::parse("wiki"), Ok(Kind::Wiki));
     assert_eq!(Kind::parse("marked"), Err("TOKEN_KIND"));
 }
 
@@ -376,11 +389,13 @@ fn settings_that_cannot_be_read_accept_no_server() {
 #[test]
 fn the_question_is_not_one_of_the_window() {
     let commands = source("src/commands/mod.rs");
-    assert_eq!(commands.matches("accepts(&window, servers)").count(), 1);
+    // One for the servers, one for a model of another company, one for a link.
+    assert_eq!(commands.matches("accepts(&window, ").count(), 3);
     // A key that was meant for another window must not say yes, and neither may a failure.
     for part in [
         "MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2",
-        "wide(&screen::question(servers))",
+        "&screen::question(servers))",
+        "= (wide(text), wide(title));",
         "style) == IDOK",
         "return false;",
     ] {

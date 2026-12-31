@@ -15,7 +15,7 @@ use windows_sys::Win32::Security::Credentials::{
     CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC, CREDENTIALW, CredWriteW,
 };
 
-const KINDS: [Kind; 3] = [Kind::Read, Kind::Ack, Kind::Signal];
+const KINDS: [Kind; 4] = [Kind::Read, Kind::Ack, Kind::Signal, Kind::Wiki];
 
 static TURN: Mutex<()> = Mutex::new(());
 
@@ -43,8 +43,8 @@ impl Drop for Credentials {
         let deleted = KINDS.map(|kind| self.store.delete(kind));
         let left = KINDS.map(|kind| self.store.load(kind));
         if !thread::panicking() {
-            assert_eq!(deleted, [Ok(()); 3]);
-            assert_eq!(left, [Ok(None), Ok(None), Ok(None)]);
+            assert_eq!(deleted, [Ok(()); 4]);
+            assert_eq!(left, [Ok(None), Ok(None), Ok(None), Ok(None)]);
         }
     }
 }
@@ -60,9 +60,12 @@ fn a_token_is_stored_replaced_and_deleted() {
     assert_eq!(store.load(Kind::Read), Ok(Some("synthetic-second".into())));
     assert_eq!(store.load(Kind::Ack), Ok(Some("synthetic-ack".into())));
     assert_eq!(store.load(Kind::Signal), Ok(None));
+    assert_eq!(store.load(Kind::Wiki), Ok(None));
+    store.save(Kind::Wiki, "synthetic-wiki").unwrap();
     store.delete(Kind::Read).unwrap();
     assert_eq!(store.load(Kind::Read), Ok(None));
     assert_eq!(store.load(Kind::Ack), Ok(Some("synthetic-ack".into())));
+    assert_eq!(store.load(Kind::Wiki), Ok(Some("synthetic-wiki".into())));
     assert_eq!(store.delete(Kind::Read), Ok(()));
     // Another app, such as the development build, has other tokens.
     let other = TokenStore::new(&format!("{}-other", credentials.name));

@@ -23,6 +23,7 @@ pub enum Kind {
     Read,
     Ack,
     Signal,
+    Wiki,
 }
 
 impl Kind {
@@ -32,6 +33,7 @@ impl Kind {
             "read" => Ok(Kind::Read),
             "ack" => Ok(Kind::Ack),
             "signal" => Ok(Kind::Signal),
+            "wiki" => Ok(Kind::Wiki),
             _ => Err("TOKEN_KIND"),
         }
     }
@@ -52,6 +54,7 @@ impl TokenStore {
             Kind::Read => "read",
             Kind::Ack => "ack",
             Kind::Signal => "signal",
+            Kind::Wiki => "wiki",
         };
         wide(&format!("{}/{kind}-token", self.app))
     }

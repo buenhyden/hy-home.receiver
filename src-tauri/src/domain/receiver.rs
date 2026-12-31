@@ -14,8 +14,9 @@ const LOOK: Duration = Duration::from_secs(30);
 
 pub struct Receiver {
     settings: SettingsStore,
-    /// Held while the screen saves, so that there is one question at a time.
-    pub(super) saving: Mutex<()>,
+    /// Held while the screen saves and while a person is asked, so that there is one question at a
+    /// time.
+    pub(super) asking: Mutex<()>,
     /// Reads the tokens from their store. Only a run or a look at the settings calls it.
     tokens: Box<dyn Fn() -> Tokens + Send + Sync>,
     /// The run of the module, or that of a test.
@@ -56,7 +57,7 @@ impl Receiver {
     ) -> Self {
         Receiver {
             settings,
-            saving: Mutex::default(),
+            asking: Mutex::default(),
             tokens: Box::new(tokens),
             run: Box::new(run),
             state: Mutex::default(),

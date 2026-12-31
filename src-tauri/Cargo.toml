@@ -16,6 +16,7 @@ tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
 uuid.workspace = true
 vault-receiver = { path = "../modules/vault-receiver" }
+wiki = { path = "../modules/wiki" }
 windows-sys.workspace = true
 
 [dev-dependencies]
@@ -48,6 +49,7 @@ windows-sys = { version = "0.61", features = [
   "Win32_Storage_FileSystem",
   "Win32_System_SystemInformation",
   "Win32_System_Threading",
+  "Win32_UI_Shell",
   "Win32_UI_WindowsAndMessaging",
 ] }
 

@@ -6,3 +6,4 @@ pub mod schedule;
 pub mod screen;
 pub mod settings;
 pub mod tokens;
+pub mod wiki;

@@ -243,6 +243,11 @@ fn refusal(status: u16, body: Option<&Value>) -> &'static str {
     })
 }
 
+/// Whether the wiki takes the question. Sends nothing.
+pub fn check_question(question: &Question) -> Result<(), &'static str> {
+    body_of(question).map(drop)
+}
+
 fn body_of(question: &Question) -> Result<Value, &'static str> {
     let short = |text: &str| !text.trim().is_empty() && text.chars().count() <= 200;
     let project = match question.scope {
