@@ -1,6 +1,6 @@
 ---
 title: "Desktop App Core"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/spec"
 status: "approved"
 owner: "Backend Engineer"
@@ -53,7 +53,9 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 #### Hosted Checks
 
-디자인 시스템 패키지는 비공개입니다. `.github/workflows/project-ci.yml`에 `packages: read`를 더하고, 토큰은 패키지를 설치하는 단계에만 줍니다. 시험과 빌드는 토큰을 받지 않습니다. 두 패키지는 `ws design upgrade`로만 올리므로 Dependabot에서 뺍니다. 패키지 설정에서 이 저장소의 읽기를 허용하는 일은 운영자가 합니다. 포크에서 온 PR은 패키지를 받지 못해 검사가 실패합니다.
+디자인 시스템 패키지는 비공개입니다. `.github/workflows/project-ci.yml`에 `packages: read`를 더하고, 토큰은 패키지를 설치하는 단계에만 줍니다. 시험과 빌드는 토큰을 받지 않습니다. 두 패키지는 `ws design upgrade`로만 올리므로 Dependabot에서 뺍니다. 패키지 설정에서 이 저장소의 읽기를 허용하는 일은 운영자가 합니다.
+
+이 허용은 포크에서 온 PR의 검사에도 미칩니다. 그 PR은 워크플로를 바꿔 비공개 패키지를 읽어 갈 수 있습니다. 그래서 저장소의 Actions 설정에서 외부 기여자의 PR은 모두 운영자가 승인해야 검사가 돌게 했습니다(운영자 승인, 2026-12-31). 운영자는 승인하기 전에 워크플로, 검사 스크립트, 패키지 설정의 변경을 봅니다. 살펴보지 않고 승인하는 위험은 남습니다. 공개 저장소의 검사 로그도 공개이므로, 실패한 시험이나 빌드가 비공개 패키지의 코드 몇 줄을 로그에 남길 위험도 남습니다.
 
 이 저장소는 공개이므로 병합 빌드의 결과물도 다른 사람이 내려받을 수 있습니다. 비공개 디자인 시스템이 든 결과물이 나가지 않도록 결과물을 올리는 단계를 뺍니다. 빌드 확인은 그대로 합니다. 이는 병합 단계가 결과물을 올린다는 [CI/CD 규칙](../../00.workspace/03.process/0001-ci-cd-workflow.md)의 예외이며, 이 Spec의 승인에 포함하고 SPEC-0002-TSK-0004에 기록합니다.
 
@@ -153,7 +155,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 | --- | --- |
 | 기준 | [DESIGN.md](../../../DESIGN.md) |
 | 플랫폼, 테마, 움직임 | `desktop`, `console`, `none` |
-| 디자인 시스템 | 설정의 값은 3.16.3, 가장 새로운 버전은 3.19.1(2026-12-30 확인). 운영자는 3.19.1을 승인했습니다. 3.16.3을 설치하고 `ws design upgrade`로 올린 뒤 화면을 만듭니다 |
+| 디자인 시스템 | 3.19.1을 씁니다. 가장 새로운 버전이며(2026-12-31 확인) 운영자가 승인했습니다. 3.16.3을 설치한 뒤 `ws design upgrade`로 올렸습니다 |
 | 토큰 | 디자인 시스템의 `console` 테마가 주는 색, 글자, 간격, 모서리, 초점 토큰 |
 | 화면 틀 | `WorkspaceShell`, `DesktopThemeProvider`. 밝기는 Windows를 따릅니다 |
 | 상태 화면 | `StatusBadge`, `FeedbackBanner`, `DataSpecTable`, `ActionButton`, `EmptyStatePanel` |

@@ -4,6 +4,7 @@
     "denyWarnings": true
   },
   "plugins": ["eslint", "typescript", "react", "jsx-a11y"],
+  "jsPlugins": ["@buenhyden/design-system/eslint-plugin"],
   "categories": {
     "correctness": "error"
   },
@@ -66,7 +67,18 @@
     "typescript/return-await": "error",
     "typescript/switch-exhaustiveness-check": "error",
     "typescript/unified-signatures": "error",
-    "typescript/use-unknown-in-catch-callback-variable": "error"
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+    "@buenhyden/design-system/no-ui-kit": "error",
+    "@buenhyden/design-system/no-raw-control": "error",
+    "@buenhyden/design-system/no-scroll-engine": "error",
+    "@buenhyden/design-system/no-custom-3d": "error",
+    "@buenhyden/design-system/no-custom-chart": "error",
+    "@buenhyden/design-system/no-transition-all": "error",
+    "@buenhyden/design-system/no-sub-12px-text": "error",
+    "@buenhyden/design-system/no-deprecated-component": "error",
+    "@buenhyden/design-system/no-raw-color": "error",
+    "@buenhyden/design-system/no-inline-visual-style": "error",
+    "@buenhyden/design-system/no-tailwind-escape": "error"
   },
   "ignorePatterns": ["dist/**", "coverage/**"]
 }

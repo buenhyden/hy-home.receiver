@@ -15,6 +15,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -65,7 +66,8 @@ def _run(
     } | {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
     try:
         process = subprocess.Popen(
-            command,
+            # On Windows npm is `npm.CMD`, which only its full name starts.
+            [shutil.which(command[0]) or command[0], *command[1:]],
             cwd=cwd,
             env=environment,
             stdin=subprocess.DEVNULL,

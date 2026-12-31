@@ -1,8 +1,8 @@
 ---
 title: "Question Before a New Server"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0002-TSK-0006"
 owner: "Backend Engineer"
 updated: "2026-12-31"
@@ -69,6 +69,8 @@ The same answer covers the change of the Spec and the Plan, the pull request and
 | EVD-0003 | AC-0012 | WU6 | manual-review | The development app, tried by the Backend Engineer | Windows 11, WebView2 | the app with a script that presses the buttons | n/a | PASS | Work Performed | true | none |
 | EVD-0004 | AC-0012 | WU6 | review | `9ac3e61` | independent read-only code reviewer | review | n/a | PASS | six proposals, none blocking | true | none |
 | EVD-0005 | AC-0012 | WU6 | automated | The changes after the review | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `src-tauri/tests/` | true | none |
+| EVD-0006 | AC-0012 | WU6 | review | `65cad7e` | independent read-only code reviewer | review | n/a | PASS | three small proposals, none blocking | true | none |
+| EVD-0007 | AC-0012 | WU6 | automated | Pull request 23 at `65cad7e` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the script tests | 0 | PASS | Checks (windows) of pull request 23 | true | none |
 
 ### Resolution Links
 
@@ -80,11 +82,11 @@ EVD-0002 resolves `a_token_goes_to_no_server_that_the_person_did_not_accept`, `s
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0012 | undecided | pending | EVD-0002 to EVD-0005 | Waits for the review of the last changes | none | Backend Engineer | none |
+| AC-0012 | accept | accepted | EVD-0002 to EVD-0007 | The question comes before the save, and only a yes saves | QA Inspector | Backend Engineer | none |
 
 ### Remaining Conditions
 
-The review of the last changes and the hosted checks.
+None. The last review left three small proposals open, because none changes what the app does: the limit counts the whole address and not the name alone, no test stands right at the limit, and no test shows that the next save works after a fault inside the question.
 
 ## Handoff
 

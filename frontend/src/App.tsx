@@ -1,0 +1,57 @@
+import { WorkspaceShell } from "@buenhyden/design-system";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { StatusScreen } from "./features/status";
+import { type AppState, onChange, readState } from "./lib/app";
+
+export interface Read {
+  state: AppState;
+  /** When it was read. The time to the next run counts from here. */
+  at: number;
+  /** Why the app refused what was asked just before this read. */
+  refused: string | null;
+}
+
+/** `null` until the first answer, `"failed"` when the app does not answer. */
+function useAppState() {
+  const [read, setRead] = useState<Read | "failed" | null>(null);
+  const asked = useRef(0);
+  const refresh = useCallback(async (refused: string | null = null) => {
+    const mine = ++asked.current;
+    const answer = await readState().then(
+      (state) => ({ state, at: Date.now(), refused }),
+      () => "failed" as const,
+    );
+    // An older answer must not replace a newer one.
+    if (mine === asked.current) setRead(answer);
+  }, []);
+
+  useEffect(() => {
+    const changed = () => void refresh();
+    // Listens first: a change between the first read and the listening would be lost.
+    const listening = onChange(changed);
+    listening.then(changed, changed);
+    window.addEventListener("focus", changed);
+    return () => {
+      window.removeEventListener("focus", changed);
+      listening.then(
+        (stop) => {
+          stop();
+        },
+        () => undefined,
+      );
+    };
+  }, [refresh]);
+
+  return { read, refresh };
+}
+
+export function App() {
+  const { read, refresh } = useAppState();
+  return (
+    <WorkspaceShell.Root skipLabel="본문으로 건너뛰기">
+      <WorkspaceShell.Main>
+        <StatusScreen read={read} refresh={refresh} />
+      </WorkspaceShell.Main>
+    </WorkspaceShell.Root>
+  );
+}
