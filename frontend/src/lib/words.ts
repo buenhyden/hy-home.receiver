@@ -21,8 +21,9 @@ const CODES = new Map([
   ["CONFIG_TOKEN", "토큰의 형식이 잘못되었습니다."],
   [
     "CONFIG_URL",
-    "쓸 수 없는 주소입니다. https로 시작하고, Gateway 주소에는 경로가 없어야 합니다.",
+    "쓸 수 없는 주소입니다. https로 시작하고, Gateway와 위키 주소에는 경로가 없어야 합니다.",
   ],
+  ["CONFIG_PROJECT", "프로젝트 이름으로 쓸 수 없는 값입니다."],
   ["TOKEN_MISSING", "토큰이 없습니다."],
   ["TOKEN_STORE", "Windows 자격 증명 저장소를 이용하지 못했습니다."],
   ["UNSAFE_PATH", "링크가 있거나 허용되지 않는 경로입니다."],
@@ -77,6 +78,10 @@ const SETTINGS = new Map([
   ["signal_address", "신호 주소"],
   ["signal_token", "신호 토큰"],
   ["signal_service", "신호의 서비스 이름"],
+  ["wiki_address", "위키 주소"],
+  ["wiki_ca_file", "위키 CA 파일"],
+  ["wiki_project", "처음 찾을 프로젝트"],
+  ["wiki_token", "위키 읽기 토큰"],
 ]);
 
 export const nameOf = (setting: string): string =>

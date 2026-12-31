@@ -59,6 +59,11 @@ export function SettingsScreen({
   const saving = useRef(false);
   const [saves, setSaves] = useState(0);
   const [notice, setNotice] = useState<Notice | null>(null);
+  // What is wrong with a wiki that is off keeps nobody from anything.
+  const problems = [
+    ...state.problems,
+    ...(saved.wiki ? state.wiki_problems : []),
+  ];
   const [question, setQuestion] = useState<Question | null>(null);
   const [focus, setFocus] = useState<{ id: string } | null>(null);
   // After the dialog closed and gave the focus back to a button that may be gone.
@@ -129,7 +134,7 @@ export function SettingsScreen({
     const key = setting as keyof Settings;
     // By value, because each read brings a new list of bundles.
     const same = JSON.stringify(shown[key]) === JSON.stringify(saved[key]);
-    const problem = state.problems.find((found) => found.setting === setting);
+    const problem = problems.find((found) => found.setting === setting);
     return same && problem ? explain(problem.code) : undefined;
   };
 
@@ -171,7 +176,7 @@ export function SettingsScreen({
   );
 
   const toggle = (
-    setting: "receiver" | "queue" | "signals",
+    setting: "receiver" | "queue" | "signals" | "wiki",
     label: string,
     description: string,
   ) => (
@@ -198,9 +203,13 @@ export function SettingsScreen({
       )}
       {saves > 0 && draft === null && (
         <FieldErrorSummary
-          title="저장했지만 확인할 설정이 있어 아직 받지 않습니다"
+          title={
+            state.problems.length > 0
+              ? "저장했지만 확인할 설정이 있어 아직 받지 않습니다"
+              : "저장했지만 확인할 위키 설정이 있습니다"
+          }
           submitCount={saves}
-          errors={state.problems.map(({ setting, code }) => ({
+          errors={problems.map(({ setting, code }) => ({
             fieldId: setting,
             message: `${nameOf(setting)}: ${explain(code)}`,
           }))}
@@ -330,6 +339,31 @@ export function SettingsScreen({
             "backup_file",
             `백업 프로그램이 신호를 남기는 파일입니다. 보낸 뒤 앱이 지웁니다. 아직 없으면 경로를 직접 적으세요. ${OUTSIDE}`,
             "file",
+          )}
+        </Section>
+
+        <Section
+          id="wiki"
+          title="위키"
+          hint="보고서 받기와 따로 동작합니다. 여기의 값이 틀려도 보고서는 계속 받습니다."
+        >
+          {toggle(
+            "wiki",
+            "위키 읽기",
+            "켜면 메뉴에 위키가 생깁니다. 꺼져 있으면 위키에 아무것도 보내지 않습니다.",
+          )}
+          {text(
+            "wiki_address",
+            "https로 시작하고 뒤에 경로가 없습니다. 다른 서버로 바꾸면 Windows 창에서 한 번 더 묻습니다.",
+          )}
+          {text(
+            "wiki_ca_file",
+            "위키가 사설 인증서를 쓸 때만 고릅니다. 이 PC에 있는 파일이어야 합니다.",
+            "file",
+          )}
+          {text(
+            "wiki_project",
+            "프로젝트 이름 하나를 적습니다. 비우면 전체에서 찾습니다.",
           )}
         </Section>
 

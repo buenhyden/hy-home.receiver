@@ -6,6 +6,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SettingsScreen } from "./features/settings";
 import { StatusScreen } from "./features/status";
+import { WikiScreen } from "./features/wiki";
 import { type AppState, onChange, readState, type Settings } from "./lib/app";
 
 export interface Read {
@@ -61,15 +62,26 @@ function useAppState() {
 
 export function App() {
   const { read, refresh } = useAppState();
-  const [page, setPage] = useState<"status" | "settings">("status");
+  const [page, setPage] = useState<"status" | "wiki" | "settings">("status");
   // Only the settings that changed, so that all others stay those that the app has. Kept here, so
   // that looking at the other screen loses none of them. A typed token is not kept.
   const [draft, setDraft] = useState<Partial<Settings> | null>(null);
+  // While the settings cannot be read the last ones hold, so that the wiki screen loses nothing.
+  const [known, setKnown] = useState<Settings | null>(null);
+  const good =
+    read === null || read === "failed" || read.state.settings_error !== null
+      ? null
+      : read.state.settings;
+  if (good !== null && good !== known) setKnown(good);
+  const settings = good ?? known;
+  const wiki = settings?.wiki === true;
+  // Switched off meanwhile: its screen is gone.
+  const screen = page === "wiki" && !wiki ? "status" : page;
   const link = (to: typeof page, name: string) => (
     <ActionButton
-      variant={page === to ? "secondary" : "ghost"}
+      variant={screen === to ? "secondary" : "ghost"}
       size="lg"
-      aria-current={page === to ? "page" : undefined}
+      aria-current={screen === to ? "page" : undefined}
       onClick={() => {
         setPage(to);
       }}
@@ -83,6 +95,7 @@ export function App() {
         breadcrumbSlot={
           <nav aria-label="화면" className="flex gap-2">
             {link("status", "상태")}
+            {wiki && link("wiki", "위키")}
             {link("settings", "설정")}
           </nav>
         }
@@ -96,18 +109,27 @@ export function App() {
             description="트레이에서 앱을 종료하고 다시 시작하세요."
           />
         )}
-        {read !== null &&
-          read !== "failed" &&
-          (page === "status" ? (
-            <StatusScreen read={read} refresh={refresh} />
-          ) : (
-            <SettingsScreen
-              state={read.state}
-              refresh={refresh}
-              draft={draft}
-              setDraft={setDraft}
-            />
-          ))}
+        {read !== null && read !== "failed" && screen === "status" && (
+          <StatusScreen read={read} refresh={refresh} />
+        )}
+        {read !== null && read !== "failed" && screen === "settings" && (
+          <SettingsScreen
+            state={read.state}
+            refresh={refresh}
+            draft={draft}
+            setDraft={setDraft}
+          />
+        )}
+        {settings !== null && wiki && (
+          <WikiScreen
+            shown={screen === "wiki"}
+            address={settings.wiki_address}
+            start={settings.wiki_project}
+            openSettings={() => {
+              setPage("settings");
+            }}
+          />
+        )}
       </WorkspaceShell.Main>
     </WorkspaceShell.Root>
   );
