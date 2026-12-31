@@ -1,8 +1,8 @@
 ---
 title: "Common Edition of the Skill"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 initial_authorization: "SPEC-0005-TSK-0002"
 owner: "Ops Manager"
 updated: "2026-12-31"
@@ -31,6 +31,8 @@ WU2 of the [Plan](../plan.md): the Skill `template-feedback` becomes the edition
 #### Ownership
 
 The Ops Manager owns the Skill and the maintenance policy, the Platform Engineer the hooks, and the Governance Architect the notes about the providers.
+
+Final candidate: `6ad56fe1b6a043828a67ae9ea1d917aa1732171f`, the verified head of pull request 35.
 
 | Input | Required state | Source |
 | --- | --- | --- |
@@ -80,6 +82,7 @@ The common edition does these things differently. The first approval did not nam
 | Refused `on`, `off` or `record` | Ends with 1 | Ends with 2 |
 
 - The notes of this project keep three safeguards that the common procedure does not state: a new list after the change to the newest `main`, a question to the user when it is unclear whether a text may leave, and no `record` after a failed search or registration. They also ask for the whole history before `on` or `off`.
+- This Task closes after its merge and in the pull request of SPEC-0005-TSK-0003, and not in its own as Document Lifecycle R45 asks, because the owner was asked for the acceptance only then.
 - The Skill names version 1.0.0, as in the first one here, because that is the number of the common edition.
 
 ## Verification Evidence
@@ -95,6 +98,8 @@ The common edition does these things differently. The first approval did not nam
 | EVD-0005 | AC-0001, AC-0004 | WU2 | review | The first version of this change | independent read-only reviewer | review | n/a | FAIL | differences that nobody had named, and three safeguards lost from the procedure | true | none |
 | EVD-0006 | AC-0001 | WU2 | automated | The corrected version, uncommitted, on Windows | Python 3.14 | `python -B -m unittest` with the name of each of the 21 tests | 0 | PASS | 21 tests; the changed one fails when the limit of a call is taken away | true | none |
 | EVD-0007 | AC-0001, AC-0004 | WU2 | review | The corrected version | independent read-only reviewer | review | n/a | PASS | small notes, taken over here | true | EVD-0005 |
+| EVD-0008 | AC-0001, AC-0004 | WU2 | review | The corrected records of pull request 35 at `6ad56fe1b6a043828a67ae9ea1d917aa1732171f` | independent read-only reviewer | review | n/a | PASS | none | true | none |
+| EVD-0009 | AC-0001, AC-0004 | WU2 | automated | Pull request 35 at `6ad56fe1b6a043828a67ae9ea1d917aa1732171f` | `project-ci.yml` | `gh run view 52908058346 --exit-status` | 0 | PASS | hosted checks on Windows | true | none |
 
 ### Resolution Links
 
@@ -106,14 +111,14 @@ EVD-0002 resolves the failure of the unchanged edition on Windows, and EVD-0007 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0003, EVD-0006, EVD-0007 | Waits for the owner | none | Ops Manager | none |
-| AC-0004 | undecided | pending | EVD-0004, EVD-0007 | Waits for the owner | none | Ops Manager | none |
+| AC-0001 | accept | accepted | EVD-0003, EVD-0006, EVD-0007, EVD-0009 | The owner answered "승인" on 2026-12-31 to the acceptance of this Task | Repository owner | Ops Manager | none |
+| AC-0004 | accept | accepted | EVD-0004, EVD-0007, EVD-0009 | The same | Repository owner | Ops Manager | none |
 
 SPEC-0005-TSK-0001 accepted both for version 1.0.0 of the Spec. This Task decides them again for 1.1.0, which changed the behavior.
 
 ### Remaining Conditions
 
-The hosted checks, and the acceptance of the owner.
+None.
 
 ## Handoff
 
