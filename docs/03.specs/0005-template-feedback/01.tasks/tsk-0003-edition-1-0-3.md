@@ -80,11 +80,12 @@ The approval above covers the merge of the pull request of this Task into `main`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | AC-0001 | WU3 | automated | The tests of 1.0.3 with the script of 1.0.0, on Windows | Python 3.14 | `python -B -m unittest` with the name of each of the 23 tests | 1 | FAIL | three of 23 tests: a nested `.project-template.json`, a cut clone, a record without a decision | true | none |
 | EVD-0002 | AC-0001 | WU3 | automated | This change, uncommitted, on Windows | Python 3.14 | `python -B -m unittest` with the name of each of the 23 tests | 0 | PASS | 23 tests, six at a time | true | EVD-0001 |
-| EVD-0003 | AC-0001, AC-0004 | WU3 | review | The first version of this change, uncommitted | independent read-only reviewer | review | n/a | FAIL | two untrue statements in this Task, and one safeguard lost from the notes; the script has no defect that blocks | true | none |
+| EVD-0003 | AC-0001, AC-0004 | WU3 | review | The first version of this change, uncommitted | independent read-only reviewer | review | n/a | FAIL | [finding: false-record] two untrue statements in this Task; [finding: lost-safeguard] one stop lost from the notes; [finding: weak-test] the ban on fetching has no test; the script has no defect that blocks | true | none |
+| EVD-0004 | AC-0001, AC-0004 | WU3 | review | The corrected change, uncommitted | the same reviewer | review | n/a | PASS | all three required corrections confirmed | true | EVD-0003 |
 
 ### Resolution Links
 
-EVD-0002 resolves what the new tests showed in the script of 1.0.0.
+EVD-0002 resolves what the new tests showed in the script of 1.0.0, and EVD-0004 the findings of the first review. The weak test belongs to the common edition and was reported there.
 
 ## Acceptance Decision
 
@@ -92,12 +93,12 @@ EVD-0002 resolves what the new tests showed in the script of 1.0.0.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0002 | Waits for the owner | none | Ops Manager | none |
-| AC-0004 | undecided | pending | none | Waits for the review | none | Ops Manager | none |
+| AC-0001 | undecided | pending | EVD-0002, EVD-0004 | Waits for the owner | none | Ops Manager | none |
+| AC-0004 | undecided | pending | EVD-0004 | Waits for the owner | none | Ops Manager | none |
 
 ### Remaining Conditions
 
-The independent review, the hosted checks, and the acceptance of the owner.
+The hosted checks and the acceptance of the owner.
 
 ## Handoff
 
