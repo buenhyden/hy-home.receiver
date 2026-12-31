@@ -26,8 +26,8 @@ rustls.workspace = true
 workspace = true
 
 [workspace]
-members = ["../modules/vault-receiver"]
-default-members = [".", "../modules/vault-receiver"]
+members = ["../modules/https-client", "../modules/vault-receiver"]
+default-members = [".", "../modules/https-client", "../modules/vault-receiver"]
 
 # Every module takes its versions from here.
 [workspace.dependencies]

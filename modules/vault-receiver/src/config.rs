@@ -1,13 +1,13 @@
 //! The settings of a run, checked before anything is read or written.
 
 use crate::gateway::Client;
-use crate::lock::no_link;
 use crate::note::{Bundle, RESOURCES};
+use https_client::check::{address, local, origin, token};
+pub use https_client::check::{on_a_drive, server};
 use std::collections::HashSet;
 use std::fs;
-use std::path::{Component, Path, PathBuf, Prefix};
+use std::path::{Path, PathBuf};
 use std::time::Duration;
-use url::Url;
 
 /// Everything that a run needs. The module reads no environment variable and no settings file.
 #[derive(Clone, Copy)]
@@ -109,70 +109,6 @@ impl Problems {
             .map_err(|code| self.0.push(Problem { setting, code }))
             .ok()
     }
-}
-
-fn address(text: &str) -> Result<Url, &'static str> {
-    let good = |url: &Url| {
-        url.scheme() == "https"
-            && url.username().is_empty()
-            && url.password().is_none()
-            && url.query().is_none()
-            && url.fragment().is_none()
-    };
-    Url::parse(text).ok().filter(good).ok_or("CONFIG_URL")
-}
-
-/// The server that an address leads to, as `https://`, host and port. `None` when `check_config`
-/// refuses the address, so that no request can go there.
-pub fn server(text: &str) -> Option<String> {
-    Some(address(text).ok()?.origin().ascii_serialization())
-}
-
-/// The address without a `/` at its end, as the requests need it.
-fn origin(text: &str) -> Result<String, &'static str> {
-    let url = address(text)?;
-    match url.path() {
-        "/" => Ok(url.origin().ascii_serialization()),
-        _ => Err("CONFIG_URL"),
-    }
-}
-
-fn token(text: &str) -> Result<(), &'static str> {
-    let good = (16..=512).contains(&text.len()) && text.bytes().all(|b| b.is_ascii_graphic());
-    good.then_some(()).ok_or("CONFIG_TOKEN")
-}
-
-/// Whether the path starts at the letter of a drive. Nothing opens another path, because Windows
-/// would sign in to the computer that a network path names. A mapped letter or a link can still
-/// lead to a network; `local` refuses those.
-pub fn on_a_drive(path: &Path) -> bool {
-    path.to_str().is_some_and(|text| {
-        let bytes = text.as_bytes();
-        bytes.len() > 2
-            && bytes[0].is_ascii_alphabetic()
-            && bytes[1..3] == *b":\\"
-            && !text[2..].contains(':')
-    })
-}
-
-/// The real path of a local path without links, with the letter case of the disk. What does not
-/// exist yet keeps its name.
-fn local(path: &Path) -> Result<PathBuf, &'static str> {
-    let climbs = path.components().any(|part| part == Component::ParentDir);
-    if !on_a_drive(path) || climbs || no_link(path).is_err() {
-        return Err("CONFIG_PATH");
-    }
-    // A short name and a replaced drive letter have another real name.
-    let real = path.ancestors().find_map(|known| {
-        let rest = path.strip_prefix(known).ok()?;
-        Some(fs::canonicalize(known).ok()?.join(rest))
-    });
-    let on_disk = |real: &PathBuf| {
-        // Not a share of the network behind a drive letter.
-        let first = real.components().next();
-        matches!(first, Some(Component::Prefix(p)) if matches!(p.kind(), Prefix::VerbatimDisk(_)))
-    };
-    real.filter(on_disk).ok_or("CONFIG_PATH")
 }
 
 fn vault(path: &Path) -> Result<PathBuf, &'static str> {

@@ -1507,6 +1507,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87"
 
 [[package]]
+name = "https-client"
+version = "0.1.0"
+dependencies = [
+ "rcgen",
+ "rustls",
+ "serde_json",
+ "ureq",
+ "url",
+]
+
+[[package]]
 name = "hy_home_receiver"
 version = "0.1.0"
 dependencies = [
@@ -4137,6 +4148,7 @@ dependencies = [
 name = "vault-receiver"
 version = "0.1.0"
 dependencies = [
+ "https-client",
  "rcgen",
  "regex",
  "rustls",
@@ -4145,7 +4157,6 @@ dependencies = [
  "sha2",
  "time",
  "unicode-normalization",
- "ureq",
  "url",
  "uuid",
  "windows-sys 0.61.2",

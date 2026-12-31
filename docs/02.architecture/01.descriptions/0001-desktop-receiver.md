@@ -1,6 +1,6 @@
 ---
 title: "Desktop Receiver Architecture"
-version: "1.2.0"
+version: "1.2.1"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "System Architect"
@@ -36,9 +36,9 @@ The app core knows its modules; a module knows neither the core nor another feat
 | `frontend/` | Screens, with React and `hy.design-system` in the `console` theme | Tauri commands |
 | `src-tauri/` commands | Thin calls between screens and domain code, each allowed one by one | core, modules |
 | `src-tauri/` core | Tray, schedule, ordinary settings, token store, module switches | modules |
-| `modules/vault-receiver` | Queue, note, lock, state and signals, with no Tauri import | none of the above; `modules/https-client` once it exists |
+| `modules/vault-receiver` | Queue, note, lock, state and signals, with no Tauri import | `modules/https-client` |
 | `modules/wiki`, planned | The API of the wiki: requests, the check of its contract, limits and codes, with no Tauri import | `modules/https-client` |
-| `modules/https-client`, planned | The one HTTPS client that carries a token, and the checks of an address, a token and a local path. It knows no API | none of the above |
+| `modules/https-client` | The one HTTPS client that carries a token, and the checks of an address, a token and a local path. It knows no API | none of the above |
 
 ### Interfaces
 
@@ -89,7 +89,7 @@ An editor that saves a note in the moment between the last check and the rename 
 
 ### Adoption Boundaries
 
-`modules/vault-receiver` is implemented under SPEC-0001, the core, the commands and the screens under SPEC-0002. The app works through two functions of the module: `check_config` checks the settings before each run, and `run` receives once and returns counts and codes. Two small ones, `server` and `on_a_drive`, let the core compare addresses and paths by the same rules. The settings are one file without a token, the tokens stay in Credential Manager, and the screens judge no value themselves. A later module follows the same borders.
+`modules/vault-receiver` is implemented under SPEC-0001, its HTTPS client moved to `modules/https-client` under SPEC-0003, the core, the commands and the screens under SPEC-0002. The app works through two functions of the module: `check_config` checks the settings before each run, and `run` receives once and returns counts and codes. Two small ones, `server` and `on_a_drive`, let the core compare addresses and paths by the same rules. The settings are one file without a token, the tokens stay in Credential Manager, and the screens judge no value themselves. A later module follows the same borders.
 
 | Requirement | Owner |
 | --- | --- |

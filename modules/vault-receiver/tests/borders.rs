@@ -2,7 +2,8 @@ use serde_json::Value;
 use std::collections::BTreeSet;
 use std::process::Command;
 
-/// A module needs neither the window nor another module (PROD-ADR-0001).
+/// A module needs neither the window nor another module (PROD-ADR-0001), but may share the HTTPS
+/// client (PROD-ADR-0002).
 #[test]
 fn no_tauri_and_no_local_package() {
     let output = Command::new(env!("CARGO"))
@@ -34,7 +35,8 @@ fn no_tauri_and_no_local_package() {
         let package = find(&metadata["packages"], "id", &id);
         let name = package["name"].as_str().unwrap();
         assert!(!name.starts_with("tauri"), "{name}");
-        assert!(id == own || !package["source"].is_null(), "{name} is local");
+        let local = package["source"].is_null() && name != "https-client";
+        assert!(id == own || !local, "{name} is local");
         let node = find(&metadata["resolve"]["nodes"], "id", &id);
         let needs = node["dependencies"].as_array().unwrap();
         open.extend(needs.iter().map(|d| d.as_str().unwrap().to_owned()));
