@@ -1,6 +1,6 @@
 ---
 title: "Template Feedback"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "Ops Manager"
@@ -45,7 +45,8 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ### Inputs and Outputs
 
 - 이 기능의 파일은 Skill 폴더 안에만 둡니다. 저장소의 `scripts/`와 `tests/`를 쓰지 않습니다.
-- 켬과 끔, 마지막 등록일과 그 커밋만 `.agents/config/template-feedback.json`에 둡니다. 템플릿의 이름은 적지 않습니다.
+- 켬과 끔, 마지막 등록일과 그 커밋만 `.agents/config/template-feedback.json`에 둡니다. 템플릿의 이름을 적는 칸은 비워 둡니다.
+- 모든 저장소가 함께 쓰는 공통판을 씁니다. 이 프로젝트의 내용은 `references/project.md`에만 적고, 공통판과 다르게 둔 곳도 거기에 적습니다.
 - 세션을 시작할 때 등록할 때가 된 경우에만 한 줄로 알립니다. Skill이 그 뒤를 맡습니다.
 
 | 상태 | 동작 |
@@ -58,7 +59,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 ### Failure Behavior
 
-- 상태 파일을 읽을 수 없으면 켜진 것으로 보지 않고, 덮어쓰지도 않으며, 읽을 수 없다고 알립니다.
+- 상태 파일을 읽을 수 없으면 켜진 것으로 보지 않습니다. 아직 정하지 않은 것으로 보고 사용자에게 다시 물으며, 그 답이 파일을 새로 씁니다. 앞의 등록일은 Git 이력에 남습니다.
 - 알림이 실패하거나 Git이 5초 안에 답하지 않아도 세션은 시작합니다.
 - 등록할 권한이 없거나 밖에 적어도 되는 글인지 분명하지 않으면 멈추고 사용자에게 넘깁니다.
 
@@ -81,7 +82,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 | Verification ID | Acceptance ID | Observable evidence | Method | Test or evidence location |
 | --- | --- | --- | --- | --- |
-| V-0005-01 | AC-0001 | `python -m unittest discover -s .agents/skills/template-feedback/scripts` | behavior-test | `.agents/skills/template-feedback/scripts/test_feedback.py` |
+| V-0005-01 | AC-0001 | `python -m unittest discover -s .agents/skills/template-feedback/scripts` | behavior-test | `.agents/skills/template-feedback/scripts/test_template_feedback.py` |
 | V-0005-02 | AC-0002 | `python -m unittest discover -s tests` | behavior-test | `tests/test_session_start.py` |
 | V-0005-03 | AC-0003 | 미끼 저장소를 가리키는 환경에서 시험을 돌려 봄 | behavior-test | Task 증거 |
 | V-0005-04 | AC-0004 | 파일 목록과 글의 검토 | manual-review | Task 증거 |

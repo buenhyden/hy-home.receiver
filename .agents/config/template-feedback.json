@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "enabled": true,
+  "repository": "",
   "reported": "2026-12-31",
   "commit_id": "4ef71b82371951acc4785b91564d022ed38d497a"
 }

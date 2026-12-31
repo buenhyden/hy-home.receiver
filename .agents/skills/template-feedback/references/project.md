@@ -1,6 +1,6 @@
 ---
 title: "Template Feedback of This Project"
-version: "1.0.0"
+version: "1.1.0"
 type: "governance/skill-reference"
 status: "active"
 owner: "Ops Manager"
@@ -11,7 +11,7 @@ scope: {"subject": "hy-home.receiver", "layer": "agent"}
 
 ## Purpose
 
-Step 1 of [Template Feedback](../SKILL.md) sends the reader here. The Skill is the same in every project; what is different here stands only in this file, so that a new version of the Skill keeps it.
+Step 1 of [Template Feedback](../SKILL.md) sends the reader here. The Skill is the same in every project; what is different here stands only in this file, so that a new version of the Skill keeps it. One test differs from the common edition 1.0.0, see the last row.
 
 ## Reference
 
@@ -21,10 +21,11 @@ Step 1 of [Template Feedback](../SKILL.md) sends the reader here. The Skill is t
 | Where to look | `.agents/`, `.claude/`, `.codex/`, `.github/`, `scripts/`, `tests/`, `docs/00.workspace/`, `docs/99.templates/` and the settings in the root |
 | Where the evidence stands | The execution logs and evidence rows of the Tasks in `docs/03.specs/`, the texts of the pull requests, and the runs of `project-ci.yml` |
 | What to leave out | The app in `src-tauri/`, `modules/` and `frontend/`, its Specs, and choices such as Oxlint, Oxfmt or the design system, unless a file of the template stood in the way |
-| Visibility | This repository is public, the template is private. No name, text or link of an issue of the template is written into a file, commit or pull request here |
+| Public or private | This repository is public, the template is private. No name, text or link of an issue of the template is written into a file, commit or pull request here. The record therefore names no template: switch on with `on --unnamed`, and ask the user for the name when a report is due and it is not known |
 | What an issue must not hold | Names of the private repositories this app works with, their folders, subjects and notes, the addresses and names of computers, tokens, and code of this project |
 | How the switch and the day are merged | A work branch from the newest `main`, one commit with `.agents/config/template-feedback.json`, and a pull request that is merged with a merge commit |
 | How the tests run | `python -m unittest discover -s .agents/skills/template-feedback/scripts`; the hosted checks run it on Windows |
+| What differs from the common edition | `test_a_git_that_hangs_holds_no_session` gives Git no time instead of putting a shell script in its place, which Windows does not start. Keep it until a common edition runs there |
 
 What this project meets before others:
 
@@ -39,3 +40,5 @@ What this project meets before others:
 | --- | --- | --- |
 | implements | [Template Feedback](../SKILL.md) | The procedure these notes belong to |
 | requires | [Data Handling](../../../../docs/00.workspace/04.quality/0002-data-handling.md) | What may leave the project |
+| requires | [Approval Boundaries](../../../../docs/00.workspace/04.quality/0001-approval-boundaries.md) | What needs the approval of the user |
+| related | [Workspace Maintenance](../../../../docs/00.workspace/06.maintenance/0001-workspace-maintenance.md) | The rule that sends the reader to the Skill |
