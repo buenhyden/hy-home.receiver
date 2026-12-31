@@ -36,6 +36,7 @@ The Ops Manager owns the Skill and the maintenance policy, the Platform Engineer
 | --- | --- | --- |
 | Change kind | Replaced Skill, changed path in hooks and policy | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
 | Review risk | high: a procedure that writes outside this repository | [Independent Review](../../../00.workspace/04.quality/0004-independent-review.md) |
+| Plan authority and execution scope | Approved Spec and Plan 1.1.0 | Lifecycle Authorizations below |
 
 #### Lifecycle Authorizations
 
@@ -48,6 +49,10 @@ The owner was then shown, in Korean, what the common edition does differently, a
 | SPEC-0005 1.1.0 | `docs/03.specs/0005-template-feedback/spec.md` | "승인" | Repository owner | EVD-0007 |
 | SPEC-0005-PLAN-0001 1.1.0 | `docs/03.specs/0005-template-feedback/plan.md` | "승인" | Repository owner | EVD-0007 |
 | SPEC-0005-TSK-0002 | This document | "승인" | Repository owner | EVD-0002 |
+
+#### Integration Authorization
+
+The second approval above covers the merge of pull request 35 into `main`, only when an independent review and the hosted checks pass.
 
 ## Execution Log
 
@@ -101,8 +106,10 @@ EVD-0002 resolves the failure of the unchanged edition on Windows, and EVD-0007 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0002, EVD-0003 | Waits for the owner | none | Ops Manager | none |
-| AC-0004 | undecided | pending | EVD-0004 | Waits for the owner | none | Ops Manager | none |
+| AC-0001 | undecided | pending | EVD-0003, EVD-0006, EVD-0007 | Waits for the owner | none | Ops Manager | none |
+| AC-0004 | undecided | pending | EVD-0004, EVD-0007 | Waits for the owner | none | Ops Manager | none |
+
+SPEC-0005-TSK-0001 accepted both for version 1.0.0 of the Spec. This Task decides them again for 1.1.0, which changed the behavior.
 
 ### Remaining Conditions
 

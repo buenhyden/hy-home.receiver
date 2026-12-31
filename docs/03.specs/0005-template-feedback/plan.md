@@ -87,7 +87,7 @@ WU2는 WU1이 병합된 뒤에 합니다.
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | 스크립트와 훅의 시험이 통과합니다 | Skill의 `scripts/`, `tests/` | 임시 저장소 | PR | TSK-0001의 Results |
+| CHK-0001 | 스크립트와 훅의 시험이 통과합니다 | Skill의 `scripts/`, `tests/` | 임시 저장소 | PR | 각 Work Unit의 Task의 Results |
 
 ### Selected Checks
 

@@ -31,6 +31,8 @@ WU1 of the [Plan](../plan.md): the policy states where a diagram stands and who 
 
 The Governance Architect owns the policy, and Docs Governance the Registry.
 
+Final candidate: `a1e72ae0b80ae5ec6ec3bc357e1164e08f5dc9a5`, the verified head of pull request 32.
+
 | Input | Required state | Source |
 | --- | --- | --- |
 | Change kind | Policy, an added obligation for new diagrams | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
@@ -64,6 +66,8 @@ After the merge the owner was asked, in Korean, whether to accept the rule (SPEC
 
 - The section names of the table are those of both forms of an Architecture Description, so no form changes.
 - Versions of both policies: a minor one, because a rule or a folder was added and no earlier one changed.
+- No independent review of the final head is recorded. EVD-0002 covers the corrected version before its commit, and the executor compared the change of the final head with it before the merge.
+- This Task closes after its merge and in another pull request, because the owner was asked to accept the result only then.
 - The first diagram registers its path and widens the write scope of the System Architect, which names the two present folders.
 
 ## Verification Evidence
