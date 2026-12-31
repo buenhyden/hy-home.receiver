@@ -51,6 +51,7 @@ The owner asked for the move on 2026-12-31: "아키텍처 옮기기 먼저, 이�
 
 - The approval of the owner, and the answer whether anything speaks for keeping the source, are open.
 - What did not move: the design of the wiki, because it is not implemented; the trial of 2026-12-30 in `PROD-ADR-0001`, because it is no present structure; `PROD-ADR-0002`, because SPEC-0003 is open.
+- Versions: a policy or guide whose meaning or obligation changed is raised by a major version, a widened one by a minor and a corrected link by a patch version.
 - Conditions for another look at a decision are only written where a source names them.
 
 ## Verification Evidence
@@ -64,12 +65,13 @@ The owner asked for the move on 2026-12-31: "아키텍처 옮기기 먼저, 이�
 | EVD-0003 | AC-0001, AC-0002 | WU1 | review | `b498fe0` | independent read-only reviewer | review | n/a | PASS | the open points and the text of the pull request, in which two points were corrected | true | EVD-0001, EVD-0002 |
 | EVD-0004 | AC-0003 | WU1 | automated | The source at `9548d7f` and the removed file | Git | `git merge-base --is-ancestor 9548d7f origin/main`, `git show`, `cmp` | 0 | PASS | reachable from the fetched `origin/main`, equal byte for byte | true | none |
 | EVD-0005 | AC-0001, AC-0002 | WU1 | review | `df39a0f` | independent read-only reviewer | review | n/a | FAIL | two blocking points: the order of acceptance, the work table of the Plan | true | none |
-| EVD-0006 | AC-0003 | WU1 | automated | Every Markdown file of this change | Python 3.14 | A script that opens the target of each relative link | 0 | PASS | no broken link | true | none |
-| EVD-0007 | AC-0003 | WU1 | automated | The files of SPEC-0001 against `9548d7f` | Git | `git diff 9548d7f -- docs/03.specs/0001-vault-receiver-module` | 0 | PASS | only links became identifiers | true | none |
+| EVD-0006 | AC-0003 | WU1 | automated | Every Markdown file of the repository but the forms of Stage 99, `0b5436d` | Python 3.14 | A script that opens the target of each relative link | 0 | PASS | no broken link | true | none |
+| EVD-0007 | AC-0003 | WU1 | review | The difference of SPEC-0001 and of the Tasks of SPEC-0002 to `9548d7f` | Git, read by the author | review | n/a | PASS | links became identifiers, with new versions and dates; the Tasks did not change | true | none |
+| EVD-0008 | AC-0001, AC-0002 | WU1 | review | `0b5436d` | independent read-only reviewer | review | n/a | PASS | small notes about versions and evidence, corrected afterwards | true | EVD-0005 |
 
 ### Resolution Links
 
-EVD-0003 confirms the corrections of both earlier reviews.
+EVD-0003 confirms the corrections of both earlier reviews, and EVD-0008 those of the third.
 
 ## Acceptance Decision
 
@@ -77,9 +79,9 @@ EVD-0003 confirms the corrections of both earlier reviews.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0003 | Waits for the owner | none | System Architect | none |
-| AC-0002 | undecided | pending | EVD-0003 | Waits for the owner | none | System Architect | none |
-| AC-0003 | undecided | pending | EVD-0004 | Waits for the owner | none | System Architect | none |
+| AC-0001 | undecided | pending | EVD-0003, EVD-0008 | Waits for the owner | none | System Architect | none |
+| AC-0002 | undecided | pending | EVD-0003, EVD-0008 | Waits for the owner | none | System Architect | none |
+| AC-0003 | undecided | pending | EVD-0004, EVD-0006, EVD-0007 | Waits for the owner | none | System Architect | none |
 
 ### Remaining Conditions
 

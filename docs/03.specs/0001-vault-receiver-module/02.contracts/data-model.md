@@ -1,10 +1,10 @@
 ---
 title: "Vault Receiver Contracts"
-version: "1.0.2"
+version: "1.0.3"
 type: "sdlc/data-model"
 status: "approved"
 owner: "Backend Engineer"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "specs"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
 ---

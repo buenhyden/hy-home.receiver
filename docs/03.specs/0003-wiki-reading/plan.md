@@ -1,6 +1,6 @@
 ---
 title: "Wiki Reading Plan"
-version: "1.0.1"
+version: "1.1.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "Backend Engineer"

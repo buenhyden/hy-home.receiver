@@ -1,6 +1,6 @@
 ---
 title: "Desktop App Core Plan"
-version: "1.1.1"
+version: "1.2.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "Backend Engineer"

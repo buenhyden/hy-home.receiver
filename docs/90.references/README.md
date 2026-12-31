@@ -1,10 +1,10 @@
 ---
 title: "References Hub"
-version: "5.0.8"
+version: "5.0.9"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "hy-home.receiver reference evidence", "layer": "reference"}
 ---
 # References Hub

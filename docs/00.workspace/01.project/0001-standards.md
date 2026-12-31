@@ -1,6 +1,6 @@
 ---
 title: "AI Agent Standards"
-version: "6.2.6"
+version: "7.0.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"

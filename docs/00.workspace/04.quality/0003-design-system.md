@@ -1,6 +1,6 @@
 ---
 title: "Design System Governance"
-version: "4.3.6"
+version: "4.4.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
