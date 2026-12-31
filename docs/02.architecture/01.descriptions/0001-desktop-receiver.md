@@ -27,7 +27,7 @@ One Windows 11 PC, one user, one app. Outside it are the queue Gateway, the sign
 
 ## Structure
 
-The app core knows its modules; a module knows neither the core nor another module.
+The app core knows its modules; a module knows neither the core nor another feature module.
 
 ### Building Blocks
 
@@ -38,7 +38,7 @@ The app core knows its modules; a module knows neither the core nor another modu
 | `src-tauri/` core | Tray, schedule, ordinary settings, token store, module switches | modules |
 | `modules/vault-receiver` | Queue, note, lock, state and signals, with no Tauri import | none of the above; `modules/https-client` once it exists |
 | `modules/wiki`, planned | The API of the wiki: requests, the check of its contract, limits and codes, with no Tauri import | `modules/https-client` |
-| `modules/https-client`, planned | The one HTTPS client that carries a token. It knows no API | none of the above |
+| `modules/https-client`, planned | The one HTTPS client that carries a token, and the checks of an address, a token and a local path. It knows no API | none of the above |
 
 ### Interfaces
 

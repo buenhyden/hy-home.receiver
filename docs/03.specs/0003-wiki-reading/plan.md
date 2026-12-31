@@ -40,14 +40,14 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 | 위험 | 알아채는 신호 | 대응 | 담당 |
 | --- | --- | --- | --- |
-| HTTPS 부분을 옮기다 수신의 동작이 바뀜 | AC-0001의 실패 | 옮기는 일만 먼저 병합하고 시험을 고치지 않습니다 | Backend Engineer |
+| HTTPS 부분을 옮기다 수신의 동작이 바뀜 | AC-0001의 실패 | 옮기는 일만 먼저 병합하고, 시험은 `borders.rs`의 허용 이름 하나만 고칩니다 | Backend Engineer |
 | 옮긴 코드나 시험에 비공개 이름이 남음 | 커밋 전에 이름의 목록으로 찾음. 목록은 저장소 밖에 둡니다 | 바꾸기 전에는 커밋하지 않습니다 | Frontend Engineer |
 | 문서의 글이 창에서 실행됨 | AC-0004의 실패 | 병합하지 않습니다 | Security Engineer |
 | 위키의 규약이 개발 중에 바뀜 | 모의 위키와 실제 응답이 다름 | 연결하기 전에 위키 쪽의 규약과 다시 견줍니다 | Backend Engineer |
 
 #### Escalation
 
-위키의 API를 바꿔야 하면 멈추고 위키 저장소에서 먼저 정합니다. SPEC-0002의 토큰, 명령, 창의 경계를 바꿔야 하면 그 문서를 먼저 고쳐 승인받습니다.
+위키의 API를 바꿔야 하면 멈추고 위키 저장소에서 먼저 정합니다. 이 Spec에 적은 것보다 SPEC-0002의 토큰, 명령, 창의 경계를 더 바꿔야 하면 그 문서를 먼저 고쳐 승인받습니다.
 
 ## Dependencies
 
@@ -64,11 +64,11 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
-| WU1 | HTTPS 부분이 자기 crate에 있고 수신은 그대로입니다 | none | Backend Engineer | `modules/https-client/`, `modules/vault-receiver/`, `src-tauri/`, 새 package의 목록과 번호 | AC-0001 | V-0003-01 |
-| WU2 | 모듈이 모의 위키에서 찾고, 답을 받고, 읽습니다 | WU1 | Backend Engineer | `modules/wiki/`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` | AC-0002 (응답), AC-0003 (요청), AC-0009 | V-0003-02, V-0003-03, V-0003-09 |
-| WU3 | 앱에 위키 설정, 토큰, 명령, 링크 열기와 모의 위키가 있습니다 | WU2 | Backend Engineer | `src-tauri/` | AC-0003 (한 번에 하나), AC-0005 (앱), AC-0006 (앱), AC-0007, AC-0008 (앱), AC-0010 | V-0003-03, V-0003-05 ~ V-0003-08, V-0003-10 |
-| WU4 | 설정, 검색, 답변, 근거의 화면이 있습니다 | WU3 | Frontend Engineer | `frontend/` | AC-0002, AC-0003, AC-0006, AC-0008 (화면) | V-0003-02, V-0003-03, V-0003-06, V-0003-08 |
-| WU5 | 문서를 읽고 링크를 열며, 전체를 확인합니다 | WU4 | Frontend Engineer, Product Manager, System Architect | `frontend/`, 구현 증거 | AC-0004, AC-0005 (화면), AC-0011 | V-0003-04, V-0003-05, V-0003-11 |
+| WU1 | HTTPS 부분과 주소, 토큰, 경로의 검사가 자기 crate에 있고 수신은 그대로입니다. 응답의 머리글도 넘겨줍니다 | none | Backend Engineer | `modules/https-client/`, `modules/vault-receiver/`, `src-tauri/`, 새 package의 목록과 번호 | AC-0001 | V-0003-01 |
+| WU2 | 모듈이 모의 위키에서 찾고, 답을 받고, 읽습니다 | WU1 | Backend Engineer | `modules/wiki/`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` | AC-0001 (위키 모듈), AC-0002 (응답), AC-0003 (요청), AC-0009 (모듈), AC-0012 (코드) | V-0003-01 ~ V-0003-03, V-0003-09, V-0003-12 |
+| WU3 | 앱에 위키 설정, 토큰, 명령, 링크 열기와 모의 위키가 있습니다 | WU2 | Backend Engineer | `src-tauri/` | AC-0003 (한 번에 하나, 확인), AC-0005 (앱), AC-0006 (앱), AC-0007 (앱), AC-0008 (앱), AC-0010 (수신과 다른 명령) | V-0003-03, V-0003-05 ~ V-0003-08, V-0003-10 |
+| WU4 | 설정, 검색, 답변, 근거의 화면이 있습니다 | WU3 | Frontend Engineer | `frontend/` | AC-0002, AC-0003, AC-0006, AC-0008 ~ AC-0010, AC-0012 (화면) | V-0003-02, V-0003-03, V-0003-06, V-0003-08 ~ V-0003-10, V-0003-12 |
+| WU5 | 문서를 읽고 링크를 열며, 전체를 확인합니다 | WU4 | Frontend Engineer, Product Manager, System Architect | `frontend/`, 구현 증거 | AC-0004, AC-0005 (화면), AC-0007 (창), AC-0011 | V-0003-04, V-0003-05, V-0003-07, V-0003-11 |
 
 ### Work Units
 
@@ -88,7 +88,7 @@ TSK-0001은 이 Spec과 Plan을 승인하는 PR에서 만들어 승인 기록을
 
 | Work Unit | Read First | Done When | Hands Over | Over Limit |
 | --- | --- | --- | --- | --- |
-| WU1 | `modules/vault-receiver/src/gateway.rs`, `src-tauri/tests/borders.rs` | 수신의 시험을 고치지 않고 모두 통과합니다 | 함께 쓰는 HTTPS 부분 | none |
+| WU1 | `modules/vault-receiver/src/gateway.rs`, `modules/vault-receiver/src/config.rs`, `modules/vault-receiver/tests/borders.rs` | 허용 이름 하나 말고는 시험을 고치지 않고 모두 통과하고, 새 crate에도 같은 경계 시험이 있습니다 | 함께 쓰는 HTTPS 부분 | none |
 | WU2 | `modules/https-client/src/`, `modules/vault-receiver/tests/common/server.rs` | 규약, 한계, 코드의 시험이 통과합니다 | 위키의 함수와 형식 | none |
 | WU3 | `src-tauri/src/domain/`, `src-tauri/src/commands/mod.rs` | 명령의 허용 목록과 응답 시험이 통과하고, 개발용 앱이 모의 위키에 붙습니다 | 화면이 부를 명령 | none |
 | WU4 | `DESIGN.md`, `frontend/src/` | 화면 시험이 통과하고 개발용 앱에서 찾고 답을 받습니다 | 위키 화면의 틀 | none |
@@ -111,7 +111,7 @@ WU1, WU2, WU3, WU4, WU5의 차례로 이어집니다.
 
 ### Selected Checks
 
-시험을 먼저 쓰고 실패를 본 뒤 구현합니다. WU1은 동작을 바꾸지 않으므로 있는 시험을 그대로 씁니다. 화면은 실제 앱을 띄워 찍은 그림으로도 확인합니다.
+시험을 먼저 쓰고 실패를 본 뒤 구현합니다. WU1은 수신의 동작을 바꾸지 않으므로 있는 시험으로 확인하고, 새로 넘겨주는 머리글과 새 crate의 경계만 시험을 더합니다. 화면은 실제 앱을 띄워 찍은 그림으로도 확인합니다.
 
 ### Evidence Plan
 

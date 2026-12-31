@@ -15,11 +15,11 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 ### Problem and Drivers
 
-`modules/vault-receiver` holds an HTTPS client that carries a token: HTTPS only, no redirect, no proxy of the environment, a CA file that must be read whole, a limit for each answer, and codes that name no address. `modules/wiki` needs the same rules for another token. [PROD-ADR-0001](0001-feature-modules.md) forbids that one module uses another.
+`modules/vault-receiver` holds an HTTPS client that carries a token: HTTPS only, no redirect, no proxy of the environment, a CA file that must be read whole, a limit for each answer, and codes that name no address. `modules/wiki` needs the same rules for another token. [PROD-ADR-0001](0001-feature-modules.md) forbids that one module uses another. The checks of the values it takes (address, token, path of the CA file) belong to the same rules: a network path would make Windows sign in to another computer.
 
 ### Decision Scope
 
-Where the client lives. Its behavior does not change.
+Where the client and the checks of its values live. What the receiver does with them does not change.
 
 ## Options
 
@@ -39,7 +39,7 @@ A change of the client reaches both modules, so the tests of both run for it. Th
 
 ### Chosen Option
 
-The client moves from `modules/vault-receiver` to `modules/https-client`. This crate is no feature: it knows no API, no setting and no token of its own, and depends on neither Tauri nor a feature. A feature module may depend on it and still on no other feature. The test that guards the border allows this one name.
+The client moves from `modules/vault-receiver` to `modules/https-client`, with the checks of an address, a token and a local path. The receiver keeps what only the Gateway means, such as its error texts. The client also hands over the headers of an answer, because the wiki names its contract there. This crate is no feature: it knows no API, no setting and no token of its own, and depends on neither Tauri nor a feature. A feature module may depend on it and still on no other feature. `modules/vault-receiver/tests/borders.rs` allows this one name. The new crate gets the same guard against Tauri and environment variables.
 
 ### Authority and Effect
 
@@ -49,7 +49,7 @@ Proposed to the user with SPEC-0003. It takes effect when the user accepts it. P
 
 ### Impacts
 
-The receiver keeps its codes, limits and tests. No package is added.
+The receiver keeps its codes, limits and tests; only the border test changes, by that one name. No package is added.
 
 ### Follow-up
 
