@@ -198,7 +198,8 @@
       "manifests": [
         "src-tauri/Cargo.toml",
         "modules/https-client/Cargo.toml",
-        "modules/vault-receiver/Cargo.toml"
+        "modules/vault-receiver/Cargo.toml",
+        "modules/wiki/Cargo.toml"
       ],
       "lockfiles": [
         "src-tauri/Cargo.lock"
@@ -206,12 +207,14 @@
       "source_paths": [
         "src-tauri/src/",
         "modules/https-client/src/",
-        "modules/vault-receiver/src/"
+        "modules/vault-receiver/src/",
+        "modules/wiki/src/"
       ],
       "test_paths": [
         "src-tauri/tests/",
         "modules/https-client/tests/",
-        "modules/vault-receiver/tests/"
+        "modules/vault-receiver/tests/",
+        "modules/wiki/tests/"
       ],
       "dependency_profile_ids": [
         "tauri-frontend"

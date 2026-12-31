@@ -1,0 +1,22 @@
+[package]
+name = "wiki"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+workspace = "../../src-tauri"
+
+[dependencies]
+https-client = { path = "../https-client" }
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+rcgen.workspace = true
+rustls.workspace = true
+
+[lints]
+workspace = true
