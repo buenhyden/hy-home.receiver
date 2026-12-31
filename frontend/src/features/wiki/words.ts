@@ -130,7 +130,7 @@ const info = (title: string, description: string): Notice => ({
   title,
   description,
 });
-const warning = (title: string, description: string): Notice => ({
+export const warning = (title: string, description: string): Notice => ({
   statusLabel: "주의",
   tone: "warning",
   title,

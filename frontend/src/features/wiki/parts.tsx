@@ -17,10 +17,12 @@ export type OpenDocument = (spot: Spot, from: HTMLElement) => void;
 export function Refused({
   title,
   code,
+  explain = refused,
   openSettings,
 }: {
   title: string;
   code: string;
+  explain?: (code: string) => string;
   openSettings: () => void;
 }) {
   return (
@@ -28,7 +30,7 @@ export function Refused({
       tone="danger"
       statusLabel="오류"
       title={title}
-      description={`${refused(code)} (${code})`}
+      description={`${explain(code)} (${code})`}
       action={
         inSettings(code) && (
           <ActionButton variant="secondary" size="lg" onClick={openSettings}>

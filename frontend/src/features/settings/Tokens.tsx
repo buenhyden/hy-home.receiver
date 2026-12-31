@@ -14,7 +14,7 @@ import {
 import { explain, nameOf } from "../../lib/words";
 import { type Question, Section } from "./parts";
 
-const KINDS: TokenKind[] = ["read", "ack", "signal", "wiki"];
+const KINDS: TokenKind[] = ["read", "ack", "signal", "wiki", "wiki_send"];
 
 interface Shared {
   state: AppState;
