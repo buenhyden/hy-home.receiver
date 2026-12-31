@@ -82,14 +82,21 @@ def git_bash() -> str | None:
     return str(bash) if bash.is_file() else None
 
 
+HOOK = ".claude/hooks/session-start.sh"
+
+
 class SessionStart(unittest.TestCase):
-    def start(self, project: Path) -> subprocess.CompletedProcess[str]:
+    def start(
+        self, project: Path, root: Path = ROOT
+    ) -> subprocess.CompletedProcess[str]:
         bash = git_bash()
         if bash is None:
             self.skipTest("Git Bash is not installed")
+        # In a Git hook the real repository stands in these.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         return subprocess.run(
-            [bash, str(ROOT / ".claude/hooks/session-start.sh")],
-            env=os.environ | {"CLAUDE_PROJECT_DIR": str(project)},
+            [bash, str(root / HOOK)],
+            env=env | {"CLAUDE_PROJECT_DIR": str(project)},
             capture_output=True,
             encoding="utf-8",
             check=False,
@@ -104,6 +111,19 @@ class SessionStart(unittest.TestCase):
         for project in (ROOT.parent, ROOT / "scripts"):
             done = self.start(project)
             self.assertEqual((done.returncode, done.stdout), (1, ""))
+
+    def test_the_hook_refuses_a_folder_inside_a_repository(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            root = Path(folder)
+            subprocess.run(["git", "init", "--quiet", folder], check=True)
+            for project, code in ((root / "sub", 1), (root, 0)):
+                hook = project / HOOK
+                hook.parent.mkdir(parents=True)
+                shutil.copy(ROOT / HOOK, hook)
+                done = self.start(project, project)
+                self.assertEqual(done.returncode, code, done.stderr)
+                said = "project directory is not the repository root" in done.stderr
+                self.assertEqual(said, code == 1)
 
 
 if __name__ == "__main__":
