@@ -1,8 +1,8 @@
 ---
 title: "Shared HTTPS Client"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 initial_authorization: "SPEC-0003-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-31"
@@ -72,11 +72,14 @@ The standing instruction that [the first Task of SPEC-0001](../../0001-vault-rec
 
 ### Work Performed
 
-- 2026-12-31: Requirement, decision, Spec and Plan written, reviewed three times and approved.
+- 2026-12-31: Requirement, decision, Spec and Plan written, reviewed three times and approved by the owner with "승인". Pull request 27 merged them into `main` as `eb582fc`.
+- 2026-12-31: `modules/https-client` holds the client (`src/lib.rs`) and the checks (`src/check.rs`), moved without a change of behavior. `no_link` moved as well, because the check of a local path and the lock of the Vault both use it. The receiver passes `Client`, `server` and `on_a_drive` on under their earlier names, so the app and the tests of the receiver stay as they are.
+- 2026-12-31: An answer brings its headers. The test came first and failed while the client dropped them.
 
 ### Blockers and Decisions
 
-None yet.
+- The restore hold, the error texts and the retries stay in the receiver, because only the Gateway means them.
+- Of the tests of the receiver only `tests/borders.rs` changed: it allows the one local name `https-client`.
 
 ## Verification Evidence
 
@@ -87,10 +90,14 @@ None yet.
 | EVD-0001 | none | WU1 | review | The first drafts, `3ccb18a` | independent read-only reviewer | review | n/a | FAIL | six blocking findings | true | none |
 | EVD-0002 | none | WU1 | review | The corrected drafts, `a4ee7e0` | independent read-only reviewer | review | n/a | FAIL | two findings to correct and four small ones | true | none |
 | EVD-0003 | none | WU1 | review | The corrected drafts, `8fe9f3e` | independent read-only reviewer | review | n/a | PASS | nothing open | true | EVD-0001, EVD-0002 |
+| EVD-0004 | none | WU1 | review | The approved documents and this Task, `b62b431` | independent read-only reviewer | review | n/a | PASS | two small notes, taken over here | true | none |
+| EVD-0005 | none | WU1 | automated | Pull request 27 at `b62b431` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr` and the script tests | 0 | PASS | Checks (windows) of pull request 27 | true | none |
+| EVD-0006 | AC-0001 | WU1 | automated | The client without the headers | cargo 1.100.1 | `cargo test -p https-client` | 101 | FAIL | `modules/https-client/tests/client.rs` | true | none |
+| EVD-0007 | AC-0001 | WU1 | automated | This change | cargo 1.100.1 | `cargo test --locked` | 0 | PASS | `modules/*/tests/`, `src-tauri/tests/` | true | EVD-0006 |
 
 ### Resolution Links
 
-EVD-0003 confirms the corrections of both earlier reviews.
+EVD-0003 confirms the corrections of both earlier reviews. EVD-0007 resolves the failure that the test showed before the headers were passed on.
 
 ## Acceptance Decision
 
@@ -98,11 +105,11 @@ EVD-0003 confirms the corrections of both earlier reviews.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Not implemented yet | none | Backend Engineer | none |
+| AC-0001 | undecided | pending | EVD-0007 | The move is proven; the wiki module belongs to WU2 | none | Backend Engineer | none |
 
 ### Remaining Conditions
 
-The move, its tests, the review and the hosted checks. The part of AC-0001 about the wiki module belongs to SPEC-0003-TSK-0002.
+The review and the hosted checks of this change. The part of AC-0001 about the wiki module belongs to SPEC-0003-TSK-0002.
 
 ## Handoff
 
