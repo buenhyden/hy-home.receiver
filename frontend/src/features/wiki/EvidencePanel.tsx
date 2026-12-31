@@ -2,7 +2,7 @@ import { ActionButton, FeedbackBanner } from "@buenhyden/design-system";
 import { useEffect, useRef, useState } from "react";
 import { codeOf } from "../../lib/app";
 import { evidence, openSource } from "../../lib/wiki";
-import { QUIET, Refused } from "./parts";
+import { type OpenDocument, QUIET, RAW, Refused } from "./parts";
 import { moment, plain, plainLine } from "./words";
 
 /** The document and the place in it that an address names, or `null` for no address. */
@@ -17,10 +17,12 @@ type Read = Awaited<ReturnType<typeof evidence>>;
 export function EvidencePanel({
   address,
   close,
+  openDocument,
   openSettings,
 }: {
   address: string;
   close: () => void;
+  openDocument: OpenDocument;
   openSettings: () => void;
 }) {
   const [read, setRead] = useState<Read | { code: string } | null>(null);
@@ -100,9 +102,26 @@ export function EvidencePanel({
               description={`${moment(text.observed_to)}부터 원본에 없습니다.`}
             />
           )}
-          <pre className="rounded-lg border border-rim bg-canvas-subtle p-3 font-mono text-sm wrap-anywhere whitespace-pre-wrap text-ink">
-            {plain(text.body)}
-          </pre>
+          <pre className={RAW}>{plain(text.body)}</pre>
+          {document !== undefined && (
+            <ActionButton
+              variant="secondary"
+              size="lg"
+              className="self-start"
+              onClick={({ currentTarget }) => {
+                openDocument(
+                  {
+                    document,
+                    lines: [text.first_line, text.last_line],
+                    heading: null,
+                  },
+                  currentTarget,
+                );
+              }}
+            >
+              문서에서 보기
+            </ActionButton>
+          )}
           {text.source_kind === "git" && document !== undefined && (
             <ActionButton
               variant="secondary"

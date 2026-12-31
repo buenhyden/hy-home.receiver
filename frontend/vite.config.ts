@@ -1,9 +1,12 @@
 import { createThemeBootstrapScript } from "@buenhyden/design-system/core/theme-bootstrap";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defaultClientConditions, defineConfig } from "vite";
 
 export default defineConfig({
+  // The parser of documents runs in a worker. Its version for a page asks `document` for help.
+  // This holds for the whole app: a new package with a "worker" version gets it on the page too.
+  resolve: { conditions: ["worker", ...defaultClientConditions] },
   plugins: [
     react(),
     tailwindcss(),
