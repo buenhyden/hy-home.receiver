@@ -59,15 +59,16 @@ The common edition does these things differently. The approval above did not nam
 
 | Case | Until now | Common edition |
 | --- | --- | --- |
-| State file that cannot be read | Named as such, and not overwritten | Taken for no answer yet: the user is asked again, the answer writes the file anew, and the list starts at the beginning of the project. No notice in the first seven days of a project or when Git is too slow |
+| State file that cannot be read, or without the field `repository` | Named as such, and not overwritten | Taken for no answer yet: the user is asked again, the answer writes the file anew, and the list starts at the beginning of the project. No notice in the first seven days of a project or when Git is too slow |
 | State file without the field `enabled` | Cannot be read | Counts as on |
 | State file with another value than true or false there | Cannot be read | Counts as off |
 | Clone without all its objects | Git fetched nothing | Git may fetch what is missing; the script still sends nothing |
 | `on` in this project | Needs nothing more | Needs `--unnamed`, because no name is kept here |
 | First `on` or `off` | Writes no day, so the first report is due at once | Writes the day and the commit of the start of the project |
-| `on` or `off` in a clone with a cut history | Writes no commit | Takes the first commit that is left for the start |
+| `on` or `off` in a clone with a cut history and no readable record | Writes no commit | Takes the first commit that is left for the start |
 | `status` while off | Says only "off" | Lists the changes too, and fails in a clone with a cut history |
-| Refused command | Ends with 1 | Ends with 2 |
+| Reported commit that is not in the history of `HEAD` | Said so, and listed from the start of the project | Lists what `HEAD` has beyond it, without a remark |
+| Refused `on`, `off` or `record` | Ends with 1 | Ends with 2 |
 
 - The notes of this project keep three safeguards that the common procedure does not state: a new list after the change to the newest `main`, a question to the user when it is unclear whether a text may leave, and no `record` after a failed search or registration. They also ask for the whole history before `on` or `off`.
 - The Skill names version 1.0.0, as in the first one here, because that is the number of the common edition.
@@ -84,10 +85,11 @@ The common edition does these things differently. The approval above did not nam
 | EVD-0004 | AC-0004 | WU2 | automated | The generated files of both providers | PyYAML 6.0.3 | `uvx --with pyyaml==6.0.3 python scripts/harness/render-provider-projections.py --check` | 0 | PASS | current | true | none |
 | EVD-0005 | AC-0001, AC-0004 | WU2 | review | The first version of this change | independent read-only reviewer | review | n/a | FAIL | differences that nobody had named, and three safeguards lost from the procedure | true | none |
 | EVD-0006 | AC-0001 | WU2 | automated | The corrected version, uncommitted, on Windows | Python 3.14 | `python -B -m unittest` with the name of each of the 21 tests | 0 | PASS | 21 tests; the changed one fails when the limit of a call is taken away | true | none |
+| EVD-0007 | AC-0001, AC-0004 | WU2 | review | The corrected version | independent read-only reviewer | review | n/a | PASS | small notes, taken over here | true | EVD-0005 |
 
 ### Resolution Links
 
-EVD-0002 resolves the failure of the unchanged edition on Windows.
+EVD-0002 resolves the failure of the unchanged edition on Windows, and EVD-0007 the findings of the first review.
 
 ## Acceptance Decision
 
