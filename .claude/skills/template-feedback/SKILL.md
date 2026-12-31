@@ -1,6 +1,6 @@
 ---
 name: template-feedback
-description: "Report what a project had to correct in the files of its template back to the template, once a week and only when there is something to report. Use this Skill when the session start says that template feedback is due or not decided, or when the user asks to report improvements or to switch the weekly reports on or off."
+description: "Register what this repository had to improve in the files of its template as issues of the template's repository, once a week and only while the user has it switched on. Use this Skill when the session start says that a week passed without a report, when the user asks to report, send or collect improvements for the template, or when they want these reports on, off or explained."
 disable-model-invocation: true
 ---
 

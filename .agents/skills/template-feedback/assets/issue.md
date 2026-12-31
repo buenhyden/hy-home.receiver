@@ -1,17 +1,18 @@
-<!-- Title: what the template should do, in one sentence. Leave out every comment. -->
+# [TEMPLATE] {the problem in one sentence}
 
-## 문제
+## Problem
 
-<!-- What went wrong or cost time, and for which kind of project. -->
+<What goes wrong, for whom, and when. One cause only.>
 
-## 근거
+## Evidence
 
-<!-- What was observed, in which release of the template, and which of its files. No code, secret, private name, address or link of the project. -->
+<The edition of the template, how it was reproduced and what was seen. Say which of it was
+run and which was only read. From a private project: no name, commit subject or link.>
 
-## 제안
+## Proposal
 
-<!-- The smallest change to the template that would have prevented it. -->
+<The smallest change that would settle it, and the check that would have caught it.>
 
-## 확인하지 않은 것
+## Not checked
 
-<!-- Other operating systems, tools or releases that were not looked at. -->
+<Systems, editions and cases that nobody tried.>

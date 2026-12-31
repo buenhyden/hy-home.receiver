@@ -116,7 +116,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.agents/skills/template-feedback/scripts/feedback.py\" notice 2>/dev/null || true",
+            "command": "python3 -B \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.agents/skills/template-feedback/scripts/template-feedback.py\" notice 2>/dev/null || true",
             "timeout": 15
           }
         ]

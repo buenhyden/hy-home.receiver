@@ -1,8 +1,8 @@
 ---
 title: "Diagram Rule"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Governance Architect"
 updated: "2026-12-31"
 layer: "specs"
@@ -31,6 +31,8 @@ WU1 of the [Plan](../plan.md): the policy states where a diagram stands and who 
 
 The Governance Architect owns the policy, and Docs Governance the Registry.
 
+Final candidate: `a1e72ae0b80ae5ec6ec3bc357e1164e08f5dc9a5`, the verified head of pull request 32.
+
 | Input | Required state | Source |
 | --- | --- | --- |
 | Change kind | Policy, an added obligation for new diagrams | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
@@ -51,6 +53,8 @@ On 2026-12-31 the owner was shown the rule in Korean: the files stand only in `0
 
 The approval above covers the merge into `main`, only when an independent review and the hosted checks pass.
 
+After the merge the owner was asked, in Korean, whether to accept the rule (SPEC-0006) as completed. The answer on 2026-12-31 was "승인" (approved).
+
 ## Execution Log
 
 ### Work Performed
@@ -62,6 +66,8 @@ The approval above covers the merge into `main`, only when an independent review
 
 - The section names of the table are those of both forms of an Architecture Description, so no form changes.
 - Versions of both policies: a minor one, because a rule or a folder was added and no earlier one changed.
+- No independent review of the final head is recorded. EVD-0002 covers the corrected version before its commit, and the executor compared the change of the final head with it before the merge.
+- This Task closes after its merge and in another pull request, because the owner was asked to accept the result only then.
 - The first diagram registers its path and widens the write scope of the System Architect, which names the two present folders.
 
 ## Verification Evidence
@@ -72,6 +78,7 @@ The approval above covers the merge into `main`, only when an independent review
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | AC-0001 | WU1 | review | The first version, uncommitted | independent read-only reviewer | review | n/a | FAIL | the list of folders, a file format nobody approved, a missing key | true | none |
 | EVD-0002 | AC-0001 | WU1 | review | The corrected version, uncommitted | independent read-only reviewer | review | n/a | PASS | the place of brackets and the Promotion Map, corrected afterwards | true | EVD-0001 |
+| EVD-0003 | AC-0001 | WU1 | automated | Pull request 32 at `a1e72ae` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr --installed`, the script tests and the Skill tests | 0 | PASS | run 52904724445, Checks (windows) | true | none |
 
 ### Resolution Links
 
@@ -83,17 +90,19 @@ EVD-0002 confirms the corrections of the first review.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Waits for the owner | none | Governance Architect | none |
+| AC-0001 | accept | accepted | EVD-0002, EVD-0003 | The owner answered "승인" on 2026-12-31 to the acceptance; review and checks have passed | Repository owner | Governance Architect | none |
 
 ### Remaining Conditions
 
-The hosted checks and the acceptance of the owner.
+None. The completed package stays in Stage 03, because nobody has authorized its removal.
 
 ## Handoff
 
 ### Promotion Receipt
 
-Recorded when the owner has accepted the result.
+| Promotion ID | Durable contract | Promoted to | Where | Target Commit | Consumer Updated | Verification Result | Accepted By | Residual |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PRM-0001 | Where a diagram stands and who keeps it | `docs/00.workspace/03.process/0005-documentation-protocol.md` | Section 2, "Architecture diagrams" | `a1e72ae0b80ae5ec6ec3bc357e1164e08f5dc9a5` | yes | PASS | Governance Architect | none |
 
 ### Next Owner
 

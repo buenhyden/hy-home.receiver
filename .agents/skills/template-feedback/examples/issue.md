@@ -1,18 +1,21 @@
-<!-- A made-up example of one issue. Title: 시작 안내에 Windows에서 쓸 명령도 적기 -->
+# [TEMPLATE] The session-start hook always fails on Windows
 
-## 문제
+## Problem
 
-시작 안내의 명령이 Linux 셸에서만 됩니다. Windows에서 시작하는 프로젝트는 첫 단계에서 멈춥니다.
+The hook compares the path that Git prints with the one that the shell prints. In Git Bash
+the first is `D:/x` and the second `/d/x`, so the hook always ends with "project directory
+is not the repository root". The session starts without its notices, and nobody sees why.
 
-## 근거
+## Evidence
 
-- 템플릿 0.0.0의 `docs/example.md` 2단계를 Windows 11에서 그대로 따라 했더니 명령을 찾지 못했습니다.
-- 같은 일을 하는 다른 명령으로 바꾸어 진행했습니다. 한 시간쯤 걸렸습니다.
+Edition v0.9.0, Windows 11, Git Bash. Started by hand, the hook printed the message and
+exited with 1. A project made from the template met it at every start of a session.
 
-## 제안
+## Proposal
 
-2단계에 Windows에서 쓸 명령을 한 줄 더합니다.
+Turn the path of Git into that of the shell before comparing. A test with two spellings of
+one folder would have caught it.
 
-## 확인하지 않은 것
+## Not checked
 
-macOS에서는 해 보지 않았습니다.
+Other shells on Windows, and whether the hook runs at all under PowerShell.

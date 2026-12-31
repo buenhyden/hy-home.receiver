@@ -1,6 +1,6 @@
 ---
 title: "Workspace Maintenance"
-version: "2.11.0"
+version: "2.11.1"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Ops Manager"
@@ -267,7 +267,7 @@ its actual target, result and remaining conditions.
    [Skill](../../../.agents/skills/template-feedback/SKILL.md). It alone states
    the procedure, the switch, which only the user of this repository sets, and
    what never leaves the project. In a provider without this notice run
-   `python3 -B .agents/skills/template-feedback/scripts/feedback.py notice`.
+   `python3 -B .agents/skills/template-feedback/scripts/template-feedback.py notice`.
 
 ## Validation
 

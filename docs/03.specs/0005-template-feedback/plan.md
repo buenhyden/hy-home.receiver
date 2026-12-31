@@ -1,6 +1,6 @@
 ---
 title: "Template Feedback Plan"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "Ops Manager"
@@ -16,7 +16,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 ### Outcome
 
-[SPEC-0005](spec.md)를 PR 하나로 끝냅니다.
+[SPEC-0005](spec.md)의 기능을 만들고(WU1), 모든 저장소가 함께 쓰는 공통판으로 바꿉니다(WU2). 각각 PR 하나입니다.
 
 #### Scope
 
@@ -59,32 +59,35 @@ SPEC-0003의 작업과 `docs/03.specs/README.md`와 등록부를 함께 쓰므�
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
 | WU1 | 세션 시작이 등록할 때를 알리고 Skill이 등록을 맡습니다 | none | Ops Manager | 위의 Scope | AC-0001 ~ AC-0004 | V-0005-01 ~ V-0005-04 |
+| WU2 | Skill이 공통판 1.0.0이 되고 켜진 상태와 등록일은 그대로입니다 | WU1 | Ops Manager | 위의 Scope에서 `tests/`와 등록부를 뺀 것 | AC-0001, AC-0004 | V-0005-01, V-0005-02, V-0005-04 |
 
 ### Work Units
 
 | Work Unit | Task |
 | --- | --- |
 | WU1 | SPEC-0005-TSK-0001 |
+| WU2 | SPEC-0005-TSK-0002 |
 
 #### Reading and Handoff
 
 | Work Unit | Read First | Done When | Hands Over | Over Limit |
 | --- | --- | --- | --- | --- |
 | WU1 | `.agents/skills/README.md`, `.claude/hooks/session-start.sh`, `docs/00.workspace/06.maintenance/0001-workspace-maintenance.md` | 리뷰와 검사를 통과하고 소유자가 받아들입니다 | 첫 등록 | none |
+| WU2 | `.agents/skills/template-feedback/references/project.md`, `.claude/hooks/session-start.sh` | 리뷰와 검사를 통과하고 소유자가 바뀐 Spec을 받아들입니다 | 다음 등록 | none |
 
 ### Dependency Edges
 
-없습니다.
+WU2는 WU1이 병합된 뒤에 합니다.
 
 #### Change and Rollback
 
-`feedback.py off`로 바로 멈출 수 있습니다. 되돌릴 때는 PR을 되돌리는 커밋을 만듭니다. 이미 등록한 이슈는 남습니다.
+`template-feedback.py off`로 바로 멈출 수 있습니다. 되돌릴 때는 PR을 되돌리는 커밋을 만듭니다. 이미 등록한 이슈는 남습니다.
 
 ## Verification Plan
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | 스크립트와 훅의 시험이 통과합니다 | Skill의 `scripts/`, `tests/` | 임시 저장소 | PR | TSK-0001의 Results |
+| CHK-0001 | 스크립트와 훅의 시험이 통과합니다 | Skill의 `scripts/`, `tests/` | 임시 저장소 | PR | 각 Work Unit의 Task의 Results |
 
 ### Selected Checks
 
@@ -92,7 +95,7 @@ SPEC-0003의 작업과 `docs/03.specs/README.md`와 등록부를 함께 쓰므�
 
 ### Evidence Plan
 
-Review risk는 high입니다. 밖으로 글을 보내는 절차와 세션 시작 훅이 바뀌기 때문입니다. 결과는 TSK-0001에 적습니다.
+Review risk는 high입니다. 밖으로 글을 보내는 절차와 세션 시작 훅이 바뀌기 때문입니다. 결과는 각 Work Unit의 Task에 적습니다.
 
 ## Promotion Map
 
