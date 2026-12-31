@@ -6,7 +6,7 @@
 
 1. **워크스페이스 규칙 숙지 및 훅 활성화**: [`AGENTS.md`](./AGENTS.md) 와 [`.agents/governance/bootstrap.md`](.agents/governance/bootstrap.md) 를 읽고, 클론 직후 `bash scripts/ws.sh setup`으로 환경을 확인한 뒤 `bash scripts/harness/install-push-guard.sh`로 로컬 Git 훅(`pre-commit`, `commit-msg`, `pre-push` 가드)을 활성화하세요.
 2. **브랜치 생성**: `main` 브랜치에서 [Git Workflow](docs/00.workspace/03.process/0006-git-workflow.md)가 정한 접두사(`feat/`, `fix/`, `perf/`, `docs/`, `chore/`, `ci/` 등)로 브랜치를 만듭니다.
-3. **변경 구현**: 비사소한 변경은 `docs/03.specs/####-*/` package에서 Spec, Plan, Task와 선택적 native contract를 함께 관리합니다.
+3. **변경 구현**: 변경에 Spec이 필요한지는 [SDLC](docs/00.workspace/03.process/0010-sdlc.md)의 Proportional Records 표가 정합니다. 필요하면 `docs/03.specs/####-*/` package에서 Spec, Plan, Task와 선택적 native contract를 함께 관리하고, 필요 없으면 PR 본문이 기록입니다.
 4. **단계별 검증 (중복 실행 방지)**:
    - 개발 중: 프로젝트가 선택한 스택의 영향받는 검사를 실행하고 결과를 기록합니다. 영향 범위를 한정할 수 없을 때만 전체 검사를 실행합니다.
    - 커밋 시점: 설치된 훅이 포맷·린트(일부 패키지)·시크릿 스캔 검사와 커밋 제목 검사를 자동 수행하므로, 훅이 활성 상태라면 동일 커밋 검사를 수동 반복하지 않습니다.
@@ -57,14 +57,14 @@ main          <- always deployable production trunk (PR-only)
 - `.github/PULL_REQUEST_TEMPLATE.md` 의 모든 섹션을 완성하세요.
 - 검증 명령어와 출력 결과를 **Validation Evidence** 섹션에 붙여넣으세요.
 - PR 제목도 Conventional Commits 형식을 따릅니다.
-- 비사소한 비-문서 변경은 먼저 owning `docs/03.specs/####-*/` package와 승인된 Plan을 준비하세요.
+- SDLC의 표가 Spec을 요구하는 변경은 먼저 owning `docs/03.specs/####-*/` package와 승인된 Plan을 준비하세요.
 
 ## Code Review Guidelines
 
 - **자동화 vs 휴먼 리뷰 역할 분리:** 커밋 제목 검사는 로컬 훅이, 포맷·린트·타입체크(일부 패키지)·단위 테스트·시크릿 스캔 검사와 PR 크기 Triage는 CI가 수행합니다. PR 크기는 `<= 300줄`을 권장합니다.
 - **휴먼·독립 리뷰 집중 영역:** 아키텍처·설계 경계, 도메인 로직, 보안/신뢰 경계, 하위 호환성, 롤백 안전성에 집중합니다.
 - **전략별 리뷰 기준 (`github-flow`, 목표 SLA: same business day):**
-- `feature/* | fix/* -> main`: 배포 직결 PR이므로 기능·설계와 운영 준비도(롤백·모니터링·하위 호환성)를 통합 리뷰 (권장 <= 300줄, 당일 리뷰)
+- `feat/* | fix/* -> main`: 배포 직결 PR이므로 기능·설계와 운영 준비도(롤백·모니터링·하위 호환성)를 통합 리뷰 (권장 <= 300줄, 당일 리뷰)
 - **소유자 지정 (`CODEOWNERS`):** `.github/CODEOWNERS`의 경로별 소유자 리뷰를 유지하고, GitHub 저장소 설정에서 보호 브랜치 Ruleset과 Required Status Checks를 활성화하세요.
 - **병합 승인 조건:** 동일 HEAD 커밋에 대한 필수 CI 체크 통과 + 사용자의 통합 승인(이 PR에 대한 지시 또는 위임). 유지 관리자가 둘 이상이면 작성자가 아닌 사람의 승인 리뷰도 필요합니다(자동 리뷰·에이전트 출력은 승인이 아님, `--admin` 강제 병합 금지).
 

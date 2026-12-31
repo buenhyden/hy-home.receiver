@@ -3,11 +3,11 @@ name: "spec-driven-sdlc"
 description: "Create, execute, verify, and close one Spec Package through the canonical SDLC without introducing a second planning or completion workflow. Use this Skill when opening or resuming a Spec Package, when a Task needs the completion evidence its change kind requires, when checking Task-derived package completion against current Spec and Plan authority, when an ambiguous request must be narrowed into a Task-bound brief within the Task's shared question budget before the first write, or when unfinished work under the same Task moves to another session, branch or linked worktree. Initializing a derived project from the template belongs to repo-bootstrap."
 metadata:
   title: "Spec-Driven SDLC"
-  version: "9.6.5"
+  version: "9.7.0"
   type: "governance/skill"
   status: "active"
   owner: "Governance Architect"
-  updated: "2026-12-29"
+  updated: "2026-12-31"
 ---
 
 # Spec-Driven SDLC
@@ -88,7 +88,9 @@ Task keeps its own brief, question budget and authority.
    risks, rollback and exact verification, and fill its Reading and Handoff table. Confirm the current instruction
    approves both Spec and Plan for their stated scope; request approval only
    when that authority is missing or no longer matches the proposed action.
-4. Create only the Tasks needed for approved work, and start one at a time from its row of that table. When a Task outgrows its context, stop at a valid state, record what is done, and correct the Plan. Use the Registry-selected
+4. Draft the Tasks with the Plan, at least the first one: its Lifecycle Authorizations
+   hold the rows of the approval once it is given. Start a Task only after the Spec and
+   the Plan are approved, and one at a time from its row of the Plan's Reading and Handoff table. When a Task outgrows its context, stop at a valid state, record what is done, and correct the Plan. Use the Registry-selected
    Task form and Documentation Protocol to choose its execution source. Record
    accountable acceptance and existing verification-check attribution alongside
    implementation or documentation results and review disposition. A document

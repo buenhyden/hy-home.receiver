@@ -1,8 +1,9 @@
 ---
 title: "Gaps of the Development Procedure"
-version: "0.1.0"
+version: "1.0.1"
 type: "sdlc/spec"
-status: "draft"
+status: "approved"
+initial_authorization: "SPEC-0007-TSK-0001"
 owner: "Governance Architect"
 updated: "2026-12-31"
 layer: "specs"
@@ -49,7 +50,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 | ID | 정도 | 지금 | 바꾼 뒤 | 고칠 문서 |
 | --- | --- | --- | --- | --- |
 | G01 | 막음 | 요구사항은 Spec의 Task 안에서만 쓰는데, 그 Task는 승인된 요구사항이 있어야 시작합니다 | 요구사항과 결정은 사용자가 승인한 범위에서 먼저 씁니다. 승인은 그 PR의 본문에 적고, 그것을 쓰는 첫 Task가 옮겨 적습니다 | `docs/01.requirements/AGENTS.md`, SDLC, Research Brief Skill |
-| G02 | 중간 | 작은 수정에 Spec이 필요한지 세 문서의 답이 다릅니다 | 문서나 시험이 이미 말하는 동작으로 되돌리는 수정은 실패하는 시험과 PR 하나로 합니다. 요구사항, 구조, 인터페이스, 정책, 의존성, 데이터, 신뢰 경계를 바꾸거나 확실하지 않으면 Spec을 씁니다. SDLC의 표 하나에만 적습니다 | SDLC, Request Intake, `CONTRIBUTING.md`, `scripts/AGENTS.md` |
+| G02 | 중간 | 작은 수정에 Spec이 필요한지 세 문서의 답이 다릅니다 | 문서나 시험이 이미 말하는 동작으로 되돌리는 수정은 실패하는 시험과 PR 하나로 합니다. 요구사항, 구조, 인터페이스, 정책, 의존성, 데이터, 신뢰 경계를 바꾸거나 확실하지 않으면 Spec을 씁니다. SDLC의 표 하나에만 적습니다 | SDLC, Request Intake, `CONTRIBUTING.md`, `README.md`, `scripts/AGENTS.md` |
 | G03 | 중간 | Spec이 필요 없는 변경도 Task에만 기록하라는 문장이 있습니다 | Spec이 필요 없으면 PR 본문이 기록입니다 | `AGENTS.md`, Postflight |
 | G04 | 중간 | 승인 기록은 Task에 적는데 Task는 승인 뒤에 만듭니다 | Task의 초안을 Plan과 함께 만들고, 첫 Task가 승인 기록을 담습니다. 시작은 승인 뒤입니다 | Spec-Driven SDLC Skill |
 | G05 | 중간 | 전이를 맡는 사람이 SDLC와 등록부에서 다릅니다 | 문서의 소유자가 합니다. 등록부의 `actor`는 그 전이의 규칙을 관리하는 역할이라고 적습니다 | SDLC |
@@ -58,9 +59,9 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 | G08 | 중간 | 완료만 적는 커밋에 리뷰가 필요한지 답이 다릅니다 | 사용자의 승인을 그대로 옮긴 완료 기록만 있는 커밋은 새 리뷰가 필요 없습니다 | Change Review Skill |
 | G09 | 중간 | 정책의 뜻을 바꾸는 일의 리뷰 등급이 없습니다 | `medium`입니다. `high`에 적힌 것을 건드리면 `high`입니다 | Independent Review |
 | G10 | 중간 | 승인을 묻는 것도 질문 다섯 번에 들어가, 필요한 승인을 못 물을 수 있습니다 | 보호된 작업의 승인과 완료 인정을 묻는 것은 세지 않고 답의 끝에 글로 묻습니다. 요구를 묻는 질문은 지금처럼 셉니다 | Request Intake |
-| G11 | 중간 | 정한 적이 없는 시험 커버리지 기준이 없으면 완료가 막힙니다 | 커버리지 검사를 쓰기로 한 프로젝트에만 기준을 요구합니다 | Quality Standards |
+| G11 | 중간 | 정한 적이 없는 시험 커버리지 기준이 없으면 완료가 막힙니다 | 커버리지 검사를 쓰기로 한 프로젝트에만 기준을 요구합니다 | Quality Standards, PR 양식, `.github/repository-surface.md`, `tests/README.md` |
 | G12 | 낮음 | 상시 위임을 적으라는 자리에 기록이 없습니다 | 사용자가 준 위임의 말과 범위를 그 자리에 적습니다. 새 권한은 더하지 않습니다 | Approval Boundaries |
-| G13 | 낮음 | 브랜치 이름이 `feat/`와 `feature/`로 다릅니다 | `feat/`만 씁니다 | Git Workflow, `CONTRIBUTING.md` |
+| G13 | 낮음 | 브랜치 이름이 `feat/`와 `feature/`로 다릅니다 | `feat/`만 씁니다 | Git Workflow, `CONTRIBUTING.md`, PR 양식 |
 
 #### Incidents, References and Finished Work
 

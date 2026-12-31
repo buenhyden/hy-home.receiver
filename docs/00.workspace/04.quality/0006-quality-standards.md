@@ -1,10 +1,10 @@
 ---
 title: "Agent Quality and Safety Standards"
-version: "9.3.5"
+version: "9.4.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0006"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -126,11 +126,13 @@ Document-only selection and document content checks are placed by
 
 The base template has no application coverage obligation before a derived
 project declares an implementation stack. Once a stack is active, changed core
-behavior requires appropriate unit and integration tests. The project quality
-owner declares the measured scope, risk, baseline, measurement environment and
+behavior requires appropriate unit and integration tests. A project that adopts
+a coverage gate has its quality
+owner declare the measured scope, risk, baseline, measurement environment and
 line coverage threshold in its current policy or Task. No universal percentage
-or stricter-only exception applies. A missing applicable threshold is incomplete
-evidence. A project that wants a gate adds one to its own checks; the recipes measure no
+or stricter-only exception applies. With the gate, a missing threshold is incomplete
+evidence; without it, no threshold is asked for. The gate is one of the project's own
+checks; the recipes measure no
 coverage.
 A passing percentage does not replace behavior-boundary proof.
 

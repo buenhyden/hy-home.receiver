@@ -1,10 +1,10 @@
 ---
 title: "Request Intake Contract"
-version: "1.1.0"
+version: "1.2.0"
 type: "governance/prompt"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-31"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Request Intake Contract
@@ -15,7 +15,8 @@ Show the user what was understood before the first change, bound to the request
 that was actually delivered. [SDLC intake](../../docs/00.workspace/03.process/0010-sdlc.md#contract)
 owns request understanding and authority, and the
 [Request Intake rule](../../docs/00.workspace/03.process/0009-request-intake.md)
-owns the question budget, which plain-text questions also use.
+owns the question budget, which plain-text questions also use, and says which requests
+for approval it does not count.
 
 ## Scope
 

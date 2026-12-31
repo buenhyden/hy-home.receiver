@@ -1,10 +1,10 @@
 ---
 title: "Request Intake"
-version: "1.2.2"
+version: "2.0.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0009"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -25,9 +25,11 @@ workspace, in every session, child agent, resume and worktree of a Task.
 
 ### Exclusions
 
-Answers to the user that ask nothing are not questions. Approval for a
-protected action follows Approval Boundaries and is still asked when needed;
-it counts against the same budget.
+Answers to the user that ask nothing are not questions. A request to approve a
+protected action, a Spec or a Plan, or to accept finished work, follows Approval
+Boundaries. It is no question of this budget: it is asked in plain text at the end
+of a reply, names each action and its target, and asks for nothing else. A choice
+between options, or anything about what the user wants, is a question and counts.
 
 ## Rules
 
@@ -40,7 +42,7 @@ it counts against the same budget.
 | R3 | Asking before a Task exists, or from a worktree bound to none | Requirements | the admission hook counts the question against the current request, and refuses it when there is none (Mechanisms) | the question ledger |
 | R4 | A question item is recorded | Requirements | the ledger's states and atomic reservation (Mechanisms) | the Task ledger |
 | R5 | The budget is spent, or the ledger cannot be read or written | Requirements | the admission hook refuses on every failure (Mechanisms) | the owning Spec Task |
-| R6 | A question in plain text | Requirements | manual review (Limits) | the owning Spec Task |
+| R6 | A question in plain text, other than a request for approval or acceptance | Exclusions and Requirements | manual review (Limits) | the owning Spec Task |
 | R7 | Before the first write of a request | Requirements | manual review | the briefing in the owning Spec Task |
 | R8 | Binding a worktree to a Task whose request already asked | Requirements | `bind --task <Task ID> --request <request_ref>` moves the questions; naming the request is manual review (Limits) | the Task ledger |
 
@@ -56,7 +58,7 @@ The briefing also names one class for the request, with its reason:
 
 | Class | When | What follows |
 | --- | --- | --- |
-| Clear | Purpose, scope and acceptance are evident, and the change is small | No question; start with the failing test, or with the document check for a document |
+| Clear | Purpose, scope and acceptance are evident, and the change is small | No question; the records follow the Proportional Records table of [SDLC](0010-sdlc.md), and the work starts with the failing test, or with the document check for a document |
 | Assumable | A reversible default can reasonably be chosen | Record the assumption in the Task and proceed |
 | Materially ambiguous | The purpose, the scope, a destructive boundary or an authority is unclear | Settle it with a structured question first; independent work continues |
 

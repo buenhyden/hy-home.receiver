@@ -1,10 +1,10 @@
 ---
 title: "Independent Review"
-version: "1.2.4"
+version: "2.0.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0004"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -74,7 +74,7 @@ surface, and never lower the class to save time:
 | Review risk | Applies when the Task changes | Review required beside the applicable automated checks |
 | --- | --- | --- |
 | `low` | Authored meaning or a deterministic representation only, touching no surface named for `medium` or `high` | The writer's own check of the diff against its criteria, recorded as a review row |
-| `medium` | Executable behavior, a validator or a check, without touching a `high` surface | One review by a reviewer other than the writer, matched to the affected surface |
+| `medium` | Executable behavior, a validator or a check, or the meaning of a rule in Stage 00, without touching a `high` surface | One review by a reviewer other than the writer, matched to the affected surface |
 | `high` | Permissions, secrets or credentials, data loss or destruction, CI trust or the delivery guard, the public or distribution boundary, a new Git lineage, or a review, acceptance or completion procedure | An independent read-only review, separate from writing in context and authority |
 
 The review covers meaning that checks do not decide, including scope and

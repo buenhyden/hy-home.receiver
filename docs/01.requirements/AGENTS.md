@@ -8,8 +8,9 @@
 
 Stage 01 holds the Requirement Package: what the project must do and how
 acceptance is judged. Agents author functional, interface and non-functional
-requirements, acceptance criteria, metrics and traceability here, always under
-an owning Spec Task. The owning role is named under Instruction Precedence.
+requirements, acceptance criteria, metrics and traceability here, under an owning
+Spec Task or, before one exists, under the scope the user approved, as
+[SDLC](../00.workspace/03.process/0010-sdlc.md) states. The owning role is named under Instruction Precedence.
 
 #### Non-goals
 

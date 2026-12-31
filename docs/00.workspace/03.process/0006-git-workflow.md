@@ -1,10 +1,10 @@
 ---
 title: "Git Workflow Governance"
-version: "8.10.2"
+version: "8.11.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0006"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -180,8 +180,12 @@ reaches `main` through steps 5 to 8. No one sends commits to `dev` or `main` dir
    `--check` tells whether it is.
 6. Open the PR against its target (section 3) and observe the Pull request
    row checks of [Validation Lifecycle](../04.quality/0007-validation-lifecycle.md)
-   on its head. Results and review bind that exact head; a new head needs its
-   own results, and a result on an earlier SHA is never copied to it. After a
+   on its head. Results bind that exact head: a new head needs its
+   own results, and a result on an earlier SHA is never copied to it. A review binds
+   the content that it read: what changed since then needs a follow-up review, scoped as
+   the [Change Review](../../../.agents/skills/change-review/SKILL.md) Skill states, so
+   that a review has covered every change up to the head that is merged. Only the closing
+   record that this Skill exempts goes without one. After a
    passed head, a change to Spec records alone selects the document checks
    (Validation Lifecycle, Evidence reuse).
 7. Accept and integrate. Once the head's checks pass and the review its Review
@@ -326,7 +330,7 @@ triggers stay coherent as one set.
 
 | Strategy | Branches | Protected branches | Typical workspace purposes | Release & QA cadence | Transition trigger |
 | --- | --- | --- | --- | --- | --- |
-| `github-flow` | `main` (always deployable) · short-lived `feature/*`, `fix/*` | `main` | `web-app`, `service`, `cli`, rapid-iteration MVP | Continuous PR-driven delivery with preview/canary | Move to `trunk-based` when fast automated gates and feature flags are mature |
+| `github-flow` | `main` (always deployable) · short-lived `feat/*`, `fix/*` | `main` | `web-app`, `service`, `cli`, rapid-iteration MVP | Continuous PR-driven delivery with preview/canary | Move to `trunk-based` when fast automated gates and feature flags are mature |
 
 **Code Review Optimization Model (Automated vs. Human Focus):**
 
@@ -337,7 +341,7 @@ triggers stay coherent as one set.
   domain logic, edge cases, security/trust boundaries, backward compatibility,
   and rollback safety.
 - Strategy-specific review lanes:
-  - `github-flow`: `feature/* | fix/* -> main` combines feature design and
+  - `github-flow`: `feat/* | fix/* -> main` combines feature design and
     production readiness (rollback, monitoring, compatibility; `<= 300` lines
     target, same-day review).
 

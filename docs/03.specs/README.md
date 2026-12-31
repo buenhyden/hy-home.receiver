@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.168"
+version: "8.0.169"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
