@@ -9,6 +9,7 @@ from the template hears nothing until its user agreed and `record` noted it.
 """
 
 import argparse
+import io
 import json
 import os
 import re
@@ -115,7 +116,7 @@ def notice(root: Path) -> str:
         script = script.relative_to(root.resolve())
     return (
         f"Template feedback: {passed} days without a report; {do} "
-        f"(`python3 -B {script}`; step '{STEP}' in {place})"
+        f"(`python3 -B {script.as_posix()}`; step '{STEP}' in {place})"
     )
 
 
@@ -197,6 +198,8 @@ def main(argv: list[str] | None = None) -> int:
         "--decline", action="store_true", help="record: the user refused"
     )
     args = parser.parse_args(argv)
+    if isinstance(sys.stdout, io.TextIOWrapper):  # not the code page of Windows
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if args.command == "record":
         if not args.decline and not NAME.fullmatch(args.repository or ""):
             parser.error("record needs --repository owner/name or --decline")

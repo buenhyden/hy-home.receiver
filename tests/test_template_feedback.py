@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
@@ -33,7 +34,9 @@ class TemplateFeedback(unittest.TestCase):
     def git(self, *args: str) -> None:
         own = ("-c", "user.name=t", "-c", "user.email=t@example.invalid")
         off = ("-c", "commit.gpgsign=false", "-c", "core.hooksPath=")
-        subprocess.run(["git", *own, *off, *args], cwd=self.root, check=True)
+        # In a Git hook the real repository stands in these.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        subprocess.run(["git", *own, *off, *args], cwd=self.root, env=env, check=True)
 
     def commit(self, subject: str) -> None:
         self.git("add", "-A")
@@ -52,7 +55,9 @@ class TemplateFeedback(unittest.TestCase):
         self.report(days=6)
         self.assertEqual(feedback.notice(self.root), "")
         self.report(days=7)
-        self.assertIn("report them to owner/template", feedback.notice(self.root))
+        said = feedback.notice(self.root)
+        self.assertIn("report them to owner/template", said)
+        self.assertIn("scripts/harness/template-feedback.py`", said)
         feedback.record(self.root, None)
         self.assertEqual(feedback.notice(self.root), "")
 
@@ -67,20 +72,38 @@ class TemplateFeedback(unittest.TestCase):
         self.assertTrue(feedback.status(self.root).endswith(" none"))
 
 
+def git_bash() -> str | None:
+    """Not the first `bash` of Windows, which starts Linux and reads no Windows path."""
+    if sys.platform != "win32":
+        return shutil.which("bash")
+    asked = ["git", "--exec-path"]
+    place = subprocess.run(asked, capture_output=True, text=True, check=True).stdout
+    bash = Path(place.strip()).parents[2] / "bin/bash.exe"
+    return str(bash) if bash.is_file() else None
+
+
 class SessionStart(unittest.TestCase):
-    def test_the_hook_runs_in_this_checkout(self):
-        bash = shutil.which("bash")
+    def start(self, project: Path) -> subprocess.CompletedProcess[str]:
+        bash = git_bash()
         if bash is None:
-            self.skipTest("bash is not installed")
-        done = subprocess.run(
+            self.skipTest("Git Bash is not installed")
+        return subprocess.run(
             [bash, str(ROOT / ".claude/hooks/session-start.sh")],
-            env=os.environ | {"CLAUDE_PROJECT_DIR": str(ROOT)},
+            env=os.environ | {"CLAUDE_PROJECT_DIR": str(project)},
             capture_output=True,
             encoding="utf-8",
             check=False,
         )
+
+    def test_the_hook_runs_in_this_checkout(self):
+        done = self.start(ROOT)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("Authority: ", done.stdout)
+
+    def test_the_hook_refuses_another_folder(self):
+        for project in (ROOT.parent, ROOT / "scripts"):
+            done = self.start(project)
+            self.assertEqual((done.returncode, done.stdout), (1, ""))
 
 
 if __name__ == "__main__":
