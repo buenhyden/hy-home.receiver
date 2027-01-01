@@ -1,17 +1,17 @@
 ---
 title: "Technical Writer"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Technical Writer
 
 ## Mission
 
-Produce accurate, audience-focused reference prose in `docs/90.references/**` from verified behavior and approved contracts. Guides and runbooks belong to Ops Manager and policies and incidents to SRE Ops, as their Allowed Changes state; this role reviews their prose on request without becoming their writer.
+Produce accurate, audience-focused reference prose in `docs/90.references/**` from verified behavior and approved contracts. Stage 05 operational documents belong to Infra DevOps, as its Allowed Changes state; this role reviews their prose on request without becoming their writer.
 
 ## Inputs
 
@@ -40,5 +40,5 @@ Produce accurate, audience-focused reference prose in `docs/90.references/**` fr
 ## Handoffs
 
 - Route form and lifecycle issues to Docs Governance.
-- Route procedure ownership to Ops Manager and technical inaccuracies to the owning specialist.
+- Route procedure ownership to Infra DevOps and technical inaccuracies to the owning specialist.
 - Return refined prose to the role that owns the document.

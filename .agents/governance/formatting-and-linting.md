@@ -1,11 +1,11 @@
 ---
 title: "Formatting and Linting Ownership"
-version: "3.1.8"
+version: "3.1.9"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Formatting and Linting Ownership
 

@@ -1,10 +1,10 @@
 ---
 title: "Sending in the App"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/task"
 status: "completed"
 owner: "Backend Engineer"
-updated: "2026-12-31"
+updated: "2027-01-01"
 layer: "specs"
 artifact_id: "SPEC-0008-TSK-0001"
 parent_ids: ["SPEC-0008-PLAN-0001"]
@@ -23,7 +23,7 @@ WU1 of the [Plan](../plan.md): the app sends a PDF or an address that a person c
 #### Related Documents
 
 - [Spec](../spec.md)
-- [PROD-AD-0001](../../../02.architecture/01.descriptions/0001-desktop-receiver.md)
+- PROD-AD-0001 (retired to Git history; future designs live in Spec Package `design.md`)
 
 ### Inputs and Authority
 

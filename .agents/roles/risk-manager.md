@@ -1,11 +1,11 @@
 ---
 title: "Risk Manager"
-version: "3.1.1"
+version: "3.1.2"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Risk Manager
 
@@ -41,5 +41,5 @@ Identify, assess, prioritize, and monitor technical, operational, product, secur
 
 - Route mitigations to the responsible specialist role.
 - Hand a risk that outlives the change to the owner of the current Stage 00,
-  01, 02 or 05 document that will keep it.
-- Escalate security exposure to Security Engineer and reliability exposure to SRE Ops.
+  01 or 05 document that will keep it.
+- Escalate security exposure to Security Engineer and reliability/operations exposure to Infra DevOps.

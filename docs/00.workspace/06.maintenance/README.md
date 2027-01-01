@@ -1,10 +1,10 @@
 ---
 title: "Workspace Maintenance"
-version: "2.0.4"
+version: "2.0.5"
 type: "common/readme"
 status: "active"
-owner: "Ops Manager"
-updated: "2026-12-30"
+owner: "Infra DevOps"
+updated: "2027-01-01"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Maintenance
@@ -47,8 +47,7 @@ Template 유지보수 워크스페이스에서는 템플릿 개발에 적용하�
 
 ### Owners
 
-Ops Manager가 이 절차와 색인을 소유합니다. 유지 명령의 구현은 Platform
-Engineer가, 런타임 준비는 Infra DevOps가 소유합니다.
+Infra DevOps가 이 절차, 색인과 런타임 준비를 소유하며 유지 명령의 구현은 Platform Engineer가 소유합니다.
 
 #### Authority Boundary
 
@@ -62,7 +61,7 @@ Engineer가, 런타임 준비는 Infra DevOps가 소유합니다.
 #### Upstream and Downstream
 
 - [Workspace Policies](../README.md)
-- [Workspace control-plane view](../02.architecture/01.descriptions/0001-workspace-control-plane.md)
+- [Workspace Architecture](../02.architecture/README.md)
 - [Product operations](../../05.operations/README.md)
 
 #### Policy and Templates

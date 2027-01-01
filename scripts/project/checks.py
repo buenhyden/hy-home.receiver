@@ -12,9 +12,6 @@ not part of this host's plan; it runs in that host's CI job.
     python scripts/project/checks.py format          # write what the format checks ask for
     python scripts/project/checks.py version         # plugin: one version everywhere
     python scripts/project/checks.py release         # plugin: version, checks, build
-
-A Gradle wrapper is written once by `lock` with a host Gradle run in an empty
-build; afterwards every Gradle command goes through the committed wrapper.
 """
 
 # Generated, so the project's formatter leaves it as it is.
@@ -50,10 +47,6 @@ LOCK_COMMANDS = {
     "Cargo.lock": [
         "cargo",
         "generate-lockfile"
-    ],
-    "gradle-wrapper.jar": [
-        "@gradle-wrapper",
-        "9.9.4"
     ]
 }
 # check_id -> the host OS names it runs on.
@@ -63,14 +56,6 @@ SECRET_SCAN = True
 # ([manifest, schema]) and release build; None for any other purpose.
 PLUGIN: Any = None
 PLUGIN_STAGES = ("commit", "pr")
-# The oldest JDK Gradle itself runs on (`checks.py jdk`, private runners).
-JDK_MINIMUM = 17
-# SHA-256 of each Gradle distribution a lock command may name, as published at
-# https://services.gradle.org/distributions/; the wrapper pins it.
-GRADLE_DISTRIBUTION_SHA256 = {
-    "9.9.4": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",  # pragma: allowlist secret
-}
-WRAPPER_FILES = ("gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties")
 # uv runs it at this version, as it runs the linters the binding names. Not from the
 # Template either.
 SECRET_SCANNER = ["uvx", "--from", "detect-secrets==1.5.0", "detect-secrets-hook"]  # pragma: allowlist secret
@@ -481,24 +466,6 @@ def deploy_promote() -> int:
     return 0
 
 
-def gradle_wrapper(target: Path, version: str) -> int:
-    """Write the pinned Gradle wrapper with a host Gradle run in an empty build."""
-    sha256 = GRADLE_DISTRIBUTION_SHA256.get(version)
-    if sha256 is None:
-        print(f"LOCK_FAILED: no pinned checksum for Gradle {version}", file=sys.stderr)
-        return 1
-    with tempfile.TemporaryDirectory() as seed:
-        Path(seed, "settings.gradle.kts").write_text("", encoding="utf-8")
-        argv = ["gradle", "--no-daemon", "--quiet", "wrapper", "--gradle-version", version, "--distribution-type", "bin", "--gradle-distribution-sha256-sum", sha256]
-        code = call(argv, Path(seed), INSTALL_TIMEOUT)
-        if code:
-            return code
-        for name in WRAPPER_FILES:
-            (target / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(Path(seed, name), target / name)
-    return 0
-
-
 def read_version(path: str, kind: str) -> str | None:
     file = ROOT / path
     if not file.is_file():
@@ -565,15 +532,6 @@ def plugin_check(tag: str | None) -> int:
     return 1 if problems else 0
 
 
-def jdk_major(output: str) -> int:
-    """The major version in `java -version` output; 1.8 is Java 8; 0 when absent."""
-    match = re.search(r'version "(\d+)(?:\.(\d+))?', output)
-    if not match:
-        return 0
-    major = int(match.group(1))
-    return int(match.group(2) or 0) if major == 1 else major
-
-
 def design_packages_declared() -> bool:
     manifest = json.loads((ROOT / DESIGN_GUARD["package_root"] / "package.json").read_text(encoding="utf-8"))
     declared = {**manifest.get("dependencies", {}), **manifest.get("devDependencies", {})}
@@ -612,7 +570,7 @@ def release_tag() -> str | None:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=("lock", "install", "format", "run", "version", "release", "jdk", "triage", "deploy"))
+    parser.add_argument("command", choices=("lock", "install", "format", "run", "version", "release", "triage", "deploy"))
     parser.add_argument("--stage", default=None, choices=STAGES)
     parser.add_argument("--staged", action="store_true", help="commit stage: inspect staged files only")
     parser.add_argument("--installed", action="store_true", help="run: the packages are installed already")
@@ -624,12 +582,6 @@ def main(argv: list[str]) -> int:
         return deploy_promote()
     if args.command == "version":
         return plugin_check(release_tag())
-    if args.command == "jdk":
-        java = shutil.which("java")
-        output = subprocess.run([java, "-version"], capture_output=True, text=True, check=False).stderr if java else ""
-        major = jdk_major(output)
-        print(f"jdk major={major} minimum={JDK_MINIMUM}")
-        return 0 if major >= JDK_MINIMUM else 1
     if args.command == "release":
         tag = release_tag()
         if tag is None and os.environ.get("GITHUB_ACTIONS") == "true":
@@ -700,10 +652,7 @@ def main(argv: list[str]) -> int:
                 if (ROOT / lockfile).is_file() and not lock_predates_starter(lockfile):
                     continue
                 command = LOCK_COMMANDS[Path(lockfile).name]
-                if command[0] == "@gradle-wrapper":
-                    code = gradle_wrapper(package_root, *command[1:])
-                else:
-                    code = call(command, package_root, INSTALL_TIMEOUT)
+                code = call(command, package_root, INSTALL_TIMEOUT)
                 print(f"lock {pid} {lockfile} exit={code}")
                 status = status or code
             continue

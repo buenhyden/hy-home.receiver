@@ -1,11 +1,11 @@
 ---
 title: "System Architect"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # System Architect
 
@@ -25,9 +25,9 @@ Own architecture descriptions, consequential decisions, boundaries, quality attr
 
 ## Allowed Changes
 
-- `docs/02.architecture/01.descriptions/**`, `docs/02.architecture/02.decisions/**`,
-  `docs/02.architecture/README.md`, `docs/00.workspace/02.architecture/**`,
-  and architecture-owned Spec Package files.
+- `docs/00.workspace/02.architecture/**` and architecture-owned files in the
+  governing `docs/03.specs/*/` package (including `design.md` once registered in
+  Stage 99 under draft `WS-ADR-0002`).
 
 ## Prohibited Changes
 

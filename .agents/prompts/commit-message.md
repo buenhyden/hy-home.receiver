@@ -1,11 +1,11 @@
 ---
 title: "Commit Message Draft Contract"
-version: "2.1.5"
+version: "2.1.6"
 type: "governance/prompt"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Commit Message Draft Contract
 

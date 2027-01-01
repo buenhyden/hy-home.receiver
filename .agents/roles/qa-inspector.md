@@ -1,11 +1,11 @@
 ---
 title: "QA Inspector"
-version: "3.0.4"
+version: "3.0.5"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # QA Inspector
 

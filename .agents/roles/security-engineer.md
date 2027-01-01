@@ -1,11 +1,11 @@
 ---
 title: "Security Engineer"
-version: "4.0.2"
+version: "4.0.3"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Security Engineer
 
@@ -44,5 +44,5 @@ Own threat modeling, security requirements, trust boundaries, vulnerability disp
   Writing a section in either document requires a named-file Spec Task assignment
   under Role Activation; security review alone grants no writing ownership.
 - Send implementation findings to the responsible engineer and infrastructure findings to Infra DevOps.
-- Hand operations-policy and incident wording to SRE Ops, which owns those trees.
-- Escalate residual risk to Risk Manager and live incidents to SRE Ops.
+- Hand operations-policy and incident wording to Infra DevOps, which owns those trees.
+- Escalate residual risk to Risk Manager and live incidents to Infra DevOps.

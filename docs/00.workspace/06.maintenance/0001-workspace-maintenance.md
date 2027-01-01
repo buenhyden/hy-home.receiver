@@ -1,10 +1,10 @@
 ---
 title: "Workspace Maintenance"
-version: "2.11.1"
+version: "2.11.2"
 type: "governance/workspace-maintenance"
 status: "active"
-owner: "Ops Manager"
-updated: "2026-12-31"
+owner: "Infra DevOps"
+updated: "2027-01-01"
 artifact_id: "WS-MNT-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -19,11 +19,10 @@ This procedure operates the workspace governance toolset: its validation
 environment and temporary runs, shared memory, session capture and scheduled
 analysis. In the Template maintenance workspace these support template
 development. A derived workspace uses its own declared toolset and adopted
-runtime bindings. The [workspace control-plane view](../02.architecture/01.descriptions/0001-workspace-control-plane.md)
-owns the structural relationships; the [descriptions](../02.architecture/01.descriptions/README.md)
-hold the present structure of the product as well.
+runtime bindings. The [workspace architecture descriptions](../02.architecture/01.descriptions/README.md)
+hold the present structure of the product.
 
-Ops Manager owns this operating procedure. Environment preparation, data
+Infra DevOps owns this operating procedure. Environment preparation, data
 handling and common memory behavior remain at the policy owners linked below;
 this document describes their current application without becoming another
 policy source. A maintenance observation belongs in the affected Task, including
@@ -283,8 +282,8 @@ and timer files are not native/runtime success or user acceptance.
 
 Document review checks the commands and side effects against their current
 implementation. It is separate from installation, cleanup, backup, withdrawal,
-scheduled analysis and paid/native execution. SRE Ops receives any reliability
-or incident concern; Ops Manager keeps this procedure aligned after its owner
+scheduled analysis and paid/native execution. Infra DevOps receives any reliability
+or incident concern and keeps this procedure aligned after its owner
 changes implemented behavior.
 
 ## References
@@ -301,8 +300,8 @@ changes implemented behavior.
   [analysis](../../../scripts/harness/session-analysis.py) and
   [analysis support](../../../scripts/lib/session_analysis_support.py): actual
   operational consumers.
-- [Product design hub](../../02.architecture/README.md): design of the
-  product that is not implemented yet.
+- [Workspace Architecture](../02.architecture/README.md): current implemented
+  product structure, decisions, and diagrams.
 - [Spec Packages hub](../../03.specs/README.md): navigation to the affected
   workspace's actual execution, checks and acceptance records.
 - [Registry hub](../../99.templates/README.md): current document-form owner.

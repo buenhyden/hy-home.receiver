@@ -1,11 +1,11 @@
 ---
 title: "Template Forms"
-version: "4.1.2"
+version: "4.1.3"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-23"
-scope: {"subject": "Project-Template document templates", "layer": "template"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver document templates", "layer": "template"}
 ---
 # Template Forms
 

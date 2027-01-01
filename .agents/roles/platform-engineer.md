@@ -1,11 +1,11 @@
 ---
 title: "Platform Engineer"
-version: "2.1.4"
+version: "2.1.5"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-30"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Platform Engineer
 
@@ -38,9 +38,6 @@ enforced by an executable check rather than by reading.
   effort route follows Model Policy. Hook entries of `.claude/settings.json` are
   proposed here and written by Governance Architect, because that file also holds
   permissions; permissions, trust and credentials are never part of this scope.
-- The files `bootstrap-project.py` and the lock step of Repo Bootstrap write during an
-  approved initialization of a derived project, including those under a path
-  prohibited below.
 - Toolchain-owned files in the governing `docs/03.specs/*/` package.
 
 ## Prohibited Changes

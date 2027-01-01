@@ -1,11 +1,11 @@
 ---
 title: "Claude Runtime Surface"
-version: "2.2.10"
+version: "2.2.11"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template provider support", "layer": "provider"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver provider support", "layer": "provider"}
 ---
 # Claude Runtime Surface
 

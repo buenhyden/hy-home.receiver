@@ -1,6 +1,6 @@
 ---
 title: "Agent Governance Hub"
-version: "5.0.12"
+version: "5.0.13"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -117,7 +117,7 @@ context collection, commit-message 경로입니다. 각 문서는 소비자를 �
 #### Upstream and Downstream
 
 - Requirements (`docs/01.requirements/README.md`)
-- Architecture (`docs/02.architecture/README.md`)
+- Workspace Architecture (`docs/00.workspace/02.architecture/README.md`)
 
 #### Policy and Templates
 

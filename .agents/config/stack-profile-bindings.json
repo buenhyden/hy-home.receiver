@@ -516,7 +516,6 @@
             "shellcheck",
             "--format",
             "gcc",
-            ".agents/skills/agent-instruction-surface/scripts/surface-inventory.sh",
             ".claude/hooks/session-start.sh",
             "scripts/docs/update-doc-readme-index.sh",
             "scripts/harness/dispatch-subagent.sh",

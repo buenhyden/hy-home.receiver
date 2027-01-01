@@ -1,11 +1,11 @@
 ---
 title: "Scoped Task Contract"
-version: "3.1.1"
+version: "3.1.2"
 type: "governance/prompt"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-26"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Scoped Task Contract
 

@@ -1,6 +1,6 @@
 ---
 name: spec-driven-sdlc
-description: "Create, execute, verify, and close one Spec Package through the canonical SDLC without introducing a second planning or completion workflow. Use this Skill when opening or resuming a Spec Package, when a Task needs the completion evidence its change kind requires, when checking Task-derived package completion against current Spec and Plan authority, when an ambiguous request must be narrowed into a Task-bound brief within the Task's shared question budget before the first write, or when unfinished work under the same Task moves to another session, branch or linked worktree. Initializing a derived project from the template belongs to repo-bootstrap."
+description: "Create, execute, verify, and close one Spec Package through the canonical SDLC without introducing a second planning or completion workflow. Use this Skill when opening or resuming a Spec Package, when a Task needs the completion evidence its change kind requires, when checking Task-derived package completion against current Spec and Plan authority, when an ambiguous request must be narrowed into a Task-bound brief within the Task's shared question budget before the first write, or when unfinished work under the same Task moves to another session, branch or linked worktree."
 disable-model-invocation: true
 ---
 

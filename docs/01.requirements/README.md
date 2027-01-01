@@ -1,6 +1,6 @@
 ---
 title: "Requirements Hub"
-version: "5.0.7"
+version: "5.0.8"
 type: "common/readme"
 status: "active"
 owner: "Product Manager"
@@ -53,7 +53,7 @@ Architecture 선택, Spec 범위의 설계와 Task, 운영 절차와 과거 이�
 
 #### Upstream and Downstream
 
-- [Architecture](../02.architecture/README.md)
+- [Workspace Architecture](../00.workspace/02.architecture/README.md)
 - [Spec Packages](../03.specs/README.md)
 - [Operations](../05.operations/README.md)
 

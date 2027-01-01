@@ -1,11 +1,11 @@
 ---
 title: "Backend Engineer"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-30"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Backend Engineer
 

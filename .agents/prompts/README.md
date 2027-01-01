@@ -1,11 +1,11 @@
 ---
 title: "Prompt Contracts Index"
-version: "3.1.0"
+version: "3.1.1"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Prompt Contracts Index
 

@@ -1,11 +1,11 @@
 ---
 title: "Governance Roles"
-version: "4.0.3"
+version: "4.0.4"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Governance Roles
 
@@ -53,14 +53,12 @@ provider-native projections(공급자 네이티브 프로젝션)는 정규 파�
 | [git-commit.md](./git-commit.md) | Git Commit |
 | [governance-architect.md](./governance-architect.md) | Governance Architect |
 | [infra-devops.md](./infra-devops.md) | Infra DevOps |
-| [ops-manager.md](./ops-manager.md) | Ops Manager |
 | [platform-engineer.md](./platform-engineer.md) | Platform Engineer |
 | [product-manager.md](./product-manager.md) | Product Manager |
 | [qa-inspector.md](./qa-inspector.md) | QA Inspector |
 | [researcher.md](./researcher.md) | Researcher |
 | [risk-manager.md](./risk-manager.md) | Risk Manager |
 | [security-engineer.md](./security-engineer.md) | Security Engineer |
-| [sre-ops.md](./sre-ops.md) | SRE Ops |
 | [system-architect.md](./system-architect.md) | System Architect |
 | [technical-writer.md](./technical-writer.md) | Technical Writer |
 | [role-projections.json](./role-projections.json) | provider 공통 역할 설명과 모델 분류 |

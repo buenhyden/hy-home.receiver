@@ -1,6 +1,6 @@
 ---
 name: infra-devops
-description: Infrastructure and delivery specialist. Use for `.github/` workflows, CI/CD, infrastructure and deployment changes with rollback; Stage 05 documents belong to ops-manager and sre-ops.
+description: Infrastructure, delivery, and operations specialist. Use for `.github/` workflows, CI/CD, Stage 05 operational documents, and deployment/rollback changes within approved scope.
 tools: [read_file, write_file, edit_file, run_command]
 ---
 

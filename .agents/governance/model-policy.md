@@ -1,11 +1,11 @@
 ---
 title: "Model Policy & Reasoning Effort"
-version: "5.2.2"
+version: "5.2.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Model Policy & Reasoning Effort
 

@@ -1,10 +1,10 @@
 ---
 title: "AI Agent Standards"
-version: "7.0.0"
+version: "7.0.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-31"
+updated: "2027-01-01"
 artifact_id: "WS-PRJ-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -60,8 +60,8 @@ created: "2026-03-25"
 | Term | Meaning or owning stage |
 | --- | --- |
 | Requirement | 측정할 수 있는 이해관계자의 성과나 제약. Stage 01 |
-| Architecture Description | 시스템의 구조와 중요한 경계. 지금 있는 구조는 `docs/00.workspace/02.architecture/`, 아직 구현하지 않은 설계는 Stage 02 |
-| Architecture Decision Record (ADR) | 중요한 아키텍처 선택과 그 맥락, 결과. 구현한 결정은 `docs/00.workspace/02.architecture/`, 아직 구현하지 않은 결정은 Stage 02 |
+| Architecture Description | 시스템의 구조와 중요한 경계. 지금 있는 구조는 `docs/00.workspace/02.architecture/`, 구현 전 설계는 Stage 99 등록 후 해당 Spec Package `design.md`(초안 `WS-ADR-0002`)에 배치 예정 |
+| Architecture Decision Record (ADR) | 중요한 아키텍처 선택과 그 맥락, 결과. 구현한 결정은 `docs/00.workspace/02.architecture/02.decisions/` |
 | Spec | 승인된 변경 범위와 인수 계약. Stage 03 |
 | Plan | 한 Spec의 순서를 정한 작업, 의존, 검증과 되돌리기. Stage 03 |
 | Task | Stage 03이며 한 Plan 안에 있음. 의미는 Repository Vocabulary(TERM-TASK)에 있음 |
@@ -98,7 +98,7 @@ created: "2026-03-25"
 
 #### 6. Shared-contract consumption
 
-공통 결정의 소유자는 이 저장소의 소유자입니다. Docs Governance, QA Inspector, SRE Ops는 각자의 지역 문서, 품질, 운영 범위를 검토합니다. 정규 소유자 한 곳에서 승인된 판 하나를 소비하며, 같은 계약 ID와 판 번호로 다른 의미를 따로 발행하지 않습니다. 그 원본을 고르기 전에 기존의 이식 가능한 키트와 Stage 00·99의 소유자를 비교합니다.
+공통 결정의 소유자는 이 저장소의 소유자입니다. Docs Governance, QA Inspector, Infra DevOps는 각자의 지역 문서, 품질, 운영 범위를 검토합니다. 정규 소유자 한 곳에서 승인된 판 하나를 소비하며, 같은 계약 ID와 판 번호로 다른 의미를 따로 발행하지 않습니다. 그 원본을 고르기 전에 기존의 이식 가능한 키트와 Stage 00·99의 소유자를 비교합니다.
 
 공유 계약은 후보(draft)에서 승인된 판(approved)으로, 다시 지역 채택(adopted)으로 옮겨 가며 각 단계를 따로 기록합니다. 채택을 주장하기 전에 소비하는 쪽의 Registry나 매니페스트는 실제 `contract_id`, `version`, `single_authoring_owner`, `approved_by`, `approved_at`, `state`(draft, approved 또는 adopted), `source_revision`, `content_digest`, `approval_ref`, `scope`, `exceptions`, `effective_from`, `migration`, `rollback`, `local_adapter`, `extensions`, `consumer_version`을 기록합니다. 제안이나 빠진 승인은 승인된 런타임 정책으로 설치하지 않고 소유 Task에 보류로 남깁니다. 공유 결정이 정해지지 않은 동안에도 지역의 시정 작업은 현재 지시에 따라 계속할 수 있습니다. 한 저장소의 로컬 검사는 다른 어댑터의 채택도, 저장소 사이의 합의도 입증하지 않습니다. 이미 고정한 판을 소비한다는 이유만으로 일상 작업에 네트워크 읽기나 저장소 간 QA가 필요하지는 않습니다. 비공개 실행 기록은 공개 전달에 넣지 않습니다.
 

@@ -1,11 +1,11 @@
 ---
 title: "Agent Handoff Contract"
-version: "7.5.2"
+version: "7.5.3"
 type: "governance/prompt"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Agent Handoff Contract
 

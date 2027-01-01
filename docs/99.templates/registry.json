@@ -6226,14 +6226,12 @@
         ".agents/roles/git-commit.md",
         ".agents/roles/governance-architect.md",
         ".agents/roles/infra-devops.md",
-        ".agents/roles/ops-manager.md",
         ".agents/roles/platform-engineer.md",
         ".agents/roles/product-manager.md",
         ".agents/roles/qa-inspector.md",
         ".agents/roles/researcher.md",
         ".agents/roles/risk-manager.md",
         ".agents/roles/security-engineer.md",
-        ".agents/roles/sre-ops.md",
         ".agents/roles/system-architect.md",
         ".agents/roles/technical-writer.md"
       ],
@@ -8877,7 +8875,6 @@
       },
       "targets": [
         "docs/01.requirements/AGENTS.md",
-        "docs/02.architecture/AGENTS.md",
         "docs/03.specs/AGENTS.md",
         "docs/05.operations/AGENTS.md",
         "docs/90.references/AGENTS.md",
@@ -9289,7 +9286,6 @@
       },
       "targets": [
         "docs/01.requirements/CLAUDE.md",
-        "docs/02.architecture/CLAUDE.md",
         "docs/03.specs/CLAUDE.md",
         "docs/05.operations/CLAUDE.md",
         "docs/90.references/CLAUDE.md",
@@ -10048,7 +10044,6 @@
       },
       "targets": [
         "docs/01.requirements/README.md",
-        "docs/02.architecture/README.md",
         "docs/03.specs/README.md"
       ],
       "required_keys": [
@@ -15902,7 +15897,7 @@
       },
       "transition_events": {
         "draft>in-review": {
-          "actor": "ops-manager",
+          "actor": "infra-devops",
           "precondition": "Review: Every required section authored, or a change that needs re-review",
           "changed_fields": [],
           "evidence": [
@@ -15910,7 +15905,7 @@
           ]
         },
         "in-review>draft": {
-          "actor": "ops-manager",
+          "actor": "infra-devops",
           "precondition": "Return: A review finding that needs rework",
           "changed_fields": [],
           "evidence": [
@@ -15918,7 +15913,7 @@
           ]
         },
         "in-review>active": {
-          "actor": "ops-manager",
+          "actor": "infra-devops",
           "precondition": "Approve: Review done and scope bounded, applying the authenticated user instruction",
           "changed_fields": [
             "review_trigger"
@@ -15928,7 +15923,7 @@
           ]
         },
         "active>in-review": {
-          "actor": "ops-manager",
+          "actor": "infra-devops",
           "precondition": "Review: A change that needs re-review",
           "changed_fields": [],
           "evidence": [
@@ -15936,7 +15931,7 @@
           ]
         },
         "active>deprecated": {
-          "actor": "ops-manager",
+          "actor": "infra-devops",
           "precondition": "Deprecate: A successor planned or the use being withdrawn",
           "changed_fields": [],
           "evidence": [
@@ -15944,7 +15939,7 @@
           ]
         },
         "active>superseded": {
-          "actor": "ops-manager",
+          "actor": "infra-devops",
           "precondition": "Supersede: An approved successor naming the scope it takes over",
           "changed_fields": [
             "superseded_by"
@@ -15954,7 +15949,7 @@
           ]
         },
         "active>retired": {
-          "actor": "ops-manager",
+          "actor": "infra-devops",
           "precondition": "Retire: Acceptance, promotion, consumer handoff, holds and recovery confirmed",
           "changed_fields": [],
           "evidence": [
@@ -15962,7 +15957,7 @@
           ]
         },
         "deprecated>superseded": {
-          "actor": "ops-manager",
+          "actor": "infra-devops",
           "precondition": "Supersede: An approved successor naming the scope it takes over",
           "changed_fields": [
             "superseded_by"
@@ -15972,7 +15967,7 @@
           ]
         },
         "deprecated>retired": {
-          "actor": "ops-manager",
+          "actor": "infra-devops",
           "precondition": "Retire: Acceptance, promotion, consumer handoff, holds and recovery confirmed",
           "changed_fields": [],
           "evidence": [

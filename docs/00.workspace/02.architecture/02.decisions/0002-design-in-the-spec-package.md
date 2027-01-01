@@ -1,10 +1,10 @@
 ---
 title: "만들 설계는 Spec Package 안에"
-version: "0.1.0"
+version: "0.1.1"
 type: "governance/workspace-decision"
 status: "draft"
 owner: "System Architect"
-updated: "2026-12-31"
+updated: "2027-01-01"
 artifact_id: "WS-ADR-0002"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "draft"
@@ -47,7 +47,7 @@ created: "2026-12-31"
 
 ### Authority and Effect
 
-초안입니다. 저장소 소유자가 SPEC-0009와 함께 승인하면 효력이 생깁니다. 규칙은 [Document Lifecycle](../../03.process/0003-document-lifecycle.md)과 [SDLC](../../03.process/0010-sdlc.md)가 갖습니다.
+초안(`draft`)입니다. 저장소 소유자 승인으로 `docs/02.architecture/` 폴더를 선제 정리했으며, Stage 99의 `design.md` 프로필 등록 및 이 ADR의 효력 확정(`draft -> in-review -> active`)은 상위 템플릿 동기화와 `SPEC-0009` 승인 시 완료됩니다. 규칙은 [Document Lifecycle](../../03.process/0003-document-lifecycle.md)과 [SDLC](../../03.process/0010-sdlc.md)가 갖습니다.
 
 ## Consequences
 
@@ -57,4 +57,4 @@ created: "2026-12-31"
 
 ### Follow-up
 
-`design.md`에 담을 수 없는 설계가 생기면 이 결정을 다시 봅니다. Stage 02 제거와 Stage 99 양식·등록부 변경은 공통 템플릿을 로컬에서 독자 분기하지 않고 상위 템플릿 동기화에 맞추어 채택 여부를 확정합니다.
+`design.md`에 담을 수 없는 설계가 생기면 이 결정을 다시 봅니다. `docs/02.architecture/`는 저장소 소유자 승인으로 제거했고, Stage 99 `design.md` 양식·등록부 프로필 등록과 이 결정의 `active` 전환은 상위 템플릿 동기화에 맞추어 확정합니다.

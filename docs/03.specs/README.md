@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.172"
+version: "8.0.173"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -59,7 +59,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 #### Upstream and Downstream
 
 - [Requirements](../01.requirements/README.md)
-- [Architecture](../02.architecture/README.md)
+- [Workspace Architecture](../00.workspace/02.architecture/README.md)
 - [Operations](../05.operations/README.md)
 
 #### Policy and Templates

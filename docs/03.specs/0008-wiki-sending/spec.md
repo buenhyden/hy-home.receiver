@@ -1,6 +1,6 @@
 ---
 title: "Wiki Sending"
-version: "1.0.2"
+version: "1.0.3"
 type: "sdlc/spec"
 status: "approved"
 owner: "Backend Engineer"
@@ -20,7 +20,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 #### Owning Requirements
 
-[REQ-0003](../../01.requirements/0003-wiki-desktop.md)의 FR-0010(보내기 토큰), FR-0013 ~ FR-0015와 품질 요구사항을 다룹니다. 설계는 [PROD-AD-0001](../../02.architecture/01.descriptions/0001-desktop-receiver.md)이, 지금의 구조와 그 경계는 [WS-AD-0007](../../00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md)과 [WS-ADR-0001](../../00.workspace/02.architecture/02.decisions/0001-feature-modules.md)이 정합니다. 위키 모듈에 함수가, 앱에 토큰 하나와 명령이 늘어나고 모듈의 경계는 그대로입니다.
+[REQ-0003](../../01.requirements/0003-wiki-desktop.md)의 FR-0010(보내기 토큰), FR-0013 ~ FR-0015와 품질 요구사항을 다룹니다. 설계는 PROD-AD-0001이, 지금의 구조와 그 경계는 [WS-AD-0007](../../00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md)과 [WS-ADR-0001](../../00.workspace/02.architecture/02.decisions/0001-feature-modules.md)이 정합니다. 위키 모듈에 함수가, 앱에 토큰 하나와 명령이 늘어나고 모듈의 경계는 그대로입니다.
 
 ### Consumers
 

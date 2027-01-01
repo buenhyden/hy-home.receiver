@@ -1,11 +1,11 @@
 ---
 title: "Budget and Context Control"
-version: "6.0.1"
+version: "6.0.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Budget and Context Control
 

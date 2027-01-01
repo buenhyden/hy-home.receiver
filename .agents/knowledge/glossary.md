@@ -1,11 +1,11 @@
 ---
 title: "Repository Vocabulary"
-version: "6.0.9"
+version: "6.0.10"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Repository Vocabulary
 
@@ -18,7 +18,7 @@ A definition does not grant approval or become another policy body.
 ## Scope
 
 Covers common meaning for adopting repositories and every supported provider. Concrete
-Project-Template branch and mode bindings belong to the
+Workspace branch and mode bindings belong to the
 [Workspace Glossary](../../docs/00.workspace/01.project/0002-glossary.md).
 Existing TERM- and LOCAL- identifiers remain stable search identifiers; the
 source table and scope, not an identifier prefix,
