@@ -1,14 +1,14 @@
 ---
 title: "Sending in the App"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
-initial_authorization: "SPEC-0008-TSK-0001"
+status: "completed"
 owner: "Backend Engineer"
 updated: "2026-12-31"
 layer: "specs"
 artifact_id: "SPEC-0008-TSK-0001"
 parent_ids: ["SPEC-0008-PLAN-0001"]
+initial_authorization: "SPEC-0008-TSK-0001"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
 lifecycle: "draft"
 ---
@@ -33,9 +33,10 @@ The Backend Engineer owns the code.
 
 | Input | Required state | Source |
 | --- | --- | --- |
-| Change kind | Feature | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
+| Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/0006-quality-standards.md) |
 | Review risk | high | [Independent Review](../../../00.workspace/04.quality/0004-independent-review.md) |
 | Plan authority and execution scope | Approved Spec and Plan | Lifecycle Authorizations below |
+| Final candidate | `35457071e2b2da4ff3a69774e0074a631f77e31e` | Verified head of pull request 43 |
 
 #### Lifecycle Authorizations
 
@@ -76,6 +77,7 @@ The same approval covers the merges into `main`, only when an independent review
 - A refusal counts without the header of the contract, because only a 202 needs it.
 - The Plan asks that the development app sends to the mock wiki in this work unit. That moves to SPEC-0008-TSK-0002, because without a screen nothing calls the commands. Until then the real dialogs for the file and the question are unproven. An address of 2,048 characters is to be tried there too.
 - Remaining risk: changed code of the window can open the question again after each no, and can influence when it appears and where its buttons land. The default button is the one that cancels, and saving the settings and opening a link have the same risk.
+- This Task is the sole decision owner for AC-0001 and contributes qualified WU1 evidence for AC-0002 through AC-0006 and AC-0008, whose sole decision owner is `SPEC-0008-TSK-0002`.
 
 ## Verification Evidence
 
@@ -91,10 +93,11 @@ The same approval covers the merges into `main`, only when an independent review
 | EVD-0006 | AC-0002, AC-0005, AC-0006 | WU1 | review | The first version, uncommitted | independent read-only security reviewer | review | n/a | PASS | four optional remarks about the dialogs and the names | true | none |
 | EVD-0007 | AC-0001, AC-0002, AC-0003, AC-0004, AC-0005, AC-0006, AC-0008 | WU1 | automated | The version after the reviews, uncommitted | cargo and clippy 1.100.1 | `cargo clippy --locked --workspace --all-targets -- -D warnings` and `cargo test --locked --workspace --no-fail-fast` | 0 | PASS | `modules/*/tests/`, `src-tauri/tests/` | true | EVD-0004 |
 | EVD-0008 | AC-0001, AC-0002, AC-0003, AC-0004, AC-0005, AC-0006, AC-0008 | WU1 | review | The version after the reviews, uncommitted | the reviewers of EVD-0005 and EVD-0006 | review | n/a | PASS | no must-fix finding in the code or in this record | true | none |
+| EVD-0009 | AC-0001; AC-0002; AC-0003; AC-0004; AC-0005; AC-0006; AC-0008 | WU1 | automated | Pull request 43 at `35457071e2b2da4ff3a69774e0074a631f77e31e` | GitHub Actions, windows-latest | `python scripts/project/checks.py run --stage pr --installed` | 0 | PASS | run 52925446983, Checks (windows) | true | none |
 
 ### Resolution Links
 
-EVD-0002 confirms the corrections after EVD-0001. EVD-0007 resolves the failure that the tests showed before the sending was written.
+EVD-0002 confirms the corrections after EVD-0001. EVD-0007 resolves the automated RED failure EVD-0004 for the same WU1 criteria and guarantee: `EVD-0007` ran `--workspace` clippy and tests (a superset covering the `wiki`, `https-client`, and `hy_home_receiver` crates tested in `EVD-0004`), and independent review `EVD-0008` confirmed that `EVD-0007` closed `EVD-0004`.
 
 ## Acceptance Decision
 
@@ -102,17 +105,11 @@ EVD-0002 confirms the corrections after EVD-0001. EVD-0007 resolves the failure 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0007 | The sending is proven in the tests | none | Backend Engineer | none |
-| AC-0002 | undecided | pending | EVD-0007, EVD-0008 | The app is proven except for the real dialogs; they and the screen belong to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
-| AC-0003 | undecided | pending | EVD-0007 | The app is proven; the screen belongs to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
-| AC-0004 | undecided | pending | EVD-0007 | The app is proven; the screen belongs to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
-| AC-0005 | undecided | pending | EVD-0007 | The app is proven; the screen belongs to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
-| AC-0006 | undecided | pending | EVD-0007 | The app is proven; the screen belongs to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
-| AC-0008 | undecided | pending | EVD-0007 | The app is proven; the screen belongs to WU2 | none | Backend Engineer | SPEC-0008-TSK-0002 |
+| AC-0001 | accept | accepted | EVD-0007; EVD-0008; EVD-0009 | The sending is proven in WU1 tests, independent reviews, and hosted PR 43 checks; accepted under the owner's "승인 및 계속" on 2026-12-31 and completion directive | Repository owner | Backend Engineer | none |
 
 ### Remaining Conditions
 
-The hosted checks. The dialogs are pressed in the development app in SPEC-0008-TSK-0002.
+None for this Task. AC-0002 through AC-0006 and AC-0008 close in SPEC-0008-TSK-0002.
 
 ## Handoff
 
@@ -122,4 +119,4 @@ This Task promotes nothing. PRM-0001 belongs to SPEC-0008-TSK-0002.
 
 ### Next Owner
 
-The Backend Engineer implements this work unit, and the Frontend Engineer goes on with SPEC-0008-TSK-0002.
+None. Closed together with SPEC-0008-TSK-0002.

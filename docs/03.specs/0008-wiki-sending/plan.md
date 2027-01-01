@@ -1,14 +1,14 @@
 ---
 title: "Wiki Sending Plan"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/plan"
 status: "approved"
-initial_authorization: "SPEC-0008-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-31"
 layer: "specs"
 artifact_id: "SPEC-0008-PLAN-0001"
 parent_ids: ["SPEC-0008"]
+initial_authorization: "SPEC-0008-TSK-0001"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
 ---
 # Wiki Sending Plan
@@ -58,8 +58,8 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
-| WU1 | 앱이 확인받고 파일과 주소를 모의 위키로 보내고 목록을 읽습니다 | none | Backend Engineer | `modules/`, `src-tauri/`, 새 package의 목록과 번호 | AC-0001, AC-0002, AC-0003 ~ AC-0006, AC-0008 (앱) | V-0008-01 ~ V-0008-06, V-0008-08 |
-| WU2 | 보내기 화면이 있고 전체를 확인합니다 | WU1 | Frontend Engineer, Product Manager, System Architect | `frontend/`, 구현 증거, 설계 문서 | AC-0003 ~ AC-0006, AC-0008 (화면), AC-0007 | V-0008-03 ~ V-0008-08 |
+| WU1 | 앱이 확인받고 파일과 주소를 모의 위키로 보내고 목록을 읽습니다 | none | Backend Engineer | `modules/`, `src-tauri/`, 새 package의 목록과 번호 | AC-0001; AC-0002; AC-0003; AC-0004; AC-0005; AC-0006; AC-0008 | V-0008-01; V-0008-02; V-0008-03; V-0008-04; V-0008-05; V-0008-06; V-0008-08 |
+| WU2 | 보내기 화면이 있고 전체를 확인합니다 | WU1 | Frontend Engineer | `frontend/`, 구현 증거, 설계 문서 | AC-0002; AC-0003; AC-0004; AC-0005; AC-0006; AC-0007; AC-0008 | V-0008-02; V-0008-03; V-0008-04; V-0008-05; V-0008-06; V-0008-07; V-0008-08 |
 
 ### Work Units
 
@@ -108,7 +108,7 @@ WU1, WU2의 차례로 이어집니다.
 
 | Promotion ID | Origin | Target Owner | Target Document | Consumer Update | Verification | Receipt Task |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRM-0001 | AC-0002, AC-0003, AC-0005 | System Architect | `docs/00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md` | 보내기 토큰, 파일을 고르고 확인하는 경계, 답을 받지 못했을 때의 처리를 더합니다 | 독립 리뷰 | SPEC-0008-TSK-0002 |
+| PRM-0001 | SPEC-0008 | System Architect | `docs/00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md` | 보내기 토큰, 파일을 고르고 확인하는 경계, 답을 받지 못했을 때의 처리를 더합니다 | 독립 리뷰 | SPEC-0008-TSK-0002 |
 
 #### Durable Meaning
 

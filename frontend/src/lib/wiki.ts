@@ -152,6 +152,56 @@ export const beside = (
   }
 > => invoke("wiki_beside", { document: id, path });
 
+export type Refusal =
+  | "NO_TEXT"
+  | "PAGES_WITHOUT_TEXT"
+  | "ENCRYPTED"
+  | "UNREADABLE"
+  | "TOO_COMPLEX"
+  | "MATERIAL_TOO_LARGE"
+  | "SENSITIVE_CONTENT"
+  | "UNKNOWN";
+export type Stop =
+  | "FOLDER_SHRANK"
+  | "FOLDER_WAS_MISSING"
+  | "SOURCE_TOO_LARGE"
+  | "UNKNOWN";
+
+export interface Material {
+  path: string;
+  size: number;
+  stored_at: string;
+  state: "WAITING" | "SEARCHABLE" | "REFUSED" | "UNKNOWN";
+  reason: Refusal | null;
+  /** The document to open, once it can be found. */
+  document: string | null;
+}
+
+export interface Library {
+  items: Material[];
+  /** There are older ones that the wiki does not list. */
+  more: boolean;
+  stopped: Stop | null;
+}
+
+export interface Sent {
+  /** The same content was there before, and nothing new was kept. */
+  already: boolean;
+}
+
+/** The projects that take material. */
+export const takers = (): Promise<string[]> => invoke("wiki_library_projects");
+
+export const library = (project: string): Promise<Library> =>
+  invoke("wiki_library", { project });
+
+/** The app lets the person choose the file and asks before it leaves, both in dialogs of Windows. */
+export const sendFile = (project: string): Promise<Sent> =>
+  invoke("wiki_send_file", { project });
+
+export const sendLink = (project: string, address: string): Promise<Sent> =>
+  invoke("wiki_send_link", { project, address });
+
 /** The app shows the address in a dialog of Windows, and opens it only after a yes. */
 export const openLink = (address: string): Promise<void> =>
   invoke("open_link", { address });

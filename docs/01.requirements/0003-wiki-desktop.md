@@ -1,6 +1,6 @@
 ---
 title: "Wiki in the Desktop App"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
@@ -130,6 +130,8 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 | Requirement | Architecture owner | 구현 증거 |
 | --- | --- | --- |
-| REQ-0003-FR-0001 ~ FR-0009, FR-0011 ~ FR-0015 | `modules/wiki`와 `frontend/`, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 아직 없음 |
-| REQ-0003-FR-0010, NFR-0001 ~ NFR-0003 | `src-tauri/` 공통부와 `modules/wiki`, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 아직 없음 |
-| REQ-0003-NFR-0004 | `frontend/`, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 아직 없음 |
+| REQ-0003-FR-0001 ~ FR-0004, FR-0011, FR-0012 | `modules/wiki`와 `frontend/`, [WS-AD-0007](../00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md) | `modules/wiki/tests/wiki.rs`, `src-tauri/tests/wiki.rs`와 `frontend/tests/`의 `wiki.test.tsx`, `document.test.tsx`, `markdown.test.ts`, `worker.test.mjs`가 확인합니다 |
+| REQ-0003-FR-0005 ~ FR-0009 | `modules/wiki`와 `frontend/`, [PROD-AD-0001](../02.architecture/01.descriptions/0001-desktop-receiver.md) | 아직 없음 |
+| REQ-0003-FR-0013 ~ FR-0015 | `modules/wiki`와 `frontend/`, [WS-AD-0007](../00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md) | `modules/wiki/tests/library.rs`, `src-tauri/tests/library.rs`와 `frontend/tests/sending.test.tsx`가 확인합니다. 실제 창의 시험은 SPEC-0008-TSK-0002에 있습니다 |
+| REQ-0003-FR-0010, NFR-0001 ~ NFR-0003 | `src-tauri/` 공통부와 `modules/wiki`, [WS-AD-0007](../00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md) | `src-tauri/tests/`의 `settings.rs`, `tokens.rs`, `borders.rs`, `wiki.rs`, `library.rs`와 `modules/https-client/tests/`가 확인합니다. 관리 토큰은 아직 없습니다 |
+| REQ-0003-NFR-0004 | `frontend/`, [WS-AD-0007](../00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md) | `frontend/tests/`의 `wiki.test.tsx`, `document.test.tsx`, `sending.test.tsx`와 각 Task의 화면 검토. 다음 묶음의 화면은 아직 없습니다 |

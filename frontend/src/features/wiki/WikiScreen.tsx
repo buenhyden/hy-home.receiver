@@ -33,6 +33,7 @@ import {
   QUIET,
   Refused,
 } from "./parts";
+import { SendPanel } from "./SendPanel";
 import { moment, plain, plainLine, searchNotices, STANDING } from "./words";
 
 /** The names of projects get a mark before them, so that none can pass for the whole wiki. */
@@ -56,14 +57,21 @@ export function WikiScreen({
   shown,
   address,
   start,
+  canRead,
+  canSend,
   openSettings,
 }: {
   shown: boolean;
   address: string;
   /** The project where a search starts. Empty is the whole wiki. */
   start: string;
+  /** Which tokens there are. Each has its own view. */
+  canRead: boolean;
+  canSend: boolean;
   openSettings: () => void;
 }) {
+  const [view, setView] = useState<"find" | "send" | null>(null);
+  const sends = canSend && (view === null ? !canRead : view === "send");
   const [text, setText] = useState("");
   const [day, setDay] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
@@ -83,6 +91,7 @@ export function WikiScreen({
   const reader = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const sendHeading = useRef<HTMLHeadingElement>(null);
   const dayField = useRef<HTMLInputElement>(null);
   const count = useRef(0);
   const newestMonth = useRef(0);
@@ -179,9 +188,10 @@ export function WikiScreen({
   const reading = spot !== undefined;
   useLayoutEffect(() => {
     if (reading || !reader.current) return;
-    (reader.current.isConnected ? reader : heading).current?.focus();
+    const back = sends ? sendHeading : heading;
+    (reader.current.isConnected ? reader : back).current?.focus();
     reader.current = null;
-  }, [reading]);
+  }, [reading, sends]);
 
   const now = last?.from === address ? last : null;
   // An answer belongs to what was searched, so it is not shown once the form says something else.
@@ -193,7 +203,7 @@ export function WikiScreen({
   const beside = now !== null && evidence !== null;
   const form = (
     <div
-      hidden={reading}
+      hidden={reading || sends}
       className={
         beside
           ? "mx-auto grid max-w-7xl gap-6 xl:grid-cols-3"
@@ -350,13 +360,60 @@ export function WikiScreen({
   );
   return (
     <div hidden={!shown}>
+      {canSend && !reading && (
+        <nav
+          aria-label="위키 화면"
+          className="mx-auto mb-6 flex max-w-4xl gap-2"
+        >
+          {(
+            [
+              ["find", "찾기 화면"],
+              ["send", "보내기"],
+            ] as const
+          ).map(([to, name]) => {
+            const here = sends === (to === "send");
+            return (
+              <ActionButton
+                key={to}
+                variant={here ? "secondary" : "ghost"}
+                size="lg"
+                aria-current={here ? "page" : undefined}
+                onClick={() => {
+                  setView(to);
+                }}
+              >
+                {name}
+              </ActionButton>
+            );
+          })}
+        </nav>
+      )}
       {form}
+      {canSend && (
+        <div hidden={reading || !sends} className="mx-auto max-w-4xl">
+          <SendPanel
+            shown={shown && sends && !reading}
+            address={address}
+            start={start}
+            canRead={canRead}
+            heading={sendHeading}
+            openDocument={openDocument}
+            openSettings={openSettings}
+          />
+        </div>
+      )}
       {spot && (
         <div className="mx-auto max-w-7xl">
           <DocumentView
             key={spots.length}
             spot={spot}
-            backTo={spots.length > 1 ? "앞 문서로" : "검색으로"}
+            backTo={
+              spots.length > 1
+                ? "앞 문서로"
+                : sends
+                  ? "보낸 자료로"
+                  : "검색으로"
+            }
             back={() => {
               setTrail({ from: address, spots: spots.slice(0, -1) });
             }}

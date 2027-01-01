@@ -67,13 +67,14 @@ export function App() {
   // that looking at the other screen loses none of them. A typed token is not kept.
   const [draft, setDraft] = useState<Partial<Settings> | null>(null);
   // While the settings cannot be read the last ones hold, so that the wiki screen loses nothing.
-  const [known, setKnown] = useState<Settings | null>(null);
+  const [known, setKnown] = useState<AppState | null>(null);
   const good =
     read === null || read === "failed" || read.state.settings_error !== null
       ? null
-      : read.state.settings;
+      : read.state;
   if (good !== null && good !== known) setKnown(good);
-  const settings = good ?? known;
+  const last = good ?? known;
+  const settings = last?.settings;
   const wiki = settings?.wiki === true;
   // Switched off meanwhile: its screen is gone.
   const screen = page === "wiki" && !wiki ? "status" : page;
@@ -120,11 +121,13 @@ export function App() {
             setDraft={setDraft}
           />
         )}
-        {settings !== null && wiki && (
+        {last && settings && wiki && (
           <WikiScreen
             shown={screen === "wiki"}
             address={settings.wiki_address}
             start={settings.wiki_project}
+            canRead={last.tokens.wiki !== "missing"}
+            canSend={last.tokens.wiki_send !== "missing"}
             openSettings={() => {
               setPage("settings");
             }}

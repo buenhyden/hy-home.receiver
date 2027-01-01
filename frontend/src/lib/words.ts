@@ -82,6 +82,7 @@ const SETTINGS = new Map([
   ["wiki_ca_file", "위키 CA 파일"],
   ["wiki_project", "처음 찾을 프로젝트"],
   ["wiki_token", "위키 읽기 토큰"],
+  ["wiki_send_token", "위키 보내기 토큰"],
 ]);
 
 export const nameOf = (setting: string): string =>

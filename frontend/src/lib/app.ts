@@ -41,7 +41,7 @@ export interface Settings {
   wiki_project: string;
 }
 
-export type TokenKind = "read" | "ack" | "signal" | "wiki";
+export type TokenKind = "read" | "ack" | "signal" | "wiki" | "wiki_send";
 
 export interface AppState {
   settings: Settings;

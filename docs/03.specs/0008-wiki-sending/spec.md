@@ -1,13 +1,13 @@
 ---
 title: "Wiki Sending"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/spec"
 status: "approved"
-initial_authorization: "SPEC-0008-TSK-0001"
 owner: "Backend Engineer"
 updated: "2026-12-31"
 layer: "specs"
 artifact_id: "SPEC-0008"
+initial_authorization: "SPEC-0008-TSK-0001"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
 ---
 # Wiki Sending
