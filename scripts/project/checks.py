@@ -29,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +76,9 @@ WRAPPER_FILES = ("gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar", 
 SECRET_SCANNER = ["uvx", "--from", "detect-secrets==1.5.0", "detect-secrets-hook"]  # pragma: allowlist secret
 # A direct push to an integration branch runs only the merge stage, and a
 # release runs the pr stage first, so each of these must scan on its own.
-SECRET_SCAN_STAGES = ("commit", "push", "pr", "merge")
+# The push stage runs pushed_secret_scan() per unpushed commit instead of a
+# redundant full-tree secret_scan().
+SECRET_SCAN_STAGES = ("commit", "pr", "merge")
 # The scanner's own baseline and the intake record, which holds intake choices,
 # never secret values.
 SCAN_EXCLUDED = (
@@ -122,6 +125,128 @@ def applicable(check: dict, host_os: str) -> bool:
     return host_os in HOST_ONLY.get(check["check_id"], (host_os,))
 
 
+# Files whose modification alters check execution or selection itself, requiring a full stage run.
+RUNNER_CONTROL_PATHS = frozenset({
+    "scripts/project/checks.py",
+    ".agents/config/stack-profile-bindings.json",
+})
+# Checks whose test suite requires another profile's installed dependencies even when that profile is unimpacted.
+CHECK_INSTALL_DEPENDENCIES = {
+    "scripts-test": ("tauri-frontend",),
+}
+
+
+def _normalize_rel(raw: str) -> str:
+    return re.sub(r"^(?:\./)+", "", raw.replace("\\", "/"))
+
+
+def _glob_regex(pattern: str) -> re.Pattern[str]:
+    """Translate a POSIX path glob (supporting **, *, ?) into a full-match regex."""
+    normalized = _normalize_rel(pattern)
+    parts: list[str] = ["^"]
+    idx = 0
+    length = len(normalized)
+    while idx < length:
+        char = normalized[idx]
+        if char == "*":
+            if idx + 1 < length and normalized[idx + 1] == "*":
+                if idx + 2 < length and normalized[idx + 2] == "/":
+                    parts.append("(?:.*/)?")
+                    idx += 3
+                else:
+                    parts.append(".*")
+                    idx += 2
+            else:
+                parts.append("[^/]*")
+                idx += 1
+        elif char == "?":
+            parts.append("[^/]")
+            idx += 1
+        else:
+            parts.append(re.escape(char))
+            idx += 1
+    parts.append("$")
+    return re.compile("".join(parts))
+
+
+def matches_impact(changed_files: list[str] | None, patterns: list[str]) -> bool:
+    """Return True if any changed file matches any impact_paths glob.
+
+    Conservative fallback: returns True when changed_files is None (e.g. diff base
+    unavailable or --all) or when patterns is empty.
+    """
+    if changed_files is None or not patterns:
+        return True
+    compiled = [_glob_regex(pattern) for pattern in patterns]
+    for raw in changed_files:
+        path = _normalize_rel(raw)
+        if any(regex.match(path) for regex in compiled):
+            return True
+    return False
+
+
+def _git_name_only(*args: str) -> list[str] | None:
+    git = shutil.which("git")
+    if git is None:
+        return None
+    listed = subprocess.run(
+        [git, *args],
+        cwd=ROOT,
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+    )
+    if listed.returncode:
+        return None
+    return [f for f in listed.stdout.split("\0") if f]
+
+
+def _with_control_fallback(files: list[str] | None) -> list[str] | None:
+    if files is None:
+        return None
+    normalized = sorted({_normalize_rel(f) for f in files if f})
+    if any(path in RUNNER_CONTROL_PATHS for path in normalized):
+        return None
+    return normalized
+
+
+def changed_files_for_stage(stage: str, *, staged_only: bool, run_all: bool) -> list[str] | None:
+    """Determine changed repository paths for impact_paths filtering, or None for full run."""
+    if run_all or stage in ("merge", "scheduled", "explicit"):
+        return None
+    if stage == "commit" and staged_only:
+        return _with_control_fallback(
+            _git_name_only("diff", "--cached", "--name-only", "--no-renames", "-z")
+        )
+    if stage == "push":
+        tips = ["HEAD", *filter(None, [os.environ.get("PRE_COMMIT_TO_REF")])]
+        remote = os.environ.get("PRE_COMMIT_REMOTE_NAME")
+        known = f"--remotes={remote}" if remote else "--remotes"
+        revs = _git_name_only("rev-list", *tips, "--branches", "--not", known)
+        if revs is None:
+            return None
+        commits = [c for line in revs for c in line.split() if c]
+        if not commits:
+            return [] if remote else None
+        files: set[str] = set()
+        for commit in commits:
+            names = _git_name_only(
+                "diff-tree", "--root", "--no-commit-id", "--name-only", "--no-renames", "-r", "-m", "-z", commit
+            )
+            if names is None:
+                return None
+            files.update(names)
+        return _with_control_fallback(sorted(files))
+    if stage == "pr":
+        base_ref = os.environ.get("GITHUB_BASE_REF", "").strip()
+        if not base_ref:
+            return None
+        return _with_control_fallback(
+            _git_name_only("diff", "--name-only", "--no-renames", "-z", f"origin/{base_ref}...HEAD")
+        )
+    return None
+
+
 def ordered(profiles: list[dict]) -> list[dict]:
     """Profiles after the profiles they depend on."""
     by_id = {p["profile_id"]: p for p in profiles}
@@ -141,7 +266,9 @@ def ordered(profiles: list[dict]) -> list[dict]:
 
 
 def resolve(argv: list[str], cwd: Path) -> str | None:
-    """The executable: a PATH command, or a script such as ./gradlew under cwd."""
+    """The executable: @python, a PATH command, or a script such as ./gradlew under cwd."""
+    if argv[0] == "@python":
+        return sys.executable
     if "/" not in argv[0]:
         return shutil.which(argv[0])
     local = cwd / argv[0]
@@ -291,7 +418,24 @@ def secret_scan(*, staged_only: bool = False) -> int:
 
 
 def pr_triage() -> int:
-    """Emit an advisory PR review triage summary (size band and focus)."""
+    """Emit an advisory PR review triage summary (size band and focus) and check PR title."""
+    pr_title = os.environ.get("PR_TITLE", "").strip()
+    if pr_title:
+        cz_env = os.environ.get("CZ_TOML", "").strip()
+        cz_path = Path(cz_env) if cz_env else ROOT / ".cz.toml"
+        if cz_env or cz_path.is_file():
+            try:
+                cz_data = tomllib.loads(cz_path.read_text(encoding="utf-8"))
+                rule = cz_data["tool"]["commitizen"]["customize"]["schema_pattern"]
+                if not isinstance(rule, str) or not re.match(rule, pr_title):
+                    print(
+                        f"PR_TITLE_INVALID: '{pr_title}' must match <type>(<scope>): <subject> (.cz.toml)",
+                        file=sys.stderr,
+                    )
+                    return 1
+            except (KeyError, OSError, tomllib.TOMLDecodeError, re.error) as error:
+                print(f"PR_TITLE_CHECK_FAILED: {error}", file=sys.stderr)
+                return 1
     intake_path = ROOT / ".agents/config/project-intake.json"
     strategy = "git-flow-lite"
     if intake_path.is_file():
@@ -469,9 +613,10 @@ def release_tag() -> str | None:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=("lock", "install", "format", "run", "version", "release", "jdk", "triage", "deploy"))
-    parser.add_argument("--stage", default="pr", choices=STAGES)
+    parser.add_argument("--stage", default=None, choices=STAGES)
     parser.add_argument("--staged", action="store_true", help="commit stage: inspect staged files only")
     parser.add_argument("--installed", action="store_true", help="run: the packages are installed already")
+    parser.add_argument("--all", dest="run_all", action="store_true", help="run: ignore impact_paths and run every applicable check")
     args = parser.parse_args(argv)
     if args.command == "triage":
         return pr_triage()
@@ -500,26 +645,54 @@ def main(argv: list[str]) -> int:
     binding = json.loads(BINDING.read_text(encoding="utf-8")) if BINDING.is_file() else {"profiles": []}
     host_os = host()
     status = 0
-    staged = staged_files() if args.command == "run" and args.staged and args.stage == "commit" else None
-    if args.command == "run" and PLUGIN and args.stage in PLUGIN_STAGES:
+    stage = args.stage or "pr"
+    staged = staged_files() if args.command == "run" and args.staged and stage == "commit" else None
+    changed = (
+        changed_files_for_stage(stage, staged_only=bool(args.staged), run_all=bool(args.run_all))
+        if (args.command == "run" or (args.command == "install" and args.stage is not None))
+        else None
+    )
+    if args.command == "run" and PLUGIN and stage in PLUGIN_STAGES:
         code = plugin_check(None)
         print(f"check plugin-version exit={code} required=true")
         status = 1 if code else status
-    if args.command == "run" and SECRET_SCAN and args.stage in SECRET_SCAN_STAGES:
-        code = secret_scan(staged_only=bool(args.staged and args.stage == "commit"))
+    if args.command == "run" and SECRET_SCAN and stage in SECRET_SCAN_STAGES:
+        code = secret_scan(staged_only=bool(args.staged and stage == "commit"))
         print(f"check secret-scan exit={code} required=true")
         status = 1 if code else status
-    if args.command == "run" and SECRET_SCAN and args.stage == "push":
+    if args.command == "run" and SECRET_SCAN and stage == "push":
         code = pushed_secret_scan()
         print(f"check pushed-secret-scan exit={code} required=true")
         status = 1 if code else status
-    if args.command == "run" and args.stage in SECRET_SCAN_STAGES:
+    if args.command == "run" and stage in SECRET_SCAN_STAGES:
         code = call([sys.executable, *DESIGN_CHECK], ROOT, INSTALL_TIMEOUT)
         print(f"check design-isolation exit={code} required=true")
         status = 1 if code else status
-    if staged is not None and not staged:
+    if staged is not None and not staged and changed is not None and not changed:
         return status
-    for profile in ordered([p for p in binding["profiles"] if p["enabled"]]):
+    enabled_profiles = ordered([p for p in binding["profiles"] if p["enabled"]])
+    profiles_by_id = {p["profile_id"]: p for p in enabled_profiles}
+    install_required: set[str] | None = None
+    if args.command == "install" and changed is not None:
+        install_required = set()
+        for profile in enabled_profiles:
+            stage_checks = [
+                c
+                for c in profile["checks"]
+                if stage in c["stages"] and applicable(c, host_os) and matches_impact(changed, c.get("impact_paths", []))
+            ]
+            if stage_checks:
+                install_required.add(profile["profile_id"])
+                for check in stage_checks:
+                    install_required.update(CHECK_INSTALL_DEPENDENCIES.get(check["check_id"], ()))
+        queue = list(install_required)
+        while queue:
+            dep_pid = queue.pop()
+            for dep in profiles_by_id.get(dep_pid, {}).get("dependency_profile_ids", []):
+                if dep not in install_required:
+                    install_required.add(dep)
+                    queue.append(dep)
+    for profile in enabled_profiles:
         pid = profile["profile_id"]
         package_root = ROOT / profile["package_root"]
         if args.command == "lock":
@@ -550,15 +723,23 @@ def main(argv: list[str]) -> int:
                     status = status or code
             continue
         if args.command == "install":
+            if install_required is not None and pid not in install_required:
+                print(f"install {pid} skipped (unimpacted)")
+                continue
             code = call(profile["install"], package_root, INSTALL_TIMEOUT) if profile["install"] else 0
             print(f"install {pid} exit={code}")
             status = status or code
             continue
-        checks = [c for c in profile["checks"] if args.stage in c["stages"]]
+        checks = [c for c in profile["checks"] if stage in c["stages"]]
         for check in checks:
             if not applicable(check, host_os):
                 print(f"host-scoped {pid}/{check['check_id']}: runs on {', '.join(HOST_ONLY[check['check_id']])}")
         checks = [c for c in checks if applicable(c, host_os)]
+        if changed is not None:
+            impacted = [c for c in checks if matches_impact(changed, c.get("impact_paths", []))]
+            for skipped_check in [c for c in checks if c not in impacted]:
+                print(f"unimpacted {pid}/{skipped_check['check_id']}: skipped by impact_paths")
+            checks = impacted
         if not checks:
             continue
         if profile["install"] and not args.installed:
@@ -572,8 +753,8 @@ def main(argv: list[str]) -> int:
             print(f"check {pid}/{check['check_id']} exit={code} required={str(check['required']).lower()}")
             if code and check["required"]:
                 status = 1
-    if args.command == "run" and DESIGN_GUARD and args.stage in DESIGN_GUARD_STAGES:
-        status = 1 if design_guard(args.stage) else status
+    if args.command == "run" and DESIGN_GUARD and stage in DESIGN_GUARD_STAGES:
+        status = 1 if design_guard(stage) else status
     return status
 
 

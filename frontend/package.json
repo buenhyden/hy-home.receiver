@@ -3,6 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "lint": "oxlint --ignore-pattern tests/fixtures/ --ignore-pattern tests/*.mjs src/ tests/ vite.config.ts vitest.build.config.ts",
+    "format": "oxfmt --check src/ tests/ package.json tsconfig.json index.html .oxlintrc.json vite.config.ts vitest.build.config.ts",
+    "format:write": "oxfmt --write src/ tests/ package.json tsconfig.json index.html .oxlintrc.json vite.config.ts vitest.build.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run",
+    "test:build": "vitest run --config vitest.build.config.ts",
+    "test:coverage": "vitest run --coverage",
+    "verify:fast": "npm run lint && npm run format && npm run typecheck && npm run test:unit",
+    "build": "vite build"
+  },
   "dependencies": {
     "@buenhyden/design-system": "3.19.1",
     "@buenhyden/design-tokens": "3.19.1",
@@ -24,6 +35,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",

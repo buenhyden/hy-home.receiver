@@ -1,7 +1,8 @@
 import { createThemeBootstrapScript } from "@buenhyden/design-system/core/theme-bootstrap";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defaultClientConditions, defineConfig } from "vite";
+import { defaultClientConditions } from "vite";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   // The parser of documents runs in a worker. Its version for a page asks `document` for help.
@@ -22,4 +23,13 @@ export default defineConfig({
       ],
     },
   ],
+  test: {
+    exclude: [...configDefaults.exclude, "tests/*.build.test.*"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "lcov"],
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/main.tsx", "src/**/*.d.ts"],
+    },
+  },
 });

@@ -1,10 +1,10 @@
 ---
 title: "Project Test Surface"
-version: "1.4.0"
+version: "1.4.1"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-31"
+updated: "2027-01-01"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Project Test Surface
@@ -34,6 +34,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 - `test_design_version.py`: 디자인 시스템을 올리는 명령이 Windows에서도 npm을 실행하는지 봅니다.
 - `test_post_edit_notice.py`: 편집 뒤의 알림이 화면, Python, 셸, 워크플로 파일의 문제와 비밀값을 실제로 알리는지, 비밀값을
   되풀이하지 않는지 확인하는 시험. 화면 패키지나 `uvx`가 없으면 그것이 필요한 시험만 건너뜁니다.
+- `test_checks_impact.py`: `scripts/project/checks.py`의 `impact_paths` 글롭·dotfile 필터링, `--no-renames`·제어 파일 폴백, `install --stage pr` 의존 설치, push 비밀값 스캔 중복 제거, `.cz.toml` 기반 PR 제목 검증을 확인하는 시험.
 
 프로덕션 코드는 어느 테스트 트리도 임포트해서는 안 됩니다.
 
