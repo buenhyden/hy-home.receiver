@@ -1,10 +1,10 @@
 ---
 title: "Workspace Architecture"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-31"
+updated: "2027-01-01"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Architecture
@@ -45,6 +45,7 @@ Template 유지보수 모드에서는 dev 작업환경의 실제 도구와 proje
 | --- | --- |
 | [01.descriptions](./01.descriptions/) | 작업환경의 통제 평면 허브와 5개 서브시스템, 그리고 제품의 지금 구조와 소유 관계 |
 | [02.decisions](./02.decisions/) | 지금 구조를 선택한 이유와 결정 기록. 작업환경의 결정 원문은 템플릿 유지보수 브랜치 `dev`에 있고, 여기에는 이 프로젝트의 결정이 있습니다 |
+| [03.diagrams](./03.diagrams/) | 현행 아키텍처 설명(`01.descriptions/`)에 연결된 Mermaid(`.mmd`) 다이어그램 원본 |
 
 ### Owners
 

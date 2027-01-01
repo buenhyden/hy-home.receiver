@@ -2,8 +2,8 @@ use serde_json::Value;
 use std::collections::BTreeSet;
 use std::process::Command;
 
-/// A module needs neither the window nor another module (WS-ADR-0001), but may share the HTTPS
-/// client (PROD-ADR-0002).
+/// A module needs neither the window nor another module, and may share only `modules/https-client`
+/// (WS-ADR-0001).
 #[test]
 fn no_tauri_and_no_local_package() {
     let output = Command::new(env!("CARGO"))

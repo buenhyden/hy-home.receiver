@@ -1,0 +1,30 @@
+flowchart LR
+    Operator["Operator (Windows 11 PC)"]
+
+    subgraph PC["Local Windows 11 PC"]
+        App["hy-home.receiver (Tauri 2 Desktop App)"]
+        CredMgr["Windows Credential Manager (5 Tokens)"]
+        Config["App Config File (No Tokens)"]
+        Vault["Local Obsidian Vault (Notes + Lock)"]
+        State["State & Staging Dir (Rounds, Logs)"]
+        BackupSig["Backup Signal File"]
+        Browser["Windows Default Browser"]
+    end
+
+    subgraph External["External HTTPS Systems (TLS Verified, No Redirect/Proxy)"]
+        Gateway["Queue Gateway (Queue API 1.1.0)"]
+        Collector["Signal Collector (OTLP/HTTP JSON)"]
+        Wiki["Wiki Server (Wiki-Contract 1)"]
+    end
+
+    Operator --> App
+    App <--> CredMgr
+    App <--> Config
+    App <--> Vault
+    App <--> State
+    App <--> BackupSig
+    App -->|"Confirmed HTTPS / Core-Built GitHub URL"| Browser
+
+    App -->|"HTTPS + Read/Ack Tokens"| Gateway
+    App -->|"HTTPS + Signal Token"| Collector
+    App -->|"HTTPS + Wiki Read/Send Tokens"| Wiki

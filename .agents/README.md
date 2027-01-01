@@ -1,11 +1,11 @@
 ---
 title: "Agent Governance Hub"
-version: "5.0.11"
+version: "5.0.12"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Agent Governance Hub
 
@@ -73,6 +73,7 @@ Skill 출처 선택은 [공통 카탈로그](./skills/README.md), 모델 접근 
 | [governance](./governance/) | 에이전트 실행·강제 정책과 provider 지원 |
 | [hooks.json](./hooks.json) | Antigravity native 훅 설정(request intake, Git 전달 가드, admission, session capture)입니다 |
 | [knowledge](./knowledge/) | 현재 owner 탐색, 공통 용어 정의(Repository Vocabulary)와 검토 후 채택한 사실 |
+| [local](./local/) | 이 저장소(`hy-home.receiver`) 전용 Tauri·Vault·디자인 시스템 로컬 규칙 및 검증 Skill |
 | [prompts](./prompts/) | 재사용 가능한 위임·인계 입력 계약 |
 | [providers](./providers/) | Antigravity provider 내부 메모와 role projection manifest입니다 |
 | [roles](./roles/) | 정본 역할 계약과 native 투영 manifest |

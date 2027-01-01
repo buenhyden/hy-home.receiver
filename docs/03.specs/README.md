@@ -1,10 +1,10 @@
 ---
 title: "Spec Packages"
-version: "8.0.171"
+version: "8.0.172"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-31"
+updated: "2027-01-01"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Spec Packages
@@ -40,13 +40,6 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | Path | Purpose |
 | --- | --- |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
-| [0001-vault-receiver-module/spec.md](./0001-vault-receiver-module/spec.md) | Vault Receiver Module |
-| [0002-desktop-app-core/spec.md](./0002-desktop-app-core/spec.md) | Desktop App Core |
-| [0003-wiki-reading/spec.md](./0003-wiki-reading/spec.md) | Wiki Reading |
-| [0004-design-and-present-structure/spec.md](./0004-design-and-present-structure/spec.md) | Design and Present Structure |
-| [0005-template-feedback/spec.md](./0005-template-feedback/spec.md) | Template Feedback |
-| [0006-architecture-diagrams/spec.md](./0006-architecture-diagrams/spec.md) | Architecture Diagrams |
-| [0007-sdlc-gaps/spec.md](./0007-sdlc-gaps/spec.md) | Gaps of the Development Procedure |
 | [0008-wiki-sending/spec.md](./0008-wiki-sending/spec.md) | Wiki Sending |
 | [0009-document-standards/spec.md](./0009-document-standards/spec.md) | Document Standards |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |

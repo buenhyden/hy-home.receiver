@@ -1,10 +1,10 @@
 ---
 title: "데스크톱 수신 앱"
-version: "1.1.1"
+version: "1.2.0"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-31"
+updated: "2027-01-01"
 artifact_id: "WS-AD-0007"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -21,6 +21,8 @@ created: "2026-12-31"
 
 Windows 11 PC 한 대에서 한 사람이 쓰는 앱 하나입니다. 앱 밖에는 보고서 대기열을 주는 Gateway와 신호를 받는 수집기가 HTTPS 너머에 있고, 같은 PC에 노트를 두는 Vault와 신호 파일을 남기는 백업 프로그램이 있습니다. 찾고 읽고 자료를 보내는 위키도 HTTPS 너머에 있습니다. 앱은 아직 설치하지 않았고 실제 대기열과 위키에도 연결하지 않았습니다. 앱을 바꾸려는 개발자와 리뷰어가 읽습니다.
 
+다이어그램: [시스템 경계 다이어그램](../03.diagrams/desktop-receiver-system-context.mmd) (본문과 다르면 본문이 정본입니다.)
+
 ### Constraints
 
 - 대기열, 노트 형식, 항목 ID, 잠금과 상태의 규약은 보고서를 보내는 저장소의 것이며 앱은 그것을 따릅니다. 위키 API의 규약은 위키의 것입니다.
@@ -32,6 +34,8 @@ Windows 11 PC 한 대에서 한 사람이 쓰는 앱 하나입니다. 앱 밖에
 ## Structure
 
 기능은 창을 모르는 모듈에 있고, 앱이 모듈을 부릅니다. 모듈은 공통부도 다른 기능 모듈도 모릅니다.
+
+다이어그램: [크레이트 및 Tauri 권한 구조](../03.diagrams/desktop-receiver-crate-and-capability-structure.mmd) (본문과 다르면 본문이 정본입니다.)
 
 ### Building Blocks
 
@@ -62,15 +66,17 @@ Windows 11 PC 한 대에서 한 사람이 쓰는 앱 하나입니다. 앱 밖에
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| 대기열 API 1.1.0 | Gateway | `vault-receiver` | 목록과 확인. Bearer 토큰 | 연결 실패, 시간 초과, 서버 오류는 30초와 120초 뒤에 다시 합니다. 복원 대기(503 `RESTORE_HOLD`)는 다시 하지 않고 실행을 끝냅니다. 나머지 오류는 그 항목이나 실행을 끝냅니다 |
-| Vault의 파일 | `vault-receiver` | 사람, 다른 수신기 | 노트 형식 1, 잠금과 상태 규약 1 | 노트가 자리에 있거나 사람이 지운 것이 확실할 때만 확인을 보냅니다 |
-| 신호 | `vault-receiver` | 수집기 | OTLP/HTTP JSON 게이지. 이름표가 없습니다 | 실행의 결과를 바꾸지 않습니다 |
+| 대기열 API 1.1.0 | Gateway | `vault-receiver` | 목록(`GET /v1/drive-exports?limit=20&after=<N>`, 최대 24 MiB)과 확인(`POST /v1/drive-exports/<id>/acks`, 최대 64 KiB). Bearer 토큰, 요청 제한 1~120초(기본 30초) | 연결 실패(`OFFLINE`), 시간 초과(`TIMEOUT`), 서버 오류(`SERVER`)는 30초와 120초 뒤에 다시 합니다. 복원 대기(503 `RESTORE_HOLD`)는 다시 하지 않고 실행을 끝냅니다. 404/409(`NOT_FOUND`/`ACK_MISMATCH`/`EXPORT_NOT_READY`)는 `GONE`(`replaced`)으로 집계합니다. 나머지 오류는 그 항목이나 실행을 끝냅니다 |
+| Vault의 파일 | `vault-receiver` | 사람, 다른 수신기 | 노트 형식 1, 잠금(`30_PARA/33_Resources/.hermes-layout.lock`, 복구 시 `.hermes-layout-recovery.lock`)과 회차 상태(`<state>/rounds/<run_id>.json`, `pending`→노트→`current` 원자적 갱신), UTC 일별 로그(`<state>/logs/drive-receiver-<YYYYMMDD>.jsonl`, 14일 보관) | 노트가 자리에 있거나 사람이 지운 것이 확실할 때만 확인을 보냅니다. 사람이 수정한 블록·깨진 표시·이름 충돌·다른 볼륨 임시 폴더(`STAGING_OTHER_VOLUME`)·해시 불일치는 파일을 보존하고 대기열에 남깁니다 |
+| 신호 | `vault-receiver` | 수집기 | OTLP/HTTP JSON 게이지(`blog_receiver_last_success_timestamp_seconds`, `blog_receiver_last_outcome`, 백업 게이지 3종). 이름표 없음, `service.name` 일치 필수 | 1회 전송·재시도 없음. 실패는 로그만 남기며 실행 결과를 바꾸지 않습니다 |
 | 위키 API, 규약 1 | 위키 | `modules/wiki` | Bearer 토큰. 답의 `Wiki-Contract` 머리글로 규약의 앞자리를 봅니다. 읽는 요청에는 읽기 토큰만, 보내는 요청과 보낸 자료의 목록에는 보내기 토큰만 씁니다 | 저절로 다시 하지 않습니다. 보낸 뒤에 분명한 답이 없으면 실패가 아니라 `SENT_UNKNOWN`입니다 |
 | 명령 | `src-tauri` | `frontend/` | 스물한 개. 앱의 상태와 설정, 토큰, 지금 받기, 링크 열기와 위키의 일. 위키의 명령은 API의 주소를 받지 않고, 보낼 파일의 경로도 받지 않습니다 | 주소, 경로, 토큰이 없는 코드 |
 
 ## Runtime Behavior
 
 ### Normal Flow
+
+다이어그램: [보고서 수신 및 위키 자료 보내기 흐름](../03.diagrams/desktop-receiver-runtime-flows.mmd) (본문과 다르면 본문이 정본입니다.)
 
 1. 앱은 설정에서 끄지 않으면 로그인 때 창 없이 트레이에서 시작합니다. 개발용 빌드는 로그인 때 시작하지 않습니다. 트레이가 있으면 창을 닫아도 수신은 이어지고 트레이의 `종료`가 앱을 끝냅니다. 트레이를 만들지 못하면 창을 열고, 그 창을 닫으면 앱이 끝납니다. 사람이 두 번째로 켠 앱은 바로 끝나며 먼저 켜진 앱의 창을 엽니다.
 2. 모듈과 대기열 읽기가 켜져 있고 설정과 토큰에 문제가 없으면 공통부가 바로 실행을 시작합니다. 그 뒤로는 15분마다, 그리고 사람이 청할 때 시작합니다. 스레드 하나만 실행하므로 두 실행이 겹치지 않습니다. 실행마다 설정과 토큰을 새로 읽고 검사합니다.

@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant Op as Operator
+    participant UI as frontend/
+    participant Core as src-tauri/domain
+    participant VR as modules/vault-receiver
+    participant WK as modules/wiki
+    participant Ext as Gateway / Wiki (HTTPS)
+
+    Note over Core,Ext: Flow 1 — Vault Receive (Every 15m or On Demand, Single Thread)
+    Core->>Core: Reload config & read tokens (Credential Manager)
+    Core->>VR: check_config() & run()
+    VR->>VR: Acquire .hermes-layout.lock
+    VR->>Ext: GET /v1/drive-exports (Bearer read token)
+    Ext-->>VR: Queued items
+    VR->>VR: Verify SHA-256 -> write pending -> write note -> write current
+    VR->>Ext: POST /v1/drive-exports/{id}/acks (Bearer ack token)
+    VR->>VR: Release lock, write log, emit OTLP signal
+
+    Note over Op,Ext: Flow 2 — Wiki Sending (Explicit User Action, Send Token Only)
+    Op->>UI: Select project & request PDF/Link send
+    UI->>Core: wiki_send_file(project) / wiki_send_link(project, url)
+    Core->>WK: GET /v1/auth/me (verify Wiki-Contract 1 & document:add)
+    WK->>Ext: GET /v1/auth/me
+    Ext-->>WK: Authorized projects
+    Core->>Op: Native file dialog (PDF) + MessageBoxW (Default: Cancel)
+    Op-->>Core: Confirm
+    Core->>WK: Re-check config/token/auth/me -> Send ONCE (no retry)
+    WK->>Ext: POST /v1/library/files or /v1/library/links
+    Ext-->>WK: 202 Accepted / Error / Ambiguous (-> SENT_UNKNOWN)
+    WK-->>Core: Result / Error / SENT_UNKNOWN
+    Core-->>UI: Stable code (no path, URL, or token)

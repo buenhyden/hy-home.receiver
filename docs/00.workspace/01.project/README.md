@@ -1,10 +1,10 @@
 ---
 title: "Workspace Project Map"
-version: "2.0.5"
+version: "2.0.6"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2027-01-01"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Project Map
@@ -41,7 +41,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 | Path | Purpose |
 | --- | --- |
 | [0001-standards.md](./0001-standards.md) | AI Agent Standards: 공통 용어, 지침 우선순위, 공유 계약 채택 기준 |
-| [0002-glossary.md](./0002-glossary.md) | Project-Template Workspace Glossary: 프로젝트·워크스페이스 공통 어휘 정의 |
+| [0002-glossary.md](./0002-glossary.md) | Workspace Glossary: 프로젝트·워크스페이스 공통 어휘 정의 |
 
 ### Owners
 

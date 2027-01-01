@@ -1,10 +1,10 @@
 ---
 title: "Wiki Sending"
-version: "1.0.1"
+version: "1.0.2"
 type: "sdlc/spec"
 status: "approved"
 owner: "Backend Engineer"
-updated: "2026-12-31"
+updated: "2027-01-01"
 layer: "specs"
 artifact_id: "SPEC-0008"
 initial_authorization: "SPEC-0008-TSK-0001"
@@ -36,9 +36,9 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 #### Dependencies
 
-[SPEC-0003](../0003-wiki-reading/spec.md)의 모듈, 설정, 화면 위에 만듭니다. 새 패키지는 없습니다. 파일을 고르는 창은 이미 쓰는 `tauri-plugin-dialog`가 엽니다.
+SPEC-0003의 모듈, 설정, 화면 위에 만듭니다. 새 패키지는 없습니다. 파일을 고르는 창은 이미 쓰는 `tauri-plugin-dialog`가 엽니다.
 
-이 Spec의 승인은 [SPEC-0002](../0002-desktop-app-core/spec.md)의 토큰의 종류와 명령의 허용 목록을 아래에 적은 만큼 넓힙니다.
+이 Spec의 승인은 SPEC-0002의 토큰의 종류와 명령의 허용 목록을 아래에 적은 만큼 넓힙니다.
 
 실제로 쓰려면 위키로 가는 HTTPS 경로와 보내기 토큰이 있어야 합니다. 토큰은 운영자가 직접 앱에 넣습니다. 실제 연결은 이 Spec의 완료 조건이 아니며 따로 승인받습니다.
 

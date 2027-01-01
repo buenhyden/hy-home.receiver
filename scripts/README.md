@@ -1,11 +1,11 @@
 ---
 title: "Scripts & Utilities"
-version: "3.10.44"
+version: "3.10.45"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-31"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Scripts & Utilities
 
@@ -62,6 +62,7 @@ scope: {"subject": "Project-Template", "layer": "workspace"}
 | [setup/](./setup/)          | 워크스페이스 라이프사이클: 환경 설정, 부트스트랩, 릴리스 준비.                                    |
 | [docs/](./docs/)           | 문서 색인 유지 보수.                                                    |
 | [harness/](./harness/)        | 에이전트 런타임 디스패치와 그것이 소비하는 아티팩트.                                              |
+| [project/](./project/)        | 이 프로젝트가 선택한 스택 검사·비밀값 스캔·PR 트리아지 실행기(`checks.py`). |
 
 ### Classification
 
@@ -291,6 +292,7 @@ bash scripts/ws.sh help
 | active-ws     | `lib/commonmark_references.py` | Basis: ws consumer. 여러 줄 레이블, 대상, 제목을 포함해 CommonMark 블록 단계 전반의 링크 참조 정의를 스캔합니다. |
 | active-ws     | `lib/commonmark_blocks.py` | Basis: ws consumer. CommonMark 블록 단계를 실행하고, 이후 단계가 소비하는 블록 프로젝션과 인라인 세그먼트 레코드를 만듭니다. |
 | active-ws     | `ws.sh`                             | Basis: ws consumer. 통합 워크스페이스 명령 진입점입니다. |
+| active-ws     | `project/checks.py`                 | Basis: ws consumer; CI consumer. `.agents/config/stack-profile-bindings.json`의 영향 경로(`impact_paths`) 기반 계층별 검사, `SCAN_ACCEPTED` 골든 벡터 보존 비밀값 스캔, PR 제목·트리아지 검증 실행기입니다. |
 
 #### Direct Commands
 
@@ -356,6 +358,7 @@ bash scripts/ws.sh help
 | `python3 scripts/harness/correction-loop.py claim --loop <name> --task <id> --candidate <token> --owner <owner>` | 완료된 관측의 현재 세대에 단일 인수 소유자를 원자적으로 배정합니다. 같은 소유자의 재요청은 멱등이며 다른 소유자·후보·Task 또는 진행 중 검사는 거부합니다. 취소·reset 이전의 늦은 결과는 현재 상태를 덮어쓰지 못하며, 취소가 실행 중인 외부 명령의 종료를 보장하지는 않습니다. |
 | `python3 scripts/harness/folder-router-context.py < <hook-event.json>` | provider `PreToolUse` hook 이벤트 JSON을 stdin으로 받아, 건드린 경로의 가장 가까운 폴더 `AGENTS.md`를 `hookSpecificOutput.additionalContext`로 출력합니다. 이해하지 못한 입력은 출력 없이 0으로 종료합니다. |
 | `python3 scripts/harness/post-edit-notice.py < <hook-event.json>` | provider `PostToolUse` hook 이벤트 JSON을 stdin으로 받아, 고친 파일의 빠른 검사 결과를 `hookSpecificOutput.additionalContext`로 출력합니다. 문제가 없거나 이해하지 못한 입력은 출력 없이 0으로 종료합니다. |
+| `python3 scripts/project/checks.py run --stage <commit\|push\|pr\|merge> [--staged] [--installed] [--all]` | 선택 스택의 계층별 검사·비밀값 스캔·PR 트리아지(`triage`)·잠금 파일 생성(`lock`)·패키지 설치(`install --stage pr`)를 실행합니다. |
 
 #### Remediation Workflow
 

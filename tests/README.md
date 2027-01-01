@@ -1,6 +1,6 @@
 ---
 title: "Project Test Surface"
-version: "1.4.1"
+version: "1.5.0"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -52,6 +52,12 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 | [application](./application/) | reserved |
+| [test_checks_impact.py](./test_checks_impact.py) | `scripts/project/checks.py` 영향 경로·dotfile 필터, `install --stage pr` 의존, push 중복 제거, PR 제목 검증 시험 |
+| [test_design_version.py](./test_design_version.py) | 디자인 시스템 버전 업그레이드 Windows npm 실행 시험 |
+| [test_json_layout.py](./test_json_layout.py) | 포매터 없는 JSON 출력 레이아웃 일치 시험 |
+| [test_post_edit_notice.py](./test_post_edit_notice.py) | 편집 후 린트·포맷·비밀값 알림 훅 시험 |
+| [test_secret_scan.py](./test_secret_scan.py) | 한글 경로·삭제된 비밀값·다른 브랜치 커밋·`SCAN_ACCEPTED` 비밀값 스캔 시험 |
+| [test_session_start.py](./test_session_start.py) | Claude Code 세션 시작 훅 Windows 호환 및 폴더 경계 시험 |
 
 ### Classification
 

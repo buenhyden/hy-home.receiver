@@ -1,10 +1,10 @@
 ---
 title: "Architecture Hub"
-version: "5.0.0"
+version: "5.0.1"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-31"
+updated: "2027-01-01"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Architecture Hub
@@ -36,8 +36,7 @@ Stage 02는 이 프로젝트가 만들 제품, 서비스나 인프라의 설계�
 | Path | Purpose |
 | --- | --- |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
-| [01.descriptions/0001-desktop-receiver.md](./01.descriptions/0001-desktop-receiver.md) | Wiki Module of the Desktop App |
-| [02.decisions/0002-shared-https-client.md](./02.decisions/0002-shared-https-client.md) | One HTTPS Client for All Modules |
+| [01.descriptions/0001-desktop-receiver.md](./01.descriptions/0001-desktop-receiver.md) | 데스크톱 앱의 위키 모듈 (미구현 범위 설계) |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
 ### Owners
