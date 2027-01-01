@@ -1,0 +1,150 @@
+# Nightly scheduled quality, coverage, security, and governance checks.
+# Runs off-peak (03:00 KST / 18:00 UTC daily) and on manual workflow_dispatch.
+# Uploads no build artifacts and never caches src-tauri/target because the repository
+# is public and bundles a private design system (SPEC-0002).
+name: Nightly Quality and Coverage
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  governance-drift:
+    name: Provider Projection Drift (ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install uv
+        run: python -m pip install --quiet uv==0.14.0
+      - name: Provider projection drift check
+        run: uv run --python 3.14 --with pyyaml==6.0.5 scripts/harness/render-provider-projections.py --check
+  coverage-and-regression:
+    name: Coverage and Full Regression (windows)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: "@buenhyden"
+      - name: Restore Cargo registry cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cargo-cache
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-registry-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'src-tauri/Cargo.lock') }}
+          restore-keys: |
+            cargo-registry-${{ runner.os }}-
+      - name: Restore cargo-llvm-cov binary
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: llvm-cov
+        with:
+          path: ~/.cargo/bin/cargo-llvm-cov.exe
+          key: cargo-llvm-cov-0.6.16-${{ runner.os }}-${{ runner.arch }}
+      - name: Install llvm-tools-preview and cargo-llvm-cov
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup component add llvm-tools-preview
+          if (!(Test-Path ~/.cargo/bin/cargo-llvm-cov.exe)) {
+            cargo install cargo-llvm-cov --locked --version 0.6.16
+          }
+      - name: Save cargo-llvm-cov binary
+        if: ${{ success() && steps.llvm-cov.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-llvm-cov.exe
+          key: ${{ steps.llvm-cov.outputs.cache-primary-key }}
+      - name: Install uv
+        run: python -m pip install --quiet uv==0.14.0
+      - name: Install packages (read-only package token)
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: python scripts/project/checks.py install
+      - name: Full PR checks from single check list (--all)
+        run: python scripts/project/checks.py run --stage pr --installed --all
+      - name: Rust workspace LCOV coverage
+        working-directory: src-tauri
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          Remove-Item -Force -ErrorAction SilentlyContinue ../lcov-rust.info
+          cargo llvm-cov --locked --workspace --lcov --output-path ../lcov-rust.info
+          @'
+          import pathlib, sys
+          path = pathlib.Path("../lcov-rust.info")
+          if not path.is_file():
+              sys.exit("Rust LCOV missing")
+          lfs, lhs = [], []
+          for line in path.read_text(encoding="utf-8").splitlines():
+              if line.startswith("LF:"):
+                  lfs.append(int(line[3:]))
+              elif line.startswith("LH:"):
+                  lhs.append(int(line[3:]))
+          if not lfs or len(lfs) != len(lhs) or any(v < 0 for v in (*lfs, *lhs)):
+              sys.exit(f"Invalid Rust LCOV records: lf_count={len(lfs)} lh_count={len(lhs)}")
+          lf, lh = sum(lfs), sum(lhs)
+          if lf <= 0 or lh > lf:
+              sys.exit(f"Invalid Rust LCOV totals: LH={lh} LF={lf}")
+          print(f"Rust LCOV: LH={lh} / LF={lf} ({100.0 * lh / lf:.2f}%)")
+          '@ | python -
+      - name: Frontend LCOV coverage, build, and built-worker verification
+        working-directory: frontend
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          Remove-Item -Force -ErrorAction SilentlyContinue coverage/lcov.info
+          npm run test:coverage
+          @'
+          import pathlib, sys
+          path = pathlib.Path("coverage/lcov.info")
+          if not path.is_file():
+              sys.exit("Frontend LCOV missing")
+          lfs, lhs = [], []
+          for line in path.read_text(encoding="utf-8").splitlines():
+              if line.startswith("LF:"):
+                  lfs.append(int(line[3:]))
+              elif line.startswith("LH:"):
+                  lhs.append(int(line[3:]))
+          if not lfs or len(lfs) != len(lhs) or any(v < 0 for v in (*lfs, *lhs)):
+              sys.exit(f"Invalid Frontend LCOV records: lf_count={len(lfs)} lh_count={len(lhs)}")
+          lf, lh = sum(lfs), sum(lhs)
+          if lf <= 0 or lh > lf:
+              sys.exit(f"Invalid Frontend LCOV totals: LH={lh} LF={lf}")
+          print(f"Frontend LCOV: LH={lh} / LF={lf} ({100.0 * lh / lf:.2f}%)")
+          '@ | python -
+          npm run build
+          $env:USE_PREBUILT_WORKER_DIST = "1"
+          npm run test:build
+      - name: Save Cargo registry cache
+        if: ${{ success() && steps.cargo-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}

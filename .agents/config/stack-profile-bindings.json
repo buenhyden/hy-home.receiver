@@ -48,7 +48,10 @@
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
             "frontend/.oxfmtrc.json",
-            "frontend/vite.config.ts"
+            "frontend/vite.config.ts",
+            "frontend/vitest.build.config.ts",
+            "frontend/.npmrc",
+            ".nvmrc"
           ],
           "argv": [
             "node",
@@ -59,7 +62,8 @@
             "tests/*.mjs",
             "src/",
             "tests/",
-            "vite.config.ts"
+            "vite.config.ts",
+            "vitest.build.config.ts"
           ],
           "cwd": "frontend",
           "timeout_seconds": 300,
@@ -82,7 +86,10 @@
             "frontend/index.html",
             "frontend/tsconfig.json",
             "frontend/.oxfmtrc.json",
-            "frontend/vite.config.ts"
+            "frontend/vite.config.ts",
+            "frontend/vitest.build.config.ts",
+            "frontend/.npmrc",
+            ".nvmrc"
           ],
           "argv": [
             "node",
@@ -94,7 +101,8 @@
             "tsconfig.json",
             "index.html",
             ".oxlintrc.json",
-            "vite.config.ts"
+            "vite.config.ts",
+            "vitest.build.config.ts"
           ],
           "cwd": "frontend",
           "timeout_seconds": 300,
@@ -115,7 +123,9 @@
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
             "frontend/.oxfmtrc.json",
-            "frontend/vite.config.ts"
+            "frontend/vite.config.ts",
+            "frontend/.npmrc",
+            ".nvmrc"
           ],
           "argv": [
             "node",
@@ -140,7 +150,10 @@
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
             "frontend/.oxfmtrc.json",
-            "frontend/vite.config.ts"
+            "frontend/vite.config.ts",
+            "frontend/vitest.build.config.ts",
+            "frontend/.npmrc",
+            ".nvmrc"
           ],
           "argv": [
             "node",
@@ -166,7 +179,9 @@
             "frontend/.oxlintrc.json",
             "frontend/tsconfig.json",
             "frontend/.oxfmtrc.json",
-            "frontend/vite.config.ts"
+            "frontend/vite.config.ts",
+            "frontend/.npmrc",
+            ".nvmrc"
           ],
           "argv": [
             "node",
@@ -179,6 +194,35 @@
           "produces": [
             "frontend/dist/"
           ]
+        },
+        {
+          "check_id": "tauri-frontend-worker-build",
+          "stages": [
+            "pr",
+            "merge",
+            "explicit"
+          ],
+          "impact_paths": [
+            "frontend/src/**",
+            "frontend/tests/worker.build.test.mjs",
+            "frontend/package.json",
+            "frontend/package-lock.json",
+            "frontend/vite.config.ts",
+            "frontend/vitest.build.config.ts",
+            "frontend/.npmrc",
+            ".nvmrc"
+          ],
+          "argv": [
+            "node",
+            "node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "vitest.build.config.ts"
+          ],
+          "cwd": "frontend",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
         }
       ],
       "build_outputs": [
@@ -526,7 +570,9 @@
             "pr"
           ],
           "impact_paths": [
-            ".github/workflows/*.yml"
+            ".github/workflows/*.yml",
+            ".github/workflows/*.yaml",
+            ".github/actions/**"
           ],
           "argv": [
             "uvx",
@@ -547,6 +593,8 @@
           ],
           "impact_paths": [
             ".github/workflows/*.yml",
+            ".github/workflows/*.yaml",
+            ".github/actions/**",
             ".github/dependabot*.yml"
           ],
           "argv": [
@@ -556,6 +604,60 @@
             "--no-progress",
             "--quiet",
             ".github"
+          ],
+          "cwd": ".",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "scripts-test",
+          "stages": [
+            "pr"
+          ],
+          "impact_paths": [
+            "scripts/**/*.py",
+            "tests/**/*.py",
+            "**/*.sh",
+            "scripts/harness/git-hooks/*",
+            ".agents/config/stack-profile-bindings.json",
+            ".secrets.baseline",
+            ".cz.toml",
+            "ruff.toml",
+            "DESIGN.md",
+            "frontend/package.json",
+            "frontend/.oxfmtrc.json",
+            "frontend/.oxlintrc.json",
+            "frontend/tsconfig.json"
+          ],
+          "argv": [
+            "@python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ],
+          "cwd": ".",
+          "timeout_seconds": 300,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "template-feedback-test",
+          "stages": [
+            "pr"
+          ],
+          "impact_paths": [
+            ".agents/skills/template-feedback/**"
+          ],
+          "argv": [
+            "@python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            ".agents/skills/template-feedback/scripts"
           ],
           "cwd": ".",
           "timeout_seconds": 300,

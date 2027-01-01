@@ -2,7 +2,7 @@
   "profile_version": "1.0.0",
   "contract": ".agents/config/shared-memory-contract.json",
   "contract_version": "2.0.0",
-  "workspace_key": "template",
+  "workspace_key": "hy-home.receiver",
   "language": "python3",
   "supported_os": ["linux", "macos", "windows"],
   "os_notes": {
