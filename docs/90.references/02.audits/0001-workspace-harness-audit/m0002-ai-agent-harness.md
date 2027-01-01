@@ -1,0 +1,77 @@
+---
+title: "AI Agent 및 하네스 엔지니어링 67개 항목 전수 감사"
+version: "0.1.0"
+type: "reference/audit"
+status: "draft"
+owner: "Technical Writer"
+updated: "2027-01-01"
+layer: "references"
+artifact_id: "AUD-0001-m0002"
+scope: {"subject": "hy-home.receiver", "layer": "reference"}
+---
+# AI Agent 및 하네스 엔지니어링 67개 항목 전수 감사
+
+## Scope
+
+### Subject
+
+`hy-home.receiver` 저장소의 AI Agent 하네스 전 표면(`.agents/**`, `.claude/**`, `.codex/**`, 루트 `AGENTS.md`/`CLAUDE.md`, `scripts/harness/**`, `scripts/lib/**`)을 **AI Agent #1~#67 및 누적 확장 항목(2027.01.01 최신 모델 라인업, 3대 필수 스킬, 요청→하네스 지속 승격, 루트/하위 `AGENTS.md`/`CLAUDE.md` Override, 원자 Task 8대 필드, `Tier 0~3 Draft-Commit` 통합, 7대 하네스 안전장치)**과 1:1 무축약 대조 감사합니다.
+
+- **감사 리비전**: `main` `693b2d7` (2027-01-01)
+
+### Read Coverage
+
+| Criterion | In-scope surface |
+| --- | --- |
+| AI #1~#3, #13, #25, #28, #35, #38, #45, #47, #52 (메모리·세션·`request-brief`·`Tier 0~3`) | `.agents/config/{shared-memory-contract,workspace-runtime-profile,interaction-policy}.json`, `scripts/harness/{memory-migrate,memory-store,session-capture,session-analysis,native-request-brief,workspace-admission}.py`, `docs/00.workspace/03.process/0009-request-intake.md`, `docs/00.workspace/04.quality/0001-approval-boundaries.md` |
+| AI #4~#7, #17, #24, #26, #27, #32~#34, #37, #42, #57, #61 (샌드박스·스킬·Zero-Bloat·3대 필수 스킬) | `.agents/skills/**`, `.agents/roles/**`, `.agents/governance/**`, `.agents/knowledge/**`, `.agents/prompts/**`, `.claude/settings.json`, `scripts/lib/execution_resources.py` |
+| AI #8~#16, #18, #19, #40~#44, #46, #48~#51, #53~#67 (SDLC 거버넌스·`verify:fast`·훅·컨텍스트·독립 검수·Eval·OTel) | `.agents/hooks.json`, `.claude/settings.json`, `.codex/hooks.json`, `scripts/harness/{git-delivery-guard,post-edit-notice,correction-loop,parallel-dispatch,folder-router-context,validate-handoff}.py`, `.agents/evaluations/README.md`, `AGENTS.md`, `CLAUDE.md` |
+| AI #20~#23, #29~#31, #36, #39 (2027.01.01 최신 모델 라인업·3사 네이티브·병렬 워크트리) | `.claude/role-projections.json`, `.codex/role-projections.json`, `.codex/config.toml`, `.agents/providers/antigravity/role-projections.json`, `.agents/rules/antigravity-workspace.md`, `scripts/harness/render-provider-projections.py`, `scripts/lib/antigravity_models.py` |
+
+## Findings
+
+| Finding ID | Requirement | Evidence | Classification | Action | Owner | Acceptance |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-AI-01 | AI #1: 3대 에이전트 공통 `workspace-memory` (9개 대상·오염 방지 승격 게이트·네이티브 어댑터) | `shared-memory-contract.json` v2.0.0 및 `memory-store.py`(SQLite 3종, `identity.json` 로컬 초기화 완료) 존재. 단 `facts/`, `shared/`, `handoffs/`, `captures/`, `diagnostics/` 표준 디렉터리 분리가 없고 `workspace_key: "template"` 잔존; `store_purpose.py:481,483` `os.link`가 Windows 샌드박스에서 `WinError 5` 실패; `provider-native memory` 동기화 브리지 및 대화 맥락→장기 기억 승격 게이트가 Python 외래 코드에 묶여 있음 | gap | `.workspace-memory/` 9대 대상 스키마 통일, `workspace_key: "hy-home.receiver"` 바인딩, Windows 안전 파일 교체 및 Node 26 네이티브 메모리 어댑터/승격 게이트 구현 | Platform Engineer | 3대 에이전트 공통 읽기·쓰기·승격 게이트 및 Windows 샌드박스 무오류 통과 |
+| F-AI-02 | AI #2, #45, #52: 3대 에이전트 공통 `workspace-sessions` (물리 분리·RBAC·CWD 샌드박스·컴팩션·잠금·영속성) | 현재 세션이 `.workspace-memory/sessions.sqlite3`에 합쳐져 물리 분리가 없고 `/.workspace-sessions/`가 `.gitignore` 누락. 세션 타입별 RBAC(`explorer`/`implementer`/`curator`), 할당 워크트리 CWD/경로 탈출 가드, 80% 임계치 구조화 컴팩션(`#52`), `.workspace-sessions/locks/{resource}.lock` Stale 회수 잠금, 체크포인트 영속 재개(`#45`) 미구현. `session-analysis.py:174`는 Windows에서 `tzdata` 누락 크래시 | gap | `.workspace-sessions/{session-id}/` 물리 분리, 세션 RBAC·CWD 탈출 가드·구조화 컴팩션·원자 락·체크포인트 복원을 네이티브 Node 26으로 구현 | Platform Engineer | 세션 격리·RBAC·탈출 차단·컴팩션·Stale 락 회수 단위 테스트 통과 |
+| F-AI-03 | AI #3, #13, #25, #28, #35, #38, #47: 질문 횟수 무제한 매 요청 구체화, 공통 `request-brief`, 자율성·HITL, `Tier 0~3 Draft-Commit` 통합 | **직접 상충**: `.agents/config/interaction-policy.json`이 `"max_questions_per_task": 5` 하드 상한을 강제하고 있음(요구사항 #25/#35/#38은 세션당 질문 제한 철폐 및 매 요청 질문 구체화). `.workspace-sessions/{session-id}/briefs/RB-{seq}.md` 7섹션 표준 양식과 `Tier 0~3`×`Draft-Commit` 통합 게이트(특히 `Tier 3` 훅 보류 `Hold`) 미구현. `workspace-admission.py:163`(`after()`)이 Antigravity camelCase 대신 `payload.get("tool_response")`만 읽음, `.agents/hooks.json` Windows 실패로 `request_ref` 미생성 | conflict | `max_questions_per_task` 상한 철폐(매 요청 질문 구체화 1:N 허용), `RB-{seq}.md` 7섹션 표준과 `Tier 0~3 Draft-Commit` 단일 게이트를 거버넌스 및 네이티브 `PreToolUse` 훅에 통합 구현 | Governance Architect | 신규/추가 요청마다 `RB-{seq}.md` 생성, `Tier 3` 외부 변경 훅 보류 및 camelCase 파싱 검증 통과 |
+| F-AI-04 | AI #4, #45: `.env` 보안 점검 및 Sandbox-as-a-Tool | `.gitignore`/`.claude/settings.json`에 `.env.*`(예외 `!.env.example`) 와일드카드 및 Windows 파괴 명령(`Remove-Item -Recurse`, `rmdir /s`, `~/AppData/**`) deny 누락. `0002-environment-readiness.md`가 Windows Credential Store 앱인데 `.env.example` 예외 미명시. `execution_resources.py`는 Linux `bubblewrap`/`systemd-run` 전용이라 Windows 무력화; 비신뢰 입력 간접 인젝션 격리 규칙 미완 | conflict | `env_mode: "os-credential-store"` 명시, `.env.*` 및 Windows deny 전 3사 통일, 코드 실행 시점 Sandbox-as-a-Tool 경계 및 비신뢰 입력(Wiki 문서·외부 링크·Gateway 페이로드) 격리 규칙 명문화 | Security Engineer | 시크릿 파일 읽기/쓰기 차단 및 Windows 안전 샌드박스 단위 테스트 통과 |
+| F-AI-05 | AI #5, #6, #17, #24, #26, #27, #32, #37, #42, #57, #61: 공통/특이 스킬 분리·통일·모듈화·Zero-Bloat·지속 승격 | 현재 14개 스킬 전부 템플릿 공통 거버넌스 스킬이며 저장소 특이 스킬(`Tauri 2`, `vault-receiver`, `hy.design-system`) 0개. 9/14개 스킬이 `references/`/`assets/`/`scripts/` 없이 단일 장문 파일. `surface-inventory.sh`는 Bash 전용. `.agents/`·`.claude/` 57개 파일에 상위 템플릿 명칭 누출, 고아 파일 `example-admissions.json` 잔존. 요청사항→`skill`/`rule`/`role`/`governance` 지속 승격 워크플로(RB 섹션 7) 미구현. `repo-bootstrap`, `ops-sop`, `sre-ops`, `ops-manager`, `skill-package-conformance`, `agent-instruction-surface` 등 본 데스크톱 앱에 불필요한 역할·스킬 과잉 적재 | conflict | 공통 스킬은 `.agents/skills/`(공통 계약 + Node 26 네이티브 `scripts/` 어댑터만 포함), 저장소 특이 스킬·룰은 `.agents/local/`로 분리. 불필요 거버넌스·역할·스킬·고아 파일 완전 제거, 대형 스킬 모듈화, 요청→하네스 지속 승격 루프 도입 | Governance Architect | 불필요 자산 제거 후 `harness-manifest.json` 드리프트 0건, 공통/특이 출처 분리 100% |
+| F-AI-06 | AI #33, #34 및 허브 이슈 스킬 경계: 3대 필수 스킬 (`doc-hygiene-auditor`, `template-feedback`, `template-governance-hub`) | ① `doc-hygiene-auditor`(#33): **완전 누락** ② `template-feedback`(#34): `.agents/skills/template-feedback/`에 존재하나 **Python 3.14 외래 스크립트**(`scripts/template-feedback.py`)에 의존하며 `project-ci.yml`에서 직접 unittest 호출 ③ `template-governance-hub`: 상위 템플릿 전용(본 저장소는 비포함 대상 — Zero-Bloat 확인 완료) | gap | `doc-hygiene-auditor` 스킬을 Node 26 네이티브 `scripts/`+`references/`+`assets/`로 도입·등록하고, `template-feedback` 내부 `scripts/`를 저장소 루트 `scripts/`/`tests/` 비의존 Node 26 네이티브로 전환(공통+프로젝트 특이 분리) | Docs Governance | 2개 공통 스킬이 저장소 루트 `scripts/`/`tests/` 0의존 및 Node 26으로 정상 실행 |
+| F-AI-07 | AI #8, #9, #10, #12, #13, #14: SDLC 전 단계 AI Agent 거버넌스(설계·구현·테스트·카나리 배포·보류·운영) | ① 설계(#8): 오케스트레이션·메모리는 있으나 **MCP/API 도구 거버넌스**(인증·읽기/쓰기 분류·타임아웃·지연 로딩) 누락 ② 구현(#9): 프롬프트·도구 바인딩·네이티브 가드레일 코드 테스트가 파생 저장소에서 제거됨 ③ 테스트(#10): `.agents/evaluations/` 완전 공백, Golden Dataset·Trajectory 검증·레드티밍(탈옥/간접 인젝션/환각) 0건 ④ 배포(#12, #13): 코드+프롬프트+스킬+모델 버전 통합 CI 검증 부재, 외부 배포/발행 CLI `Tier 3` 보류 훅 부재(Canary 배포는 `deploy_environment: none`으로 정책 참조만 유지) ⑤ 운영(#14): OTel GenAI 추론 추적·토큰 비용/지연 계측·실패 로그→평가셋 플라이휠 경로 부재 | gap | MCP/도구 거버넌스, 0토큰 결정론적 하네스 검증 + Golden/Trajectory/레드티밍 Eval 프레임워크, `Tier 3` 외부 변경 보류 훅, OTel 실행 이벤트 트레이싱 및 실패→Eval 편입 경로를 공통 표준에 맞춰 도입 | System Architect | 각 단계 거버넌스 문서·CI 게이트·평가셋 스타터 실측 통과 |
+| F-AI-08 | AI #11, #15, #18, #46, #48, #49, #51, #62, #63: 4대 훅·코드 강제·`PreToolUse`·`PostToolUse`/`Stop` 자가 치유·교정 에러·다중 예산 | ① `PreToolUse`(#18, #48, #62): `git-delivery-guard.py:74` `ANTIGRAVITY_ARGS` 버그(`IsDaemon`/`NotificationTimeoutSeconds` 거부), POSIX 훅 구문으로 Windows 전면 무력화, 역할/Task `Allowed Touch Paths` 쓰기 범위 강제 0건, 레거시 `.workspace/` 재생성 차단 0건, 교정 지향 에러 메시지(#51, 대안+구체 수정 안내 `stderr` exit 2) 미흡 ② `PostToolUse`(#15, #49): 읽기 전용 `post-edit-notice.py`만 존재(Antigravity 누락), opt-in 자동 포맷 미연결 ③ `Stop` 자가 치유(#11, #63): 3사 모두 `session-capture.py`만 실행, `WS-AD-0003:92`가 종료 시점 장기 시험을 제외하고 있어 경량 Bounded 자가 치유 기준이 부재하며 `correction-loop.py`(동일 실패 2회 중단) 미연동 ④ 다중 예산 상한(#46): Step/Wall-clock/Token/USD 상한 및 Git 체크포인트 Graceful Termination 미구현 | conflict | Node 26 네이티브 통합 훅 엔진으로 `PreToolUse`(위험 명령·시크릿·보호 브랜치·Allowed Touch Paths·`.workspace/` 차단 + 교정 에러 exit 2), `PostToolUse`(네이티브 `oxfmt`/`cargo fmt` 안내·opt-in 포맷), Bounded `Stop` 자가 치유(최대 2회·동일 실패 지문 중단·무한루프 가드·`<=15s` 변경 범위 `verify:fast`), 다중 예산 상한 강제 구현 | Platform Engineer | 시드 위반 입력에 대해 3사 Windows 훅 차단(exit 2)·자가 치유 종료·예산 초과 중단 테스트 PASS |
+| F-AI-09 | AI #16, #55, #56, #60: 루트·하위 `AGENTS.md` vs `CLAUDE.md`(`GEMINI.md`) 구분·Override·~100줄 목차·계획 분리·리뷰 환류 | 루트 `AGENTS.md`(64줄)에 앱 구조(`frontend/`, `src-tauri/`, `modules/`), 단일 `verify:fast` 명령, 코딩 컨벤션, 수정 금지 경로가 전혀 없음. 루트 `GEMINI.md` 없음. 앱 핵심 폴더 3곳(`frontend/`, `src-tauri/`, `modules/`)에 하위 `AGENTS.md`/`CLAUDE.md` 및 `MODE: EXTENDS /AGENTS.md; OVERRIDES: ...` 선언 없음. 루트 불변 규칙(시크릿·보호 브랜치·임시 폴더 삭제·Tier 3 보류)의 하위 override 금지 코드 강제 없음. 반복 리뷰 실수의 즉시 문서/린트 반영 규칙 미비 | gap | 루트 `AGENTS.md`를 ~100줄 정적 목차(프리픽스 고정, 동적 카운터 배제)로 개편하고 `CLAUDE.md`/`GEMINI.md` 20줄 이내 래퍼 정비; `frontend/`, `src-tauri/`, `modules/`에 `EXTENDS /AGENTS.md` 하위 라우터 신설 및 불변 규칙 override 차단 훅 추가; 반복 리뷰 실수 동일 PR 린트/문서 즉시 반영 규칙 적용 | Docs Governance | 루트 `AGENTS.md` <=110줄, 하위 라우터 3쌍 검증 및 불변 규칙 override 시도 차단 테스트 PASS |
+| F-AI-10 | AI #21, #50, #53, #54: 최소 JIT 컨텍스트 주입·도구 축소·MCP 지연 로딩·대용량 오프로딩 및 서브에이전트 요약 | `Read First <= 200KB`가 수동 검토에 머물고 `runtime_task_context.py`가 번들을 생성하지 않음. Stage 00 정책 문서들이 326~505줄로 과대. 도구 설명에 '언제 쓰고 언제 쓰지 말아야 하는지' 기준 미정립(#50), MCP Deferred Tool Loading(#53) 미구현, 대용량 출력을 `.workspace-tmp/{session-id}/`로 오프로딩하는 출력 토큰 상한 래퍼(#54) 미구현 | gap | `tasks.md` `Context Inputs` JIT 로더 및 크기 검증기, 출력 토큰 상한 오프로딩 래퍼(`.workspace-tmp/{session-id}/` + 종료 시 삭제), 도구 선택 경계 가이드, MCP 지연 로딩 계약, 서브에이전트 1,000~2,000토큰 요약 반환 규약 도입 | Platform Engineer | `Read First` 초과 시 린트 실패, 대용량 출력 오프로딩 및 종료 시 자동 삭제 확인 |
+| F-AI-11 | AI #20, #36, #39: 2027.01.01 최신 모델×Effort 4계층 라우팅 매니페스트 및 자유도 재조정 | **심각 미흡**: `.claude/role-projections.json`, `.codex/role-projections.json`, `.agents/providers/antigravity/role-projections.json` **3개 전부 `model_selection: "intake"`(빈 객체 `{}`)** -> 생성된 54개 어댑터에 모델 라우팅 0건! `.agents/config/harness-routing.json` 미존재. `scripts/lib/antigravity_models.py` 등 기존 스키마가 2027.01.01 최신 라인업(`Antigravity`: `Hydrogen`/`Helium`/`Neon`/`Carbon`; `Claude`: `Fable 5.2`/`Opus 5.6`/`Sonnet 5.6`/`Haiku 5.5`; `Codex`: `GPT-6.3 Astra`/`GPT-6.2 Sol`/`GPT-6.1 Terra`/`GPT-6 Luna`) 및 동일 오류 지문 2회 연속 시 동적 승격 규칙 미반영. 신모델 자유도 재조정(#39) 절차 부재 | conflict | `.agents/config/harness-routing.json`(2027.01.01 4계층 + 0토큰 우선 + 루프 지문 2회 승격) 생성, 3사 `role-projections.json` 최신 모델×Effort 매핑 전환 및 어댑터 재생성, 과거 세대 모델 문자열 0건 CI 검증, 모델 교체 시 자유도 재조정 체크리스트 수립 | Platform Engineer | 3사 어댑터 드리프트 0건, 2027.01.01 이전 과거 모델명 `git grep` 0건, 루프 지문 승격 테스트 PASS |
+| F-AI-12 | AI #29, #30, #31: 3대 공급자 네이티브 최신 업데이트 반영 (`.claude/`, `.codex/`, Antigravity) | ① `.claude/`(#29): `sandbox` 블록, `.claude/rules/*.md`(`paths:`), `isolation: worktree`/`maxTurns`, 자동 압축 임계치, 최신 5.x 모델 미반영; `session-start.sh` Bash 의존 및 `:dev` deny 10건 잔존 ② `.codex/`(#30): `config.toml`에 5줄(`[memories]`만) 존재 — `GPT-6.x` 프로필·`model_reasoning_effort`·`project_doc_max_bytes`·`approval_policy`·`sandbox_mode`·`.codex/rules/` 전무, `hooks.json` 17개 POSIX 명령 Windows 실패 ③ Antigravity(#31): `GEMINI.md`/`.agent/rules/`(`.agents/rules/`와 경로 정합)/`.agent/workflows/` 미정비, `.agents/hooks.json` 8개 POSIX 명령 실패, `researcher` 도구 `[read_file]` 한정(`search_web` 누락), `SessionStart` 알림 누락 | conflict | 3사 최신 스펙(2027.01.01)과 Windows 네이티브 Node 26 훅 실행기를 반영해 `.claude/`, `.codex/`, Antigravity 표면을 일괄 최신화하고 구 `dev`/POSIX 명령 제거 | Governance Architect | 3사 설정 스키마 검증·어댑터 생성 체크·Windows 훅 실호출 PASS |
+| F-AI-13 | AI #22, #23, #64: 병렬 `Git Worktree` 격리, 통합 충돌 검증 훅, `max_parallel_agents` 자원 제어 및 원자 Task 8대 필드 | `parallel-dispatch.py`(803L)와 `execution_resources.py`가 Linux 전용(`/proc`, `systemd-run`, `/tmp/...`)이고 `MAX_RUNS = 2` 하드코딩. 통합 시 충돌 테스트 훅 미연동. `tasks.md` 8대 필수 필드(`Status`, `Risk Tier`, `Depends On`, `Design Ref`, `Context Inputs`, `Allowed Touch Paths`, `Deterministic Verify Command`, `Done Criteria`) 및 `**/*` 차단 정적 린터 미구현 | conflict | `.worktrees/` 통일, `.agents/config/runtime-limits.json`(`max_parallel_agents` 외부화), Windows+Linux 네이티브 워크트리/통합 충돌 검증 러너, 원자 Task 8대 필드 정적 린터 구현 | Platform Engineer | `tasks.md` 8대 필드 누락·`**/*` 시드 테스트 차단 확인, `.worktrees/` 격리 워크트리 통합 검증 PASS |
+| F-AI-14 | AI #58, #59, #65: 네이티브 초고속 단일 검증(`verify:fast`), 저소음 테스트 분리 및 독립 검수 전용 에이전트(`independent-evaluator`) | 단일 `verify:fast` 명령 없음(`checks.py`가 `npm ci`+`cargo fetch`+전체 린트·테스트를 57~113초 실행). `worker.test.mjs`가 Vitest 기본 단위 테스트 안에서 `vite.build()`를 호출해 느림. `code-reviewer` 역할은 존재하나 Anti-Tampering(`.skip`, 단언문 약화, 무승인 `oxlint`/`clippy` 억제 주석, 외래 스크립트 유입 자동 탐지)과 `independent-evaluator` 스키마(`Neon` `thinking: high` / `Opus 5.6` / `GPT-6.2 Sol`) 미결합 | gap | Node 26 + Rust 네이티브 `verify:fast`(변경 범위 `oxlint`/`oxfmt`/`tsc`/`vitest --silent` + `cargo fmt`/`clippy`/`test -q` + `tasks.md`/문서/Zero-Bloat/임시 폴더 검사) 구축, `worker.test.mjs` 빌드 테스트 분리, Anti-Tampering 검증기가 결합된 `independent-evaluator` 적용 | QA Inspector | `verify:fast` 변경 범위 15초 이내 완료, Anti-Tampering 시드 조작 탐지 PASS |
+| F-AI-15 | AI #19, #40, #41, #42, #43, #44, #66, #67: 실패 감사, 15~30개 고정 과제 회귀 Eval, Continuous Evals, 단일 변수 벤치마킹, OTel 트레이싱 및 하네스 패치 코드화 | `.agents/evaluations/` 완전 공백(고정 과제 0개, CI Continuous Evals 0건). `run_events.py`는 JSONL만 기록하며 `checks.py`와 미연동이고 루프 단위 OTel 트레이스(`#43`, `#66`) 부재. 단일 변수 고정 벤치마킹(`#44`) 및 실패→네이티브 테스트/커스텀 린트 패치 코드화(`#42`, `#67`) 체계 미구축 | gap | 결정론적 PR 하네스 게이트(0토큰) + Nightly 고정 과제 15~30개 회귀 Eval + OTel 실행 트레이스 요약 + 실패 사례→네이티브 테스트/린트 패치 코드화 워크플로 구축 | Agent Evaluator | PR 0토큰 하네스 게이트 PASS, Nightly Eval 리포트 스키마 검증 통과 |
+
+### Evidence
+
+- `.agents/config/interaction-policy.json:4`: `"max_questions_per_task": 5` 확인(요구사항 #25/#35/#38과 직접 상충).
+- `.claude/role-projections.json:5`, `.codex/role-projections.json:5`, `.agents/providers/antigravity/role-projections.json:4`: 3개 파일 모두 `"model_selection": "intake"` 및 빈 `"classes"` 확인.
+- `.agents/hooks.json:1-86`, `.codex/hooks.json:1-196`, `.claude/settings.json:145-283`: 3사 훅 전부 `python3`/`bash`/`$(git rev-parse ...)` POSIX 구문 사용 확인.
+- `.agents/evaluations/`: `README.md` 1건만 존재(평가셋·실행 기록 0건).
+- `.agents/skills/`: 14개 스킬 중 `doc-hygiene-auditor` 부재, `template-feedback`은 `scripts/template-feedback.py`(Python) 사용.
+
+### Conflicts and Gaps
+
+- **상충 1 (`interaction-policy.json` vs 질문 무제한 구체화)**: 현행 Task당 5질문 하드 제한은 세션당 질문 제한 철폐 및 매 요청 구체화 요구사항과 직접 충돌합니다.
+- **상충 2 (`WS-AD-0003:92` 장기 시험 배제 vs Bounded `Stop` 자가 치유)**: `WS-AD-0003:92`는 종료 시점 장기 시험을 제외하고 있어, 변경 범위 초고속 `verify:fast`(`<=15s`) + 최대 2회·동일 실패 해시 중단·무한루프 가드 기반의 경량 Bounded Self-healing `Stop` 훅 기준을 명시적으로 보완해야 합니다.
+- **상충 3 (전 계층 네이티브 언어 vs Python/Bash 하네스)**: 앱은 Rust + TypeScript/Node 26이나 하네스 전체가 Python/Bash에 묶여 Windows에서 상시 장애가 발생합니다.
+
+## Actions
+
+### Owners
+
+- **Governance Architect**: 질문 무제한 `request-brief` + `Tier 0~3 Draft-Commit` 통합, Zero-Bloat 역할/스킬 정리, 3사 표면 최신화.
+- **Platform Engineer**: Node 26 네이티브 통합 훅·`verify:fast`·세션/메모리/워크트리·2027.01.01 `harness-routing.json`·예산 상한·오프로딩 구현.
+- **Agent Evaluator & QA Inspector**: `independent-evaluator` Anti-Tampering, 0토큰 PR 하네스 게이트, 15~30개 회귀 Eval 및 OTel 계측 구축.
+
+### Acceptance Conditions
+
+- [ ] AI Agent #1~#67 및 누적 확장 15개 묶음 Finding 전 항목의 공통/특이 구현 계획이 원자적 `tasks.md`에 1:1 매핑됨
+- [ ] 2027.01.01 최신 모델 라인업(`Hydrogen`/`Helium`/`Neon`/`Carbon`, `Fable 5.2`/`Opus 5.6`/`Sonnet 5.6`/`Haiku 5.5`, `GPT-6.3 Astra`/`6.2 Sol`/`6.1 Terra`/`6 Luna`) 전 3사 적용 및 과거 모델명 0건
+- [ ] 3사 Windows 훅·`verify:fast`·`doc-hygiene-auditor`·`template-feedback`가 외래 Python/Bash 없이 Node 26 + Rust 네이티브로 통과
