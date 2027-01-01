@@ -1,10 +1,10 @@
 ---
 title: "기능마다 나눈 Cargo crate"
-version: "1.0.0"
+version: "1.1.0"
 type: "governance/workspace-decision"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-31"
+updated: "2027-01-01"
 artifact_id: "WS-ADR-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -32,6 +32,8 @@ created: "2026-12-31"
 | `src-tauri/src/` 안의 폴더 | 설정이 가장 적습니다 | 기능끼리, 또는 기능이 Tauri를 불러와도 막는 것이 없습니다 | 거절: 경계가 습관에만 기댑니다 |
 | 저장소의 맨 위에 둔 Cargo workspace | 흔한 배치입니다 | 잠금 파일과 빌드 폴더가 옮겨져 CI와 스택 설정의 경로를 모두 고쳐야 합니다 | 거절: 얻는 것 없이 비용만 듭니다 |
 | `src-tauri/`의 workspace와 `modules/`의 crate | 선언하지 않은 의존은 컴파일되지 않고, 지금의 경로가 그대로입니다 | 모듈마다 workspace를 적어야 하고, 검사가 모든 crate에 닿아야 합니다 | 선택 |
+| 기능 모듈마다 HTTPS 클라이언트 사본 보유 | 새 crate가 필요 없습니다 | 보안 규칙 수정 시 한쪽 사본이 누락될 위험이 큽니다 | 거절(공유 `modules/https-client` 선택) |
+| `src-tauri/` 공통부가 모든 HTTPS 요청을 대행 | 모듈이 네트워크 코드를 갖지 않습니다 | 공통부가 각 모듈의 API를 모두 알아야 하며 기존 수신기 재구성이 필요합니다 | 거절(공유 `modules/https-client` 선택) |
 
 ### Trade-offs
 
@@ -43,11 +45,11 @@ workspace 폴더 밖에 crate를 두는 일은 덜 흔해서, 각 `Cargo.toml`�
 
 `src-tauri/Cargo.toml`이 workspace의 뿌리이고, 기능마다 `modules/<이름>`에 crate가 하나씩 있습니다. 기능 모듈은 Tauri와 다른 기능 모듈에 의존하지 않습니다. 모두 기본 구성원이라 린트와 시험 명령이 함께 닿습니다. 린트 규칙은 workspace에 한 번만 적습니다.
 
-예외는 하나입니다. 기능이 아닌 `modules/https-client`는 기능 모듈이 의존할 수 있습니다. `modules/`에 있는 각 crate의 `tests/borders.rs`가 이 경계를 지킵니다.
+예외는 하나입니다. 기능이 아닌 `modules/https-client`는 기능 모듈이 의존할 수 있습니다. `modules/https-client`는 토큰을 실어 보내는 단 하나의 HTTPS 클라이언트와 주소·토큰·로컬 경로 검사(HTTPS 전용, 리다이렉트·환경 프록시 금지, CA 파일 전체 읽기 검증, 응답 크기 제한, 응답 헤더 전달, 네트워크 경로 거부)를 제공하며 어떤 API·설정·토큰·Tauri·기능 모듈도 알지 못합니다. `modules/`에 있는 각 crate의 `tests/borders.rs`가 Tauri·환경 변수·교차 기능 의존 금지 경계를 지킵니다.
 
 ### Authority and Effect
 
-저장소 소유자가 2026-12-30에 모듈로 나누라고 요청하고 이 배치를 받아들였습니다. PR 4가 그 승인을 인용합니다. 지금의 코드가 이 결정을 따릅니다.
+저장소 소유자가 2026-12-30에 모듈로 나누라고 요청하고 이 배치를 받아들였습니다(PR 4 인용). 이어 2026-12-31에 공유 `modules/https-client` 예외(구 `PROD-ADR-0002`, `SPEC-0003-TSK-0001` 인용)를 승인하여 `modules/vault-receiver`와 `modules/wiki`가 동일 클라이언트를 사용하도록 통합했습니다. 지금의 코드가 이 결정을 따릅니다.
 
 ## Consequences
 

@@ -3181,6 +3181,7 @@
         "docs/00.workspace/02.architecture/README.md",
         "docs/00.workspace/02.architecture/01.descriptions/README.md",
         "docs/00.workspace/02.architecture/02.decisions/README.md",
+        "docs/00.workspace/02.architecture/03.diagrams/README.md",
         "docs/00.workspace/06.maintenance/README.md"
       ],
       "required_keys": [
@@ -8881,7 +8882,10 @@
         "docs/05.operations/AGENTS.md",
         "docs/90.references/AGENTS.md",
         "docs/99.templates/AGENTS.md",
+        "frontend/AGENTS.md",
+        "modules/AGENTS.md",
         "scripts/AGENTS.md",
+        "src-tauri/AGENTS.md",
         "tests/AGENTS.md"
       ],
       "required_keys": [],
@@ -9290,7 +9294,10 @@
         "docs/05.operations/CLAUDE.md",
         "docs/90.references/CLAUDE.md",
         "docs/99.templates/CLAUDE.md",
+        "frontend/CLAUDE.md",
+        "modules/CLAUDE.md",
         "scripts/CLAUDE.md",
+        "src-tauri/CLAUDE.md",
         "tests/CLAUDE.md"
       ],
       "required_keys": [],

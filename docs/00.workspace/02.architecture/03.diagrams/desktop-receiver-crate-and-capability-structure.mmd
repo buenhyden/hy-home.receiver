@@ -1,0 +1,28 @@
+flowchart TD
+    subgraph UI["frontend/ (React 19 + TS ~7.1 + Vite 8 + console theme)"]
+        Screens["Status / Settings / Wiki / Send Screens"]
+        Worker["render.worker.ts (Untrusted Markdown Sanitizer)"]
+        Screens --> Worker
+    end
+
+    subgraph Core["src-tauri/ (Cargo Workspace Root + Tauri 2 Core)"]
+        Cap["capabilities/default.json (Explicit IPC Allowlist)"]
+        Cmd["src/commands/ (21 Narrow Commands)"]
+        Shell["lib.rs / tray.rs / window.rs"]
+        Dom["src/domain/ (Schedule, Settings, Tokens, MessageBoxW, Wiki/Library)"]
+        Cap --> Cmd
+        Cmd --> Dom
+        Shell --> Dom
+    end
+
+    subgraph Modules["modules/ (Headless Crates — Zero Tauri / Zero Cross-Feature Deps)"]
+        VaultMod["modules/vault-receiver (Queue, Notes, Lock, State, Signals)"]
+        WikiMod["modules/wiki (Wiki API, Wiki-Contract 1, File/Link Checks)"]
+        HttpsMod["modules/https-client (Shared TLS Client + URL/Token/Path Checks)"]
+        VaultMod --> HttpsMod
+        WikiMod --> HttpsMod
+    end
+
+    Screens -->|"IPC invoke (21 Allowed Commands; No Token Return / No Wiki URL or PDF Path Args)"| Cap
+    Dom --> VaultMod
+    Dom --> WikiMod

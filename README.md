@@ -1,10 +1,10 @@
 ---
 title: "hy-home.receiver"
-version: "3.2.0"
+version: "3.3.0"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-31"
+updated: "2027-01-01"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
 ---
 # hy-home.receiver
@@ -22,11 +22,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 
 ### Outcome
 
-`hy-home.receiver`는 Rust와 Tauri 2로 만드는 Windows 앱입니다. 문서를 HTTPS로 받아 로컬 Obsidian Vault에 노트로 쓰고
-수신을 확인합니다. 지금은 초기 골격만 있고 수신 기능은 아직 없습니다. 저장소는 거버넌스 템플릿에서 시작했습니다. 제품의 목적과
-범위는 Stage 01 요구사항(`docs/01.requirements/`)에, 선택한 스택은 초기화 기록
-(`.agents/config/project-intake.json`)에 있습니다. 문서 생명주기, AI agent 진입점, 검증
-명령, Git/CI 경계, 재사용 가능한 문서 양식은 템플릿에서 물려받았습니다.
+`hy-home.receiver`는 Rust와 Tauri 2로 만드는 Windows 11 데스크톱 앱입니다. 대기열 보고서를 HTTPS로 받아 로컬 Obsidian Vault에 노트로 저장하고 수신을 확인하는 `vault-receiver` 모듈, 위키 검색·답변·근거·문서 읽기 및 PDF·웹 링크 보내기를 담당하는 `wiki` 모듈, 그리고 공통 `https-client`와 React/TypeScript UI(`frontend/`)를 포함합니다. 현재 구현 구조의 정본은 [WS-AD-0007](docs/00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md)에, 제품 요구사항은 Stage 01(`docs/01.requirements/`)에, 선택한 스택은 초기화 기록(`.agents/config/project-intake.json`)에 있습니다. 문서 생명주기, AI agent 진입점, 검증 명령, Git/CI 경계, 재사용 가능한 문서 양식은 템플릿 거버넌스 체계를 따릅니다.
 
 #### Configuration
 
@@ -116,8 +112,12 @@ database, deployment platform, 사용자 전역 설정과 credential은 범위 �
 | 폴더별 `AGENTS.md` | 역할이 있는 폴더에서 README.md(사람용) 옆에 두는 AI 에이전트용 라우트 |
 | `.claude/`, `.codex/`, `.agents/providers/antigravity/` | Claude, Codex, Antigravity의 provider-native runtime configuration |
 | `.github/` | repository metadata, pull request 양식, CI workflow |
-| `.agents/` | governance, roles, skills, provider routes를 소유하는 공통 governance 권위 |
-| `docs/01.requirements/` | 숫자 경로의 단일 Requirement Package |
+| `.agents/` | governance, roles, skills, local rules/skills(`.agents/local/`), provider routes를 소유하는 공통·로컬 에이전트 표면 |
+| `frontend/` | React 19, TypeScript, Vite 8, Tailwind 4, `@buenhyden/design-system` 기반 데스크톱 UI와 마크다운 워커 |
+| `src-tauri/` | Cargo workspace 루트, Tauri 2 셸·트레이·창, IPC 명령(`src/commands/`), 도메인 조율(`src/domain/`), 권한 매니페스트(`capabilities/`) |
+| `modules/` | Tauri 비의존 격리 Rust crate(`https-client`, `vault-receiver`, `wiki`) 및 골든 벡터·경계 테스트 |
+| `docs/00.workspace/` | 사람과 에이전트가 공유하는 워크스페이스(W) 정책, 현행 제품·워크스페이스 아키텍처(`02.architecture/`) 및 다이어그램(`03.diagrams/`) |
+| `docs/01.requirements/` | 숫자 경로의 제품 Requirement Package |
 | `docs/02.architecture/` | 아직 구현하지 않은 제품 설계와 결정. 지금 있는 구조는 `docs/00.workspace/02.architecture/`에 있습니다 |
 | `docs/03.specs/` | Spec Package와 그 안의 Spec, Plan, Task, 선택적 native contract 및 검증 증거 |
 | `docs/05.operations/` | 숫자 경로의 guide, policy, runbook과 incident/postmortem |

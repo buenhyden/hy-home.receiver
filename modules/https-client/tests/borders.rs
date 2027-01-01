@@ -2,7 +2,7 @@ use serde_json::Value;
 use std::collections::BTreeSet;
 use std::process::Command;
 
-/// The modules share this package, so it needs neither the window nor one of them (PROD-ADR-0002).
+/// The modules share this package, so it needs neither the window nor one of them (WS-ADR-0001).
 #[test]
 fn no_tauri_and_no_local_package() {
     let output = Command::new(env!("CARGO"))
