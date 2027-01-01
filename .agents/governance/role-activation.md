@@ -1,11 +1,11 @@
 ---
 title: "Role Activation"
-version: "5.5.4"
+version: "5.5.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Role Activation
 

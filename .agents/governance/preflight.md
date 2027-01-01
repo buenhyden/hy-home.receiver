@@ -1,11 +1,11 @@
 ---
 title: "Preflight"
-version: "5.1.0"
+version: "5.1.1"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Preflight
 

@@ -1,11 +1,11 @@
 ---
 title: "Request Intake Contract"
-version: "1.2.0"
+version: "1.2.1"
 type: "governance/prompt"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-31"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Request Intake Contract
 

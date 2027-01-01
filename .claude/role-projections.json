@@ -88,16 +88,6 @@
         "Edit"
       ]
     },
-    "ops-manager": {
-      "tools": [
-        "Read",
-        "Grep",
-        "Glob",
-        "Bash",
-        "Write",
-        "Edit"
-      ]
-    },
     "platform-engineer": {
       "tools": [
         "Read",
@@ -148,16 +138,6 @@
       ]
     },
     "security-engineer": {
-      "tools": [
-        "Read",
-        "Grep",
-        "Glob",
-        "Bash",
-        "Write",
-        "Edit"
-      ]
-    },
-    "sre-ops": {
       "tools": [
         "Read",
         "Grep",

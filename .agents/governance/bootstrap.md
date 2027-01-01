@@ -1,11 +1,11 @@
 ---
 title: "Agent Bootstrap Governance"
-version: "6.1.0"
+version: "6.1.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Agent Bootstrap Governance
 

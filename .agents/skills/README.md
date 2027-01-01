@@ -1,11 +1,11 @@
 ---
 title: "Governed Skills Catalog"
-version: "3.2.0"
+version: "3.2.1"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-31"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Governed Skills Catalog
 
@@ -43,17 +43,12 @@ Skill은 SDLC Gate가 아닙니다.
 | Path | Purpose |
 | --- | --- |
 | [agent-eval](./agent-eval/) | 에이전트 표면이 선언한 동작을 산출하는지 평가 |
-| [agent-instruction-surface](./agent-instruction-surface/) | Stage 00 지시 권위와 native 어댑터 조사·변경 |
 | [change-review](./change-review/) | 변경 지적을 심각도로 분류하고 명시한 판정 반환 |
 | [ci-quality-check](./ci-quality-check/) | 품질 검사를 진단하고 단계별 실제 실행 증거 확인 |
 | [git-flow-pr-policy](./git-flow-pr-policy/) | 현재 Git·pull request 규칙을 변경에 적용 |
 | [governance-audit](./governance-audit/) | 거버넌스 표면을 조사하고 실행 가능한 처분 도출 |
-| [ops-sop](./ops-sop/) | Stage 05 규칙에 맞는 운영 문서 작성 |
-| [repo-bootstrap](./repo-bootstrap/) | 템플릿에서 복제한 프로젝트 초기화 |
 | [research-brief](./research-brief/) | 구현 전 범위를 좁힌 조사와 권고 도출 |
 | [risk-report](./risk-report/) | 변경 위험을 평가하고 처치·owner·관측 신호 연결 |
-| [rule-conformance-audit](./rule-conformance-audit/) | 선언한 규칙을 적용 대상 문서·이력과 대조해 측정 |
-| [skill-package-conformance](./skill-package-conformance/) | 리소스 완결성과 준비된 package의 정확한 보존 확인 |
 | [spec-driven-sdlc](./spec-driven-sdlc/) | 하나의 Spec Package를 작성·실행·검증·종결 |
 | [template-feedback](./template-feedback/) | 템플릿에서 받은 것을 고치며 알게 된 점을 매주, 있을 때만 템플릿에 등록 |
 

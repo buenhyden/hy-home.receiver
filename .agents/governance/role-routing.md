@@ -1,11 +1,11 @@
 ---
 title: "Role Routing"
-version: "5.2.3"
+version: "5.2.4"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Role Routing
 

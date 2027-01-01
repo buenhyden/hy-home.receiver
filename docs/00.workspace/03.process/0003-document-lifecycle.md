@@ -1,10 +1,10 @@
 ---
 title: "Document Lifecycle"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/rule"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-31"
+updated: "2027-01-01"
 artifact_id: "WS-PRC-0003"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -75,7 +75,7 @@ owns language and file naming. The SDLC Transition Events table in
 | R31 | Parallel Tasks | 5. Stage 98 dispositions and retention | the named checks (section 5) | none |
 | R32 | A standing Incident or Postmortem | Exceptions | none | The owning Operations policy naming the need (Exceptions). |
 | R33 | Incidents and Postmortems | 6. Conditional lifecycle evidence | none | The Incident's Resolution > Remaining Work (section 6). |
-| R34 | Superseding a published Postmortem | 6. Conditional lifecycle evidence | SRE Ops judges the actual handoff of open actions (section 6) | Review grounds comparing cause scope, current tracking owner of each action and verification condition (section 6). |
+| R34 | Superseding a published Postmortem | 6. Conditional lifecycle evidence | Infra DevOps judges the actual handoff of open actions (section 6) | Review grounds comparing cause scope, current tracking owner of each action and verification condition (section 6). |
 | R35 | Lifecycle dates, events and empty values | 6. Conditional lifecycle evidence | none | none |
 | R36 | New documents reviewed, approved or executed before their first Git commit | 6. Conditional lifecycle evidence | the provider/human boundary authenticates approval; local checks verify declared scope and structure (section 6) | The owning Task's record (section 6). |
 | R37 | Lifecycle migrations | 6. Conditional lifecycle evidence | none | none |
@@ -410,11 +410,11 @@ history stay.
 
 Registry profiles declare fields only when their lifecycle needs the meaning. A
 resolved Incident records an actual timezone-qualified resolution timestamp and
-observed closure evidence. SRE Ops decides whether a Postmortem is needed, from the
+observed closure evidence. Infra DevOps decides whether a Postmortem is needed, from the
 incident's risk, the importance of the recovery, the chance of a repetition and whether
 somebody will read the analysis; the decision,
 rationale and owner are recorded in the Incident's Resolution > Remaining Work. A
-resolved Incident may stand without a Postmortem. SRE Ops closes a resolved Incident
+resolved Incident may stand without a Postmortem. Infra DevOps closes a resolved Incident
 once that decision is recorded, a chosen Postmortem is published or superseded and the
 corrective work has a current owner. Docs Governance moves the closed bundle to Stage 98 under the
 authorization that section 5 requires. An existing Postmortem retains its
@@ -429,7 +429,7 @@ record the reciprocal `superseded_by` and `supersedes`. `superseded` keeps the
 analysis and action body and the resolution grounds of the linked Incident. The
 machine check confirms that the immediate successor is `published` or `superseded`
 after publication, and preserves the later replacement chain and the frozen bundle.
-SRE Ops judges the actual handoff of open actions from review grounds that compare
+Infra DevOps judges the actual handoff of open actions from review grounds that compare
 the cause scope, the current tracking owner of each action and the verification
 condition. A passing relation or state check alone never declares the handoff
 complete. Otherwise the Postmortem stays `published`; a predecessor already under

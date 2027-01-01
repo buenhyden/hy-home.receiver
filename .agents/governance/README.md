@@ -1,11 +1,11 @@
 ---
 title: "Governance Policies Index"
-version: "4.0.5"
+version: "4.0.6"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Governance Policies Index
 
@@ -45,7 +45,6 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 | --- | --- |
 | [bootstrap.md](./bootstrap.md) | Agent Bootstrap Governance |
 | [budget-and-context.md](./budget-and-context.md) | Budget and Context Control |
-| [example-admissions.json](./example-admissions.json) | example-admissions.json |
 | [formatting-and-linting.md](./formatting-and-linting.md) | Formatting and Linting Ownership |
 | [harness-library.md](./harness-library.md) | Harness Governance |
 | [memory-and-context.md](./memory-and-context.md) | Memory and Context |

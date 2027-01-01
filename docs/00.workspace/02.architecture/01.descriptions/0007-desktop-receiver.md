@@ -1,6 +1,6 @@
 ---
 title: "데스크톱 수신 앱"
-version: "1.2.0"
+version: "1.2.1"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -15,7 +15,7 @@ created: "2026-12-31"
 
 ## Context and Boundaries
 
-이 저장소가 만드는 제품의 지금 구조입니다. 코드에 있는 것만 적습니다. 아직 만들지 않은 설계는 [제품 설계 허브](../../../02.architecture/README.md)에 있고, 개발 환경과 하네스의 구조는 [통제 평면](./0001-workspace-control-plane.md)이 설명합니다.
+이 저장소가 만드는 제품의 지금 구조입니다. 코드에 있는 것만 적습니다. 아직 만들지 않은 설계는 향후 Stage 99 `design.md` 프로필 등록 및 [WS-ADR-0002](../02.decisions/0002-design-in-the-spec-package.md)(초안) 승인 이후 해당 Spec Package(`docs/03.specs/####-*/`)에 배치할 예정이며, 작업환경 유지 절차는 [Workspace Maintenance](../../06.maintenance/0001-workspace-maintenance.md)가 설명합니다.
 
 ### System Boundary
 
@@ -147,7 +147,7 @@ Windows 11 PC 한 대에서 한 사람이 쓰는 앱 하나입니다. 앱 밖에
 
 ### Adoption Boundaries
 
-REQ-0002와, REQ-0003 가운데 만든 부분의 요구사항에 답합니다. 위키의 지식 페이지, 검토함, 관리 화면과 하늘 보기는 아직 없으며 그 설계는 [제품 설계 허브](../../../02.architecture/README.md)의 PROD-AD-0001에 있습니다.
+REQ-0002와, REQ-0003 가운데 만든 부분의 요구사항에 답합니다. 위키의 미구현 범위(묶음 2~4: 지식 페이지·검토함, 출처·작업·운영 관리, 하늘 보기 — `REQ-0003-FR-0005` ~ `FR-0009`, `FR-0010` 관리 토큰, 구 `PROD-AD-0001` 이력 보존)는 아직 구현하지 않았으며, Stage 99 `design.md` 프로필 등록 및 [WS-ADR-0002](../02.decisions/0002-design-in-the-spec-package.md)(초안) 승인 이후 각 묶음 착수 시 해당 Spec Package에 설계를 작성할 예정입니다.
 
 | 요구사항 | 맡은 곳 |
 | --- | --- |

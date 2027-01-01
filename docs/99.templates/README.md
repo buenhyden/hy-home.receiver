@@ -1,11 +1,11 @@
 ---
 title: "Template Catalog"
-version: "7.8.0"
+version: "7.8.1"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-31"
-scope: {"subject": "Project-Template document templates", "layer": "template"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver document templates", "layer": "template"}
 ---
 # Template Catalog
 
@@ -49,7 +49,7 @@ Registry는 family, profile, path, stable identity, 기존 상태·보존·paylo
 양식 선택을 소유합니다. common-document-bindings는 실제 profile/target의 kind,
 scope와 상태 대응을 명시하며 미지원 의미를 자동 추론하지 않습니다.
 
-현재 Registry는 Project-Template의 지역 채택판입니다. 공동 WGOV-CORE 새
+현재 Registry는 이 워크스페이스의 지역 채택판입니다. 공동 WGOV-CORE 새
 판본의 승인이나 다른 저장소 채택을 뜻하지 않습니다. 이 registry가 유일한 현재
 document-contract generation입니다. Generation 7 Spec·Plan·Task 본문은
 `identity_controls.form_generations` 수령 기록의 역투영으로만 읽으며, 완료 Task와

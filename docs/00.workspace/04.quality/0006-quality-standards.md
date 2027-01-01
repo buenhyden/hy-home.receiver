@@ -1,10 +1,10 @@
 ---
 title: "Agent Quality and Safety Standards"
-version: "9.4.0"
+version: "9.4.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-31"
+updated: "2027-01-01"
 artifact_id: "WS-QUA-0006"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -102,7 +102,7 @@ obligation.
 | Operations | Procedure-specific verification, rollback route, and current incident or release evidence |
 
 Applicability follows the declared project purpose and changed contract. The
-base Project-Template validates its governance and delivery implementation.
+base template repository validates its governance and delivery implementation.
 Kubernetes, Docker, blog and Vault checks apply only when the corresponding
 surface is active in the derived project and the changed inputs affect it.
 Do not install or demand absent application tools solely to make an unrelated

@@ -9,7 +9,7 @@
 Stage 05 holds the documents that run an operated system: guides for setup and
 learning, runbooks for response, release and rollback, policies for standing
 obligations, and incident records. Agents write and maintain them. The owning
-roles are named under Instruction Precedence.
+role is named under Instruction Precedence.
 
 #### Non-goals
 
@@ -17,21 +17,16 @@ Work outside this folder routes to its own folder router or the root router.
 
 ### Instruction Precedence
 
-- Writers: [Ops Manager](../../.agents/roles/ops-manager.md) for guides,
-  runbooks and the README; [SRE Ops](../../.agents/roles/sre-ops.md) for
-  policies and incidents. A document's `owner` may name another accountable
-  role, such as [Infra DevOps](../../.agents/roles/infra-devops.md) for the
-  self-hosted runner documents.
-- Procedure: [Ops SOP](../../.agents/skills/ops-sop/SKILL.md) and
-  [CI/CD Workflow](../00.workspace/03.process/0001-ci-cd-workflow.md)
+- Writer & Owner: [Infra DevOps](../../.agents/roles/infra-devops.md) for guides,
+  runbooks, policies, incidents, and the README in this single-user desktop
+  repository.
+- Procedure: [CI/CD Workflow](../00.workspace/03.process/0001-ci-cd-workflow.md)
+  and [Documentation Protocol](../00.workspace/03.process/0005-documentation-protocol.md)
 - Forms: the profiles `operation:guide`, `operation:policy`, `operation:runbook`,
   `operation:incident` and `operation:postmortem` in the
   [Registry](../99.templates/registry.json)
-- Claude: [Ops Manager](../../.claude/agents/ops-manager.md),
-  [SRE Ops](../../.claude/agents/sre-ops.md) and
-  [Skill](../../.claude/skills/ops-sop/SKILL.md)
-- Codex: [Ops Manager](../../.codex/agents/ops-manager.toml) and
-  [SRE Ops](../../.codex/agents/sre-ops.toml)
+- Claude: [Infra DevOps](../../.claude/agents/infra-devops.md)
+- Codex: [Infra DevOps](../../.codex/agents/infra-devops.toml)
 
 ## Workflow
 
@@ -50,9 +45,7 @@ owner.
 
 ### Authority
 
-The Hard Stops and Handoffs of [Ops
-Manager](../../.agents/roles/ops-manager.md#hard-stops), [SRE
-Ops](../../.agents/roles/sre-ops.md#hard-stops) and [Infra
+The Hard Stops and Handoffs of [Infra
 DevOps](../../.agents/roles/infra-devops.md#hard-stops) state when work in this
 folder stops and where it escalates; [Approval
 Boundaries](../00.workspace/04.quality/0001-approval-boundaries.md) states when a

@@ -1,11 +1,11 @@
 ---
 title: "Infra DevOps"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-31"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Infra DevOps
 
@@ -25,8 +25,8 @@ Own approved infrastructure, CI/CD, deployment, and operational-readiness change
 
 ## Allowed Changes
 
-- Project-declared `infra/**`, `.github/**`, `.gitignore`, and
-  `.gitattributes`.
+- Project-declared `infra/**`, `.github/**`, `.gitignore`, `.gitattributes`,
+  `docs/00.workspace/06.maintenance/**`, and `docs/05.operations/**`.
 - Infrastructure-owned files in the governing `docs/03.specs/*/` package.
 
 ## Prohibited Changes
@@ -41,5 +41,5 @@ Own approved infrastructure, CI/CD, deployment, and operational-readiness change
 
 ## Handoffs
 
-- Hand deployment procedures to Ops Manager and release-readiness criteria to SRE Ops, which write the Stage 05 documents; Infra DevOps stays the accountable `owner` of the Stage 05 documents that name it and reviews their technical content.
+- Own Stage 05 operational procedures and `docs/00.workspace/06.maintenance/**` directly in this single-user desktop repository.
 - Escalate security-sensitive infrastructure to Security Engineer and protected workflow changes to Governance Architect.

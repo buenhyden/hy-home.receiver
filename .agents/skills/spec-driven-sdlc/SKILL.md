@@ -1,13 +1,13 @@
 ---
 name: "spec-driven-sdlc"
-description: "Create, execute, verify, and close one Spec Package through the canonical SDLC without introducing a second planning or completion workflow. Use this Skill when opening or resuming a Spec Package, when a Task needs the completion evidence its change kind requires, when checking Task-derived package completion against current Spec and Plan authority, when an ambiguous request must be narrowed into a Task-bound brief within the Task's shared question budget before the first write, or when unfinished work under the same Task moves to another session, branch or linked worktree. Initializing a derived project from the template belongs to repo-bootstrap."
+description: "Create, execute, verify, and close one Spec Package through the canonical SDLC without introducing a second planning or completion workflow. Use this Skill when opening or resuming a Spec Package, when a Task needs the completion evidence its change kind requires, when checking Task-derived package completion against current Spec and Plan authority, when an ambiguous request must be narrowed into a Task-bound brief within the Task's shared question budget before the first write, or when unfinished work under the same Task moves to another session, branch or linked worktree."
 metadata:
   title: "Spec-Driven SDLC"
-  version: "9.7.0"
+  version: "9.7.1"
   type: "governance/skill"
   status: "active"
   owner: "Governance Architect"
-  updated: "2026-12-31"
+  updated: "2027-01-01"
 ---
 
 # Spec-Driven SDLC
@@ -24,8 +24,8 @@ session, branch or linked worktree (steps 10 and 11).
 
 ### When Not to Use
 
-Derived-project initialization belongs to
-[Repo Bootstrap](../repo-bootstrap/SKILL.md), not to this package lifecycle.
+Derived-project initialization belongs to template bootstrap on a fresh clone,
+not to this package lifecycle.
 Work that crosses two Tasks or two approval scopes is not one handoff: each
 Task keeps its own brief, question budget and authority.
 
@@ -35,10 +35,9 @@ Task keeps its own brief, question budget and authority.
   not say whether cancelled Tasks count; open the package, ask that one
   question, and record the brief before editing." This Skill applies: one
   unresolved execution choice, one Task, a brief bound to the first write.
-- Near-miss: "Initialize this fresh clone of the template as `acme-billing`
-  with a Rust stack." That is a template-to-derived transition owned by
-  [Repo Bootstrap](../repo-bootstrap/SKILL.md), even though it also asks
-  intake questions.
+- Near-miss: "Initialize a fresh clone of the upstream template with a new
+  project intake." That is a template-to-derived bootstrap transition, not an
+  in-repo Spec Package change.
 - Invalid: "Merge the brief of SPEC-0001-TSK-0001 into SPEC-0001-TSK-0002 and
   ask the user a sixth question, since the first five did not settle it." The
   two Tasks have separate authority and the budget is spent; Failure Handling

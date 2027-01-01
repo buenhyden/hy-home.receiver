@@ -1,10 +1,10 @@
 ---
 title: "Workspace Architecture Descriptions"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-31"
+updated: "2027-01-01"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Architecture Descriptions
@@ -13,8 +13,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 ### Purpose
 
-현재 governance workspace와 이 프로젝트가 만드는 제품의 구조·흐름·상태 소유자를 설명합니다.
-Template 유지보수 모드에 해당하는 흐름은 그 조건을 함께 표시합니다.
+이 프로젝트가 만드는 제품의 현재 구현 구조·흐름·상태 소유자를 설명합니다.
 
 #### Audience
 
@@ -38,12 +37,6 @@ Template 유지보수 모드에 해당하는 흐름은 그 조건을 함께 표�
 
 | Path | Purpose |
 | --- | --- |
-| [0001-workspace-control-plane.md](./0001-workspace-control-plane.md) | 워크스페이스 통제 평면 허브: 7개 계층과 5개 서브시스템의 전체 경계와 소유 관계 |
-| [0002-document-contract-and-governance-plane.md](./0002-document-contract-and-governance-plane.md) | 문서 계약과 거버넌스 평면: Registry, 공통 계약, 양식 세대, Stage 경계와 보존 규칙 |
-| [0003-agent-surface-and-provider-runtime.md](./0003-agent-surface-and-provider-runtime.md) | 에이전트 표면과 공급자 런타임: `.agents/`, 3개 공급자 어댑터, 요청 접수, 훅과 Git 가드 |
-| [0004-validation-environment-and-delivery.md](./0004-validation-environment-and-delivery.md) | 검증·격리 환경과 전달: 단계별 검증, 격리 검증 환경, 자원 승인 풀과 CI/CD·보안 갱신 |
-| [0005-memory-session-and-runtime-state.md](./0005-memory-session-and-runtime-state.md) | 메모리·세션과 런타임 상태: 공유 메모리, 세션 캡처·예약 분석, 임시 영역과 병렬 임대 |
-| [0006-template-distribution-and-bootstrap.md](./0006-template-distribution-and-bootstrap.md) | 템플릿 배포·계보와 초기화: `dev`/`main` 표면 분리, 릴리스 계보, 파생 초기화와 조건부 디자인 결속 |
 | [0007-desktop-receiver.md](./0007-desktop-receiver.md) | 데스크톱 수신 앱: 이 프로젝트가 만드는 제품의 구성 요소, 흐름, 신뢰 경계와 결정 |
 
 ### Owners
@@ -57,13 +50,12 @@ System Architect가 이 컬렉션의 설명을 소유합니다.
 #### Upstream and Downstream
 
 - [Workspace Architecture](../README.md)
-- [Product Architecture](../../../02.architecture/README.md)
+- [Spec Packages](../../../03.specs/README.md)
 
 #### Policy and Templates
 
-문서 양식은 [문서 양식 허브](../../../99.templates/README.md)에서,
-아직 구현하지 않은 제품의 설계와 결정은 [제품 설계 허브](../../../02.architecture/README.md)에서
-찾습니다. 제품 문서를 이 workspace의 runtime 정책으로 사용하지 않습니다.
+문서 양식은 [문서 양식 허브](../../../99.templates/README.md)에서 찾습니다.
+아직 구현하지 않은 제품의 설계는 Stage 99 `design.md` 프로필 등록과 [WS-ADR-0002](../02.decisions/0002-design-in-the-spec-package.md)(초안) 승인 이후 각 Spec Package(`docs/03.specs/####-*/`)에 배치할 예정입니다. 제품 문서를 이 workspace의 runtime 정책으로 사용하지 않습니다.
 
 ### Checks
 

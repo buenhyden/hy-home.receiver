@@ -1,11 +1,11 @@
 ---
 title: "Frontend Engineer"
-version: "3.0.7"
+version: "3.0.8"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-30"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Frontend Engineer
 

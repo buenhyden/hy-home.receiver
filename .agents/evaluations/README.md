@@ -1,11 +1,11 @@
 ---
 title: "Evaluation Surface"
-version: "2.2.3"
+version: "2.2.4"
 type: "common/readme"
 status: "active"
 owner: "Agent Evaluator"
-updated: "2026-12-29"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Evaluation Surface
 

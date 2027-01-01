@@ -1,6 +1,6 @@
 ---
 title: "hy-home.receiver"
-version: "3.3.0"
+version: "3.3.1"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -118,8 +118,7 @@ database, deployment platform, 사용자 전역 설정과 credential은 범위 �
 | `modules/` | Tauri 비의존 격리 Rust crate(`https-client`, `vault-receiver`, `wiki`) 및 골든 벡터·경계 테스트 |
 | `docs/00.workspace/` | 사람과 에이전트가 공유하는 워크스페이스(W) 정책, 현행 제품·워크스페이스 아키텍처(`02.architecture/`) 및 다이어그램(`03.diagrams/`) |
 | `docs/01.requirements/` | 숫자 경로의 제품 Requirement Package |
-| `docs/02.architecture/` | 아직 구현하지 않은 제품 설계와 결정. 지금 있는 구조는 `docs/00.workspace/02.architecture/`에 있습니다 |
-| `docs/03.specs/` | Spec Package와 그 안의 Spec, Plan, Task, 선택적 native contract 및 검증 증거 |
+| `docs/03.specs/` | Spec Package와 그 안의 Spec, Design(`design.md`), Plan, Task, 선택적 native contract 및 검증 증거 |
 | `docs/05.operations/` | 숫자 경로의 guide, policy, runbook과 incident/postmortem |
 | `docs/90.references/` | research, audit, data package의 비권위 증거 |
 | `docs/98.archive/` | disposition catalog와 현행에서 물러난 Stage 01·05 문서의 보관 본문; 그 밖의 이전 본문은 Git 이력으로 복구 |

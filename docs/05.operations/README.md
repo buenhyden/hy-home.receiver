@@ -1,10 +1,10 @@
 ---
 title: "Operations Hub"
-version: "4.0.9"
+version: "4.0.10"
 type: "common/readme"
 status: "active"
-owner: "Ops Manager"
-updated: "2026-12-31"
+owner: "Infra DevOps"
+updated: "2027-01-01"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
 ---
 # Operations Hub
@@ -39,7 +39,7 @@ Stage 05는 템플릿 워크스페이스 또는 파생 프로젝트의 실제 �
 
 ### Owners
 
-Guide·Runbook과 이 README는 Ops Manager가, Policy와 Incident는 SRE Ops가 작성합니다. 각 문서의 `owner`는 그 내용에 책임지는 역할을 적으며, 자체 호스팅 러너처럼 실행을 Infra DevOps가 맡는 문서에서는 작성 역할과 다를 수 있습니다.
+이 저장소는 배포 환경 없는 단일 사용자 Windows 데스크톱 앱이므로 Guide·Runbook·Policy·Incident와 이 README는 Infra DevOps가 작성 및 소유합니다. 각 문서의 `owner`는 내용에 책임지는 역할을 적습니다.
 
 #### Classification
 
@@ -60,7 +60,7 @@ Guide·Runbook과 이 README는 Ops Manager가, Policy와 Incident는 SRE Ops가
 운영상의 학습은 영향을 받은 가장 이른 active Requirement, Architecture Description 또는 ADR, 혹은 [Spec Package](../03.specs/README.md)로 되돌아가며, 변경과 증거는 그 Spec Package가 소유합니다. Requirements, 현재 architecture, change-local 작업은 각자의 stage에 남습니다.
 
 - [Requirements](../01.requirements/README.md)
-- [Architecture](../02.architecture/README.md)
+- [Workspace Architecture](../00.workspace/02.architecture/README.md)
 - [Spec Packages](../03.specs/README.md)
 
 #### Policy and Templates

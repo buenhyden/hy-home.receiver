@@ -1,13 +1,13 @@
 ---
 name: "governance-audit"
-description: "Audit governance, documentation, scripts, templates, fixtures, and runtime surfaces against current authority and produce an actionable disposition. Use this Skill when a surface may hold a duplicate, obsolete, unowned, or conflicting artifact, when a deletion needs its consumers proven absent before it is safe, when ownership of a rule or a path has become ambiguous, when still-valid meaning in a temporary package, closed Spec or work note must move to its durable owner with its inbound links repaired, or when session-analysis memory candidates need a reviewed promote, route-to-Task or reject recommendation. Skill resource closure belongs to skill-package-conformance."
+description: "Audit governance, documentation, scripts, templates, fixtures, and runtime surfaces against current authority and produce an actionable disposition. Use this Skill when a surface may hold a duplicate, obsolete, unowned, or conflicting artifact, when a deletion needs its consumers proven absent before it is safe, when ownership of a rule or a path has become ambiguous, when still-valid meaning in a temporary package, closed Spec or work note must move to its durable owner with its inbound links repaired, or when session-analysis memory candidates need a reviewed promote, route-to-Task or reject recommendation."
 metadata:
   title: "Governance Audit"
-  version: "5.3.3"
+  version: "5.3.4"
   type: "governance/skill"
   status: "active"
   owner: "Governance Architect"
-  updated: "2026-12-29"
+  updated: "2027-01-01"
 ---
 
 # Governance Audit
@@ -27,9 +27,7 @@ and reviewing session-analysis memory candidates (step 9).
 This Skill grants no authority to edit: a disposition recommendation does not
 authorize the caller to edit another role's surface, and a read-only auditor
 does not perform the removal that step 3 returns to its single current owner.
-Skill resource closure and release retention are measured by
-[Skill Package Conformance](../skill-package-conformance/SKILL.md); this Skill
-consumes that report. A memory candidate's actual decision is the user's review
+A memory candidate's actual decision is the user's review
 recorded through the memory tools, and memory tooling belongs to Platform
 Engineer; this Skill only recommends.
 
@@ -38,10 +36,9 @@ Engineer; this Skill only recommends.
 - Representative: "`docs/00.workspace/06.maintenance/` and a closed Spec both
   describe the release freeze rule differently; find the current owner, move
   what is still true there and fix the links." This Skill applies (step 8).
-- Near-miss: "Check that a Skill package still ships the script its
-  `SKILL.md` tells the reader to run." That is a
-  resource-closure question owned by
-  [Skill Package Conformance](../skill-package-conformance/SKILL.md).
+- Near-miss: "Check template release packaging closure for an upstream template
+  copy." That belongs to upstream template release maintenance, not this derived
+  repository.
 - Invalid: "Promote candidate 42 to memory and extend its expiry while the
   promotion is pending; it cites last month's closed Spec." A pending
   promotion extends nothing and a closed Spec is not a durable source;
@@ -73,10 +70,7 @@ Engineer; this Skill only recommends.
    Treat generated counts and historical snapshots as observations, not
    authority.
 
-2. When a finding concerns Skill resource closure or release/derived retention,
-   consume [Skill Package Conformance](../skill-package-conformance/SKILL.md)
-   evidence. Its missing output or incomplete stage stays unresolved here.
-   Classify each finding as current, conflicting, duplicate, obsolete,
+2. Classify each finding as current, conflicting, duplicate, obsolete,
    unowned, or conditionally required. A classification carries the command
    output it came from, because "obsolete" and "nobody searched" look identical
    in a report that omits its evidence.
@@ -161,11 +155,9 @@ Engineer; this Skill only recommends.
 - [Document Lifecycle](../../../docs/00.workspace/03.process/0003-document-lifecycle.md)
 - [Role Activation](../../governance/role-activation.md)
 - [Spec-Driven SDLC](../spec-driven-sdlc/SKILL.md)
-- [Rule Conformance Audit](../rule-conformance-audit/SKILL.md)
 - Document Registry (`docs/99.templates/registry.json`)
 - [Documentation Protocol](../../../docs/00.workspace/03.process/0005-documentation-protocol.md)
 - [Memory and Context](../../governance/memory-and-context.md)
-- [Skill Package Conformance](../skill-package-conformance/SKILL.md)
 
 ### Failure Handling
 

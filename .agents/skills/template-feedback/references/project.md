@@ -1,10 +1,10 @@
 ---
 title: "Template Feedback of This Project"
-version: "1.2.0"
+version: "1.2.1"
 type: "governance/skill-reference"
 status: "active"
-owner: "Ops Manager"
-updated: "2026-12-31"
+owner: "Infra DevOps"
+updated: "2027-01-01"
 scope: {"subject": "hy-home.receiver", "layer": "agent"}
 ---
 # Template Feedback of This Project

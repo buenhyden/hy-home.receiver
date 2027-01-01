@@ -1,11 +1,11 @@
 ---
 title: "Provider Support Matrix"
-version: "8.9.10"
+version: "8.9.11"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-31"
-scope: {"subject": "Project-Template provider support", "layer": "provider"}
+updated: "2027-01-01"
+scope: {"subject": "hy-home.receiver provider support", "layer": "provider"}
 ---
 # Provider Support Matrix
 

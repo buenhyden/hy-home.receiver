@@ -1,10 +1,10 @@
 ---
 title: "Documentation Hub Index"
-version: "3.0.7"
+version: "3.0.8"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-31"
+updated: "2027-01-01"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Documentation Hub Index
@@ -27,7 +27,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 이 hub는 stage topology와 package navigation을 제공합니다. 사람과 agent가
 공유하는 workspace 정책·현재 구조·유지는 `00.workspace`, 공통 agent 실행
-규약은 저장소 루트의 `.agents/`, 제품 요구·구조·실행·운영은 `01`, `02`, `03`, `05`, 참고 자료는 `90`,
+규약은 저장소 루트의 `.agents/`, 제품 요구·실행·운영은 `01`, `03`, `05`(구현 전 설계는 각 Spec Package의 `design.md`), 참고 자료는 `90`,
 비현재 증거와 disposition catalog는 `98.archive`,
 reusable form과 registry catalog는 `99.templates`에 둡니다.
 
@@ -47,7 +47,6 @@ reusable form과 registry catalog는 `99.templates`에 둡니다.
 | --- | --- |
 | [00.workspace](./00.workspace/) | Workspace Governance |
 | [01.requirements](./01.requirements/) | Requirements Hub |
-| [02.architecture](./02.architecture/) | Architecture Hub |
 | [03.specs](./03.specs/) | Spec Packages |
 | [05.operations](./05.operations/) | Operations Hub |
 | [90.references](./90.references/) | References Hub |
@@ -64,8 +63,7 @@ stage 디렉터리의 하위 구분은 아래 Roles 트리가 보여 줍니다.
 docs/
 ├── 00.workspace/         # shared workspace policy, current binding views and maintenance
 ├── 01.requirements/      # product requirements
-├── 02.architecture/      # Product design that is not implemented yet
-├── 03.specs/             # Spec Packages with Plans, Tasks, and optional native contracts
+├── 03.specs/             # Spec Packages with design.md, Plans, Tasks, and optional native contracts
 ├── 05.operations/        # guides, incident packages, policies, runbooks
 ├── 90.references/        # research, audits, and data evidence
 ├── 98.archive/           # non-current evidence and disposition catalog
@@ -101,7 +99,7 @@ docs/
 
 작업자는 현재 stage README와 upstream 문서를 먼저 확인하고, 새 문서는
 [Document Contract Registry](./99.templates/registry.json)가 지정한
-profile과 template으로 생성합니다. `01.requirements → 02.architecture → 03.specs →
+profile과 template으로 생성합니다. `01.requirements → 03.specs (spec/design/plan/tasks) →
 05.operations` 순서를 따르며, reference나 archive는 active authority를
 대체하지 않습니다.
 

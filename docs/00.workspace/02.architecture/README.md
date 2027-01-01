@@ -1,6 +1,6 @@
 ---
 title: "Workspace Architecture"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -13,11 +13,8 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 ### Purpose
 
-현재 governance workspace의 개발·검증·에이전트·메모리 구성과 소유 관계를 설명합니다.
-Template 유지보수 모드에서는 dev 작업환경의 실제 도구와 projection 흐름을 함께 다룹니다.
-하네스는 새 프로젝트에 실리는 제품이기도 하며, 그 구조도 여기에 있습니다. 구조를 고른 결정 기록은
-템플릿 저장소의 `dev`에 있습니다. 이 프로젝트가 만드는 제품의 지금 구조도 다른 파일에 담습니다.
-아직 구현하지 않은 제품 설계는 [제품 설계 허브](../../02.architecture/README.md)가 소유합니다.
+현재 이 프로젝트가 만드는 제품의 실제 구현 구조, 구조적 결정, Mermaid 다이어그램 원본을 보관합니다.
+아직 구현하지 않은 제품 설계는 향후 Stage 99 `design.md` 프로필 등록 및 [WS-ADR-0002](./02.decisions/0002-design-in-the-spec-package.md)(초안) 승인 이후 각 Spec Package(`docs/03.specs/####-*/`)에 배치할 예정입니다.
 
 #### Audience
 
@@ -43,7 +40,7 @@ Template 유지보수 모드에서는 dev 작업환경의 실제 도구와 proje
 
 | Path | Purpose |
 | --- | --- |
-| [01.descriptions](./01.descriptions/) | 작업환경의 통제 평면 허브와 5개 서브시스템, 그리고 제품의 지금 구조와 소유 관계 |
+| [01.descriptions](./01.descriptions/) | 이 프로젝트가 만드는 제품의 지금 구조와 소유 관계 |
 | [02.decisions](./02.decisions/) | 지금 구조를 선택한 이유와 결정 기록. 작업환경의 결정 원문은 템플릿 유지보수 브랜치 `dev`에 있고, 여기에는 이 프로젝트의 결정이 있습니다 |
 | [03.diagrams](./03.diagrams/) | 현행 아키텍처 설명(`01.descriptions/`)에 연결된 Mermaid(`.mmd`) 다이어그램 원본 |
 
@@ -59,14 +56,13 @@ System Architect가 현재 구조 설명과 결정을 소유합니다. 유지 �
 #### Upstream and Downstream
 
 - [Workspace Policies](../README.md)
-- [Product Architecture](../../02.architecture/README.md)
+- [Spec Packages](../../03.specs/README.md)
 - [Workspace Maintenance](../06.maintenance/README.md)
 
 #### Policy and Templates
 
-아직 구현하지 않은 제품의 설계와 결정은 [제품 설계 허브](../../02.architecture/README.md)에서,
-문서 양식은 [문서 양식 허브](../../99.templates/README.md)에서 찾습니다. 이 링크는
-정본을 찾기 위한 탐색 경로이며 제품 결정을 runtime 정책으로 승격하지 않습니다. 구현한 설계를 여기로
+아직 구현하지 않은 제품의 설계는 Stage 99 등록과 `WS-ADR-0002`(초안) 승인 이후 [Spec Packages](../../03.specs/README.md) 안에 배치할 예정이며,
+문서 양식은 [문서 양식 허브](../../99.templates/README.md)에서 찾습니다. 구현한 설계를 여기로
 옮기는 기준과 순서는 [Document Lifecycle](../03.process/0003-document-lifecycle.md) 7절이 정합니다.
 
 ### Checks
