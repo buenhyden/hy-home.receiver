@@ -1,10 +1,10 @@
 ---
 title: "Audits Index"
-version: "1.0.6"
+version: "1.0.7"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2027-01-01"
+updated: "2027-01-02"
 scope: {"subject": "hy-home.receiver reference evidence", "layer": "reference"}
 ---
 # Audits Index
@@ -42,6 +42,7 @@ Audit 패키지가 없으면 Documents 표에는 빈 상태 행 하나만 남습
 | Path | Purpose |
 | --- | --- |
 | [0001-workspace-harness-audit](./0001-workspace-harness-audit/) | 워크스페이스 거버넌스 및 AI Agent 하네스 전수 감사 (2027.01) |
+| [0002-full-verification-reaudit](./0002-full-verification-reaudit/) | 워크스페이스 거버넌스·AI Agent 하네스 4중 전수 재검사 (2027.01.3) |
 
 ### Owners
 
