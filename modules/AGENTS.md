@@ -38,7 +38,7 @@ Tauri shell, tray/window, and Credential Manager I/O belong to `src-tauri/`
   dependencies or module APIs.
 - Keep `modules/vault-receiver/tests/data/{item-id-v1,note-output-v1}.vectors.json`
   byte-identical unless a reviewed contract change updates both vectors and
-  `SCAN_ACCEPTED` SHA-256 digests in `scripts/project/checks.py`.
+  `SCAN_ACCEPTED` SHA-256 digests in `scripts/lib/policy-constants.mjs`.
 
 ### Execution
 

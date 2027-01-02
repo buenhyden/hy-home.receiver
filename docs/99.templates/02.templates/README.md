@@ -4,7 +4,7 @@ version: "4.1.3"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2027-01-01"
+updated: "2027-01-03"
 scope: {"subject": "hy-home.receiver document templates", "layer": "template"}
 ---
 # Template Forms
@@ -46,8 +46,7 @@ registry profile ID가 작성자가 사용할 양식을 결정합니다. 독자�
 | --- | --- |
 | [00.workspace](./00.workspace/) | Stage 00 workspace 양식 (공통 어휘, 지역 용어집, 결정 기록, 구조 기술서, 유지보수) |
 | [01.requirements](./01.requirements/) | Stage 01 양식 |
-| [02.architecture](./02.architecture/) | Stage 02 양식 |
-| [03.specs](./03.specs/) | Stage 03 Spec Package 양식 |
+| [03.specs](./03.specs/) | Stage 03 Spec Package 양식 (`design.template.md` 포함; Stage 02 폐지) |
 | [05.operations](./05.operations/) | Stage 05 양식 |
 | [90.references](./90.references/) | Stage 90 양식 |
 | [91.agent-governance](./91.agent-governance/) | 공통 agent 지침·역할·Skill·prompt·knowledge 양식 |

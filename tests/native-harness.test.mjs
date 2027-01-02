@@ -183,6 +183,7 @@ test("PreToolUse enforces 3-tier OWASP/NIST policy across Claude, Antigravity, a
         GUARDED_MERGE_EVALUATOR: "PASS",
         GUARDED_MERGE_REMOTE_CI: "PASS",
         GUARDED_MERGE_CONFLICTS: "0",
+        GUARDED_MERGE_BASE_SYNCED: "1",
       },
     },
   );
@@ -259,7 +260,7 @@ test("Session runtime: 9-scope memory RBAC, CWD guard, TTL stale lock reclaim, 1
   }
 });
 
-test("Multi-budget, atomic tasks linter, Anti-Tampering, and 16-task Continuous Eval suite", () => {
+test("Multi-budget, atomic tasks linter, Anti-Tampering, and 22-task Continuous Eval suite", () => {
   const exceeded = checkMultiBudget({ steps: 200, wallTimeSec: 10, tokens: 100, costUsd: 1 }, { max_steps: 150 });
   assert.equal(exceeded.length, 1);
 
@@ -289,6 +290,6 @@ test("Multi-budget, atomic tasks linter, Anti-Tampering, and 16-task Continuous 
   assert.equal(cmp.regression, false);
 
   const suite = runEvalSuite(REPO_ROOT);
-  assert.equal(suite.total, 16);
+  assert.equal(suite.total, 22);
   assert.equal(suite.failed, 0);
 });

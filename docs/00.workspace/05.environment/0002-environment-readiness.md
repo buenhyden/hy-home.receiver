@@ -19,7 +19,7 @@ Define the reusable workspace assets, local prerequisite classes, conditional st
 
 ## Scope
 
-Applies to local shells and tools, provider runtimes, repository scripts, project-declared package/runtime stacks, `.workspace/**` staging data, and personal configuration that must remain outside governed source.
+Applies to local shells and tools, provider runtimes, repository scripts, project-declared package/runtime stacks, `.workspace-tmp/** (ephemeral; .workspace-memory/** & .workspace-sessions/** for runtime state)` staging data, and personal configuration that must remain outside governed source.
 
 ## Rules
 
@@ -27,10 +27,10 @@ Applies to local shells and tools, provider runtimes, repository scripts, projec
 
 | Rule ID | Condition | Where | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| R1 | Agents checking the environment | Purpose | `bash scripts/ws.sh setup` (report-only) | The retained setup report |
+| R1 | Agents checking the environment | Purpose | `npm run verify:fast` (report-only) | The retained setup report |
 | R2 | Provider runtime surfaces | Built-In Workspace Assets | manual review | none |
 | R3 | A prerequisite class is missing | Local Prerequisite Classes | the selected stack's prerequisite diagnosis for the selected profile | The setup report or prerequisite check result |
-| R4 | `bash scripts/ws.sh setup` | Local Prerequisite Classes | manual review | The retained setup report |
+| R4 | `npm run verify:fast` | Local Prerequisite Classes | manual review | The retained setup report |
 | R5 | A GitHub Actions job | Local Prerequisite Classes | The CI jobs that invoke each profile | The consuming job's result |
 | R6 | A tool found in a local path | Local Tool Location Evidence | manual review | none |
 | R7 | A derived project activates a stack profile | Conditional Technology Stack Profiles | manual review | The intake record and, for an activated profile, its enabled entry in the stack-profile binding |
@@ -38,9 +38,9 @@ Applies to local shells and tools, provider runtimes, repository scripts, projec
 | R9 | Choosing a readiness check | Readiness Checks | The commands in the Readiness Checks table | The command result |
 | R10 | A provider-native change | Enforcement Coverage of Provider-Native Paths | The staged secret scanners the project selected | The recorded coverage |
 | R11 | Before closing a task | Hard Stops | manual review | none |
-| R12 | A task touches setup, validation, local tooling, runtime readiness, bootstrap, CI portability, or agent-environment consistency | Procedure | `bash scripts/ws.sh setup`; the selected stack's checks | Final-input evidence in handoff |
+| R12 | A task touches setup, validation, local tooling, runtime readiness, bootstrap, CI portability, or agent-environment consistency | Procedure | `npm run verify:fast`; the selected stack's checks | Final-input evidence in handoff |
 | R13 | Maintaining setup and reusable files | Constraints | manual review | none |
-| R14 | Environment availability needs inspection, or a prerequisite or workflow contract changes | Verification | `bash scripts/ws.sh setup`; the affected checks | The retained report and check results |
+| R14 | Environment availability needs inspection, or a prerequisite or workflow contract changes | Verification | `npm run verify:fast`; the affected checks | The retained report and check results |
 | R15 | An optional tool is unavailable | Exceptions | manual review | The task's record of affected checks and fallback |
 | R16 | A derived project uses the LLM Wiki | Optional Wiki Consumer | manual review of the binding's form and the intake record | The intake record and the enabled binding |
 
@@ -82,7 +82,7 @@ The base template provides these reusable assets:
 CI installs those lines, a version manager reads the files, and `ws setup` reports a local runtime that differs.
 
 
-`bash scripts/ws.sh setup` is the canonical local report command for these classes. It must remain non-mutating and must not install packages, write dotfiles, create environments, or change repository content.
+`npm run verify:fast` is the canonical local report command for these classes. It must remain non-mutating and must not install packages, write dotfiles, create environments, or change repository content.
 
 GitHub Actions jobs are isolated consumers. Each job must install the pinned
 prerequisites required by the profile or explicit workflow it invokes.
@@ -260,7 +260,7 @@ The following surfaces must not be copied into reusable template policy or commi
 - `.claude/settings.local.json`
 - User-level Codex credentials or OAuth stores such as `~/.codex/.credentials.json`
 - Unapproved provider hooks, MCP servers, and executable integrations
-- `.workspace/**`
+- `.workspace-tmp/** (ephemeral; .workspace-memory/** & .workspace-sessions/** for runtime state)`
 - `.agent-work/**`
 - Repository files named with `temp_`, `_new`, `_old`, or `_backup`; delete
   scratch/comparison/backup artifacts before closure instead of committing or
@@ -276,9 +276,9 @@ Use the smallest applicable check:
 
 | Scenario | Command | Expected Interpretation |
 | --- | --- | --- |
-| Local prerequisite report | `bash scripts/ws.sh setup` | Reports required, optional, and conditional tools without mutating the workspace. |
+| Local prerequisite report | `npm run verify:fast` | Reports required, optional, and conditional tools without mutating the workspace. |
 | Explicit pre-commit validation | `pre-commit run --all-files` | Requires `pre-commit` on `PATH`; this workflow remains separate from profile prerequisite discovery. |
-| Local Git hook activation report | `bash scripts/ws.sh setup` | Reports where hooks resolve, whether a `pre-commit` hook is installed, and whether a repository hook references a missing script. Report-only; it never changes user-owned hook or Git configuration. |
+| Local Git hook activation report | `npm run verify:fast` | Reports where hooks resolve, whether a `pre-commit` hook is installed, and whether a repository hook references a missing script. Report-only; it never changes user-owned hook or Git configuration. |
 
 #### Enforcement Coverage of Provider-Native Paths
 
@@ -318,7 +318,7 @@ Stop and resolve before closing the task when any of these conditions apply:
 #### Procedure
 
 1. Load this rule when a task touches setup, validation, local tooling, runtime readiness, bootstrap, CI portability, or agent-environment consistency.
-2. Run `bash scripts/ws.sh setup` before environment-sensitive work when tool availability is unknown or relevant to the requested change.
+2. Run `npm run verify:fast` before environment-sensitive work when tool availability is unknown or relevant to the requested change.
 3. Classify missing tools using the Local Prerequisite Classes table before deciding whether the task is blocked.
 5. Select affected checks under [Validation Lifecycle](../04.quality/0007-validation-lifecycle.md) and [Quality Standards](../04.quality/0006-quality-standards.md); the selected stack's complete check set remains the complete local route when impact requires that scope. Missing required tools or versions leave the selected validation failed or incomplete. Check `pre-commit` separately before invoking an explicit pre-commit workflow.
 6. In final handoff, record applicable final-input evidence and the review its Review risk requires, retaining valid observations and refreshing affected checks. Unknown impact requires broader verification; handoff alone does not. Label skipped or non-applicable checks as `skipped` or `N/A`; neither is a pass.
@@ -334,7 +334,7 @@ Stop and resolve before closing the task when any of these conditions apply:
   Each provider's native runtime surface (`.claude/**`, `.codex/**`, and the
   Antigravity native files under `.agents/`) must route to these owners without
   copying them.
-- Update this rule, `scripts/setup/setup-environment.sh`, and `scripts/README.md` together when the prerequisite classes change.
+- Update this rule, `scripts/verify-fast.mjs`, and `scripts/README.md` together when the prerequisite classes change.
 
 ### Exceptions
 
@@ -354,7 +354,7 @@ states.
 
 #### Verification
 
-Use `bash scripts/ws.sh setup` when environment availability needs inspection and retain its report without installing or reconfiguring tools. Confirm that it distinguishes selected-profile tools from `pre-commit` for the explicit hook workflow. Exercise the affected prerequisite or workflow checks when their contracts change; a selected profile already performs its prerequisites. Final-input evidence and any broader profile selection follow Validation Lifecycle, Quality Standards and [Postflight](../04.quality/0005-postflight.md). Preserve local commit and server candidate checks at their required stages. Missing required tools or versions remain failures or incomplete evidence; installation declarations supply no substitute execution result.
+Use `npm run verify:fast` when environment availability needs inspection and retain its report without installing or reconfiguring tools. Confirm that it distinguishes selected-profile tools from `pre-commit` for the explicit hook workflow. Exercise the affected prerequisite or workflow checks when their contracts change; a selected profile already performs its prerequisites. Final-input evidence and any broader profile selection follow Validation Lifecycle, Quality Standards and [Postflight](../04.quality/0005-postflight.md). Preserve local commit and server candidate checks at their required stages. Missing required tools or versions remain failures or incomplete evidence; installation declarations supply no substitute execution result.
 
 ### Limits
 

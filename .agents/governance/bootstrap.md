@@ -33,7 +33,7 @@ role, or initializes a derived project.
 | R6 | Work arrives from another runtime or session, or is delegated onward | item 4 | none | none |
 | R7 | Governed documents and forms | item 5 | Verification confirmation of the selected Registry profile (Mechanisms) | none |
 | R8 | Before executing a procedure | item 5 | none | none |
-| R9 | `.workspace/**` and provider context | item 6 | none | The owning Spec Task (Requirements, step 6). |
+| R9 | `.workspace-tmp/** (ephemeral; .workspace-memory/** & .workspace-sessions/** for runtime state)` and provider context | item 6 | none | The owning Spec Task (Requirements, step 6). |
 | R10 | While working | item 7 | none | none |
 | R11 | Final input and handoff | item 7 | integrator; Verification confirmation of applicable final-input evidence (Mechanisms) | Applicable final-input evidence, including retained observations and actual refreshed checks (Verification). |
 | R12 | Derived-project initialization | Requirements | none | none |
@@ -62,7 +62,7 @@ The text is canonical; `Where` names the item or section that states each rule.
    an applicable procedure from the [Skill catalog](../skills/README.md) and
    read its linked `SKILL.md` before executing it. This mandatory policy-reading route
    is independent of provider-native Skill discovery and explicit invocation.
-6. Use `.workspace/**` and provider context only as transient support; synchronize
+6. Use `.workspace-tmp/** (ephemeral; .workspace-memory/** & .workspace-sessions/** for runtime state)` and provider context only as transient support; synchronize
    durable scope, blockers, approvals, and evidence to the owning Spec Task.
 7. Follow [Validation Lifecycle](../../docs/00.workspace/04.quality/0007-validation-lifecycle.md) for authoring regression and the
    smallest focused checks while working. The integrator applies

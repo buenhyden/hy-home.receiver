@@ -9,7 +9,6 @@ layer: "operations"
 artifact_id: "{{ARTIFACT_ID}}"
 component: "incident"
 scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "product"}
-lifecycle: "draft"
 ---
 # {{TITLE}}
 

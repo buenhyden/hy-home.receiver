@@ -4,7 +4,7 @@ version: "4.0.0"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2027-01-02"
+updated: "2027-01-03"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Scripts & Utilities
@@ -46,18 +46,20 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 | :-- | :-- |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
-| [verify-fast.mjs](./verify-fast.mjs) | 단일 루트 빠른 검증 게이트(`npm run verify:fast`) — 레이아웃·외래 스크립트·라우터·모델·링크·시크릿·디자인 격리·투영·영향 스택 검사 |
+| [verify-fast.mjs](./verify-fast.mjs) | 단일 루트 빠른 검증 게이트(`npm run verify:fast`) — 레이아웃·루트 README/화이트리스트·외래 스크립트·라우터·모델·MCP 핀·크로스OS LF/스킬·샌드박스 셀프 테스트·링크·시크릿·디자인 격리·투영·영향 스택 검사 |
+| [sandbox-runner.mjs](./sandbox-runner.mjs) | 4계층 AI Agent 샌드박스 및 주문형 `Sandbox-as-a-Tool` 러너(`npm run sandbox:check` / `exec -- <cmd>`) |
+| [template-manifest-sync.mjs](./template-manifest-sync.mjs) | `Project-Template` 해시 매니페스트 3-Way 드리프트 검사 및 동기화(`npm run manifest:check` / `manifest:write`) |
 | [ci-runner.mjs](./ci-runner.mjs) | 계층형 CI·커밋·PR 트리아지·영향 경로(`impact_paths`) 기반 검사 실행기 |
 | [dependency-bot-pr.mjs](./dependency-bot-pr.mjs) | 의존성 봇 PR 검증기(`high`/`critical` 또는 CVSS `>= 7.0` 0일 우회, `security_automerge: false`) |
 | [eval-diff-coverage.mjs](./eval-diff-coverage.mjs) | 리스크 가중 PR Diff Coverage 및 LCOV 무결성 검증기(Rust + Frontend) |
 | [render-projections.mjs](./render-projections.mjs) | Antigravity·Claude·Codex 프로바이더 투영 렌더링 및 드리프트 검사 |
 | [anti-tampering.mjs](./anti-tampering.mjs) | 테스트 무력화·린트 우회·외래 스크립트 주입 탐지기(`independent-evaluator`용) |
-| [eval-harness.mjs](./eval-harness.mjs) | 16개 도메인 Golden Eval 지속 평가 러너 및 회귀 비교기 |
+| [eval-harness.mjs](./eval-harness.mjs) | 22개 도메인 Golden Eval 지속 평가 러너 및 회귀 비교기 |
 | [worktree-runner.mjs](./worktree-runner.mjs) | 크로스-OS `.worktrees/` 병렬 실행기(`max_parallel_agents` 한도 강제) |
 | [clean-workspace-tmp.mjs](./clean-workspace-tmp.mjs) | `.workspace-tmp/` 세션 및 루트 디렉터리 완전 삭제 유틸리티 |
 | [install-git-hooks.mjs](./install-git-hooks.mjs) | 네이티브 Node 26 Git 훅 설치 유틸리티 |
 | [hooks/](./hooks/) | 3사 공통 세션·PreToolUse·PostToolUse·PreCompact·Stop 자가 치유 훅 러너 |
-| [lib/](./lib/) | 공유 정책 상수(`policy-constants.mjs`), 시크릿 스캔(`secret-scan.mjs`), 디자인 격리(`design-isolation.mjs`) 모듈 |
+| [lib/](./lib/) | 공유 정책 상수(`policy-constants.mjs`), 최상위 루트 리졸버·원자적 쓰기(`runtime-root.mjs`), 시크릿 스캔(`secret-scan.mjs`), 디자인 격리(`design-isolation.mjs`) 모듈 |
 
 ### Classification
 
@@ -75,7 +77,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 - 주요 실행 명령:
   - `npm run verify:fast` — 전체 빠른 게이트
   - `npm run test:harness` — 네이티브 하네스 및 3개 공통 스킬 단위 테스트
-  - `npm run eval:run` — 16개 도메인 Golden Eval
+  - `npm run eval:run` — 22개 도메인 Golden Eval
   - `npm run docs:hygiene` — 7축 문서 위생 감사
   - `npm run codify:review` — 주간 요청 코드화 드라이런
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Native Node 26 ESM 0-token Continuous Eval, Trajectory & Red-Teaming Harness.
-// Evaluates 16 fixed golden tasks (.agents/evaluations/golden-tasks.json), supports
+// Evaluates 22 fixed golden tasks (.agents/evaluations/golden-tasks.json), supports
 // single-variable baseline vs candidate benchmarking, and classifies failure transcripts
 // into 5 bottleneck categories (tool, context, specification, permission, model).
 

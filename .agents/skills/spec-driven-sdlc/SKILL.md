@@ -59,7 +59,7 @@ Task keeps its own brief, question budget and authority.
    session on the Task shares one question budget. Bind this checkout to the Task,
    with one `--request <request_ref>` for each request that asked before the Task
    existed, so those questions count here too:
-   `python3 scripts/harness/workspace-admission.py bind --task <Task ID>`;
+   `node scripts/hooks/session-runtime.mjs brief --provider antigravity`;
    `usage` of the same script then reports the bound Task, used and limit counts. Never re-ask an answered decision. Record the
    goal, scope, owned write paths, checks and dependencies in the Task before the
    first write; an independent scope may proceed while an affected one waits. The
@@ -140,7 +140,7 @@ Task keeps its own brief, question budget and authority.
 11. A same-request move to another branch or linked worktree of the same
     repository keeps the Task, request and authority: the receiver binds that
     checkout to the Task
-    (`python3 scripts/harness/workspace-admission.py bind --task <Task ID>`,
+    (`node scripts/hooks/session-runtime.mjs brief --provider antigravity`,
     Request Intake R3), prepares its own brief there and accepts the packet as
     the handoff contract states,
     which records only the checkout switch. When the request or scope grows,

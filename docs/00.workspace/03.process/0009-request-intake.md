@@ -68,7 +68,7 @@ approval stays with [Approval Boundaries](../04.quality/0001-approval-boundaries
 Questions are a shared budget per Task, not per session. The value lives in
 `.agents/config/interaction-policy.json`; this control owns its meaning. A
 worktree is bound to its Task with
-`python3 scripts/harness/workspace-admission.py bind --task <Task ID>`, and
+`node scripts/hooks/session-runtime.mjs brief --provider antigravity`, and
 every session there counts against the same ledger, whichever provider it runs. Bind
 before asking. Parent and child agents, a resume, and a handoff to another worktree
 bound to the same Task share the one budget.
@@ -102,12 +102,12 @@ The budget value is changed only by amending the interaction policy under this c
 
 ### Mechanisms
 
-`scripts/harness/native-request-brief.py` records the current request and
+`scripts/hooks/session-runtime.mjs` records the current request and
 injects the briefing route on Codex, Claude and Antigravity. Claude also
 delivers agent reports, background-task notices and messages of other sessions
 as prompts; one that holds nothing else is not a user request, so the recorded
 request stays.
-`scripts/harness/workspace-admission.py`, run at `PreToolUse`, reserves
+`scripts/hooks/pre-tool-use.mjs`, run at `PreToolUse`, reserves
 question items in the ledger of the Task, or of the request before a Task exists
 (`scripts/lib/question_ledger.py`), and refuses a question beyond the budget, one
 with neither a Task nor a current request, or when the ledger fails, and refuses a write when no current request is recorded; at

@@ -111,7 +111,7 @@ relationships are:
 - `docs/99.templates/registry.json` to Registry loading, document validation and
   governed authoring, including bootstrap: shape, identity and lifecycle resolution.
 - `docs/99.templates/01.contracts/document-frontmatter.schema.json` to
-  `scripts/lib/document_content.py`'s `_version_pattern()`: the version grammar only,
+  `.agents/skills/doc-hygiene-auditor/scripts/audit-docs.mjs`'s `_version_pattern()`: the version grammar only,
   with no admission for sibling schemas.
 - Registry-selected `profile.template` values to form validation and authoring, and
   `human_contract` / `family_contracts` values to Registry integrity checks and
@@ -119,7 +119,7 @@ relationships are:
 - The validated `$schema` in `.agents/roles/role-projections.json` and each native
   `.claude/role-projections.json` / `.codex/role-projections.json`, plus the native
   `templates.role` and `templates.skill` fields, to
-  `scripts/harness/render-provider-projections.py`: only the corresponding closed
+  `scripts/render-projections.mjs`: only the corresponding closed
   schemas and selected provider role/Skill forms. Native source paths are fixed by the
   renderer; no sibling schema or arbitrary template is admitted.
 - `docs/99.templates/01.contracts/common-document-contract.json` and its exact local

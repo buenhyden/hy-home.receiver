@@ -26,7 +26,7 @@ the session or the worktree also needs the [handoff contract](agent-handoff.md).
 
 ## Inputs
 
-A supported prompt hook runs `scripts/harness/native-request-brief.py hook
+A supported prompt hook runs `scripts/hooks/session-runtime.mjs brief
 --provider <provider>`. It writes a private four-field record (`request_ref`,
 `request_revision`, `request_digest`, `state`) under
 `.workspace-memory/runtime/native-brief/`, one folder per provider, workspace

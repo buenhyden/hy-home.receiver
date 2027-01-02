@@ -47,7 +47,7 @@ requests, reviews, merges, worktrees, or release synchronization.
 | R17 | An agent merging a PR | 4. Merge and synchronization | none | Review disposition in the owning Task or the PR body (section 4) |
 | R18 | A forced merge (`gh pr merge --admin`) | 4. Merge and synchronization | PreToolUse guard; Claude deny rules | none |
 | R19 | Merging with a failed, pending, cancelled or unavailable Validation Lifecycle Pull request row check for the candidate head, or an open merge conflict or changes-requested review | 4. Merge and synchronization | none (no tool enforces it where server-side protection is absent) | Per-action approval (section 4) |
-| R20 | Pushes to `main` or `dev` | 4. Merge and synchronization | PreToolUse guard (plain forms); Claude deny rules (`:main`/`:dev` text forms); `protected-branch-push` pre-push hook where linked; `install-push-guard.sh --check` verifies the installer's supported routes | none |
+| R20 | Pushes to `main` or `dev` | 4. Merge and synchronization | PreToolUse guard (plain forms); Claude deny rules (`:main`/`:dev` text forms); `protected-branch-push` pre-push hook where linked; `node scripts/install-git-hooks.mjs` verifies the installer's supported routes | none |
 | R21 | A custom hook chain | 4. Merge and synchronization | manual verification | none |
 | R22 | Git history and hooks | 4. Merge and synchronization | PreToolUse guard (plain forms); `protected-branch-push` pre-push hook where linked; bypassing hooks is agent conduct | none |
 | R23 | Deleting a remote branch | 4. Merge and synchronization | none | Deletion record in the owning Task or PR (section 4) |
@@ -63,7 +63,7 @@ requests, reviews, merges, worktrees, or release synchronization.
 | R33 | A pull request head | 4. Merge and synchronization, items 6 and 7 | PR checks report per head; no server-side block is claimed (R19) | the owning Task |
 | R34 | After integration | 4. Merge and synchronization, item 8 | `git worktree remove` refuses a dirty tree; otherwise agent conduct | none |
 | R35 | Stating hook and remote enforcement | Limits | none | none |
-| R36 | Derived project Git and review strategy (`workspace_mode: derived`) | 7. Derived project Git and code review strategy (`workspace_mode: derived`) | Bootstrap (`scripts/setup/lib/project_strategy.py`); `protected-branch-push.py` where linked | the intake record `project-intake.json` in `.agents/config/` and generated PR templates / `CONTRIBUTING.md` |
+| R36 | Derived project Git and review strategy (`workspace_mode: derived`) | 7. Derived project Git and code review strategy (`workspace_mode: derived`) | Bootstrap (`scripts/ci-runner.mjs`); `scripts/ci-runner.mjs` where linked | the intake record `project-intake.json` in `.agents/config/` and generated PR templates / `CONTRIBUTING.md` |
 | R37 | A pull request built on another open one | 4. Merge and synchronization | none (agent conduct) | the pull request it waits for, named in the PR body |
 | R38 | A tag or a release | 4. Merge and synchronization | PreToolUse guard (plain forms): Claude and Antigravity ask, Codex denies | the approving instruction in the owning Task |
 
@@ -176,7 +176,7 @@ reaches `main` through steps 5 to 8. No one sends commits to `dev` or `main` dir
 5. Send only the work branch, with an explicit refspec
    (`git push -u origin HEAD:<branch>`). At pre-push the native
    `protected-branch-push` hook refuses `main`, `dev`, a non-fast-forward and
-   a deletion, in a clone where `scripts/harness/install-push-guard.sh` linked it;
+   a deletion, in a clone where `scripts/install-git-hooks.mjs` linked it;
    `--check` tells whether it is.
 6. Open the PR against its target (section 3) and observe the Pull request
    row checks of [Validation Lifecycle](../04.quality/0007-validation-lifecycle.md)
@@ -245,12 +245,12 @@ reaches `main` through steps 5 to 8. No one sends commits to `dev` or `main` dir
   [Provider Support](../../../.agents/governance/provider-support.md) lists the forms it does not read.
   The Claude deny rules repeat the `:main`/`:dev` text forms; and the
   `protected-branch-push` pre-push hook
-  (`scripts/harness/protected-branch-push.py`) refuses every pushed ref whose
+  (`scripts/ci-runner.mjs`) refuses every pushed ref whose
   remote ref is `main` or `dev`, reading the pre-push stdin (an exported
   `PRE_COMMIT_REMOTE_BRANCH` only adds a ref), in a clone where
   the repository installer has linked its native guard or the operator has
   connected it with the original stdin in the effective hook chain.
-  `bash scripts/harness/install-push-guard.sh --check` verifies the
+  `npm run hooks:install` verifies the
   installer's supported routes. Verify a custom chain through its actual
   Git invocation and make any missing guard fail closed. The installer's
   legacy launcher refuses every push when the tracked guard is missing. The

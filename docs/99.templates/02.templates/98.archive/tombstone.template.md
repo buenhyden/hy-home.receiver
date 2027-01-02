@@ -9,7 +9,6 @@ layer: "archive"
 artifact_id: "{{ARTIFACT_ID}}"
 superseded_by: ["none"]
 scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "reference"}
-lifecycle: "deprecated"
 archived_at: "{{UPDATED}}"
 archive_reason: "{{REASON}}"
 ---

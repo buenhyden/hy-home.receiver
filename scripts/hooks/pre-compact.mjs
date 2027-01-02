@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Unified 3-provider native Node 26 ESM PreCompact hook.
+// Unified 3-provider native Node 26 ESM PreCompact hook (#13 canonical root + atomic write).
 // At ~80% context window threshold, writes a structured compaction snapshot preserving:
 // 1) Initial Constraints, 2) Confirmed Decisions, 3) Open Bugs / Blockers,
 // 4) Implementation Details, 5) Active request-brief (RB-{seq}.md) reference.
@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { atomicWriteFileSync } from "../lib/runtime-root.mjs";
 import { ensureRuntimeLayout, loadSessionCheckpoint, redactSecrets, sanitizeId } from "./session-runtime.mjs";
 
 export function writeCompactionSnapshot(root, sessionId, data = {}) {
@@ -55,7 +56,7 @@ export function writeCompactionSnapshot(root, sessionId, data = {}) {
     "",
   ].join("\n");
 
-  fs.writeFileSync(outFile, content, "utf8");
+  atomicWriteFileSync(outFile, content, "utf8");
   return { outFile, latestBrief, content };
 }
 

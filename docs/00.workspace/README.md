@@ -4,7 +4,7 @@ version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2027-01-02"
+updated: "2027-01-03"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Governance
@@ -48,6 +48,7 @@ Stage 01에, 구현 전 설계는 Spec Package(`docs/03.specs/*/design.md`)에, 
 | [04.quality](./04.quality/) | Workspace Quality Policies |
 | [05.environment](./05.environment/) | Workspace Environment Policies |
 | [06.maintenance](./06.maintenance/) | Workspace Maintenance |
+| [workspace-runtime-and-sandbox.md](./workspace-runtime-and-sandbox.md) | 3대 런타임 폴더(`.workspace-tmp`/`.workspace-memory`/`.workspace-sessions`) 및 4계층 AI Agent 샌드박스 거버넌스 정본 |
 
 ### Owners
 

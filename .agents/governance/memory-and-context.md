@@ -17,7 +17,7 @@ authority, or a parallel progress system.
 ## Scope
 
 Applies to provider-native memory, the shared memory store, the session
-capture archive, conversation context, `.workspace/**`, local diagnostics, handoff summaries, project facts,
+capture archive, conversation context, `.workspace-tmp/** (ephemeral; .workspace-memory/** & .workspace-sessions/** for runtime state)`, local diagnostics, handoff summaries, project facts,
 and Stage 90 evidence.
 
 ### Exclusions
@@ -33,7 +33,7 @@ status, blockers, approvals, and verification evidence in the owning Task under
 | Rule ID | Condition | Where | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | R1 | Sources of authority conflict in ranking | item 1 | manual review | none |
-| R2 | Provider memory, the shared memory store, local coordination, generated summaries, and `.workspace/**` | item 2 | manual review | none |
+| R2 | Provider memory, the shared memory store, local coordination, generated summaries, and `.workspace-tmp/** (ephemeral; .workspace-memory/** & .workspace-sessions/** for runtime state)` | item 2 | manual review | none |
 | R3 | Current scope, status, blockers, approvals, and verification evidence | item 3 | Verification confirms Stage 00 contains no Task state | The owning Task |
 | R4 | A reusable fact | item 4 | The handoff checker for selected facts; owner review | The fact's promotion record |
 | R5 | A selected fact exposes a `current_fact` record | item 4 | The handoff checker | The `current_fact` record |
@@ -42,18 +42,18 @@ status, blockers, approvals, and verification evidence in the owning Task under
 | R8 | Copying normative text into memory | item 7 | manual review | none |
 | R9 | A handoff | item 8 | The handoff checker; the receiver's comparison | The handoff packet and approval receipt |
 | R10 | Before resuming | item 9 | The local checker, for supplied assignments only | Completed Task evidence and reachable commits |
-| R11 | The shared memory store | item 10 | `scripts/harness/memory-store.py` | The original record or a rerun check |
-| R12 | A memory source or idempotent request | item 10 | `scripts/harness/memory-store.py` | none |
+| R11 | The shared memory store | item 10 | `scripts/hooks/session-runtime.mjs` | The original record or a rerun check |
+| R12 | A memory source or idempotent request | item 10 | `scripts/hooks/session-runtime.mjs` | none |
 | R13 | A store backup or growth | item 10 | The memory store CLI (cooperative) | none |
 | R14 | Schema 2 queries | item 10 | The memory store CLI | none |
 | R15 | The store identity is mismatched after a move or Git directory separation | item 10 | The memory store CLI; the owner's separate approval | The owner's confirmation and approval |
 | R16 | Knowledge navigation | Requirements | The handoff consumer checks declared digests, dates and validity states | none |
 | R17 | Verifying this policy | Verification | The handoff checker and the focused tests | Test results |
 | R18 | Exceptions | Exceptions | manual review | none |
-| R19 | A baseline, an expiry or a provider sandbox mount | item 10 | `scripts/harness/memory-store.py`; shared memory store tests | none |
-| R20 | A Hangul or mixed-script query, or a memory with an unanswered conflict | item 10 | `scripts/harness/memory-store.py`; shared memory retrieval tests | none |
-| R21 | A provider session in this workspace | item 11 | `scripts/harness/session-capture.py`; the runtime hook contract; session capture tests | none |
-| R22 | The scheduled analysis of the session capture archive | item 12 | `scripts/harness/session-analysis.py`; the runtime hook contract; session analysis tests | none |
+| R19 | A baseline, an expiry or a provider sandbox mount | item 10 | `scripts/hooks/session-runtime.mjs`; shared memory store tests | none |
+| R20 | A Hangul or mixed-script query, or a memory with an unanswered conflict | item 10 | `scripts/hooks/session-runtime.mjs`; shared memory retrieval tests | none |
+| R21 | A provider session in this workspace | item 11 | `scripts/hooks/session-runtime.mjs`; the runtime hook contract; session capture tests | none |
+| R22 | The scheduled analysis of the session capture archive | item 12 | `.agents/skills/request-codification-review/scripts/codify-requests.mjs`; the runtime hook contract; session analysis tests | none |
 | R23 | Loading context and recording durable results | item 13 | manual review | The active Spec Package or applicable Stage 05 record |
 
 The text is canonical; `Where` names the item or section that states each rule.
@@ -62,7 +62,7 @@ The text is canonical; `Where` names the item or section that states each rule.
    90 evidence, reviewed project fact, task-local context, then transient
    provider context.
 2. Provider memory, the shared memory store, local coordination, generated
-   summaries, and `.workspace/**` are suggestion-only and non-authoritative.
+   summaries, and `.workspace-tmp/** (ephemeral; .workspace-memory/** & .workspace-sessions/** for runtime state)` are suggestion-only and non-authoritative.
 3. Current scope, status, blockers, approvals, and verification evidence live
    in the owning Task under [Documentation Protocol](../../docs/00.workspace/03.process/0005-documentation-protocol.md).
    Stage 00 stores no progress instance.
@@ -113,7 +113,7 @@ The text is canonical; `Where` names the item or section that states each rule.
    The local checker observes supplied assignments only; it provides no global
    lock or discovery of other machines' writers.
 10. Every supported provider shares one memory store,
-   `scripts/harness/memory-store.py`, at `.workspace-memory/memory.sqlite3` in
+   `scripts/hooks/session-runtime.mjs`, at `.workspace-memory/memory.sqlite3` in
    the main worktree; every linked worktree resolves the same file and no
    second store is created. It keeps decision context, failure causes,
    resolutions and reuse conditions in short-term, long-term and domain tiers
@@ -299,10 +299,10 @@ The text is canonical; `Where` names the item or section that states each rule.
    - Protection: credentials and private keys are detected and replaced with
      `[REDACTED]` before the first durable write. No raw copy is kept, so there
      is no raw-text key to hold. Detection needs the key's name beside the value and a
-     known form of assignment; `scripts/lib/diagnostic_secrets.py` and the Spec of its
+     known form of assignment; `scripts/lib/secret-scan.mjs` and the Spec of its
      last change name the forms it does not read. A scanner cannot prove secret-free
      content.
-   - Storage and access: `scripts/harness/session-capture.py` writes
+   - Storage and access: `scripts/hooks/session-runtime.mjs` writes
      the sessions store that the layout resolver names: `.workspace-capture/`
      before migration, `.workspace-memory/sessions.sqlite3` after it, in the
      main worktree, which Git ignores; the
@@ -347,7 +347,7 @@ The text is canonical; `Where` names the item or section that states each rule.
    improvement candidates, with one analysis path (headless Claude Code), a daily
    03:00 Asia/Seoul schedule, a 0.50 USD cap per attempt, at most 64 KiB of input
    per call and a session start notice.
-   - Schedule: `scripts/harness/session-analysis.py install-timer --apply`
+   - Schedule: `.agents/skills/request-codification-review/scripts/codify-requests.mjs install-timer --apply`
      writes one job of the host's user scheduler (a systemd timer and service, a
      launchd agent or a Task Scheduler task); on systemd the timer is persistent, so a
      slot missed while the host was off runs once at the next start. A run

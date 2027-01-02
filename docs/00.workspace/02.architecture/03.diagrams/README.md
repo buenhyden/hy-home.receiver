@@ -4,7 +4,7 @@ version: "1.0.0"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2027-01-01"
+updated: "2027-01-03"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Architecture Diagrams
@@ -29,7 +29,7 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 ### Excluded Responsibilities
 
-정책 본문, 아키텍처 결정 근거, 아직 구현하지 않은 제품 설계의 그림(`docs/02.architecture/03.diagrams/`)은
+정책 본문, 아키텍처 결정 근거, 아직 구현하지 않은 제품 설계의 그림(`docs/03.specs/####-*/design.md`)은
 이 폴더의 책임이 아닙니다.
 
 ## Current Contents

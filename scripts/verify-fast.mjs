@@ -3,7 +3,8 @@
 // Exit codes:
 //   0 = all applicable gates PASS
 //   2 = deterministic policy violation (forbidden legacy dirs/files, leftover .workspace-tmp,
-//       foreign .py/.sh scripts unconditionally, legacy model names, atomic task violations)
+//       foreign .py/.sh scripts unconditionally, legacy model names, atomic task violations,
+//       sandbox self-test failure, root folder whitelist/README violation, MCP @latest pin violation)
 //   1 = tool/build/test/link failure
 
 import { execFileSync, spawnSync } from "node:child_process";
@@ -19,6 +20,7 @@ import {
   normalizeRel,
 } from "./lib/policy-constants.mjs";
 import { scanWorkspace, validateSecretScanAllowlist } from "./lib/secret-scan.mjs";
+import { runSandboxSelfTest } from "./sandbox-runner.mjs";
 
 const ATOMIC_TASK_REQUIRED_FIELDS = Object.freeze([
   "Status",
@@ -32,6 +34,45 @@ const ATOMIC_TASK_REQUIRED_FIELDS = Object.freeze([
 ]);
 
 const TEMP_FILENAME_RE = /(?:^|\/)(?:tmp_[^/]+|[^/]+\.bak|[^/]+ copy\.[^/]+)$/i;
+
+// Approved root directory whitelist (#20) and permanent folders requiring README.md (#5)
+export const APPROVED_ROOT_DIRS = Object.freeze(
+  new Set([
+    ".agents",
+    ".claude",
+    ".codex",
+    ".git",
+    ".github",
+    ".gstack",
+    ".idea",
+    ".impeccable",
+    ".superpowers",
+    ".vscode",
+    ".workspace-memory",
+    ".workspace-sessions",
+    ".worktrees",
+    "docs",
+    "frontend",
+    "graphify-out",
+    "modules",
+    "scripts",
+    "src-tauri",
+    "tests",
+  ]),
+);
+
+export const PERMANENT_README_ROOT_DIRS = Object.freeze([
+  ".agents",
+  ".claude",
+  ".codex",
+  ".github",
+  "docs",
+  "frontend",
+  "modules",
+  "scripts",
+  "src-tauri",
+  "tests",
+]);
 
 function walkFiles(root, { includeTempCheck = true } = {}) {
   const files = [];
@@ -79,6 +120,67 @@ export function checkForbiddenLayout(root) {
     }
     if (TEMP_FILENAME_RE.test(file)) {
       violations.push(`TEMP_FILENAME: ${file} (remove temporary or backup files)`);
+    }
+  }
+  return violations;
+}
+
+export function checkRootFolderReadmesAndWhitelist(root) {
+  const violations = [];
+  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    if (entry.name === ".workspace-tmp") continue; // caught by checkForbiddenLayout
+    if (!APPROVED_ROOT_DIRS.has(entry.name)) {
+      violations.push(
+        `UNAPPROVED_ROOT_DIR: '${entry.name}/' is not in the approved root folder whitelist (#20). Document and approve or remove it.`,
+      );
+    }
+  }
+  for (const dir of PERMANENT_README_ROOT_DIRS) {
+    const dirAbs = path.join(root, dir);
+    if (!fs.existsSync(dirAbs)) continue;
+    const readmeAbs = path.join(dirAbs, "README.md");
+    if (!fs.existsSync(readmeAbs)) {
+      violations.push(`MISSING_ROOT_README: '${dir}/README.md' is required by directory-readme standard (#5).`);
+    }
+  }
+  return violations;
+}
+
+export function checkMcpPinning(root) {
+  const violations = [];
+  const policyPath = path.join(root, ".agents/config/mcp-policy.json");
+  if (!fs.existsSync(policyPath)) return violations;
+  try {
+    const policy = JSON.parse(fs.readFileSync(policyPath, "utf8"));
+    for (const entry of policy.allowlist ?? []) {
+      const text = typeof entry === "string" ? entry : JSON.stringify(entry);
+      if (/@latest\b/i.test(text)) {
+        violations.push(`MCP_UNPINNED_LATEST: '${text}' forbids @latest; pin an exact immutable version/hash (#3).`);
+      }
+    }
+  } catch (err) {
+    violations.push(`MCP_POLICY_INVALID: .agents/config/mcp-policy.json cannot be parsed (${err.message})`);
+  }
+  return violations;
+}
+
+export function checkCrossOsIntegrity(root) {
+  const violations = [];
+  const gitattrs = path.join(root, ".gitattributes");
+  if (!fs.existsSync(gitattrs) || !/eol=lf/i.test(fs.readFileSync(gitattrs, "utf8"))) {
+    violations.push("CROSS_OS_LF_MISSING: .gitattributes must enforce eol=lf (#14).");
+  }
+  const agentsSkills = path.join(root, ".agents/skills");
+  const claudeSkills = path.join(root, ".claude/skills");
+  if (fs.existsSync(agentsSkills) && fs.existsSync(claudeSkills)) {
+    for (const ent of fs.readdirSync(agentsSkills, { withFileTypes: true })) {
+      if (!ent.isDirectory()) continue;
+      if (!fs.existsSync(path.join(agentsSkills, ent.name, "SKILL.md"))) continue;
+      const mirror = path.join(claudeSkills, ent.name, "SKILL.md");
+      if (!fs.existsSync(mirror)) {
+        violations.push(`SKILL_BRIDGE_MISSING: .claude/skills/${ent.name}/SKILL.md missing mirror for .agents/skills/${ent.name} (#14).`);
+      }
     }
   }
   return violations;
@@ -226,12 +328,17 @@ if (isMain) {
   const changed = runAll ? null : getChangedFiles(root);
 
   // 1. Hard Policy Gates (exit 2 on violation — 100% native Node 26 ESM + Rust enforced unconditionally)
+  const sandboxResult = runSandboxSelfTest(root);
   const policyViolations = [
     ...checkForbiddenLayout(root),
+    ...checkRootFolderReadmesAndWhitelist(root),
     ...checkForeignScripts(root),
     ...checkInstructionRouters(root),
     ...checkModelLineup(root),
+    ...checkMcpPinning(root),
+    ...checkCrossOsIntegrity(root),
     ...validateSecretScanAllowlist(root),
+    ...sandboxResult.failures,
   ];
 
   // Atomic tasks.md linting on any tasks.md files
@@ -248,7 +355,9 @@ if (isMain) {
     }
     process.exit(2);
   }
-  console.log("[PASS] layout, instruction routers, 2027.01.01 model lineup, and atomic tasks policy gates");
+  console.log(
+    `[PASS] layout, root READMEs/whitelist, routers, 2027.01.01 models, MCP pins, cross-OS LF/skills, atomic tasks, and sandbox (${sandboxResult.backend.backend})`,
+  );
 
   // 2. Relative links, secret scan, design isolation, and projection drift
   const brokenLinks = checkMarkdownLinks(root);

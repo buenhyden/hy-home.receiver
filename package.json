@@ -10,6 +10,9 @@
   "scripts": {
     "verify:fast": "node scripts/verify-fast.mjs",
     "verify:all": "node scripts/verify-fast.mjs --all",
+    "sandbox:check": "node scripts/sandbox-runner.mjs --check",
+    "manifest:check": "node scripts/template-manifest-sync.mjs --check",
+    "manifest:write": "node scripts/template-manifest-sync.mjs --write",
     "test:harness": "node --test tests/*.test.mjs .agents/skills/*/scripts/*.test.mjs",
     "docs:hygiene": "node .agents/skills/doc-hygiene-auditor/scripts/audit-docs.mjs",
     "projections:write": "node scripts/render-projections.mjs --write",

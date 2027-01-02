@@ -1,6 +1,6 @@
 {
-  "schema_version": "2027.01.3",
-  "max_parallel_agents": 2,
+  "schema_version": "2027.01.23",
+  "max_parallel_agents": 4,
   "output_offload_bytes": 32768,
   "subagent_summary_max_tokens": 2000,
   "compaction_threshold_ratio": 0.8,

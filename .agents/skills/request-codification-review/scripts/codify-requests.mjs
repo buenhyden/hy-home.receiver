@@ -77,7 +77,22 @@ export function analyzeCodification(root, { minRecurrence = 2, staleDays = 30, n
     if (count >= minRecurrence) {
       const target = classifyPromotionTarget(pattern);
       const mergeInto = target === "on-demand-skill" ? findSimilarSkill(pattern, existingSkills) : null;
-      promotions.push({ pattern, count, target, mergeInto });
+      promotions.push({ pattern, count, target, mergeInto, merge_target: mergeInto });
+    }
+  }
+
+  // 1b. Always-on instruction budget check (HUB R3: AGENTS.md <= 120 lines, CLAUDE.md <= 25 lines)
+  const budgetWarnings = [];
+  for (const [rel, maxLines] of [
+    ["AGENTS.md", 120],
+    ["CLAUDE.md", 25],
+  ]) {
+    const abs = path.join(root, rel);
+    if (fs.existsSync(abs)) {
+      const lineCount = fs.readFileSync(abs, "utf8").split(/\r?\n/).length;
+      if (lineCount > maxLines) {
+        budgetWarnings.push({ path: rel, lines: lineCount, maxLines });
+      }
     }
   }
 
@@ -111,6 +126,7 @@ export function analyzeCodification(root, { minRecurrence = 2, staleDays = 30, n
     scannedCandidates: counts.size,
     promotions,
     staleRules,
+    budgetWarnings,
   };
 }
 

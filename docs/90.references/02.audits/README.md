@@ -4,7 +4,7 @@ version: "1.0.7"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2027-01-02"
+updated: "2027-01-03"
 scope: {"subject": "hy-home.receiver reference evidence", "layer": "reference"}
 ---
 # Audits Index
@@ -43,6 +43,7 @@ Audit 패키지가 없으면 Documents 표에는 빈 상태 행 하나만 남습
 | --- | --- |
 | [0001-workspace-harness-audit](./0001-workspace-harness-audit/) | 워크스페이스 거버넌스 및 AI Agent 하네스 전수 감사 (2027.01) |
 | [0002-full-verification-reaudit](./0002-full-verification-reaudit/) | 워크스페이스 거버넌스·AI Agent 하네스 4중 전수 재검사 (2027.01.3) |
+| [2027-01-03-antigravity-delta-audit.md](./2027-01-03-antigravity-delta-audit.md) | 직전 Antigravity 작업 대비 신규 · 누락 · 미흡 전수 Delta 감사 보고서 (22대 심층 항목·4계층 샌드박스) |
 
 ### Owners
 
@@ -71,7 +72,7 @@ Audit 패키지가 없으면 Documents 표에는 빈 상태 행 하나만 남습
 
 #### Create and Review
 
-각 Audit 패키지의 멤버는 패키지에 명시된 기준에 대한 발견 사항, 격차, 시정조치, 검증 상태를 기록합니다. 구성원 추가·수정과 참조 점검은 Technical Writer가 맡고, 색인 유지는 Docs Governance가 맡습니다. 색인 표는 `bash scripts/docs/update-doc-readme-index.sh 90.references/02.audits`로 갱신합니다.
+각 Audit 패키지의 멤버는 패키지에 명시된 기준에 대한 발견 사항, 격차, 시정조치, 검증 상태를 기록합니다. 구성원 추가·수정과 참조 점검은 Technical Writer가 맡고, 색인 유지는 Docs Governance가 맡습니다. 색인 및 링크 무결성은 `npm run verify:fast` 및 `npm run docs:hygiene`으로 검증합니다.
 
 #### Transition and Exit
 

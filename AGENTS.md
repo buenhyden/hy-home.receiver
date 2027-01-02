@@ -6,12 +6,15 @@
 
 ## Repository Map & Core Commands
 
-- **Product surfaces (preserve 100%):**
-  - `frontend/` — React 19 UI (`@buenhyden/design-system` `console` archetype, `DESIGN.md`); read [frontend/AGENTS.md](frontend/AGENTS.md).
-  - `src-tauri/` — Tauri 2 desktop host, tray/window, Windows Credential Store, IPC; read [src-tauri/AGENTS.md](src-tauri/AGENTS.md).
-  - `modules/` — Pure Rust crates (`https-client`, `vault-receiver` golden vectors, `wiki`); read [modules/AGENTS.md](modules/AGENTS.md).
+- **Product surfaces (preserve 100%) & root folder indexes:**
+  - `frontend/` — React 19 UI (`@buenhyden/design-system` `console` archetype, `DESIGN.md`); read [frontend/README.md](frontend/README.md) and [frontend/AGENTS.md](frontend/AGENTS.md).
+  - `src-tauri/` — Tauri 2 desktop host, tray/window, Windows Credential Store, IPC; read [src-tauri/README.md](src-tauri/README.md) and [src-tauri/AGENTS.md](src-tauri/AGENTS.md).
+  - `modules/` — Pure Rust crates (`https-client`, `vault-receiver` golden vectors, `wiki`); read [modules/README.md](modules/README.md) and [modules/AGENTS.md](modules/AGENTS.md).
+  - Support surfaces: [.github/README.md](.github/README.md), [docs/README.md](docs/README.md), [scripts/README.md](scripts/README.md), [tests/README.md](tests/README.md).
 - **Single fast verification gate:**
-  - Root fast gate (layout, routers, links, secrets, design isolation, projections, impacted lint/format/typecheck/unit): `npm run verify:fast`
+  - Root fast gate (layout, root READMEs/whitelist, routers, links, secrets, sandbox self-test, design isolation, projections, impacted checks): `npm run verify:fast`
+  - 4-layer AI Agent Sandbox self-test: `npm run sandbox:check`
+  - Template manifest 3-way drift check: `npm run manifest:check`
   - Full harness & skill unit tests: `npm run test:harness`
   - Document hygiene audit: `npm run docs:hygiene`
   - Deterministic Continuous Evals: `npm run eval:run`
@@ -24,7 +27,7 @@
   - Only `.agents/`, `.claude/`, `.codex/` agent directories are permitted. `.agent/`, `.gemini/`, `.cursor/`, `.windsurf/`, `.workspace/`, and `docs/02.architecture/` are strictly forbidden.
   - Only `AGENTS.md` and `CLAUDE.md` instruction files are permitted. `GEMINI.md`, `AGENTS.override.md`, `CLAUDE.local.md`, and `CODEX.md` are strictly forbidden.
 - **100% native language rule:** All product, harness, hook, skill, CI, and test scripts use **Rust** or **Node 26 ESM** only; foreign `.py`/`.sh` runtime scripts are prohibited.
-- **Runtime 3-folder layout:** Ephemeral scratch goes in `.workspace-tmp/{session-id}/` (deleted completely on Stop); durable shared memory in `.workspace-memory/`; session logs/briefs (`RB-{seq}.md`)/traces/locks in `.workspace-sessions/`.
+- **Runtime 3-folder layout & 4-layer Sandbox:** Ephemeral scratch goes in `.workspace-tmp/{session-id}/` (deleted completely on Stop); durable shared memory in `.workspace-memory/` (`facts/contracts.json`); session logs/briefs (`RB-{seq}.md`)/traces/locks in `.workspace-sessions/`. All `.worktrees/<id>` bind to the top-level canonical root via `git-common-dir`; see [runtime & sandbox governance](docs/00.workspace/workspace-runtime-and-sandbox.md).
 - **Language separation:** Human-facing docs (`docs/00.workspace/`, Stages `01`/`03` Spec·Design·Plan/`05`/`90`) default to Korean (technical terms/commands/IDs in English); AI-consumed surfaces (`.agents/**`, `.claude/**`, `.codex/**`, `AGENTS.md`, `CLAUDE.md`, `tasks.md`) are pure English.
 - **Forbidden paths & secrets:** Never read, print, or commit `.env`/`.env.*` (except `.env.example`), `secrets/**`, `*.pem`, `*.key`, `*credentials*`, or private endpoints/tokens. Preserve `SCAN_ACCEPTED` golden vector hashes byte-for-byte.
 - **High-Autonomy & Guarded Merge:** Routine edits, `verify:fast`, `.worktrees/` branches, `git commit`, non-force `git push`, PR create/edit/review, and 4-condition Guarded Autonomous Merge (`verify:fast` PASS + `independent-evaluator` `VERDICT: PASS` + remote CI PASS + 0 conflicts) run autonomously. Force push, direct push to `main`, `--admin` merge, destructive `rm -rf`, and secret access are Hard Denied (`exit 2`). Untracked/bulk (`>10`) deletes, guardrail self-modification, and production/external irreversible changes stop for explicit approval (`Tier 3 Hold`).
