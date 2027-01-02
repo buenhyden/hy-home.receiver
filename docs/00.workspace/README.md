@@ -1,10 +1,10 @@
 ---
 title: "Workspace Governance"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2027-01-02"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Workspace Governance
@@ -28,8 +28,8 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 ### Excluded Responsibilities
 
-에이전트 실행(A)과 실행 강제(I) 규칙은 `.agents/governance/`에, 제품 요구와
-구조는 Stage 01·02에, 제품 운영 절차는 Stage 05에, 문서 형식은 Stage 99에, 실행
+에이전트 실행(A)과 실행 강제(I) 규칙은 `.agents/governance/`에, 제품 요구는
+Stage 01에, 구현 전 설계는 Spec Package(`docs/03.specs/*/design.md`)에, 제품 운영 절차는 Stage 05에, 문서 형식은 Stage 99에, 실행
 상태는 현재의 Spec Package에 속합니다.
 
 ## Current Contents

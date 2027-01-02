@@ -1,34 +1,28 @@
 {
-  "profile_version": "1.0.0",
+  "profile_version": "2.0.0",
+  "schema_version": "2027.01.3",
   "contract": ".agents/config/shared-memory-contract.json",
-  "contract_version": "2.0.0",
+  "contract_version": "3.0.0",
   "workspace_key": "hy-home.receiver",
-  "language": "python3",
-  "supported_os": ["linux", "macos", "windows"],
-  "os_notes": {
-    "linux": "descriptor-relative open and /proc/self/fd pinning",
-    "macos": "descriptor-relative open; no /proc path pinning",
-    "windows": "verified-path walk; an operation that cannot be offered raises Unsupported"
+  "language": "node26-esm",
+  "native_runtime": "node >=26.0.0 + rust 1.100.1",
+  "supported_os": ["windows", "linux", "macos"],
+  "layout": {
+    "ephemeral_tmp": ".workspace-tmp",
+    "delete_tmp_on_stop": true,
+    "shared_memory": ".workspace-memory",
+    "sessions": ".workspace-sessions",
+    "worktree_root": ".worktrees"
   },
-  "resolver": "scripts/lib/workspace_layout.py",
-  "layout_selection": "identity.json present: new paths; absent: legacy paths; never both",
   "executors": {
-    "workspace-memory": "scripts/harness/memory-store.py",
-    "session-capture": "scripts/harness/session-capture.py",
-    "session-analysis": "scripts/harness/session-analysis.py",
-    "migration-owner": "scripts/harness/memory-migrate.py"
+    "session-runtime": "scripts/hooks/session-runtime.mjs",
+    "pre-tool-use": "scripts/hooks/pre-tool-use.mjs",
+    "post-tool-use": "scripts/hooks/post-tool-use.mjs",
+    "pre-compact": "scripts/hooks/pre-compact.mjs",
+    "stop-self-heal": "scripts/hooks/stop-self-heal.mjs",
+    "verify-fast": "scripts/verify-fast.mjs",
+    "ci-runner": "scripts/ci-runner.mjs"
   },
-  "state_and_purpose_guards": ["scripts/lib/workspace_state.py", "scripts/lib/store_purpose.py"],
-  "providers": ["claude", "codex", "antigravity"],
-  "runtime_extensions": {
-    "runtime/run-events.jsonl": {
-      "owner": "scripts/lib/run_events.py",
-      "retention_days": 90
-    },
-    "providers.antigravity": {
-      "owner": "scripts/lib/antigravity_capture.py",
-      "surface": "hook payload into sessions.sqlite3"
-    }
-  },
+  "providers": ["antigravity", "claude", "codex"],
   "legacy_writers_removed_after_activation": true
 }

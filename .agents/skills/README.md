@@ -1,10 +1,10 @@
 ---
 title: "Governed Skills Catalog"
-version: "3.2.1"
+version: "3.3.0"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2027-01-01"
+updated: "2027-01-02"
 scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Governed Skills Catalog
@@ -13,49 +13,41 @@ scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 
 ### Purpose
 
-이 패키지는 거버넌스 대상 워크스페이스 작업을 위한 좁고 재사용 가능한
-절차들을 담고 있습니다.
-
-에이전트, 유지 관리자, 리뷰어는 실행 전에 기존 절차를 선택하고 그 소유
-authority를 검증하기 위해 이 카탈로그를 사용합니다.
+This catalog indexes narrow, reusable common Skills for governed workspace execution. Agents, maintainers, and reviewers read this catalog before selecting a procedure.
 
 #### Inputs and Outputs
 
-이 카탈로그는 현재의 `skills/*/SKILL.md` 절차 인벤토리를 소유합니다. 공통
-정책, 역할, 생애주기, 승인, 또는 provider 런타임 메커니즘은 소유하지 않습니다.
-Skill은 SDLC Gate가 아닙니다.
+Owns the active `.agents/skills/*/SKILL.md` inventory. Provider-specific projections mirror into `.claude/skills/*/SKILL.md` via `node scripts/render-projections.mjs --write`. Local repository-only skills live under `.agents/local/skills/`.
 
 ### Excluded Responsibilities
 
 #### Classification
 
-공통 본문을 읽는 것과 provider-native invocation은 별개의 관측이며, native Skill 설정은 각 provider의
-`role-projections.json`에서 생성됩니다.
+Common policies, canonical roles, lifecycle contracts, and provider runtime mechanisms stay with their owning Stage 00 / `.agents/governance/` documents.
 
 ## Current Contents
 
 ### Paths
 
-이 디렉터리는 아래 Documents에 나열된 직접 하위 경로로 구성됩니다.
-
 #### Documents
 
 | Path | Purpose |
 | --- | --- |
-| [agent-eval](./agent-eval/) | 에이전트 표면이 선언한 동작을 산출하는지 평가 |
-| [change-review](./change-review/) | 변경 지적을 심각도로 분류하고 명시한 판정 반환 |
-| [ci-quality-check](./ci-quality-check/) | 품질 검사를 진단하고 단계별 실제 실행 증거 확인 |
-| [git-flow-pr-policy](./git-flow-pr-policy/) | 현재 Git·pull request 규칙을 변경에 적용 |
-| [governance-audit](./governance-audit/) | 거버넌스 표면을 조사하고 실행 가능한 처분 도출 |
-| [research-brief](./research-brief/) | 구현 전 범위를 좁힌 조사와 권고 도출 |
-| [risk-report](./risk-report/) | 변경 위험을 평가하고 처치·owner·관측 신호 연결 |
-| [spec-driven-sdlc](./spec-driven-sdlc/) | 하나의 Spec Package를 작성·실행·검증·종결 |
-| [template-feedback](./template-feedback/) | 템플릿에서 받은 것을 고치며 알게 된 점을 매주, 있을 때만 템플릿에 등록 |
+| [agent-eval](./agent-eval/) | Evaluate agent surfaces, golden datasets, and trajectories |
+| [change-review](./change-review/) | Classify change findings by severity and issue a fixed verdict |
+| [ci-quality-check](./ci-quality-check/) | Diagnose quality checks and select impacted verification stages |
+| [doc-hygiene-auditor](./doc-hygiene-auditor/) | Audit docs across 7 hygiene axes and SDD traceability (Node 26 ESM) |
+| [git-flow-pr-policy](./git-flow-pr-policy/) | Apply GitHub Flow commit, branch, and PR policy to a change |
+| [governance-audit](./governance-audit/) | Audit governance surfaces and produce actionable dispositions |
+| [request-codification-review](./request-codification-review/) | Weekly promotion of recurring patterns and 30-day stale rule pruning (Node 26 ESM) |
+| [research-brief](./research-brief/) | Gather evidence-backed technical research before implementation |
+| [risk-report](./risk-report/) | Score change risk with owner, mitigation, and monitoring signals |
+| [spec-driven-sdlc](./spec-driven-sdlc/) | Execute and close a Spec Package through SDD (`spec`/`design`/`plan`/`tasks`) |
+| [template-feedback](./template-feedback/) | Self-contained Node 26 weekly template improvement tracker (zero root `scripts/`/`tests/` refs) |
 
 ### Owners
 
-이 카탈로그의 소유자는 front matter `owner`에 기록된 Governance Architect이며, 이 카탈로그가 소유하는 범위는 위 Purpose의 Inputs and Outputs가 정리합니다.
-
+Owned by Governance Architect.
 
 ## Usage
 
@@ -64,23 +56,20 @@ Skill은 SDLC Gate가 아닙니다.
 #### Upstream and Downstream
 
 - [Agent Governance Hub](../README.md)
+- [Local Repository Skills & Rules](../local/README.md)
 
 #### Policy and Templates
 
 - [Harness Governance](../governance/harness-library.md)
 - [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)
-- Stage 99 Registry (`docs/99.templates/registry.json`)
+- [Workspace Profile](../../workspace-profile.yaml)
 
 ### Checks
 
 #### Create and Review
 
-[Harness Governance](../governance/harness-library.md), [Provider Support](../governance/provider-support.md), [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)이 Skill 실행 경계를 소유합니다.
-
-카탈로그의 trigger에 맞는 절차를 읽어 선택합니다. 각 절차의 입력·결과·실패 계약을 적용하되
-호출자의 역할이나 승인 범위를 넓히지 않습니다. 검증은 현재 목적과 실제 입력으로
-선택하고, 일반 작업 시간·시도 budget을 새 승인 요건으로 만들지 않습니다.
+Run `npm run projections:check` and `npm run test:harness` after adding or modifying any Skill.
 
 #### Transition and Exit
 
-이 카탈로그 자체에는 상태 전이가 없습니다. Skill의 추가·활성화·교체는 [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)의 승인을 거치며, 구성원이 바뀌면 Documents 표를 갱신합니다.
+Adding, modifying, or retiring a Skill updates this Documents table and refreshes provider projections via `npm run projections:write`.

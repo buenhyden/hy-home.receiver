@@ -1,10 +1,10 @@
 ---
 title: "GitHub Repository Governance"
-version: "5.5.4"
+version: "5.6.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2027-01-02"
 artifact_id: "WS-PRC-0007"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -161,7 +161,7 @@ Conversely, a settings capture does not prove the check passed for a change.
 
 Dependency updates follow the user's cooldown table: minor and patch 7 days,
 major 14 days, an exact trusted entry its recorded 1 to 3 days (default 2),
-and a security fix 0 days. The age counts from the later of the registry's
+and a **High or Critical** security fix (`severity in {"high", "critical"}` or `CVSS >= 7.0`, `POL-02`) 0 days with `security_automerge: false`. Low and moderate advisories retain their standard 7-day/14-day cooldown. The age counts from the later of the registry's
 release time and the pinned commit's date, never from a rebase. Both dates are
 set upstream, and only an immutable release fixes them; for a release that is
 not immutable the age also counts from the PR's last update time, which
@@ -185,7 +185,7 @@ wait, or by a second update block. A native cooldown delays when the PR opens;
 the check decides when it may be adopted. Renovate is not installed, so no
 second bot competes for the same dependency.
 
-The bot PR check is `scripts/lib/dependency_bot_pr.py`; the PR workflow runs the
+The bot PR check is `scripts/dependency-bot-pr.mjs` (Node 26 ESM); the PR workflow runs the
 base commit's copy with the base commit's policy. In a derived project bootstrap writes
 one update entry per package manager of the selected stack, the bot policy that names
 the files those entries change, and the step that runs the check. A project that adds a
@@ -201,9 +201,7 @@ bot PR still passes every required check and review.
 
 Every pin named here has one updater. A declared bot proposes updates of GitHub Actions pins;
 Infra DevOps takes them in and updates the other pins under `.github/`. Platform
-Engineer updates the validation environment's lock and the hook revisions. A pin with a
-reviewed advisory of any severity is updated on a work branch without waiting out a
-cooldown.
+Engineer updates the validation environment's lock and the hook revisions. A pin with a reviewed `high` or `critical` (`CVSS >= 7.0`) advisory is updated on a work branch without waiting out a cooldown (`security_automerge: false`); `low` and `moderate` advisories observe the standard cooldown.
 
 A security pull request always targets the default branch. Where that branch is not the
 integration branch it is not adopted: the same update is made on the integration branch

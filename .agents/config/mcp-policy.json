@@ -1,0 +1,10 @@
+{
+  "schema_version": "2027.01.3",
+  "deferred_tool_loading": true,
+  "allowlist": [],
+  "untrusted_output_isolation": {
+    "treat_external_content_as_data": true,
+    "strip_embedded_tool_directives": true,
+    "require_tier3_approval_for_external_writes": true
+  }
+}

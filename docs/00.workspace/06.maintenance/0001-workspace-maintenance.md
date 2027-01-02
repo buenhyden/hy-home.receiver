@@ -1,10 +1,10 @@
 ---
 title: "Workspace Maintenance"
-version: "2.11.2"
+version: "3.0.0"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Infra DevOps"
-updated: "2027-01-01"
+updated: "2027-01-02"
 artifact_id: "WS-MNT-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -41,19 +41,11 @@ its actual target, result and remaining conditions.
   [Data Handling](../04.quality/0002-data-handling.md). Keep source text and private
   runtime files out of the maintenance receipt. Preserve active work, valid
   memory and input packages still required by later prompts.
-- Know the layout. `.workspace-memory/` holds the stores and, under
-  `runtime/`, coordination state: request briefs (`native-brief`), the
-  question ledger (`tasks`) and dispatch packets (`dispatch`); it is not
-  temporary work. `.workspace/**` is the ignored temporary tree of this
-  checkout: per-request folders and the registered leaves `analysis`,
-  `audit`, `dry-run`, `intelligence`, `previews`, `tmp` and
-  `diagnostics/{ci,hooks,validation}`. One-off files and scripts go to
-  `tmp/<task>/<session>/`, which `bash scripts/ws.sh tmp new` makes; the tracked
-  tree and the host's shared temporary folder hold none.
-  A new leaf is added to the registered leaves, never by creating a
-  folder, and no README is tracked there. `.workspace-memory` and
-  `.worktrees` are separate exact paths, never matched by one wildcard
-  with the temporary tree.
+- Know the 3-folder runtime layout (`workspace-profile.yaml` `2027.01.3`, 100% Node 26 ESM).
+  - `.workspace-memory/` holds durable 9-scope shared memory (`shared/`, `captures/`, `diagnostics/`, `handoffs/`, `facts/`, `identity.json`).
+  - `.workspace-sessions/{session-id}/` holds physically separated session logs, 1:N `briefs/RB-{seq}.md`, `compactions/`, `locks/`, `state.json`, and OTel `gen_ai.*` `traces.jsonl`.
+  - `.workspace-tmp/{session-id}/` is the ephemeral on-demand scratch buffer created only during active execution and deleted completely (including `.workspace-tmp/` itself) by `scripts/hooks/stop-self-heal.mjs` on Stop and verified absent (`exit 2`) by `npm run verify:fast`. Legacy `.workspace/` is forbidden (`exit 2`).
+  - `.worktrees/` holds isolated parallel feature worktrees managed by `scripts/worktree-runner.mjs` under `max_parallel_agents`.
 - Before reading a temporary output, confirm the command that produced it
   and the checkout `HEAD`; regenerate it when either changed. A preview is
   for review, not release approval, and diagnostics never replace a

@@ -1,8 +1,10 @@
 {
-  "schema_version": "2.0.0",
-  "scope": "task",
-  "max_questions_per_task": 5,
-  "count": "question_items",
+  "schema_version": "2027.01.3",
+  "scope": "request",
+  "unlimited_clarification": true,
+  "question_limit": null,
+  "brief_layout": ".workspace-sessions/{session-id}/briefs/RB-{seq}.md",
+  "brief_cardinality": "1:N_per_session",
   "inherits_across": [
     "parent",
     "child",
@@ -10,8 +12,12 @@
     "provider_change",
     "same_request_worktree_handoff"
   ],
-  "on_store_failure": "refuse_question",
-  "plain_text_bypass": false,
+  "risk_tiers": {
+    "Tier 0": "read-only-autonomous",
+    "Tier 1": "local-draft-autonomous-commit-push-pr",
+    "Tier 2": "high-impact-guarded-autonomous-merge",
+    "Tier 3": "explicit-approval-hold-before-mutation"
+  },
   "question_tools": {
     "claude": ["AskUserQuestion"],
     "codex": [],
@@ -21,8 +27,5 @@
     "claude": ["Edit", "Write", "MultiEdit", "NotebookEdit", "Bash"],
     "codex": ["apply_patch", "Bash"],
     "antigravity": ["write_file", "edit_file", "run_command"]
-  },
-  "unobserved": {
-    "codex": "Codex's question tool was not observed, so Codex counts no question; its first-write admission denies apply_patch and Bash through the supported PreToolUse deny form until a current request is recorded."
   }
 }

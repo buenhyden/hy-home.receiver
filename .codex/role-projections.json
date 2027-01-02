@@ -1,20 +1,22 @@
 {
   "$schema": "../docs/99.templates/01.contracts/codex-role-projections.schema.json",
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "provider": "codex",
-  "model_selection": "intake",
-  "templates": {
-    "role": "docs/99.templates/02.templates/92.runtime/codex-agent.template.toml",
-    "skill": "docs/99.templates/02.templates/92.runtime/codex-skill.template.yaml"
-  },
+  "model_selection": "configured",
+  "routing_manifest": ".agents/config/harness-routing.json",
   "classes": {
-    "reasoning": {},
-    "operations": {},
-    "implementation": {},
-    "bounded": {}
+    "frontier": { "model": "gpt-6.3-astra", "reasoning_effort": "xhigh" },
+    "planning": { "model": "gpt-6.2-sol", "reasoning_effort": "high" },
+    "implementation": { "model": "gpt-6.1-terra", "reasoning_effort": "medium" },
+    "fast": { "model": "gpt-6-luna", "reasoning_effort": "low" }
+  },
+  "roles": {
+    "code-reviewer": { "sandbox_mode": "read-only" },
+    "independent-evaluator": { "sandbox_mode": "read-only" },
+    "git-commit": { "sandbox_mode": "read-only" },
+    "researcher": { "sandbox_mode": "read-only" }
   },
   "skill_policy": {
     "allow_implicit_invocation": false
-  },
-  "model_policy": {}
+  }
 }

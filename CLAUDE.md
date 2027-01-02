@@ -1,21 +1,11 @@
 # CLAUDE.md
 
-> Thin Claude runtime shim.
-
-## Runtime Route
+> Thin Claude Code wrapper importing vendor-neutral `AGENTS.md`.
 
 @AGENTS.md
 @.agents/governance/bootstrap.md
 @docs/00.workspace/04.quality/0001-approval-boundaries.md
 
-Read [bootstrap](.agents/governance/bootstrap.md) and
-[approval boundaries](docs/00.workspace/04.quality/0001-approval-boundaries.md), select a
-[canonical role](.agents/roles/README.md), and read an applicable
-[common Skill](.agents/skills/README.md). Resolve forms through the
-Stage 99 Registry (`docs/99.templates/registry.json`).
-Use the [Claude native surface](.claude/README.md) for provider differences.
-
-The Stage 00 policy plane, `docs/00.workspace/` with `.agents/`,
-remains the common policy authority. Claude settings and hooks are
-provider-local. Follow [postflight](docs/00.workspace/04.quality/0005-postflight.md) for
-final-input verification and handoff evidence.
+- Provider-local Claude settings, hooks, scoped `.claude/rules/`, and 2027.01.01 model projections live under [.claude/](.claude/README.md).
+- Never create `.agent/`, `.gemini/`, `GEMINI.md`, `CLAUDE.local.md`, or foreign `.py`/`.sh` scripts.
+- Run `npm run verify:fast` before completing any task.

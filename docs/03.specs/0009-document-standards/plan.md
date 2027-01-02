@@ -4,7 +4,7 @@ version: "0.1.0"
 type: "sdlc/plan"
 status: "draft"
 owner: "Governance Architect"
-updated: "2026-12-31"
+updated: "2027-01-02"
 layer: "specs"
 artifact_id: "SPEC-0009-PLAN-0001"
 parent_ids: ["SPEC-0009"]
@@ -110,7 +110,7 @@ Review risk는 WU1, WU2, WU3이 high, WU4가 medium입니다. 앞의 셋은 승�
 | Promotion ID | Origin | Target Owner | Target Document | Consumer Update | Verification | Receipt Task |
 | --- | --- | --- | --- | --- | --- | --- |
 | PRM-0001 | SPEC-0009 | Governance Architect | `docs/00.workspace/03.process/0003-document-lifecycle.md` | 표의 다른 문서 | 독립 리뷰 | SPEC-0009-TSK-0003 |
-| PRM-0002 | SPEC-0009 | System Architect | `docs/00.workspace/02.architecture/01.descriptions/0002-document-contract-and-governance-plane.md` | 문서 단계의 구조와 설계의 자리 | 독립 리뷰 | SPEC-0009-TSK-0003 |
+| PRM-0002 | SPEC-0009 | System Architect | `docs/00.workspace/02.architecture/01.descriptions/0007-desktop-receiver.md` | 문서 단계의 구조와 설계의 자리 | 독립 리뷰 | SPEC-0009-TSK-0003 |
 
 #### Durable Meaning
 

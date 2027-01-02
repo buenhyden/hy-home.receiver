@@ -1,5 +1,6 @@
-# Nightly scheduled quality, coverage, security, and governance checks.
+# Nightly scheduled quality, coverage, security, governance, and weekly codification checks.
 # Runs off-peak (03:00 KST / 18:00 UTC daily) and on manual workflow_dispatch.
+# 100% Native Node 26 ESM + Rust 1.100.1 (zero Python runtime).
 # Uploads no build artifacts and never caches src-tauri/target because the repository
 # is public and bundles a private design system (SPEC-0002).
 name: Nightly Quality and Coverage
@@ -13,23 +14,30 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  governance-drift:
-    name: Provider Projection Drift (ubuntu)
+  governance-and-evals:
+    name: Governance, Hygiene, Evals & Weekly Codification (ubuntu)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          python-version: "3.14"
-      - name: Install uv
-        run: python -m pip install --quiet uv==0.14.0
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
       - name: Provider projection drift check
-        run: uv run --python 3.14 --with pyyaml==6.0.5 scripts/harness/render-provider-projections.py --check
+        run: npm run projections:check
+      - name: Document hygiene audit (7 axes)
+        run: npm run docs:hygiene
+      - name: Native harness & skill unit tests
+        run: npm run test:harness
+      - name: Continuous Evals regression suite (16 golden tasks)
+        run: npm run eval:run
+      - name: Weekly request codification dry-run
+        run: npm run codify:review
   coverage-and-regression:
     name: Coverage and Full Regression (windows)
     runs-on: windows-latest
@@ -41,9 +49,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
@@ -80,62 +85,26 @@ jobs:
         with:
           path: ~/.cargo/bin/cargo-llvm-cov.exe
           key: ${{ steps.llvm-cov.outputs.cache-primary-key }}
-      - name: Install uv
-        run: python -m pip install --quiet uv==0.14.0
       - name: Install packages (read-only package token)
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
-        run: python scripts/project/checks.py install
+        run: node scripts/ci-runner.mjs install
       - name: Full PR checks from single check list (--all)
-        run: python scripts/project/checks.py run --stage pr --installed --all
+        run: node scripts/ci-runner.mjs run --stage pr --installed --all
       - name: Rust workspace LCOV coverage
         working-directory: src-tauri
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           Remove-Item -Force -ErrorAction SilentlyContinue ../lcov-rust.info
           cargo llvm-cov --locked --workspace --lcov --output-path ../lcov-rust.info
-          @'
-          import pathlib, sys
-          path = pathlib.Path("../lcov-rust.info")
-          if not path.is_file():
-              sys.exit("Rust LCOV missing")
-          lfs, lhs = [], []
-          for line in path.read_text(encoding="utf-8").splitlines():
-              if line.startswith("LF:"):
-                  lfs.append(int(line[3:]))
-              elif line.startswith("LH:"):
-                  lhs.append(int(line[3:]))
-          if not lfs or len(lfs) != len(lhs) or any(v < 0 for v in (*lfs, *lhs)):
-              sys.exit(f"Invalid Rust LCOV records: lf_count={len(lfs)} lh_count={len(lhs)}")
-          lf, lh = sum(lfs), sum(lhs)
-          if lf <= 0 or lh > lf:
-              sys.exit(f"Invalid Rust LCOV totals: LH={lh} LF={lf}")
-          print(f"Rust LCOV: LH={lh} / LF={lf} ({100.0 * lh / lf:.2f}%)")
-          '@ | python -
+          node ../scripts/eval-diff-coverage.mjs --lcov ../lcov-rust.info
       - name: Frontend LCOV coverage, build, and built-worker verification
         working-directory: frontend
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           Remove-Item -Force -ErrorAction SilentlyContinue coverage/lcov.info
           npm run test:coverage
-          @'
-          import pathlib, sys
-          path = pathlib.Path("coverage/lcov.info")
-          if not path.is_file():
-              sys.exit("Frontend LCOV missing")
-          lfs, lhs = [], []
-          for line in path.read_text(encoding="utf-8").splitlines():
-              if line.startswith("LF:"):
-                  lfs.append(int(line[3:]))
-              elif line.startswith("LH:"):
-                  lhs.append(int(line[3:]))
-          if not lfs or len(lfs) != len(lhs) or any(v < 0 for v in (*lfs, *lhs)):
-              sys.exit(f"Invalid Frontend LCOV records: lf_count={len(lfs)} lh_count={len(lhs)}")
-          lf, lh = sum(lfs), sum(lhs)
-          if lf <= 0 or lh > lf:
-              sys.exit(f"Invalid Frontend LCOV totals: LH={lh} LF={lf}")
-          print(f"Frontend LCOV: LH={lh} / LF={lf} ({100.0 * lh / lf:.2f}%)")
-          '@ | python -
+          node ../scripts/eval-diff-coverage.mjs --lcov coverage/lcov.info
           npm run build
           $env:USE_PREBUILT_WORKER_DIST = "1"
           npm run test:build

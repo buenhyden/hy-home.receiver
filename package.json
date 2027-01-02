@@ -1,0 +1,24 @@
+{
+  "name": "hy-home-receiver-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Native Node 26 ESM + Rust workspace harness and verification scripts for hy-home.receiver",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "verify:fast": "node scripts/verify-fast.mjs",
+    "verify:all": "node scripts/verify-fast.mjs --all",
+    "test:harness": "node --test tests/*.test.mjs .agents/skills/*/scripts/*.test.mjs",
+    "docs:hygiene": "node .agents/skills/doc-hygiene-auditor/scripts/audit-docs.mjs",
+    "projections:write": "node scripts/render-projections.mjs --write",
+    "projections:check": "node scripts/render-projections.mjs --check",
+    "eval:run": "node scripts/eval-harness.mjs",
+    "codify:review": "node .agents/skills/request-codification-review/scripts/codify-requests.mjs --dry-run",
+    "ci:install": "node scripts/ci-runner.mjs install",
+    "ci:pr": "node scripts/ci-runner.mjs run --stage pr --installed",
+    "ci:merge": "node scripts/ci-runner.mjs run --stage merge --installed",
+    "hooks:install": "node scripts/install-git-hooks.mjs"
+  }
+}

@@ -1,0 +1,78 @@
+schema_version: "2027.01.3"
+template_hub: "Project-Template"
+repository:
+  name: "hy-home.receiver"
+  role_purpose: "event-receiver"
+  app_profile: "desktop-app"
+  visibility: "public"
+  git_strategy: "github-flow"
+  deploy_environment: "none"
+  native_languages: ["rust", "typescript"]
+  frameworks_engines: ["tauri-2", "react-19", "vite-8", "tailwind-4", "node-26-esm"]
+  preserved_product_surfaces:
+    - "frontend/"
+    - "src-tauri/"
+    - "modules/https-client/"
+    - "modules/vault-receiver/"
+    - "modules/wiki/"
+    - "DESIGN.md"
+
+agent_layout_constraints:
+  allowed_directories: [".agents", ".claude", ".codex"]
+  forbidden_legacy_directories: [".agent", ".gemini", ".cursor", ".windsurf", ".workspace", "docs/02.architecture"]
+  allowed_instruction_files: ["AGENTS.md", "CLAUDE.md"]
+  forbidden_instruction_files: ["GEMINI.md", "AGENTS.override.md", "CLAUDE.local.md", "CODEX.md"]
+
+runtime_directories:
+  ephemeral_tmp: ".workspace-tmp"
+  delete_tmp_on_stop: true
+  shared_memory: ".workspace-memory"
+  sessions: ".workspace-sessions"
+
+autonomy_policy:
+  minimize_approvals: true
+  external_standards:
+    - "OWASP Top 10 for Agentic Applications (ASI01-ASI10, 2026)"
+    - "NIST AI RMF (Govern / Map / Measure / Manage)"
+  autonomous_git_ops: ["commit", "push", "pr", "review", "guarded-merge"]
+  guarded_merge_preconditions:
+    - "local_verify_fast_pass"
+    - "independent_evaluator_pass"
+    - "remote_ci_required_checks_pass"
+    - "zero_merge_conflicts"
+  require_approval_only_for:
+    - "untracked-or-bulk-file-delete"
+    - "guardrail-self-modification"
+    - "production-or-external-irreversible-mutation"
+  hard_deny:
+    - "secrets-access"
+    - "rm-rf-destructive"
+    - "git-force-push"
+    - "protected-branch-direct-push"
+    - "admin-merge-bypass"
+    - "db-drop"
+    - "forbidden-legacy-agent-paths"
+
+periodic_request_codification:
+  cadence: "weekly"
+  min_recurrence_threshold: 2
+  stale_rule_prune_days: 30
+  promotion_order: ["zero-token-native-code", "on-demand-skill", "conditional-rule", "governance-adr"]
+  merge_similar_skills_first: true
+  require_regression_eval: true
+
+activated_packs:
+  common_skills:
+    - "doc-hygiene-auditor"
+    - "template-feedback"
+    - "request-codification-review"
+    - "spec-driven-sdlc"
+    - "change-review"
+    - "ci-quality-check"
+    - "git-flow-pr-policy"
+    - "governance-audit"
+    - "research-brief"
+    - "risk-report"
+    - "agent-eval"
+  local_specific_path: ".agents/local/"
+  pruned_unused_packs_verified: true
