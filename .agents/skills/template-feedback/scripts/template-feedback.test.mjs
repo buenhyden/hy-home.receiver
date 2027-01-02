@@ -7,9 +7,17 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildNotice, buildStatus, readFeedbackRecord, writeFeedbackDecision } from "./template-feedback.mjs";
 
+function cleanGitEnv(extra = {}) {
+  const env = {};
+  for (const [k, v] of Object.entries(process.env)) {
+    if (!k.startsWith("GIT_")) env[k] = v;
+  }
+  return { ...env, ...extra };
+}
+
 function makeRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tf-node-test-"));
-  const g = (...a) => execFileSync("git", ["-c", "safe.directory=*", ...a], { cwd: dir });
+  const g = (...a) => execFileSync("git", ["-c", "safe.directory=*", ...a], { cwd: dir, env: cleanGitEnv() });
   g("init", "-q");
   g("config", "user.name", "t");
   g("config", "user.email", "t@example.com");
@@ -23,11 +31,11 @@ function commitFiles(dir, message, daysAgo, files) {
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, content, "utf8");
   }
-  execFileSync("git", ["-c", "safe.directory=*", "add", "-A"], { cwd: dir });
+  execFileSync("git", ["-c", "safe.directory=*", "add", "-A"], { cwd: dir, env: cleanGitEnv() });
   const dt = new Date(Date.now() - daysAgo * 86400 * 1000).toISOString();
   execFileSync("git", ["-c", "safe.directory=*", "commit", "-q", "-m", message], {
     cwd: dir,
-    env: { ...process.env, GIT_AUTHOR_DATE: dt, GIT_COMMITTER_DATE: dt },
+    env: cleanGitEnv({ GIT_AUTHOR_DATE: dt, GIT_COMMITTER_DATE: dt }),
   });
 }
 
