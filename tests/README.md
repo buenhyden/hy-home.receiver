@@ -1,6 +1,6 @@
 ---
 title: "Project Test Surface"
-version: "1.6.0"
+version: "1.7.0"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -29,14 +29,6 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
   테스트.
 - `native-harness.test.mjs`: Node 26 ESM 네이티브 하네스(레이아웃 게이트, PreToolUse 3계층 보안, Stop 자가 치유, 세션/메모리/OTel/오프로드, 16개 Golden Eval, Anti-Tampering) 검증 시험. `npm run test:harness`로 실행합니다.
 - `native-ci-and-security.test.mjs`: `ci-runner.mjs`, `dependency-bot-pr.mjs`(High/Critical 0일 우회), `eval-diff-coverage.mjs`, 네이티브 시크릿 스캔 및 `secret-scan-allowlist.json` fail-closed 검증 시험. `npm run test:harness`로 실행합니다.
-- `test_secret_scan.py`: `scripts/project/checks.py`의 비밀값 검사가 한글 파일, 나중에 지운 비밀값, 다른
-  브랜치의 커밋을 놓치지 않는지 확인하는 시험. `python -m unittest discover -s tests`로 실행합니다.
-- `test_json_layout.py`: 포매터 없이 쓰는 JSON이 Oxfmt의 모양과 같은지 확인하는 시험. 실행 방법은 위와 같습니다.
-- `test_session_start.py`: Claude Code의 세션 시작 훅이 Windows에서도 끝까지 돌고 다른 폴더를 거절하는지 봅니다.
-- `test_design_version.py`: 디자인 시스템을 올리는 명령이 Windows에서도 npm을 실행하는지 봅니다.
-- `test_post_edit_notice.py`: 편집 뒤의 알림이 화면, Python, 셸, 워크플로 파일의 문제와 비밀값을 실제로 알리는지, 비밀값을
-  되풀이하지 않는지 확인하는 시험. 화면 패키지나 `uvx`가 없으면 그것이 필요한 시험만 건너뜁니다.
-- `test_checks_impact.py`: `scripts/project/checks.py`의 `impact_paths` 글롭·dotfile 필터링, `--no-renames`·제어 파일 폴백, `install --stage pr` 의존 설치, push 비밀값 스캔 중복 제거, `.cz.toml` 기반 PR 제목 검증을 확인하는 시험.
 
 프로덕션 코드는 어느 테스트 트리도 임포트해서는 안 됩니다.
 
@@ -56,12 +48,6 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 | [application](./application/) | reserved |
 | [native-harness.test.mjs](./native-harness.test.mjs) | Node 26 ESM 네이티브 하네스·훅·세션·메모리·Eval 단위 시험 |
 | [native-ci-and-security.test.mjs](./native-ci-and-security.test.mjs) | Node 26 ESM CI 러너·보안 봇 PR·커버리지·시크릿 스캔 단위 시험 |
-| [test_checks_impact.py](./test_checks_impact.py) | `scripts/project/checks.py` 영향 경로·dotfile 필터, `install --stage pr` 의존, push 중복 제거, PR 제목 검증 시험 |
-| [test_design_version.py](./test_design_version.py) | 디자인 시스템 버전 업그레이드 Windows npm 실행 시험 |
-| [test_json_layout.py](./test_json_layout.py) | 포매터 없는 JSON 출력 레이아웃 일치 시험 |
-| [test_post_edit_notice.py](./test_post_edit_notice.py) | 편집 후 린트·포맷·비밀값 알림 훅 시험 |
-| [test_secret_scan.py](./test_secret_scan.py) | 한글 경로·삭제된 비밀값·다른 브랜치 커밋·`SCAN_ACCEPTED` 비밀값 스캔 시험 |
-| [test_session_start.py](./test_session_start.py) | Claude Code 세션 시작 훅 Windows 호환 및 폴더 경계 시험 |
 
 ### Classification
 

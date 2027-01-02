@@ -6,10 +6,10 @@
 
 ### Allowed Scope
 
-`scripts/` holds the validators, harness, setup, docs and QA scripts that make
-declared policy enforceable. `bash scripts/ws.sh` is the canonical entry.
-Agents change or add checks here. The owning role is named under Instruction
-Precedence.
+`scripts/` holds the 100% native Node 26 ESM (`.mjs`, zero third-party root deps)
+validators, hooks, CI runners, and QA utilities that make declared policy enforceable.
+`npm run verify:fast` (`node scripts/verify-fast.mjs`) is the canonical fast verification gate.
+Agents change or add checks here. Foreign `.py` and `.sh` runtime scripts are prohibited.
 
 #### Non-goals
 
@@ -33,9 +33,8 @@ Work outside this folder routes to its own folder router or the root router.
   never mutates documents or work state.
 - List every script in `scripts/README.md`.
 - A script that scans or copies repository directories, or reads files named
-  by data, declares `SOURCE_TREES` (a
-  `# SOURCE_TREES:` line in shell), the `scripts/` and `tests/` trees whose
-  file contents it reads; omit it when unsure.
+  by data, documents the `scripts/` and `tests/` trees it reads in its header
+  comment and unit tests; omit speculative claims when unsure.
 
 ### Execution
 
@@ -43,8 +42,8 @@ Work outside this folder routes to its own folder router or the root router.
 - A cleanup, merge or helper change that needs a Spec under the Proportional
   Records table of [SDLC](../docs/00.workspace/03.process/0010-sdlc.md) runs under
   an approved Plan with the [Governance Audit](../.agents/skills/governance-audit/SKILL.md)
-  Skill: start from `scripts/README.md`, `scripts/ws.sh`, workflow references
-  and `.claude/**` hook consumers, and search active references before removing,
+  Skill: start from `scripts/README.md`, `package.json`, workflow references
+  and `.agents/`/`.claude/`/`.codex/` hook consumers, and search active references before removing,
   moving or merging a tracked script.
 
 ## Boundaries

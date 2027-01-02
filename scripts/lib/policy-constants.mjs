@@ -53,7 +53,6 @@ export const RUNNER_CONTROL_PATHS = Object.freeze(
     "scripts/lib/policy-constants.mjs",
     "scripts/lib/secret-scan.mjs",
     "scripts/lib/design-isolation.mjs",
-    "scripts/project/checks.py",
     ".agents/config/stack-profile-bindings.json",
   ]),
 );

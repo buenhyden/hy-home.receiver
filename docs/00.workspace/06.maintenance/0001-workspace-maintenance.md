@@ -1,6 +1,6 @@
 ---
 title: "Workspace Maintenance"
-version: "3.0.0"
+version: "3.1.0"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Infra DevOps"
@@ -15,18 +15,18 @@ created: "2026-11-20"
 
 ## Overview
 
-This procedure operates the workspace governance toolset: its validation
-environment and temporary runs, shared memory, session capture and scheduled
-analysis. In the Template maintenance workspace these support template
-development. A derived workspace uses its own declared toolset and adopted
-runtime bindings. The [workspace architecture descriptions](../02.architecture/01.descriptions/README.md)
+This procedure operates the 100% native Node 26 ESM + Rust 1.100.1 workspace
+governance toolset: fast policy/security gates, shared memory and session
+lifecycle, ephemeral scratch cleanup, isolated `.worktrees/` management,
+weekly request codification, continuous evaluations, and template feedback.
+The [workspace architecture descriptions](../02.architecture/01.descriptions/README.md)
 hold the present structure of the product.
 
 Infra DevOps owns this operating procedure. Environment preparation, data
-handling and common memory behavior remain at the policy owners linked below;
+handling, and common memory behavior remain at the policy owners linked below;
 this document describes their current application without becoming another
-policy source. A maintenance observation belongs in the affected Task, including
-its actual target, result and remaining conditions.
+policy source. A maintenance observation belongs in the affected Task,
+including its actual target, result, and remaining conditions.
 
 ## Prerequisites
 
@@ -37,246 +37,102 @@ its actual target, result and remaining conditions.
   A command preview or passing diagnostic supplies no new authorization.
 - Classify required tools with [Environment Readiness](../05.environment/0002-environment-readiness.md).
   An absent optional application stack does not authorize installing one.
-- Access memory/capture metadata only within the approved data scope in
+- Access memory and session metadata only within the approved data scope in
   [Data Handling](../04.quality/0002-data-handling.md). Keep source text and private
   runtime files out of the maintenance receipt. Preserve active work, valid
-  memory and input packages still required by later prompts.
-- Know the 3-folder runtime layout (`workspace-profile.yaml` `2027.01.3`, 100% Node 26 ESM).
+  memory, and input packages still required by later prompts.
+- Know the 3-folder runtime layout (`workspace-profile.yaml` `2027.01.3`, 100% Node 26 ESM):
   - `.workspace-memory/` holds durable 9-scope shared memory (`shared/`, `captures/`, `diagnostics/`, `handoffs/`, `facts/`, `identity.json`).
   - `.workspace-sessions/{session-id}/` holds physically separated session logs, 1:N `briefs/RB-{seq}.md`, `compactions/`, `locks/`, `state.json`, and OTel `gen_ai.*` `traces.jsonl`.
-  - `.workspace-tmp/{session-id}/` is the ephemeral on-demand scratch buffer created only during active execution and deleted completely (including `.workspace-tmp/` itself) by `scripts/hooks/stop-self-heal.mjs` on Stop and verified absent (`exit 2`) by `npm run verify:fast`. Legacy `.workspace/` is forbidden (`exit 2`).
+  - `.workspace-tmp/{session-id}/` is the ephemeral on-demand scratch buffer created only during active execution, deleted completely (including `.workspace-tmp/` itself) by `scripts/hooks/stop-self-heal.mjs` on Stop, and verified absent (`exit 2`) by `npm run verify:fast`. Legacy `.workspace/` is forbidden (`exit 2`).
   - `.worktrees/` holds isolated parallel feature worktrees managed by `scripts/worktree-runner.mjs` under `max_parallel_agents`.
 - Before reading a temporary output, confirm the command that produced it
   and the checkout `HEAD`; regenerate it when either changed. A preview is
   for review, not release approval, and diagnostics never replace a
   required check's result. Evidence to keep is redacted and moved to the
   owning Task.
-- An input package is a direct child of the temporary tree holding a regular
-  `README.md` and a bounded `manifest.json` (a JSON object with a non-empty
-  `package` and an `X.X.X` `version`). It is classified by that structure,
-  still passes the secret, link and size checks, and is never authority or
-  approval; it stays until the last prompt that requires it.
 
 ## Procedure
 
-1. Inspect local readiness with `bash scripts/ws.sh setup`.
-   Setup reports prerequisites and hook activation without installing tools.
-   Resolve a missing selected prerequisite through Platform Engineer.
+1. **Run the single fast verification gate:** Execute `npm run verify:fast`
+   (`node scripts/verify-fast.mjs`) to verify forbidden-directory/file guards,
+   unconditional zero-foreign-script enforcement (`PY_COUNT=0`, `SH_COUNT=0`),
+   instruction router caps, 2027.01.01 model lineup, fail-closed
+   `.agents/config/secret-scan-allowlist.json`, relative Markdown links, native
+   secret scan (`SCAN_ACCEPTED` golden vectors preserved), design-system
+   isolation, provider projections, and impact-filtered Frontend/Rust checks.
+   Escalate any policy or harness failure to Platform Engineer.
 
+2. **Verify native harness tests, continuous evals, and provider projections:**
+   Run `npm run test:harness`, `npm run eval:run` (16 domain Golden Evals), and
+   `npm run projections:check` (`node scripts/render-projections.mjs --check`).
+   If canonical roles or skills changed under an approved scope, regenerate
+   projections with `npm run projections:write` and re-run `--check`.
 
-4. Inspect the already authorized state through
-   `python3 scripts/harness/memory-store.py usage`,
-   `python3 scripts/harness/session-capture.py status` and
-   `python3 scripts/harness/session-analysis.py status` as applicable.
-   Record aggregate usage, completeness/gaps and run state rather than source
-   text. Status reads are read-only: they create no store, change no
-   permission and report a missing store as empty.
-   They initiate no model analysis. Missing state is unavailable, not evidence
-   of successful capture. Platform Engineer investigates collector/schema
-   errors; provider delivery or trust gaps require the actual provider owner.
+3. **Inspect runtime memory, sessions, and OTel traces (read-only):**
+   Review aggregate metadata under `.workspace-memory/` (9-scope shared memory
+   managed by `scripts/hooks/session-runtime.mjs`) and
+   `.workspace-sessions/{session-id}/` (`state.json`, `briefs/RB-{seq}.md`,
+   `compactions/`, `traces.jsonl`) without copying raw secrets or private text
+   into tracked artifacts. Only curator-level roles may promote verified facts
+   into `.workspace-memory/`.
 
-5. Check scheduled analysis through the analysis status and
-   `python3 scripts/harness/session-analysis.py notice`. A blank notice is not
-   proof that a timer or database exists. The `timer` field is a recorded
-   binding, not proof that the user unit is active: Infra DevOps checks that
-   exact root-bound user unit and its run history when installation is in doubt.
-   Verify the observed run's `trigger`, timestamps, state and source scope.
-   A manual call is not evidence of a scheduled execution. Failed, stopped,
-   abandoned or overdue runs return to Platform Engineer and Infra DevOps with
-   the actual error and target; a local fixture cannot resolve that observation.
+4. **Audit documentation hygiene and run weekly request codification:**
+   Run `npm run docs:hygiene` (`node .agents/skills/doc-hygiene-auditor/scripts/audit-docs.mjs`)
+   to check the 7 documentation hygiene axes (bloat, staleness, thinness, SSOT,
+   code conflicts, inter-doc conflicts, missing coverage). Run
+   `npm run codify:review` (`node .agents/skills/request-codification-review/scripts/codify-requests.mjs --dry-run`)
+   on the weekly cadence configured in `workspace-profile.yaml` (`min_recurrence_threshold: 2`,
+   `stale_rule_prune_days: 30`) to inspect recurring review findings and stale
+   rule pruning candidates before opening any codification change.
 
-   `python3 scripts/harness/session-analysis.py status --effects` reads the
-   same store without writing it or calling a model. It reports runs by state,
-   the duration distribution of runs that made a model call, the
-   CLI-reported cost (not billing) with unknown-cost runs counted by state,
-   and each candidate's chain: source events, hypothesis, the user's `decide`
-   review, the Task, that Task's state and its effect. Every effect is
-   `unobserved` with its reason, for example awaiting review, not a Task, the
-   Task not completed or unavailable, or recurrence not measurable from
-   existing records once the Task completes. It is never counted as a success
-   or a failure. From a linked worktree the Task is read from the main
-   checkout, whose branch decides its state. A candidate is a
-   hypothesis: its review chooses memory, a Task or rejection, and the Task,
-   not the analysis, owns any change, its checks and any effect observation.
-   Candidate expiry follows [Memory and Context](../../../.agents/governance/memory-and-context.md);
-   a pending promotion does not extend it.
+5. **Clean ephemeral scratch directories and stale worktrees:**
+   Verify `.workspace-tmp/` is completely removed on session completion via
+   `node scripts/clean-workspace-tmp.mjs` (or `--session <id>` for a single
+   session; `scripts/hooks/stop-self-heal.mjs` also deletes it automatically on
+   Stop). Inspect and prune merged isolated worktrees under `.worktrees/` via
+   `node scripts/worktree-runner.mjs status` and `git worktree list`, preserving
+   any unmerged work until explicitly merged or retired.
 
-   The same status reports `next_slot` and a `run_events` aggregate per stage,
-   action and check or unit: the count, completed, failed and cancelled runs,
-   the distinct Tasks (a resume or provider switch under one Task is not
-   another sample), the median execution time and the median active (setup,
-   install, cache, execution) and wait (queue, wait) time of completed runs
-   only, with measured and unmeasured counts kept apart (an unmeasured value
-   is null, not zero). It also reports `refused`, the lines of another
-   generation, untagged lines older than the current generation and lines of
-   an unknown event version, which are never re-counted as new work, and the
-   observed provider and surface (`unobserved` when the agent states none).
-   Read them with the effects report as
-   inputs to improvement candidates: selected-check excess, repeated failures,
-   and queue and setup cost of one change type. Record whether each observation
-   comes from a natural scheduled run (its `trigger`) or from a manual call; a
-   manual call is not scheduled evidence. A candidate records the observation,
-   the estimated cause, the proposed change, the expected effect and its check.
-   An improvement effect is not proven before it is observed in later run
-   events or outcomes; until then it stays unobserved. A scheduled run also
-   turns four operational observations into deterministic candidates that
-   cite only safe identifiers: a check that passed more than once on an
-   identical staged tree (`duplicated_check`), a check that failed at least
-   three times in 30 days (`repeated_check_failure`), a question asked
-   again within one Task's ledger of the current generation, written in the
-   last 30 days and counting only questions actually asked
-   (`repeated_question`) and a finding key that at least two review rows name in
-   the Tasks updated in the last 30 days (`repeated_finding`). `candidates` shows
-   each candidate's `cost` (observed seconds or question slots, otherwise
-   `unmeasured`), `expected_effect` and `owner` (`unassigned` for a model
-   candidate until its reviewer assigns one; a model candidate's text never
-   states a cost). A run-event source expires 90 days after it ended and a
-   question source 90 days after its ledger was written, a finding source 90 days
-   after the Task was last updated; each bounds the
-   candidate's expiry like a capture source, and a duplicated check cites
-   every run it saw. No candidate changes a policy, Skill or check without its review.
+   | Path | Scope | Deletion Method | Safety Guard |
+   | --- | --- | --- | --- |
+   | `.workspace-tmp/` | Active ephemeral scratch | `node scripts/clean-workspace-tmp.mjs` (auto on Stop) | Deleted completely including parent dir; verified absent (`exit 2`) by `verify-fast.mjs` |
+   | `.worktrees/<slug>` | Parallel feature checkout | `git worktree remove` after PR merge | Never delete unmerged work without explicit owner confirmation |
+   | `.workspace-memory/` | Durable shared memory | Explicit curator maintenance only | Preserved across sessions; never auto-wiped |
+   | `.workspace-sessions/` | Session logs, briefs, traces | Explicit session retention maintenance | Preserved across sessions; never auto-wiped |
 
-   PR timing is read after the fact with
-   `python3 scripts/harness/pr-latency.py <PR>...`, an explicit read-only
-   command that needs the network and that no hook or CI job runs. It reads the
-   PR head's workflow runs and jobs through `gh api` and splits each job into
-   the wait for earlier jobs, the runner queue, setup, install, cache, check and
-   post steps, the unattributed rest and the wall time; a phase with no
-   observed step is null. With `--baseline-pr <PR> --job-name <prefix>` it
-   sets each run's job of that name beside the same job of the baseline PR;
-   without them it reports only the split, and the project chooses its own
-   baseline. n counts workflow runs; compare like with like and never report
-   one run as a p95.
+6. **Track template improvements when enabled:**
+   Use the self-contained Node 26 ESM CLI
+   `node .agents/skills/template-feedback/scripts/template-feedback.mjs status`
+   (or `notice` / `on --repository <owner/repo>` / `on --unnamed` / `off` / `record`) to inspect or record
+   template-file improvements once per week when the user has enabled template
+   feedback. Never issue network calls or publish issues without explicit user
+   confirmation.
 
-   The copied implementation currently defaults to a daily 03:00 Asia/Seoul
-   slot, a unit name derived from the workspace root, a 64 KiB input bound and
-   at most three attempts per run through the existing headless Claude path.
-   Each attempt requests a USD 0.50 CLI budget; this is not a billing guarantee.
-   These describe the source defaults, not an installed timer, successful run
-   or every derived project's adopted configuration. The source owners are
-   `scripts/harness/session-analysis.py` and `scripts/lib/session_analysis_support.py`.
-   This procedure adds no timer or model call. A timer installation preview
-   uses `python3 scripts/harness/session-analysis.py install-timer`; applying or
-   removing that exact binding requires its existing scoped authorization.
-   Confirm the preview's root-bound unit and selected `ExecStart` script path.
-
-6. For an approved shared-memory schema cutover, first keep the compatible
-   selected source available at its previewed `ExecStart` path throughout the
-   timer handoff. Infra DevOps records the selected unit's enabled and active
-   state, stops that timer and its service, and verifies both are inactive;
-   stop if another consumer can still write either store. From the selected
-   worktree, preview `python3 scripts/harness/memory-store.py migrate --to-schema 3`
-   and `python3 scripts/harness/session-analysis.py migrate`. The memory preview
-   takes a cooperative lock and opens the store for writing, so it is a dry run
-   of the transition, not a pure read. Confirm the reported source schemas,
-   available backup space and recovery path before applying either migration.
-
-   Apply `python3 scripts/harness/memory-store.py migrate --to-schema 3 --apply`
-   and `python3 scripts/harness/session-analysis.py migrate --apply` only to that
-   quiesced binding. Expect the memory command to report schema 3 and a verified
-   fixed backup, and the analysis command to report schema 2 and its verified
-   schema 1 backup. Check both live databases and backups for integrity,
-   the memory workspace identity, the analysis binding and equivalent retained
-   record counts/content without
-   printing bodies into the Task. A failed or incomplete check leaves the timer
-   stopped for the store owner and Infra DevOps to recover from the verified
-   pre-migration copies. Do not resume the older executable against upgraded
-   stores or use those copies to resurrect content after a later erase.
-
-   Preview `python3 scripts/harness/session-analysis.py install-timer` again,
-   confirm the same unit identity, schedule and limits with `ExecStart` at the
-   compatible selected source, then use its approved `--apply` form. That form
-   enables and starts the timer, so Infra DevOps first checks whether a missed
-   persistent slot would immediately invoke the model; if so, defer `--apply`
-   rather than cause an unplanned paid run. Verify the installed unit and
-   reconcile its prior active/enabled state only after both migrations and the
-   executable path pass. An installation or state check does not prove a
-   scheduled run. Keep a failed cutover stopped and record its recovery owner
-   and trigger in the owning Task.
-
-7. Review the exact data target before an approved corrective operation.
-   `python3 scripts/harness/memory-store.py backup` refreshes the fixed verified
-   backup and retains its predecessor on failure. Use it only when that backup
-   write is in scope; an error does not authorize an invented restore command.
-   Session withdrawal is the existing provider/session-specific `withdraw`
-   command in `session-capture.py`. Its preview can collect pending spool data;
-   only its explicit `--apply` removes the selected stored text and records
-   refusal of later capture for that session. It does not establish removal
-   from native transcripts, Git history, memory copies or backups. Candidate
-   listing can purge candidates whose sources were withdrawn; promotion still
-   requires the user's reviewed `decide` action under the common owner. An
-   approved memory erase fences the owned fixed memory and analysis backups;
-   after erasure those copies are not pre-erase rollback sources.
-
-8. Remove only this task's finished diagnostic copies and temporary outputs:
-   probes, one-off scripts and tests, dumps, traces, scratch clones and
-   previews, merged local branches whose tip equals the merged pull-request
-   head, and empty run state. First move any durable conclusion to its owner.
-   Preserve active work, valid memory and persistent regression assets, fixed
-   recovery copies a store keeps by design, and another task's or package's
-   material, which its own owner disposes of. Never delete through a symlink
-   or mount, outside the owned path, or by host-wide prune. Material kept to
-   recover a failure names its owner, resume point and deletion condition in
-   the owning Task; no indefinite archive is the default. This disposal is
-   due before the owning Task closes, where
-   [Postflight](../04.quality/0005-postflight.md) checks it. Keep the
-   inputs a workspace still needs for the lifetime it records for them. The
-   capture and analysis code enforce the retention and candidate expiry bounds
-   owned by [Memory and Context](../../../.agents/governance/memory-and-context.md).
-   Expiry runs inside collection and analysis; this step deletes nothing by
-   hand. Scoped memory erasure stays with its approved owner; locate the
-   actual records through the [Spec Packages hub](../../03.specs/README.md),
-   rather than treating an old execution record as operating policy.
-   Rebaselining or hiding a record from default reads is not physical erasure.
-   A broader cleanup remains with its named owner and approved exact targets.
-
-   Who removes what, and when:
-
-   | Area | Kept until | Removed by |
-   | --- | --- | --- |
-   | Shared memory (`.workspace-memory/memory.sqlite3`, `backups/`) | The user approves an exact erasure | Its owner, with the approved command in Memory and Context |
-   | Session records and analysis (`.workspace-memory/`) | The ages stated above | Collection and analysis, while they run |
-   | Parallel worktrees | The run that leased them ends | That run; a later run recovers what a stopped one left. Another worktree goes after its branch is integrated, by the session that made it |
-   | Diagnostics (`diagnostics`) | The owning Task has recorded its conclusion | The Task that made them, before it closes |
-   | Previews (`previews`) | The next preparation of the same preview, or the end of the Task | The preparation, which refuses a preview another run holds; the Task |
-   | Temporary folders (`tmp`) | The session's work ends, or the time in the marker: 72 hours unless `--hours` says otherwise, at most 30 days | `bash scripts/ws.sh tmp clean --task <id> --session <id> --apply` at the end of the work; the same command from any session removes folders whose time is over |
-
-   `tmp clean` shows what it would remove until `--apply`. It leaves a folder of
-   another live session, one with files and no readable marker, one a process holds, a
-   link and a folder that holds a mount; outside Linux it does not see a folder
-   bound from the same file system. It ends with 1 when the session's own folder
-   is absent or stays. In a session's folder `owner.json` and `lock` belong to the
-   command. After a checkout is moved its folders name the old place and stay
-   until a person removes them, and a Git worktree made inside one needs
-   `git worktree prune` afterwards. A session that still works after the
-   time renews its folder with `tmp new`; no hook removes a folder. The path check
-   does not look inside a session's folder, so keep no secret there: move what is
-   worth keeping to its owner.
-
-9. **Improvements of the template.** When the session start says that template
-   feedback is due or not decided, follow the
-   [Skill](../../../.agents/skills/template-feedback/SKILL.md). It alone states
-   the procedure, the switch, which only the user of this repository sets, and
-   what never leaves the project. In a provider without this notice run
-   `python3 -B .agents/skills/template-feedback/scripts/template-feedback.py notice`.
+7. **Verify CI latency and nightly coverage reports:**
+   Inspect GitHub Actions runs for `Project CI` (`pr-triage`,
+   `native-harness-gate`, `checks-windows`, `merge-build`) and
+   `Nightly Quality and Coverage` (`governance-and-evals`,
+   `coverage-and-regression`, invoking `node scripts/eval-diff-coverage.mjs`
+   against Rust `lcov-rust.info` and Frontend `coverage/lcov.info`). Never
+   enable `src-tauri/target` caching or build-artifact uploads in public CI.
 
 ## Validation
 
 Check this document against its registered form.
 Check its links and the affected owner/index consumers through the current
-changed route. No new validation wrapper is needed.
+changed route (`npm run verify:fast` and `npm run docs:hygiene`). No new
+validation wrapper is needed.
 
 For an actual maintenance execution, record the command, affected workspace,
-expected and observed result, failure owner and recovery condition in the
+expected and observed result, failure owner, and recovery condition in the
 owning Task. Before/after evidence must show that running or foreign state was
 preserved. A drafted command is not an executed operation; configured hooks
-and timer files are not native/runtime success or user acceptance.
+are not native/runtime success or user acceptance.
 
 Document review checks the commands and side effects against their current
-implementation. It is separate from installation, cleanup, backup, withdrawal,
-scheduled analysis and paid/native execution. Infra DevOps receives any reliability
-or incident concern and keeps this procedure aligned after its owner
-changes implemented behavior.
+implementation. Infra DevOps receives any reliability or incident concern and
+keeps this procedure aligned after its owner changes implemented behavior.
 
 ## References
 
@@ -285,15 +141,15 @@ changes implemented behavior.
 - [Agent Environment](../05.environment/0001-agent-environment.md): toolset and
   isolation authority.
 - [Memory and Context](../../../.agents/governance/memory-and-context.md): shared
-  memory, capture, analysis and approval meaning.
+  memory, capture, analysis, and approval meaning.
 - [Data Handling](../04.quality/0002-data-handling.md): protected-data boundary.
-- [Script inventory](../../../scripts/README.md): current command owners.
-- [Capture](../../../scripts/harness/session-capture.py),
-  [analysis](../../../scripts/harness/session-analysis.py) and
-  [analysis support](../../../scripts/lib/session_analysis_support.py): actual
-  operational consumers.
+- [Script inventory](../../../scripts/README.md): current native Node 26 ESM command owners.
+- [Session runtime](../../../scripts/hooks/session-runtime.mjs),
+  [stop self-heal](../../../scripts/hooks/stop-self-heal.mjs), and
+  [weekly request codification](../../../.agents/skills/request-codification-review/scripts/codify-requests.mjs):
+  actual native Node 26 ESM operational consumers.
 - [Workspace Architecture](../02.architecture/README.md): current implemented
   product structure, decisions, and diagrams.
 - [Spec Packages hub](../../03.specs/README.md): navigation to the affected
-  workspace's actual execution, checks and acceptance records.
+  workspace's actual execution, checks, and acceptance records.
 - [Registry hub](../../99.templates/README.md): current document-form owner.

@@ -3,7 +3,7 @@
 // Exit codes:
 //   0 = all applicable gates PASS
 //   2 = deterministic policy violation (forbidden legacy dirs/files, leftover .workspace-tmp,
-//       foreign .py/.sh scripts when strict-native is on, legacy model names, atomic task violations)
+//       foreign .py/.sh scripts unconditionally, legacy model names, atomic task violations)
 //   1 = tool/build/test/link failure
 
 import { execFileSync, spawnSync } from "node:child_process";
@@ -222,14 +222,13 @@ if (isMain) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const runAll = args.has("--all");
   const harnessOnly = args.has("--harness-only");
-  const strictNative = args.has("--strict-native") || !fs.existsSync(path.join(root, "scripts/project/checks.py"));
   const withRustTests = args.has("--with-rust-tests") || runAll;
   const changed = runAll ? null : getChangedFiles(root);
 
-  // 1. Hard Policy Gates (exit 2 on violation)
+  // 1. Hard Policy Gates (exit 2 on violation — 100% native Node 26 ESM + Rust enforced unconditionally)
   const policyViolations = [
     ...checkForbiddenLayout(root),
-    ...(strictNative ? checkForeignScripts(root) : []),
+    ...checkForeignScripts(root),
     ...checkInstructionRouters(root),
     ...checkModelLineup(root),
     ...validateSecretScanAllowlist(root),
