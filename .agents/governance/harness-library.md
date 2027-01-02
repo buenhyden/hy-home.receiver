@@ -35,7 +35,7 @@ Skill source rule states.
 | R1 | Placing common policy, role semantics and provider-native material | item 1 | manual review | inspection of the final tracked and untracked tree confirms the single common root |
 | R2 | Deriving the adapter inventory | item 2 | manual review | none |
 | R3 | Contents of `.agents/` | item 3 | manual review | inspection of the final tracked and untracked tree confirms the single common root |
-| R4 | Retired roots | item 3 | `scripts/lib/retired_roots.py` | inspection of the final tracked and untracked tree confirms no retired namespace |
+| R4 | Retired roots | item 3 | `scripts/verify-fast.mjs` | inspection of the final tracked and untracked tree confirms no retired namespace |
 | R5 | A host-created read-only mount blocks retirement | item 3 | none | none |
 | R6 | Assessing prose meaning | item 3 | manual review | none |
 | R7 | Authoring a Skill | item 4 | manual review | Skill quality verification |
@@ -45,12 +45,12 @@ Skill source rule states.
 | R11 | Unsupported native behavior | item 8 | none | the recorded gap |
 | R12 | Runtime output, dispatch packets, logs, and generated intelligence | item 9 | none | inspection of the final tree confirms no generated output became authority |
 | R13 | Enabling a dependency, model, MCP server, hook, permission, or external integration | item 10 | manual review | none |
-| R14 | Running a correction loop | item 11 | `scripts/harness/correction-loop.py` (only for the observations it executes) | none |
-| R15 | Each correction in a loop | item 11 | `scripts/harness/correction-loop.py` (optional explicit cap) | none |
-| R16 | Stopping a correction loop | item 11 | `scripts/harness/correction-loop.py` (only for the observations it executes) | the recorded authorization the loop needed |
+| R14 | Running a correction loop | item 11 | `scripts/hooks/stop-self-heal.mjs` (only for the observations it executes) | none |
+| R15 | Each correction in a loop | item 11 | `scripts/hooks/stop-self-heal.mjs` (optional explicit cap) | none |
+| R16 | Stopping a correction loop | item 11 | `scripts/hooks/stop-self-heal.mjs` (only for the observations it executes) | the recorded authorization the loop needed |
 | R17 | Before each loop iteration | item 11 | none | none |
 | R18 | Reaching a loop limit | item 11 | none | the owning Spec Task record |
-| R19 | Stopped loop observations | item 11 | `scripts/harness/correction-loop.py` | the recorded reset reason |
+| R19 | Stopped loop observations | item 11 | `scripts/hooks/stop-self-heal.mjs` | the recorded reset reason |
 | R20 | Using another loop mechanism | item 11 | none | none |
 | R21 | Loop helpers and checks | item 11 | none | the separate contract-change Task |
 | R22 | Using or changing a Skill | Skill authority and source selection | none | none |
@@ -77,7 +77,7 @@ The text is canonical; `Where` names the item or section that states each rule.
    from both Git and the filesystem, including empty directories and symlinks.
    A host-created read-only mount is a required blocker; never bypass it or
    report it as successful retirement. `RETIRED_ROOTS` in
-   `scripts/lib/retired_roots.py` is the one list of retired roots.
+   `scripts/verify-fast.mjs` is the one list of retired roots.
    Runtime and router checks protect actual surfaces and authority routes;
    the semantic review that [Independent Review](../../docs/00.workspace/04.quality/0004-independent-review.md) requires assesses prose meaning.
    Retired-name word bans and fixed Skill counts do not supply that review.
@@ -97,7 +97,7 @@ The text is canonical; `Where` names the item or section that states each rule.
    recorded as a gap and is never simulated by an unverified compatibility
    surface.
 9. Runtime output, logs, and generated intelligence remain under ignored
-   `.workspace/**` paths; dispatch packets and the dispatcher's default run state
+   `.workspace-tmp/** (ephemeral; .workspace-memory/** & .workspace-sessions/** for runtime state)` paths; dispatch packets and the dispatcher's default run state
    stay under the private `.workspace-memory/runtime/dispatch/`. None of them becomes governed authority.
    The run that creates one removes it on success or cancel; one kept to
    recover a failure names its owner, resume point and deletion condition in
@@ -133,7 +133,7 @@ The text is canonical; `Where` names the item or section that states each rule.
     [Memory and Context](./memory-and-context.md), naming the last failure and
     the next action. The Task is where a loop's state lives.
 
-    `scripts/harness/correction-loop.py` applies these conditions only to the
+    `scripts/hooks/stop-self-heal.mjs` applies these conditions only to the
     observations it executes. It runs a named check, derives failure identity,
     compares change sets and returns a continue-or-stop decision. Its optional
     explicit cap does not constrain unobserved agent work. Existing stopped
@@ -196,7 +196,7 @@ generated output, or provider-local credential became authority.
 
 ### Limits
 
-`scripts/harness/correction-loop.py` applies the loop's stopping conditions
+`scripts/hooks/stop-self-heal.mjs` applies the loop's stopping conditions
 only to the observations it executes, and its optional explicit cap does not
 constrain unobserved agent work; agents keep the same guards themselves when
 using another mechanism (Requirements item 11). Runtime and router checks

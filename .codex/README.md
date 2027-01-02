@@ -72,30 +72,13 @@ Package가 현재 범위, 승인, 실패, 실행 증거를 보유합니다.
 
 공통 역할·class·Skill 본문은 공통 소스를, Codex 모델·권한·Skill 메타데이터는
 이 디렉터리의 native 원본을 변경합니다. 승인된
-`python3 scripts/harness/render-provider-projections.py --write`는 네이티브
-프로젝션을 재생성합니다. `--check`는 쓰기 없이 드리프트를 검증합니다. 멤버십은
+`npm run projections:write` (`node scripts/render-projections.mjs --write`)는 네이티브
+프로젝션을 재생성합니다. `--check` (`npm run projections:check`)는 쓰기 없이 드리프트를 검증합니다. 멤버십은
 공통 파일에서 오며, 중복된 카운트나 인벤토리에서 오지 않습니다.
 
-Codex는 작업 디렉터리 아래의 폴더 `AGENTS.md`를 스스로 읽지 않으므로, 이
-저장소는 `hooks.json`에 폴더 router용 advisory `PreToolUse`·`PostCompact`·`SubagentStart` hook을 채택합니다(채택한 hook 사건의 전체 목록은 [Provider Support](../.agents/governance/provider-support.md)가 소유합니다). 이 hook은
-공용 `scripts/harness/folder-router-context.py`를 호출해 `apply_patch`나 shell
-명령이 건드리는 경로의 가장 가까운 폴더 `AGENTS.md`의 같은 내용을 세션에서 반복 전달하지 않습니다. 내용이 바뀌면 다시 전달하며,
-압축 뒤에는 `PostCompact` hook이, 하위 에이전트가 시작할 때는 `SubagentStart` hook이 기록을 지워 다시 전달되게 합니다.
-세션 수집 hook은 `scripts/harness/session-capture.py hook --provider codex`를
-호출해 hook 입력의 `prompt`·`last_assistant_message`만 정제해 기록하고, stdout 없이
-항상 0으로 끝나므로 세션을 막지 않습니다. transcript 내용은 읽지 않습니다.
+Codex 훅(`.codex/hooks.json`)은 100% 네이티브 Node 26 ESM 러너를 호출합니다(`SessionStart` 및 `UserPromptSubmit`: `scripts/hooks/session-runtime.mjs`, `PreToolUse`: `scripts/hooks/pre-tool-use.mjs --provider codex || exit 2` Fail-Closed, `PostToolUse`: `scripts/hooks/post-tool-use.mjs` Fail-Safe, `PreCompact`: `scripts/hooks/pre-compact.mjs`, `Stop`: `scripts/hooks/stop-self-heal.mjs`).
+주간 요청 코드화 분석은 `npm run codify:review`(`.agents/skills/request-codification-review/scripts/codify-requests.mjs`), 템플릿 피드백은 `.agents/skills/template-feedback/scripts/template-feedback.mjs`가 수행합니다.
 신뢰된 프로젝트에서 운영자가 `/hooks`로 hook을 신뢰한 뒤에만 실행됩니다.
-`UserPromptSubmit`의 별도 intake는 `scripts/harness/native-request-brief.py hook --provider codex`를
-호출해 현재 요청의 원문 없이 식별자·digest를 private 파일로 전달합니다.
-반환 context는 [공용 브리핑 절차](../.agents/prompts/request-intake.md)의
-입구이며 사용자에게 표시했다는 증거가 아닙니다. 첫 변경 전에 실제 이해 응답을
-보여 주고 기존 Task 검증기를 사용합니다. 정의 변경 뒤에는 정상 `/hooks` 검토·신뢰
-절차를 거치며 trust 우회 옵션을 사용하지 않습니다. 미지원·미관측 실행면은 기존
-명시적 intake를 사용하며 CLI 관측을 Desktop·SSH·Cloud 성공으로 확대하지 않습니다.
-`SessionStart`의 두 번째 hook은 `scripts/harness/session-analysis.py notice`를 호출해
-예약 분석이 실패·정체·지연됐을 때만 한 줄을 출력합니다(Requirements item 12).
-세 번째 hook은 `.agents/skills/template-feedback/scripts/template-feedback.py notice`를 호출해 템플릿의 개선점을
-일주일 넘게 등록하지 않았을 때만 한 줄을 출력합니다.
 Claude 훅은 여기서 결코 재생(replay)되지 않습니다. 가장 가까운 파일의
 지시문 discovery, 프로젝트 신뢰(trust), 계정 모델 액세스, 네이티브
 invocation, 권한 시행은 정적 파싱과는 다른 런타임 증거를 필요로 합니다.

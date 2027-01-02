@@ -1,7 +1,10 @@
-schema_version: "2027.01.3"
+schema_version: "2027.01.23"
 template_hub: "Project-Template"
+template_sync_version: "2027.01.23"
+template_manifest_path: ".agents/config/template-manifest.json"
 repository:
   name: "hy-home.receiver"
+  host: "windows-local"
   role_purpose: "event-receiver"
   app_profile: "desktop-app"
   visibility: "public"
@@ -9,6 +12,7 @@ repository:
   deploy_environment: "none"
   native_languages: ["rust", "typescript"]
   frameworks_engines: ["tauri-2", "react-19", "vite-8", "tailwind-4", "node-26-esm"]
+  contracts_manifest: ".workspace-memory/facts/contracts.json"
   preserved_product_surfaces:
     - "frontend/"
     - "src-tauri/"
@@ -17,29 +21,40 @@ repository:
     - "modules/wiki/"
     - "DESIGN.md"
 
-agent_layout_constraints:
-  allowed_directories: [".agents", ".claude", ".codex"]
+layout_and_runtime_zones:
+  allowed_agent_dirs: [".agents", ".claude", ".codex"]
   forbidden_legacy_directories: [".agent", ".gemini", ".cursor", ".windsurf", ".workspace", "docs/02.architecture"]
-  allowed_instruction_files: ["AGENTS.md", "CLAUDE.md"]
+  allowed_agent_files: ["AGENTS.md", "CLAUDE.md"]
   forbidden_instruction_files: ["GEMINI.md", "AGENTS.override.md", "CLAUDE.local.md", "CODEX.md"]
+  worktree_dir: ".worktrees"
+  runtime_zones:
+    canonical_root_resolution: "git-common-dir"
+    tmp_dir: ".workspace-tmp"
+    delete_tmp_on_stop: true
+    memory_dir: ".workspace-memory"
+    sessions_dir: ".workspace-sessions"
+  sandbox:
+    mode: "workspace-write-scoped"
+    secret_blind: true
+    network_egress_policy: "allowlist-only"
+    on_demand_tool_runner: true
+    self_test_command: "npm run sandbox:check"
+  root_permanent_folders_require_readme: true
+  directory_readme_template: "docs/99.templates/directory-readme.template.md"
 
-runtime_directories:
-  ephemeral_tmp: ".workspace-tmp"
-  delete_tmp_on_stop: true
-  shared_memory: ".workspace-memory"
-  sessions: ".workspace-sessions"
-
-autonomy_policy:
+autonomy_and_lifecycle:
   minimize_approvals: true
   external_standards:
     - "OWASP Top 10 for Agentic Applications (ASI01-ASI10, 2026)"
     - "NIST AI RMF (Govern / Map / Measure / Manage)"
-  autonomous_git_ops: ["commit", "push", "pr", "review", "guarded-merge"]
+  autonomous_git_ops: ["commit", "push", "pr", "review", "rebased-serialized-merge", "worktree-cleanup"]
   guarded_merge_preconditions:
     - "local_verify_fast_pass"
     - "independent_evaluator_pass"
     - "remote_ci_required_checks_pass"
     - "zero_merge_conflicts"
+    - "base_branch_synced"
+    - "merge_queue_lock_serialized"
   require_approval_only_for:
     - "untracked-or-bulk-file-delete"
     - "guardrail-self-modification"
@@ -52,6 +67,11 @@ autonomy_policy:
     - "admin-merge-bypass"
     - "db-drop"
     - "forbidden-legacy-agent-paths"
+    - "sandbox-root-escape"
+    - "untrusted-taint-mutation"
+  periodic_codification_cadence: "weekly"
+  provider_latest_model_and_guideline_sync: true
+  high_severity_security_immediate_update: true
 
 periodic_request_codification:
   cadence: "weekly"

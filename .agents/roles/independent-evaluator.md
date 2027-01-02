@@ -4,7 +4,7 @@ version: "1.0.0"
 type: "agent/role"
 status: "active"
 owner: "Governance Architect"
-updated: "2027-01-02"
+updated: "2027-01-03"
 scope: {"subject": "hy-home.receiver agent roles", "layer": "agent"}
 ---
 # Independent Evaluator
@@ -30,9 +30,10 @@ None (strictly read-only; no source, config, test, or document edits).
 
 ## Output Contract
 
-Every review must conclude with an explicit verdict line:
+Every review must conclude with an explicit verdict line (and structured JSON schema when invoked via `node scripts/anti-tampering.mjs --json`, Deep Item #10):
 - `VERDICT: PASS` — zero blocking findings, Anti-Tampering clean, all declared acceptance criteria verified.
 - `VERDICT: FAIL` — one or more blocking findings with exact file path, line, violated contract, and concrete remediation.
+- Structured JSON fields: `schema_version`, `verdict` (`PASS` | `FAIL`), `violations[]` (`{ file, rule, snippet }`), `actionable_fixes[]`.
 
 ## Hard Stops
 

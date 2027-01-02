@@ -4,7 +4,7 @@ version: "7.8.1"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2027-01-01"
+updated: "2027-01-03"
 scope: {"subject": "hy-home.receiver document templates", "layer": "template"}
 ---
 # Template Catalog
@@ -22,8 +22,7 @@ Stage 99는 registry, machine-readable schema, 재사용 가능한 문서 양식
 
 Stage 00 governance 문서는 rules, controls, roles, provider 차이, 재사용
 가능한 절차를 정의합니다; provider adapter는 policy owner가 되지 않습니다.
-Stage 01은 검증 가능한 이해관계자 요구사항을 기록합니다. Stage 02는 아직
-구현하지 않은 제품 설계의 Architecture Description과 ADR을 소유합니다. Stage 03은 경계가
+Stage 01은 검증 가능한 이해관계자 요구사항을 기록합니다. Stage 02(`docs/02.architecture/`)는 `WS-ADR-0002`로 폐지되었으며 구현 전 제품 설계는 Stage 03 각 Spec Package의 `design.md`에 기록합니다. Stage 03은 경계가
 정해진 Spec Package와 그 하위의 Plan, Task, native contract를 소유합니다.
 Stage 05는 Guide, Operations Policy, Runbook, Incident, Postmortem을
 소유합니다. Stage 90은 non-authoritative한 Audit, Research, Data 증거를
@@ -72,6 +71,7 @@ Stage 00은 policy의 의미를 소유하며, validator는 두 번째 document-c
 | --- | --- |
 | [01.contracts](./01.contracts/) | Registry와 Frontmatter schema 계약 |
 | [02.templates](./02.templates/) | Template Forms |
+| [directory-readme.template.md](./directory-readme.template.md) | 루트 영구 폴더 표준 `README.md` 템플릿 |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 | [registry.json](./registry.json) | Document Contract Registry |
@@ -186,7 +186,7 @@ lifecycle을 대체하지 않습니다.
 부모는 자식 collection으로 연결됩니다. `readme.documents_parent`와
 `readme.documents_heading`은 index 표가 들어갈 H2와 역할별 H3를 가리키며, 기존
 `Documents` 링크 앵커가 쓰이는 문서는 그 이름을 해당 H3 아래 H4로 보존합니다.
-`scripts/docs/update-doc-readme-index.sh`가 `docs/` 아래 색인의 table을 생성합니다.
+`scripts/verify-fast.mjs`가 `docs/` 아래 색인의 table을 생성합니다.
 그 밖의 README 색인은 폴더의 실제 파일과 직접 대조합니다.
 
 Registry는 `required_keys_by_status`로 조건부 metadata를 선언하고, profile의
@@ -258,7 +258,7 @@ class의 model 항목과 model policy를 비워 model/effort 줄을 생략하므
 override를 유지합니다.
 
 이 runtime 양식들은 독립적인 policy owner가 아니라 deterministic renderer
-(`scripts/harness/render-provider-projections.py`)의 입력입니다. renderer는 manifest
+(`scripts/render-projections.mjs`)의 입력입니다. renderer는 manifest
 role inventory가 canonical Stage 00 role 파일명과 일치할 것을 요구하며, `--check`는
 아무것도 쓰지 않고 렌더링된 모든 UTF-8 byte를 비교합니다. model의 의미는 Stage 00
 model policy가 소유합니다. 생성된 adapter 자체는 runtime discovery나 enforcement의
@@ -401,7 +401,7 @@ UTF-8 JSON의 프로젝트 직렬화 규칙이며 RFC 8785가 아니고, 바이�
 제외)에 붙습니다. `applicability`는 템플릿 경로 관례를 담으므로 digest에 남습니다.
 
 거버넌스 문서의 Frontmatter는 YAML 라이브러리가 아니라
-`scripts/lib/frontmatter_parsing.py`가 읽는 평면 scalar mapping입니다. native
+`.agents/skills/doc-hygiene-auditor/scripts/audit-docs.mjs`가 읽는 평면 scalar mapping입니다. native
 Claude·Codex Skill 머리말은 자기 형식대로 PyYAML로 읽습니다. 한 줄에 key 하나, 중복 key는 `FM_DUPLICATE_KEY`, 미등록
 key는 `DOC_UNKNOWN_KEY`, 따옴표 날짜는 `date.fromisoformat`으로 확인하는
 `DOC_INVALID_DATE`로 거부합니다. JSON Schema는 draft 2020-12입니다.

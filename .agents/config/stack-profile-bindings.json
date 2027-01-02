@@ -480,6 +480,7 @@
             "--test",
             "tests/native-harness.test.mjs",
             "tests/native-ci-and-security.test.mjs",
+            "tests/native-sandbox-and-deep-items.test.mjs",
             ".agents/skills/doc-hygiene-auditor/scripts/audit-docs.test.mjs",
             ".agents/skills/template-feedback/scripts/template-feedback.test.mjs",
             ".agents/skills/request-codification-review/scripts/codify-requests.test.mjs"

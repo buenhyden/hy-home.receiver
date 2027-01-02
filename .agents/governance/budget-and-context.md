@@ -4,7 +4,7 @@ version: "6.0.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2027-01-01"
+updated: "2027-01-03"
 scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Budget and Context Control
@@ -36,8 +36,8 @@ govern the rule sets inside a provider's own product.
 | R2 | Recording a limit | 2. Distinguish configuration from observed enforcement | the mechanisms in the section 2 table | Run receipt or hosted observation where the table requires it |
 | R3 | Safety refusal and required checks | 2. Distinguish configuration from observed enforcement | Approval Boundaries; Provider Support; Preflight | none |
 | R4 | Subscription usage, API cost, output tokens, context-window occupancy, and total task resource consumption | 3. A limit without a repository mechanism is advisory | manual review | The advisory record |
-| R5 | Work run through the correction helper | 3. A limit without a repository mechanism is advisory | `scripts/harness/correction-loop.py` and its local tests | The owner of the timeout recorded |
-| R6 | A correction loop | 3. A limit without a repository mechanism is advisory | `scripts/harness/correction-loop.py` | none |
+| R5 | Work run through the bounded self-heal helper | 3. A limit without a repository mechanism is advisory | `scripts/hooks/stop-self-heal.mjs` and its local tests | The owner of the timeout recorded |
+| R6 | A correction loop | 3. A limit without a repository mechanism is advisory | `scripts/hooks/stop-self-heal.mjs` | none |
 | R7 | Reaching a loop limit | 3. A limit without a repository mechanism is advisory | manual review | The owning Spec Task record |
 | R8 | A billed model or API call | 4. No billed call without an approved budget | manual review | The approval; the not-run record |
 | R9 | Retrying | 5. Retry is bounded and never evasive | manual review | none |
@@ -80,7 +80,7 @@ native runtime applied it. The existing mechanisms are:
 | Workflow job wall-clock | `timeout-minutes` on each workflow job | Static declaration; hosted job enforcement requires a run receipt. |
 | Concurrent workflow runs | top-level `concurrency` with cancellation on qualifying triggers | Static workflow/ref declaration; a hosted observation establishes cancellation. |
 | Provider hook wall-clock | hook `timeout` in `.claude/settings.json` | Configured per invocation; direct caller-deadline tests do not prove native timeout enforcement. |
-| Correction-loop stopping conditions | `scripts/harness/correction-loop.py` and its local tests | Observed only for iterations executed through that helper; it is not a wall-clock timeout engine. |
+| Correction-loop stopping conditions | `scripts/hooks/stop-self-heal.mjs` and its local tests | Bounded at 2 retries and 2-strike identical failure fingerprint escalation; blocks anti-tampering reward hacking. |
 
 Adding a control requires an existing mechanism and scoped evidence. Name a
 configured but unobserved control as such instead of promoting it to enforced.
@@ -105,7 +105,7 @@ The correction helper counts observations without a default correction cap,
 compares failure identities and change sets, honours cancellation, and refuses
 to clear a stopped observation without recording the reset. An explicit
 caller-requested cap names an actual resource purpose. These checks cover only work run through
-`scripts/harness/correction-loop.py`; the same conditions remain advisory for
+`scripts/hooks/stop-self-heal.mjs` and `scripts/hooks/post-tool-use.mjs`; the same conditions remain advisory for
 unobserved iterations. It does not interrupt a long-running check at a deadline.
 Use the approved caller or workflow timeout when one exists and record who owns
 it; do not claim a new timeout mechanism from an iteration-count test.
@@ -134,8 +134,8 @@ check's definition changes during the loop; either way the change belongs to a
 separate contract-change Task rather than to the loop's budget.
 
 Reaching a loop limit produces a recorded outcome in the owning Spec Task that
-names the last failure and the next action. A transient packet under
-`.workspace/**` may project that outcome for a runtime's convenience, but the
+names the last failure and the next action. A runtime state record under
+`.workspace-sessions/**` may project that outcome for a runtime's convenience, but the
 Task is the record; the projection is not authority and is not evidence that the
 outcome was recorded.
 

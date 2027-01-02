@@ -30,11 +30,15 @@ jobs:
           package-manager-cache: false
       - name: Provider projection drift check
         run: npm run projections:check
-      - name: Document hygiene audit (7 axes)
+      - name: Template manifest 3-way drift check
+        run: npm run manifest:check
+      - name: 4-layer AI Agent Sandbox self-test
+        run: npm run sandbox:check
+      - name: Document hygiene audit (7 axes + root READMEs)
         run: npm run docs:hygiene
       - name: Native harness & skill unit tests
         run: npm run test:harness
-      - name: Continuous Evals regression suite (16 golden tasks)
+      - name: Continuous Evals regression suite (22 golden tasks)
         run: npm run eval:run
       - name: Weekly request codification dry-run
         run: npm run codify:review

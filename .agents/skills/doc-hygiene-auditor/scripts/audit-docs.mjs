@@ -34,7 +34,23 @@ export function auditRepositoryDocs(root, { strictWarnings = false } = {}) {
   const errors = [];
   const warnings = [];
   const docsFiles = collectFiles(root, "docs");
-  const mdFiles = docsFiles.filter((f) => f.endsWith(".md") && !f.startsWith("docs/98.archive/"));
+  const rootReadmes = [
+    ".agents/README.md",
+    ".claude/README.md",
+    ".codex/README.md",
+    ".github/README.md",
+    "frontend/README.md",
+    "modules/README.md",
+    "scripts/README.md",
+    "src-tauri/README.md",
+    "tests/README.md",
+  ].filter((rel) => fs.existsSync(path.join(root, rel)));
+  const mdFiles = [
+    ...new Set([
+      ...docsFiles.filter((f) => f.endsWith(".md") && !f.startsWith("docs/98.archive/")),
+      ...rootReadmes,
+    ]),
+  ].sort();
   const mmdFiles = docsFiles.filter((f) => f.endsWith(".mmd"));
 
   const linkRe = /\[[^\]]*\]\(([^)#\s]+)/g;
@@ -60,6 +76,22 @@ export function auditRepositoryDocs(root, { strictWarnings = false } = {}) {
     if (!/^#\s+\S/m.test(raw)) {
       errors.push({ axis: "thin", path: rel, detail: "Missing H1 title heading" });
     }
+    // Verify permanent root folder README.md exists for every present root folder (#5)
+  }
+
+  if (fs.existsSync(path.join(root, "AGENTS.md"))) {
+    for (const dir of [".agents", ".claude", ".codex", ".github", "docs", "frontend", "modules", "scripts", "src-tauri", "tests"]) {
+      if (fs.existsSync(path.join(root, dir)) && !fs.existsSync(path.join(root, dir, "README.md"))) {
+        errors.push({ axis: "undocumented", path: `${dir}/README.md`, detail: "Missing required permanent root folder README.md" });
+      }
+    }
+  }
+
+  for (const rel of mdFiles) {
+    const full = path.join(root, rel);
+    const raw = fs.readFileSync(full, "utf8");
+    const isAudit = rel.startsWith("docs/90.references/02.audits/");
+    const isTemplate = rel.startsWith("docs/99.templates/02.templates/");
 
     // 3. [stale] (skip historical audit packs & templates)
     if (!isAudit && !isTemplate) {

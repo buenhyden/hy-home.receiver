@@ -109,7 +109,7 @@ cancelled Task in a live package.
 
 The maintenance surface retains its selected current Stage 90 evidence. The
 release-template projection keeps the registered empty routing structure.
-Generated evidence remains transient under `.workspace/**` unless a registered
+Generated evidence remains transient under `.workspace-tmp/** (ephemeral; .workspace-memory/** & .workspace-sessions/** for runtime state)` unless a registered
 profile and approved owner explicitly promote it. Runtime caches, diagnostics,
 previews, auth material, personal notes, and provider memory are never document
 authority, and hosted or live outcomes are not inferred from repository-static
@@ -572,7 +572,7 @@ The archive keeps only a document from a `move-frozen-body` stage (a Stage 01
 Requirement or a Stage 05 operations document) that was formally deprecated and is
 still needed as audit, security or historical evidence, and a closed Incident bundle; a Stage 00 document is edited
 in place under its `retain-in-place` profile. An ephemeral product architecture
-document, a completed Spec Package and a one-off `.workspace/**` artifact are not
+document, a completed Spec Package and a one-off `.workspace-tmp/** (ephemeral; .workspace-memory/** & .workspace-sessions/** for runtime state)` artifact are not
 archived; they leave through Git history once their lasting content is
 promoted, so redundant, obsolete or trivial records do not accumulate. Every archived
 document except the archive README carries `lifecycle: "deprecated"`, `archived_at`,

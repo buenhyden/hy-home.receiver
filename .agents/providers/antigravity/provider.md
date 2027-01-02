@@ -1,14 +1,14 @@
 # Antigravity provider note
 
-Internal note for the `antigravity` provider (id in `scripts/lib/providers.py`). It is not a native discovery surface and grants no authority; policy lives in `.agents/governance/provider-support.md`.
+Internal note for the `antigravity` provider (configured in `.agents/config/harness-routing.json`). It is not a native discovery surface and grants no authority; policy lives in `.agents/governance/provider-support.md`.
 
 ## Installed surfaces
 
 | Surface | Path |
 | --- | --- |
 | Always-on rule | `.agents/rules/antigravity-workspace.md` |
-| Hooks | `.agents/hooks.json` (`workspace-intake`, `git-delivery-guard`, `workspace-admission`, `session-capture`) |
-| Role agents | `.agents/agents/<role>.md`, rendered by `scripts/harness/render-provider-projections.py` |
+| Hooks | `.agents/hooks.json` (`session-runtime`, `pre-tool-use-guard`, `post-tool-use`, `pre-compact`, `stop-self-heal` via `scripts/hooks/*.mjs`) |
+| Role agents | `.agents/agents/<role>.md`, rendered by `scripts/render-projections.mjs` |
 | Projection manifest | `.agents/providers/antigravity/role-projections.json` |
 
 ## Observed events

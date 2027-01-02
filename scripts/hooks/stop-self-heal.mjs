@@ -3,15 +3,18 @@
 // Enforces:
 // 1. Infinite-loop guard (stop_hook_active / continuationActive -> allow immediately)
 // 2. Max 2 bounded self-healing retries
-// 3. Identical failure SHA-256 fingerprint abort + next-tier dynamic escalation recommendation
-// 4. Bounded <=15s changed-scope verify-fast execution
-// 5. Complete deletion of .workspace-tmp/{session-id}/ (and empty .workspace-tmp/) on stop.
+// 3. Identical failure SHA-256 fingerprint oscillation abort + next-tier dynamic escalation (#17)
+// 4. Reward-hacking AST/diff tampering block via inspectDiffForTampering (#17)
+// 5. Bounded <=15s changed-scope verify-fast execution
+// 6. Complete deletion of canonical .workspace-tmp/{session-id}/ (and empty .workspace-tmp/) on stop (#13).
 
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { inspectDiffForTampering } from "../anti-tampering.mjs";
+import { atomicWriteFileSync, resolveCanonicalRoot } from "../lib/runtime-root.mjs";
 import { appendOtelSpan, ensureRuntimeLayout, sanitizeId } from "./session-runtime.mjs";
 
 const MAX_RETRIES = 2;
@@ -19,7 +22,8 @@ const VERIFY_TIMEOUT_MS = 15000;
 const TIER_ORDER = ["fast", "implementation", "planning", "frontier"];
 
 export function cleanupWorkspaceTmp(root, sessionId = null) {
-  const tmpRoot = path.join(root, ".workspace-tmp");
+  const canonicalRoot = resolveCanonicalRoot(root);
+  const tmpRoot = path.join(canonicalRoot, ".workspace-tmp");
   if (!fs.existsSync(tmpRoot)) return { removed: false, remaining: false };
   if (sessionId) {
     const sessTmp = path.join(tmpRoot, sanitizeId(sessionId));
@@ -38,7 +42,21 @@ export function nextEscalationTier(currentTier = "implementation") {
   return TIER_ORDER[idx + 1];
 }
 
-export function evaluateBoundedStop(root, payload, runVerify = null) {
+function readWorkingTreeDiff(root) {
+  try {
+    return execFileSync("git", ["-c", "safe.directory=*", "diff", "--unified=0", "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 5000,
+      maxBuffer: 16 * 1024 * 1024,
+    });
+  } catch {
+    return "";
+  }
+}
+
+export function evaluateBoundedStop(root, payload, runVerify = null, getDiff = null) {
   const sessionId = sanitizeId(payload?.session_id ?? payload?.sessionId ?? payload?.conversationId ?? "default");
   const provider = payload?.provider ?? "antigravity";
 
@@ -59,7 +77,23 @@ export function evaluateBoundedStop(root, payload, runVerify = null) {
     }
   }
 
-  // 2. Run bounded <=15s changed-scope verify-fast
+  // 2. Reward-hacking anti-tampering guard (#17)
+  const diffText = typeof getDiff === "function" ? getDiff() : payload?.diffText ?? readWorkingTreeDiff(root);
+  if (diffText) {
+    const tamperHits = inspectDiffForTampering(diffText);
+    if (tamperHits.length > 0) {
+      cleanupWorkspaceTmp(root, sessionId);
+      return {
+        action: "abort",
+        tamperingDetected: true,
+        violations: tamperHits,
+        escalateToTier: nextEscalationTier(state.currentTier),
+        reason: `Reward-hacking detected (${tamperHits.length} tampering indicator(s): ${tamperHits.map((h) => `${h.file}[${h.rule}]`).join(", ")}); remove suppressions/skips instead of silencing checks (#17).`,
+      };
+    }
+  }
+
+  // 3. Run bounded <=15s changed-scope verify-fast
   const runner =
     runVerify ??
     (() => {
@@ -96,19 +130,20 @@ export function evaluateBoundedStop(root, payload, runVerify = null) {
 
   const failureHash = crypto.createHash("sha256").update(res.output || `exit:${res.exitCode}`).digest("hex").slice(0, 16);
 
-  // 3. Identical failure fingerprint abort + dynamic model escalation
+  // 4. Identical failure fingerprint oscillation abort + dynamic model escalation (#17)
   if (state.lastFailureHash && state.lastFailureHash === failureHash) {
     const escalatedTier = nextEscalationTier(state.currentTier);
     cleanupWorkspaceTmp(root, sessionId);
     return {
       action: "abort",
+      oscillationDetected: true,
       escalateToTier: escalatedTier,
       failureHash,
-      reason: `Identical failure fingerprint (${failureHash}) repeated twice; aborting self-heal loop and recommending dynamic escalation to '${escalatedTier}' tier.`,
+      reason: `Identical failure fingerprint (${failureHash}) repeated twice (oscillation); aborting self-heal loop and escalating to '${escalatedTier}' tier.`,
     };
   }
 
-  // 4. Max retry cap (2)
+  // 5. Max retry cap (2)
   if (state.retries >= MAX_RETRIES) {
     cleanupWorkspaceTmp(root, sessionId);
     return {
@@ -121,7 +156,7 @@ export function evaluateBoundedStop(root, payload, runVerify = null) {
 
   state.retries += 1;
   state.lastFailureHash = failureHash;
-  fs.writeFileSync(stateFile, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+  atomicWriteFileSync(stateFile, `${JSON.stringify(state, null, 2)}\n`, "utf8");
   return {
     action: "retry",
     retryCount: state.retries,

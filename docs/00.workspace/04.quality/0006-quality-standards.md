@@ -282,7 +282,7 @@ and inputs have one check owner.
 Executable diagnostic codes are grouped by prefix, and each prefix names one
 semantic family whose owner is the module set that emits it. `DOC_` covers
 document topology, identity, content and links, emitted by the document contract
-modules such as `scripts/lib/document_validation.py`, `document_content.py`,
+modules such as `scripts/verify-fast.mjs`, `.agents/skills/doc-hygiene-auditor/scripts/audit-docs.mjs`,
 `document_identity.py`, `identity_history.py` and `repository_contracts.py`.
 `README_` covers README policy prose and index placement, emitted only by
 `scripts/lib/document_validation.py`. `REG_` covers Registry shape and profile

@@ -1,275 +1,87 @@
 ---
 title: "Agent Environment"
-version: "1.4.9"
+version: "2.0.0"
 type: "governance/rule"
 status: "active"
+language: "ko"
 owner: "Infra DevOps"
-updated: "2026-12-31"
+updated: "2027-01-03"
 artifact_id: "WS-ENV-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
-lifecycle: "active"
-kind: "ws-environment-spec"
 created: "2026-12-01"
 ---
-# Agent Environment
+# Agent Environment (에이전트 실행 환경 및 훅 인벤토리)
 
 ## Purpose
 
-Define the execution boundary agents and validation runs work inside: the
-owned validation toolset, the isolated validation run, the shared resource
-admission pool and its limits, and who cleans up what an execution leaves
-behind.
+`hy-home.receiver`에서 AI 에이전트(Antigravity · Claude Code · OpenAI Codex)와 로컬 검증이 동작하는 실행 경계, `.worktrees/` 병렬 자원 상한, 4계층 샌드박스, 3사 공통 네이티브 훅 인벤토리를 단일 정본으로 정의합니다.
 
 ## Scope
 
-Applies to
-`scripts/harness/parallel-dispatch.py` and the shared admission pool in
-`scripts/lib/execution_resources.py`.
+100% 네이티브 Node 26 ESM(`.mjs`) + Rust 1.100.1 실행 서페이스(`scripts/hooks/*.mjs`, `scripts/sandbox-runner.mjs`, `scripts/worktree-runner.mjs`, `scripts/verify-fast.mjs`, `scripts/install-git-hooks.mjs`)에 적용됩니다. 외래 런타임 스크립트(`.py`, `.sh`)는 전면 금지됩니다.
 
 ### Exclusions
 
-It does not cover tool availability, prerequisite classes, stack profiles or
-restricted review execution, which
-[Environment Readiness](0002-environment-readiness.md) owns; when a check runs,
-which [Validation Lifecycle](../04.quality/0007-validation-lifecycle.md) owns; or
-the self-hosted PR runner's isolation, which
-[CI/CD Workflow](../03.process/0001-ci-cd-workflow.md) owns.
+도구 사전 준비는 [Environment Readiness](0002-environment-readiness.md), 검사 시점은 [Validation Lifecycle](../04.quality/0007-validation-lifecycle.md), 원격 GitHub Actions 격리는 [CI/CD Workflow](../03.process/0001-ci-cd-workflow.md), 3대 런타임 폴더 및 4계층 샌드박스 세부 규칙은 [3대 런타임 폴더 및 샌드박스 거버넌스](../workspace-runtime-and-sandbox.md)가 소유합니다.
 
 ## Rules
 
 ### Requirements
 
 | Rule ID | Condition | Where | Enforcement | Evidence |
-| --- | --- | --- | --- | --- |
-| R4 | Admitting an execution | Admission pool | `scripts/lib/execution_resources.py` | none |
-| R5 | Resource limits of an admitted execution | Admission pool | `scripts/lib/execution_resources.py`; the in-scope supervisor | none |
-| R6 | Cleanup and recovery of an execution | Cleanup ownership | `scripts/lib/execution_resources.py`; `cleanup --apply` | The reported blocker |
-| R7 | The dispatcher's final patch | Cleanup ownership | `scripts/harness/parallel-dispatch.py` | none |
-| R8 | Reusing native capability evidence | Native capability evidence | manual review | none |
-| R10 | Proving the distributable template | Native capability evidence | manual review | Owning Task record |
-| R11 | Hooks this repository loads | Hook inventory | manual review | none |
+| :--- | :--- | :--- | :--- | :--- |
+| R4 | 병렬 워크트리 생성 및 상한 검사 | Worktree admission | `scripts/worktree-runner.mjs` (`max_parallel_agents: 4`) | `worktree-runner.mjs status` |
+| R5 | 4계층 샌드박스 경계 및 `Secret-Blind` 격리 | Sandbox execution | `scripts/sandbox-runner.mjs`, `scripts/hooks/pre-tool-use.mjs` | `npm run sandbox:check` |
+| R6 | 세션 시작 크래시 복구 및 종료 시 `.workspace-tmp/` 완전 삭제 | Cleanup & recovery | `scripts/hooks/session-runtime.mjs`, `scripts/hooks/stop-self-heal.mjs`, `scripts/clean-workspace-tmp.mjs` | `npm run verify:fast` |
+| R7 | `.worktrees/<id>` ↔ 최상위 공통 루트 단일 바인딩 | Canonical root binding | `scripts/lib/runtime-root.mjs` (`git rev-parse --git-common-dir`) | `npm run test:harness` |
+| R11 | 3사 프로바이더 및 로컬 Git 훅 인벤토리 | Hook inventory | `.agents/hooks.json`, `.claude/settings.json`, `.codex/hooks.json`, `scripts/install-git-hooks.mjs` | `npm run eval:run` |
 
-The text is canonical; `Where` names the item or section that states each rule.
+#### Worktree Admission & Canonical Root Binding
 
-#### Validation toolset
+- 모든 독립 작업 단위는 `.worktrees/<slug>`에 생성하며 동시 연결 워크트리 수는 `.agents/config/harness-routing.json` 및 `.agents/config/runtime-limits.json`의 `max_parallel_agents` (`4`)를 초과할 수 없습니다.
+- 어느 워크트리에서 실행되더라도 `scripts/lib/runtime-root.mjs`의 `resolveCanonicalRoot()`가 최상위 공통 루트의 단일 `.workspace-memory/` 및 `.workspace-sessions/`(잠금·브리지·체크포인트)에 바인딩합니다.
 
+#### Sandbox Execution & Fail-Closed / Fail-Safe Policy
 
-The workspace validation environment is provided by the selected stack.
+- 보안·경로·샌드박스 차단 훅(`PreToolUse`)은 예외·JSON 파싱 실패·타임아웃 시 **Fail-Closed (`deny` / `exit 2`)**로 동작합니다.
+- 포매팅·메트릭 편의 훅(`PostToolUse`)은 3초 타임아웃(`hook_timeout_ms: 3000`) 및 **Fail-Safe**로 동작하며 최종 검증은 `Stop` 자가 치유 게이트가 재확인합니다.
+- 주문형 격리 실행은 `node scripts/sandbox-runner.mjs exec -- <cmd>`를 사용하며, `npm run sandbox:check`가 `npm run verify:fast`의 필수 게이트로 매번 실행됩니다.
 
-#### Isolated run
+#### Hook Inventory (100% Native Node 26 ESM)
 
-A sandboxed validation run follows the selected stack's isolation procedure.
+모든 3사 프로바이더 훅은 동일한 네이티브 Node 26 ESM 스크립트를 `--provider <antigravity|claude|codex>` 플래그로 공유합니다.
 
+| Event | Script | Meaning | Failure Policy |
+| :--- | :--- | :--- | :--- |
+| `SessionStart` | `scripts/hooks/session-runtime.mjs hook` | 런타임 레이아웃 보장, 죽은 PID 잠금·고아 `.workspace-tmp` 크래시 복구, 스테일 메모리 GC | Fail-Safe (observes) |
+| `PreInvocation` / `UserPromptSubmit` | `scripts/hooks/session-runtime.mjs brief` | 무제한 1:N `RB-{seq}.md` 요청 브리프 기록 및 OTel `plan` 스팬 로깅 | Fail-Safe (observes) |
+| `PreToolUse` | `scripts/hooks/pre-tool-use.mjs` | 4계층 샌드박스 경계, 시크릿·레거시 경로·구문 우회(`#2`)·오염 격리(`#15`)·자율 병합 게이트(`#16`) 차단 | **Fail-Closed (`deny` / `exit 2`)** |
+| `PostToolUse` | `scripts/hooks/post-tool-use.mjs` | OTel `execute_tool` 스팬, 4축 예산 점검, 32KB 초과 출력 `.workspace-tmp/` 오프로딩, 포매팅 안내 | Fail-Safe + Stop gate |
+| `PreCompact` | `scripts/hooks/pre-compact.mjs` | ~80% 컨텍스트 도달 시 초기 제약·결정·버그·활성 `RB-*` 구조화 컴팩션 스냅샷 저장 | Fail-Safe (observes) |
+| `Stop` / `SessionEnd` | `scripts/hooks/stop-self-heal.mjs` | 보상 해킹(`anti-tampering`) 차단, 최대 2회 유한 자가 치유·2회 동일 지문 진동 에스컬레이션, `.workspace-tmp/` 완전 삭제 | Bounded (max 2 retries) |
 
-#### Admission pool
+#### Native Git Hooks
 
-`scripts/harness/parallel-dispatch.py` uses the shared private host-user
-admission pool through `scripts/lib/execution_resources.py`.
-Changing a run directory, dispatcher state directory or temporary-directory
-environment variable does not create another resource allowance. Linked Git
-worktrees share the main root's common-directory identity; independent clones
-have separate workspace identities but still consume the same host pool.
-
-The pool admits at most two executions, reserving CPU 2, memory 8 GiB and
-owned disk 4 GiB in aggregate. Each execution reserves CPU 1, memory 4 GiB and
-owned disk 2 GiB; a dispatcher unit may name a smaller `budget`; model work
-runs as the session's native subagents, outside this pool. Finite authoring
-commands are limited to 3600 seconds. Each child must enter a user systemd
-scope with actual CPUQuota and MemoryMax limits; missing enforcement rejects
-startup instead of falling back to an unlimited process. The supervisor checks
-its effective CPU and memory cgroup limits, remaining deadline and measurable
-owned disk before launching the payload; an unreadable owned subtree fails
-closed. Disk reservations and an owned-path/log watchdog police the recorded
-trees; they are not a filesystem quota or protection against arbitrary writes
-elsewhere by trusted dispatcher commands. Controller overhead is outside the
-worker scopes, so these limits do not claim whole-host isolation.
-
-#### Cleanup ownership
-
-Before a child starts, atomic intent records bind its workspace, owner identity,
-resource reservation and deterministic scope identity. A startup gate prevents
-payload execution until the parent's started record is durable. A supervisor
-inside the owned scope enforces the remaining deadline and disk budget even
-if the initiating parent is killed. Recovery verifies scope ownership and
-process start identity, including descendants whose original leader exited;
-it releases capacity only after owned processes and paths are gone. Failed or
-unknown cleanup keeps capacity reserved and reports the blocker. Dispatcher
-worktrees separate Git changes; arbitrary dispatcher commands gain no file or
-network sandbox merely from their role or worktree name.
-
-`cleanup --apply` recovers this workspace's verified runs after checking
-process identity and the owned systemd scope. A free lock or expired lease
-alone proves no resource has stopped. It removes contents first and marker
-last, preserving unmarked, foreign or uncertain resources.
-
-The dispatcher's final patch is a durable caller-owned deliverable. Before
-publication its bytes count against the execution's owned-disk allowance and
-its temporary file stays inside a recorded owned path. Atomic transfer to the
-reported output path ends temporary execution ownership; persistent caller
-storage thereafter is not an execution reservation or an archive quota.
-
-#### Native capability evidence
-
-Native capability evidence may be reused only with matching binary version,
-permissions and execution boundary. Read-only enforcement of native parent and
-child contexts and file-tool observations are recorded separately from shell
-isolation. Representative native runs carry the selected existing account and
-model, at most 600 seconds, up to 6 turns where supported, at most 2 concurrent
-contexts and the stricter account allowance. No new subscription, billing
-change or repeated per-commit paid probe follows from an environment check.
-Provider hooks, MCP and file tools require their own applicable boundary; a
-worktree or shell-only sandbox proves none of them.
-
-The configured development workspace and the distributable template are
-different inputs. Release preparation projects provider choices to the existing
-`intake` state. A temporary independent instance must pass report-only setup,
-bootstrap, representative common document creation and selected validation,
-then be removed. This proof neither publishes nor resets `main`.
-
-#### Hook inventory
-
-Initially verified on 2026-12-13 against Claude Code 2.1.346, codex-cli 0.173.0 and agy
-1.5.30, and updated on 2026-12-24 for `post-edit-notice.py` and the Antigravity Git
-guard and on 2026-12-31 for `template-feedback.py` of the Skill `template-feedback`, natively seen in neither provider. Each loaded hook is listed once. Timeouts are seconds. "Blocks" means the
-provider's supported deny stops the tool; "observes" means a failure is recorded
-or ignored and never stops work.
-
-Claude (`.claude/settings.json`, all `type: command`, timeout 15). A command
-hook is non-blocking by default, so a crash, timeout or invalid JSON lets the
-call through; `onFailure: "block"` makes any failure block.
-
-| Event | Matcher | Script | Meaning | Failure |
-| --- | --- | --- | --- | --- |
-| PreToolUse | `Bash` | `scripts/harness/git-delivery-guard.py --provider claude` | blocks (deny); `onFailure: block` | any failure blocks |
-| PreToolUse | `AskUserQuestion\|Edit\|Write\|MultiEdit\|NotebookEdit\|Bash` | `scripts/harness/workspace-admission.py hook --provider claude` | blocks (question budget, first write) | any failure blocks |
-| PostToolUse | `AskUserQuestion` | `workspace-admission.py` | observes (marks asked items) | non-blocking |
-| PostToolUse | `Edit\|Write\|MultiEdit` | `post-edit-notice.py` | observes (quick checks of the edited file as context; changes no file) | non-blocking (`\|\| true`) |
-| SessionStart | `*` | `.claude/hooks/session-start.sh`; `session-capture.py` | observes (`\|\| true` on capture) | non-blocking |
-| UserPromptSubmit | `*` | `session-capture.py`; `native-request-brief.py` | observes (context) | non-blocking |
-| Stop, StopFailure, PostToolUseFailure, SubagentStop, PreCompact, SessionEnd | `*` | `session-capture.py hook --provider claude` | observes (bounded spool) | non-blocking |
-
-Codex (`.codex/hooks.json`, timeout 15, except 3 on `SessionEnd`, the most Codex allows there; the project and each hook need trust).
-Codex has no `onFailure`: a non-zero exit other than 2, a timeout or invalid
-JSON does not block. A required guard therefore denies in its own output (the
-`hookSpecificOutput` deny form) and its command ends `|| exit 2`; `continue:
-false`, `permissionDecision: ask`, `stopReason` and `suppressOutput` are never
-used as a block.
-
-| Event | Matcher | Script | Meaning | Failure |
-| --- | --- | --- | --- | --- |
-| PreToolUse | `Bash` | `scripts/harness/git-delivery-guard.py --provider codex` | blocks (deny, exit 2 on a crash) | blocks via `\|\| exit 2`; a timeout does not, so the guard keeps its own 10 s deadline and denies |
-| PreToolUse | `apply_patch\|Bash` | `workspace-admission.py hook --provider codex` | blocks (first write) | blocks via `\|\| exit 2` |
-| PreToolUse | `apply_patch\|Bash` | `folder-router-context.py` | observes (advisory context) | prints a notice |
-| PostCompact | `*` | `folder-router-context.py`; `session-capture.py` | observes | non-blocking |
-| SubagentStart | `*` | `folder-router-context.py` | clears the delivery record | non-blocking |
-| PostToolUse | `Bash` | `session-capture.py hook --provider codex` | observes | non-blocking |
-| PostToolUse | `apply_patch` | `post-edit-notice.py` | observes (quick checks of the edited files as context; changes no file) | non-blocking (`\|\| true`) |
-| SessionStart | `*` | `session-capture.py`; `session-analysis.py notice`; `template-feedback.py notice` | observes | non-blocking |
-| UserPromptSubmit | `*` | `session-capture.py`; `native-request-brief.py` | observes (context) | non-blocking |
-| Stop, SubagentStop, PreCompact, SessionEnd | `*` | `session-capture.py hook --provider codex` | observes | non-blocking |
-
-The Git delivery guard lives in `scripts/harness/` and takes `--provider`;
-its deadline (10 s, a thread, no signal) is shorter than every hook timeout
-that calls it. Changing a hook file needs a re-trust:
-Codex skips a changed hook until the operator reviews and trusts it again
-with `/hooks`, and the owning Task records that step; Antigravity needs the
-folder trust confirmed. The runtime contract pins
-`.agents/hooks.json` exactly, as it does the Codex file.
-
-Antigravity (`.agents/hooks.json`; a crashed, non-JSON or timed-out hook does
-not block). Only `PreToolUse` can block, through `{"decision": "deny"}`;
-`injectSteps` is valid on `SessionStart`, `PreInvocation` and `PostInvocation`.
-`Stop` ends one response, never the task or a writer drain. Its `PostToolUse` takes
-no context, so the notice after an edit is missing there.
-
-The notice after an edit runs a tool only where the checkout configures it. In another
-worktree it runs no code of that worktree: this checkout's own tools check the file,
-and Oxlint, ty and rustfmt are left out.
-
-| Event | Matcher | Script | Timeout | Meaning |
-| --- | --- | --- | --- | --- |
-| PreInvocation | none | `native-request-brief.py hook --provider antigravity` | 10 | observes (`injectSteps`) |
-| PreToolUse | `run_command` | `git-delivery-guard.py --provider antigravity` | 15 | blocks (deny, also when the guard cannot start, fails itself or meets an unknown shape); fails open on a timeout or without a shell |
-| PreToolUse | `*` | `workspace-admission.py hook --provider antigravity` | 10 | blocks (deny); fails open on a crash |
-| PostToolUse | `ask_question` | `workspace-admission.py` | 10 | observes |
-| SessionStart, PreInvocation, Stop | none | `session-capture.py hook --provider antigravity` | 5 | observes |
-| PostToolUse | `*` | `session-capture.py` | 5 | observes |
-
-Git. `core.hooksPath` is unset in a fresh clone; `pre-commit install` writes
-`.git/hooks` for the stages the pre-commit configuration installs by
-default (`default_install_hook_types`): `pre-commit` (the commit checks of the
-project), `commit-msg` (the grammar in `.cz.toml`) and `pre-push` (the project's
-push checks, and the native guard). All block on a non-zero exit.
- The push guard
-`scripts/harness/protected-branch-push.py` runs once, from the native wrapper
-`scripts/harness/git-hooks/pre-push` that `install-push-guard.sh` links as
-pre-commit's `pre-push.legacy` (or as `hook.push-guard` on Git 2.54 and later).
-It is not also a pre-commit hook: pre-commit forwards only the first pushed
-ref, so the wrapper, which sees every ref and every deletion, is the single
-registration. Both ship to `main`. A developer's own chain over this one (a
-different `core.hooksPath`) is user-level and not inventoried.
-
-GitHub Actions workflows (`.github/workflows`) run on the repository's runners,
-routed under CI/CD Workflow, and are not local hooks.
-
-No tool named `gitdml` is installed in this environment, so none is configured.
-User-level hooks (`~/.claude`, `~/.codex`) load beside the project's and are not
-inventoried here.
-
-A required guard blocks through the provider's supported deny and denies when it
-fails itself; where a provider lets a crashed or timed-out hook pass, the tables say
-so. An observing hook never blocks.
-
-### Exceptions
-
-This policy permits no exception to the sandbox boundary: a host that cannot
-start the sandbox leaves isolated-run acceptance blocked, not passed.
-
-#### Approval and Review
-
-Installing, updating or removing the toolset with `--apply` requires the user's
-instruction.
+- `npm run hooks:install` (`scripts/install-git-hooks.mjs`)이 `pre-commit`, `commit-msg`, `pre-push`를 `scripts/ci-runner.mjs`에 직접 연결합니다.
+- `.pre-commit-config.yaml` 역시 `language: system`으로 `node scripts/ci-runner.mjs`만 호출합니다.
 
 ## Enforcement
 
-### Mechanisms
+### Verification
 
-`scripts/lib/execution_resources.py` and
-the in-scope supervisor enforce the admission and cleanup
-rules.
-
-#### Evidence
-
-The owning Task records the command or `selftest` result and any reported
-cleanup blocker.
-
-#### Verification
-
-
-Confirm the selected stack's validation tooling on the current host before trusting it.
-
-### Limits
-
-The isolated run depends on bubblewrap and on the host allowing it to create
-user namespaces; its boundary is the one `selftest` observes on that host, it
-shares the host kernel, and it is not the self-hosted PR runner's isolation
-(Isolated run). Disk reservations are not a filesystem quota, and the limits
-do not claim whole-host isolation (Admission pool). A worktree or shell-only
-sandbox proves no provider hook, MCP or file-tool boundary (Native capability
-evidence).
+- `npm run verify:fast` (레이아웃·루트 README·외래 스크립트·샌드박스 셀프 테스트·링크·시크릿·프로젝션 통합 게이트)
+- `npm run sandbox:check`, `npm run test:harness`, `npm run eval:run`
 
 ## Ownership
 
 ### Owner
 
-Infra DevOps is accountable for this policy; Governance Architect writes it. Amending it
-is a Stage 00 policy change under [Approval
-Boundaries](../04.quality/0001-approval-boundaries.md).
+Infra DevOps가 이 정책을 책임지고, Governance Architect가 개정합니다.
 
 #### Related Documents
 
+- [3대 런타임 폴더 및 샌드박스 거버넌스](../workspace-runtime-and-sandbox.md)
 - [Environment Readiness](0002-environment-readiness.md)
-- [Validation Lifecycle](../04.quality/0007-validation-lifecycle.md)
-- [CI/CD Workflow](../03.process/0001-ci-cd-workflow.md)
+- [Approval Boundaries](../04.quality/0001-approval-boundaries.md)
 - [Provider Support](../../../.agents/governance/provider-support.md)
 - [Scripts & Utilities](../../../scripts/README.md)

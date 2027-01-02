@@ -3,7 +3,7 @@
 # Non-redundant tiered separation:
 # - pull_request:
 #   1) pr-triage (ubuntu-latest): bot PR check (POL-02 high/critical filter), target-branch .cz.toml PR title check, triage
-#   2) native-harness-gate (ubuntu-latest, 0-token): layout/forbidden-path exit-2 guard, projections, doc-hygiene-auditor, 16-task evals, native harness tests
+#   2) native-harness-gate (ubuntu-latest, 0-token): layout/forbidden-path exit-2 guard, projections, doc-hygiene-auditor, 22-task evals, native harness tests
 #   3) checks-windows (windows-latest): impact-filtered --stage pr Rust + Frontend checks (safe Cargo registry cache ONLY; NEVER src-tauri/target)
 # - push (merge): merge-build (--stage merge: Build Once + built-worker verification; uploads nothing)
 name: Project CI
@@ -95,11 +95,13 @@ jobs:
           package-manager-cache: false
       - name: Native layout, router, model, link, secret, and design-isolation gate
         run: node scripts/verify-fast.mjs --harness-only
+      - name: Template manifest 3-way drift check
+        run: npm run manifest:check
       - name: Native Node 26 harness & skill unit tests
         run: npm run test:harness
-      - name: Document hygiene audit (7 axes)
+      - name: Document hygiene audit (7 axes + root READMEs)
         run: npm run docs:hygiene
-      - name: Deterministic 0-token Continuous Evals (16 golden tasks)
+      - name: Deterministic 0-token Continuous Evals (22 golden tasks)
         run: npm run eval:run
   checks-windows:
     name: Checks (windows)

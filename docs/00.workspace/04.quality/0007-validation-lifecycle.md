@@ -49,8 +49,8 @@ owns.
 | R1 | Each point in the stage table | Stage table | the checks and profiles the table names | Owning Task record (Stage table) |
 | R2 | Allocating a check to a stage | Allocation | none | none |
 | R3 | A check that runs after an action has completed | Allocation | none | none |
-| R4 | Authoring regression | Selection | `bash scripts/ws.sh test` in an initialized project | none |
-| R5 | Commit and PR stage selection | Selection | `scripts/project/checks.py` in a project that has it, manual review elsewhere | Stage plan, where one applies (Selection) |
+| R4 | Authoring regression | Selection | `npm run verify:fast` in an initialized project | none |
+| R5 | Commit and PR stage selection | Selection | `scripts/ci-runner.mjs` in a project that has it, manual review elsewhere | Stage plan, where one applies (Selection) |
 | R6 | A changed-impact result | Selection | manual review | none |
 | R7 | A change confined to ordinary current governed Markdown | Selection | manual review | none |
 | R8 | Integrated pushes and retiring a check producer | Allocation | none | none |
@@ -82,7 +82,7 @@ repository's one check list owns exact leaf membership.
 | Before execution | Record purpose, changed surfaces, prerequisite plan, actual resource constraints and cancellation/failure handling in the owning Task; no work deadline or verification-reserve approval | Later checks need a declared scope to select against |
 | While authoring | Meaningful affected negative/boundary regressions for changed behavior; the whole regression suite supplies broader acceptance only when that scope or unknown impact requires it | Only the author sees behavior change before it is committed |
 | Local ordinary Markdown authoring | Common read-only diff hygiene plus profile/shape, document relationships, links and lifecycle checks; no implementation regressions solely because prose changed | Prose changes document contracts, not executable behavior |
-| Commit | Always-run `scripts/project/checks.py` in a project that has it; final-index lint/format is read-only on staged bytes/configuration, and changes require explicit writer then restaging | The final index is a different input from the worktree, and author-stage evidence cannot certify it |
+| Commit | Always-run `scripts/ci-runner.mjs` in a project that has it; final-index lint/format is read-only on staged bytes/configuration, and changes require explicit writer then restaging | The final index is a different input from the worktree, and author-stage evidence cannot certify it |
 | Commit message | The `commit-msg` hook on the actual message file, using the grammar in `.cz.toml` | The message exists only at this point |
 | Push | Commit/PR grammar, delivery metadata and current-input checks or security observations applicable to that delivery; no unconditional application suite after commit and no separate selection over the outgoing range | A push adds delivery metadata, not new source: each outgoing commit's staged tree was selected at commit, and a local hook can be skipped, so the PR's base-to-candidate selection is the gate for any change the commit stage did not verify |
 | Pull request to `dev` or `main` | Changed-impact verification, including selected read-only format/lint checks, workflow security lint (`actionlint`/`zizmor`), the security checks the repository has selected, and the affected tests for impacted code or test changes, using a validated PR-base-to-candidate comparison in an isolated ephemeral job, including repository-confined document links, plus advisory PR review triage, the semantic review its Review risk requires, and human integration authorization; CI/CD Workflow owns coverage and the result aggregate | The candidate is untrusted and compared against its exact base |
@@ -117,7 +117,7 @@ equivalence.
 #### Selection
 
 In an initialized project, the direct authoring regression route is
-`bash scripts/ws.sh test`. Known ordinary document changes select their applicable
+`npm run verify:fast`. Known ordinary document changes select their applicable
 document and common checks; known implementation changes use affected
 regressions, while unknown authoring impact retains broader acceptance. Commit
 and PR fallback remains bounded to those stages and does not schedule that

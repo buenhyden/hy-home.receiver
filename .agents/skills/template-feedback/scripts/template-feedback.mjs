@@ -60,6 +60,11 @@ function utcTodayIso() {
   return new Date().toISOString().slice(0, 10);
 }
 
+// Allow +1 day ahead of UTC for local timezones east of UTC (e.g., KST UTC+9) (HUB R3).
+function maxValidReportDayIso() {
+  return new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+}
+
 function daysBetween(startIso, endIso) {
   const a = Date.parse(`${startIso}T00:00:00Z`);
   const b = Date.parse(`${endIso}T00:00:00Z`);
@@ -81,7 +86,7 @@ export function readFeedbackRecord(root) {
     const commit = rec.commit_id ?? rec.commit;
     const day = rec.reported;
     if (name !== null && name !== "" && !REPO_NAME_RE.test(String(name))) return null;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day)) || day > utcTodayIso()) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day)) || day > maxValidReportDayIso()) return null;
     if (!HEX_COMMIT_RE.test(String(commit))) return null;
     const enabled = (rec.enabled ?? Boolean(name)) === true;
     return { repository: name ?? "", day, commit, enabled };

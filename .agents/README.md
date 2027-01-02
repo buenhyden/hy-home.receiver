@@ -148,7 +148,7 @@ class 배정을 소유합니다. 구체 모델·effort·권한·Skill 메타데�
 정규 문서(canonical document)에 남습니다. 역할 멤버십(membership)은 역할 파일에서
 오고, Skill 멤버십은 등록된 공통 Skill 패키지에서 옵니다.
 읽기 전용 드리프트 탐지를 위해서는
-`python3 scripts/harness/render-provider-projections.py --check`를 실행합니다.
+`npm run projections:check` (`node scripts/render-projections.mjs --check`)를 실행합니다.
 승인된 `--write`는 공통·native source와 Stage 99 form으로부터 어댑터를 재생성합니다.
 그 diff를 검토하고 두 번째 실행이 아무것도 바꾸지 않는지 검증합니다.
 기본으로 채택되는 MCP 서버, 공급자 메모리, 모델 업그레이드, 추가 훅은 없습니다.

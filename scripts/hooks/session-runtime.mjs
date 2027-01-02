@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Native Node 26 ESM shared memory (9 scopes), session runtime (6 mechanisms),
-// unlimited 1:N request-brief manager, session lock TTL/stale GC, and OTel gen_ai.* span logger.
+// Native Node 26 ESM shared memory (9 scopes, #1 evidence hashes + stale GC + atomic writes),
+// session runtime (6 mechanisms, #13 git-common-dir canonical root binding, #20 crash recovery),
+// unlimited 1:N request-brief manager, session/merge-queue lock TTL/PID GC, and OTel gen_ai.* span logger.
 
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeRel } from "../lib/policy-constants.mjs";
+import { atomicWriteFileSync, isPidAlive, resolveCanonicalRoot, sha256File } from "../lib/runtime-root.mjs";
 
 export const MEMORY_SCOPES = Object.freeze([
   "shared",
@@ -23,29 +25,35 @@ export const SESSION_ROLES_RBAC = Object.freeze({
   curator: Object.freeze({ read: true, writeMemory: true, writeWorkspace: true }),
 });
 
+export function getCanonicalRuntimeRoot(root) {
+  return resolveCanonicalRoot(root);
+}
+
 export function ensureRuntimeLayout(root, sessionId = "default") {
-  const memRoot = path.join(root, ".workspace-memory");
+  const canonicalRoot = getCanonicalRuntimeRoot(root);
+  const memRoot = path.join(canonicalRoot, ".workspace-memory");
   for (const sub of MEMORY_SCOPES) {
     fs.mkdirSync(path.join(memRoot, sub), { recursive: true });
   }
   const identityPath = path.join(memRoot, "identity.json");
   if (!fs.existsSync(identityPath)) {
     const identity = {
-      workspace_id: crypto.createHash("sha256").update(path.resolve(root)).digest("hex").slice(0, 16),
+      workspace_id: crypto.createHash("sha256").update(path.resolve(canonicalRoot)).digest("hex").slice(0, 16),
       workspace_key: "hy-home.receiver",
       generation: 1,
       contract_version: "3.0.0",
+      canonical_root_resolution: "git-common-dir",
       state: "active",
       started_at: new Date().toISOString(),
     };
-    fs.writeFileSync(identityPath, `${JSON.stringify(identity, null, 2)}\n`, "utf8");
+    atomicWriteFileSync(identityPath, `${JSON.stringify(identity, null, 2)}\n`, "utf8");
   }
 
-  const sessRoot = path.join(root, ".workspace-sessions", sanitizeId(sessionId));
+  const sessRoot = path.join(canonicalRoot, ".workspace-sessions", sanitizeId(sessionId));
   for (const sub of ["briefs", "compactions", "locks", "handoffs"]) {
     fs.mkdirSync(path.join(sessRoot, sub), { recursive: true });
   }
-  return { memRoot, sessRoot };
+  return { canonicalRoot, memRoot, sessRoot };
 }
 
 export function sanitizeId(raw) {
@@ -78,8 +86,8 @@ export function redactSecrets(text) {
 }
 
 export function acquireSessionLock(root, sessionId, resource, ttlSeconds = 300) {
-  const { sessRoot } = ensureRuntimeLayout(root, sessionId);
-  const lockDir = path.join(root, ".workspace-sessions", "locks");
+  const { canonicalRoot, sessRoot } = ensureRuntimeLayout(root, sessionId);
+  const lockDir = path.join(canonicalRoot, ".workspace-sessions", "locks");
   fs.mkdirSync(lockDir, { recursive: true });
   const lockFile = path.join(lockDir, `${sanitizeId(resource)}.lock.json`);
   const now = Date.now();
@@ -88,10 +96,11 @@ export function acquireSessionLock(root, sessionId, resource, ttlSeconds = 300) 
     try {
       const existing = JSON.parse(fs.readFileSync(lockFile, "utf8"));
       const expiresAt = Number(existing.expires_at_ms ?? 0);
-      if (expiresAt > now && existing.session_id !== sanitizeId(sessionId)) {
+      const ownerAlive = existing.pid ? isPidAlive(existing.pid) : true;
+      if (expiresAt > now && ownerAlive && existing.session_id !== sanitizeId(sessionId)) {
         return { acquired: false, owner: existing.session_id, expiresAt };
       }
-      // Stale lock GC: expired lock is safely reclaimed
+      // Stale/dead-PID lock GC: expired or dead-process lock is safely reclaimed
     } catch {
       // Corrupt lock file reclaimed
     }
@@ -104,18 +113,20 @@ export function acquireSessionLock(root, sessionId, resource, ttlSeconds = 300) 
     acquired_at: new Date(now).toISOString(),
     heartbeat_at: new Date(now).toISOString(),
     expires_at_ms: now + ttlSeconds * 1000,
-    sess_root: normalizeRel(path.relative(root, sessRoot)),
+    sess_root: normalizeRel(path.relative(canonicalRoot, sessRoot)),
   };
-  fs.writeFileSync(lockFile, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+  atomicWriteFileSync(lockFile, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
   return { acquired: true, lockFile, expiresAt: payload.expires_at_ms };
 }
 
 export function releaseSessionLock(root, sessionId, resource) {
-  const lockFile = path.join(root, ".workspace-sessions", "locks", `${sanitizeId(resource)}.lock.json`);
+  const canonicalRoot = getCanonicalRuntimeRoot(root);
+  const lockFile = path.join(canonicalRoot, ".workspace-sessions", "locks", `${sanitizeId(resource)}.lock.json`);
   if (!fs.existsSync(lockFile)) return false;
   try {
     const existing = JSON.parse(fs.readFileSync(lockFile, "utf8"));
-    if (existing.session_id === sanitizeId(sessionId) || Number(existing.expires_at_ms ?? 0) <= Date.now()) {
+    const expiredOrDead = Number(existing.expires_at_ms ?? 0) <= Date.now() || (existing.pid && !isPidAlive(existing.pid));
+    if (existing.session_id === sanitizeId(sessionId) || expiredOrDead) {
       fs.unlinkSync(lockFile);
       return true;
     }
@@ -126,6 +137,77 @@ export function releaseSessionLock(root, sessionId, resource) {
   return false;
 }
 
+export function acquireMergeQueueLock(root, sessionId, ttlSeconds = 180) {
+  return acquireSessionLock(root, sessionId, "merge-queue", ttlSeconds);
+}
+
+export function releaseMergeQueueLock(root, sessionId) {
+  return releaseSessionLock(root, sessionId, "merge-queue");
+}
+
+/**
+ * Crash recovery on SessionStart (#20):
+ * 1) Reclaims dead-PID or expired locks in .workspace-sessions/locks/
+ * 2) Quarantines corrupt JSON files (state.json, merge-gate.json)
+ * 3) Removes orphaned .workspace-tmp/<sid> folders with no active lock
+ */
+export function recoverRuntimeOnStart(root, activeSessionId = null) {
+  const canonicalRoot = getCanonicalRuntimeRoot(root);
+  const recovered = { reclaimedLocks: [], repairedJson: [], removedOrphanTmp: [] };
+  const now = Date.now();
+  const activeLockSessions = new Set();
+  if (activeSessionId) activeLockSessions.add(sanitizeId(activeSessionId));
+
+  const lockDir = path.join(canonicalRoot, ".workspace-sessions", "locks");
+  if (fs.existsSync(lockDir)) {
+    for (const file of fs.readdirSync(lockDir)) {
+      if (!file.endsWith(".lock.json")) continue;
+      const full = path.join(lockDir, file);
+      try {
+        const data = JSON.parse(fs.readFileSync(full, "utf8"));
+        const expired = Number(data.expires_at_ms ?? 0) <= now;
+        const dead = data.pid && !isPidAlive(data.pid);
+        if (expired || dead) {
+          fs.unlinkSync(full);
+          recovered.reclaimedLocks.push(file);
+        } else if (data.session_id) {
+          activeLockSessions.add(String(data.session_id));
+        }
+      } catch {
+        fs.unlinkSync(full);
+        recovered.reclaimedLocks.push(file);
+      }
+    }
+  }
+
+  // Repair corrupt merge-gate.json if present
+  const mergeGate = path.join(canonicalRoot, ".workspace-sessions", "merge-gate.json");
+  if (fs.existsSync(mergeGate)) {
+    try {
+      JSON.parse(fs.readFileSync(mergeGate, "utf8"));
+    } catch {
+      fs.unlinkSync(mergeGate);
+      recovered.repairedJson.push(".workspace-sessions/merge-gate.json");
+    }
+  }
+
+  // Reclaim orphaned .workspace-tmp/<session> dirs
+  const tmpRoot = path.join(canonicalRoot, ".workspace-tmp");
+  if (fs.existsSync(tmpRoot)) {
+    for (const ent of fs.readdirSync(tmpRoot, { withFileTypes: true })) {
+      if (ent.isDirectory() && !activeLockSessions.has(ent.name)) {
+        fs.rmSync(path.join(tmpRoot, ent.name), { recursive: true, force: true });
+        recovered.removedOrphanTmp.push(ent.name);
+      }
+    }
+    if (fs.existsSync(tmpRoot) && fs.readdirSync(tmpRoot).length === 0) {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  }
+
+  return recovered;
+}
+
 export function saveSessionCheckpoint(root, sessionId, state) {
   const { sessRoot } = ensureRuntimeLayout(root, sessionId);
   const statePath = path.join(sessRoot, "state.json");
@@ -134,12 +216,13 @@ export function saveSessionCheckpoint(root, sessionId, state) {
     updated_at: new Date().toISOString(),
     ...state,
   };
-  fs.writeFileSync(statePath, `${JSON.stringify(record, null, 2)}\n`, "utf8");
+  atomicWriteFileSync(statePath, `${JSON.stringify(record, null, 2)}\n`, "utf8");
   return statePath;
 }
 
 export function loadSessionCheckpoint(root, sessionId) {
-  const statePath = path.join(root, ".workspace-sessions", sanitizeId(sessionId), "state.json");
+  const canonicalRoot = getCanonicalRuntimeRoot(root);
+  const statePath = path.join(canonicalRoot, ".workspace-sessions", sanitizeId(sessionId), "state.json");
   if (!fs.existsSync(statePath)) return null;
   try {
     return JSON.parse(fs.readFileSync(statePath, "utf8"));
@@ -200,7 +283,7 @@ export function writeRequestBrief(root, sessionId, options) {
     `- Candidate: ${options.codificationCandidate ?? "none"}`,
     "",
   ].join("\n");
-  fs.writeFileSync(filePath, content, "utf8");
+  atomicWriteFileSync(filePath, content, "utf8");
   return { filePath, seq, briefId: `RB-${seqStr}` };
 }
 
@@ -227,6 +310,10 @@ export function appendOtelSpan(root, sessionId, span) {
   return entry;
 }
 
+/**
+ * Promotes a verified fact/summary to `.workspace-memory/<scope>/` with
+ * evidence_paths SHA-256 hash binding and crash-safe atomic write (#1).
+ */
 export function promoteToSharedMemory(root, sessionId, role, record) {
   if (!checkSessionRbac(role, "writeMemory")) {
     throw new Error(`RBAC_DENIED: role '${role}' cannot write shared memory`);
@@ -235,16 +322,76 @@ export function promoteToSharedMemory(root, sessionId, role, record) {
   const scope = MEMORY_SCOPES.includes(record.scope) ? record.scope : "shared";
   const id = sanitizeId(record.id ?? `mem-${Date.now()}`);
   const outPath = path.join(memRoot, scope, `${id}.json`);
+  const evidencePaths = [...new Set((record.evidence_paths ?? record.evidence ?? []).map((p) => normalizeRel(p)).filter(Boolean))];
+  const evidenceHashes = {};
+  for (const rel of evidencePaths) {
+    const abs = path.resolve(root, rel);
+    if (fs.existsSync(abs) && fs.statSync(abs).isFile()) {
+      evidenceHashes[rel] = `sha256:${sha256File(abs)}`;
+    }
+  }
   const sanitized = {
     id,
     scope,
     source_session: sanitizeId(sessionId),
     promoted_at: new Date().toISOString(),
     summary: redactSecrets(record.summary ?? ""),
-    evidence: record.evidence ?? [],
+    evidence: evidencePaths,
+    evidence_paths: evidencePaths,
+    evidence_hashes: evidenceHashes,
+    stale: false,
   };
-  fs.writeFileSync(outPath, `${JSON.stringify(sanitized, null, 2)}\n`, "utf8");
+  atomicWriteFileSync(outPath, `${JSON.stringify(sanitized, null, 2)}\n`, "utf8");
   return outPath;
+}
+
+/**
+ * Detects and quarantines stale or contradicted memory entries whose bound
+ * evidence files were deleted or modified since promotion (#1).
+ */
+export function gcStaleMemory(root) {
+  const canonicalRoot = getCanonicalRuntimeRoot(root);
+  const memRoot = path.join(canonicalRoot, ".workspace-memory");
+  const gcDir = path.join(memRoot, "diagnostics", "stale-gc");
+  const invalidated = [];
+  let scanned = 0;
+
+  for (const scope of ["shared", "facts", "handoffs"]) {
+    const scopeDir = path.join(memRoot, scope);
+    if (!fs.existsSync(scopeDir)) continue;
+    for (const file of fs.readdirSync(scopeDir)) {
+      if (!file.endsWith(".json") || file === "contracts.json") continue;
+      const full = path.join(scopeDir, file);
+      scanned += 1;
+      try {
+        const entry = JSON.parse(fs.readFileSync(full, "utf8"));
+        const hashes = entry.evidence_hashes ?? {};
+        let staleReason = null;
+        for (const [rel, expectedHash] of Object.entries(hashes)) {
+          const abs = path.resolve(root, rel);
+          if (!fs.existsSync(abs)) {
+            staleReason = `evidence_missing:${rel}`;
+            break;
+          }
+          const actualHash = `sha256:${sha256File(abs)}`;
+          if (actualHash !== expectedHash) {
+            staleReason = `evidence_changed:${rel}`;
+            break;
+          }
+        }
+        if (staleReason) {
+          fs.mkdirSync(gcDir, { recursive: true });
+          const archived = { ...entry, stale: true, stale_reason: staleReason, invalidated_at: new Date().toISOString() };
+          atomicWriteFileSync(path.join(gcDir, file), `${JSON.stringify(archived, null, 2)}\n`, "utf8");
+          fs.unlinkSync(full);
+          invalidated.push({ scope, file, reason: staleReason });
+        }
+      } catch {
+        // ignore non-memory metadata files
+      }
+    }
+  }
+  return { scanned, invalidated };
 }
 
 async function readStdin() {
@@ -273,6 +420,10 @@ if (isMain) {
   const sessionId =
     payload.session_id ?? payload.sessionId ?? payload.conversationId ?? process.env.SESSION_ID ?? "default";
   ensureRuntimeLayout(root, sessionId);
+  if (mode === "hook") {
+    recoverRuntimeOnStart(root, sessionId);
+    gcStaleMemory(root);
+  }
 
   if (mode === "brief" || payload.hook_event_name === "UserPromptSubmit" || payload.invocationNum === 0) {
     const prompt = payload.prompt ?? payload.userPrompt ?? payload.message ?? "";

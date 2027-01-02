@@ -41,7 +41,7 @@ values.
 | --- | --- | --- | --- | --- |
 | R1 | Each versioned object | 1. Version objects | manual review (the review its Review risk requires) | The Version objects table |
 | R2 | Status, approval, execution, acceptance, completion and integration | 1. Version objects | manual review (the review its Review risk requires) | none |
-| R3 | A document or contract `version` value | 2. Grammar and precedence | The front matter schema and every reader of it (`scripts/lib/document_content.py`) | Schema and reader result |
+| R3 | A document or contract `version` value | 2. Grammar and precedence | The front matter schema and every reader of it (`.agents/skills/doc-hygiene-auditor/scripts/audit-docs.mjs`) | Schema and reader result |
 | R4 | A product release tag | 2. Grammar and precedence | The release producer, where the repository has one; manual review elsewhere | none |
 | R5 | Each versioned object | 3. Compatibility and increments | manual review (the review its Review risk requires) | The owning Task records the judgment |
 | R6 | A version change | 3. Compatibility and increments | manual review (the review its Review risk requires) | The owning Task records the judgment and the checks run |
@@ -182,7 +182,7 @@ variant.
 
 | Rule | Realized by |
 | --- | --- |
-| Grammar | The front matter schema and every reader of it (`scripts/lib/document_content.py`) |
+| Grammar | The front matter schema and every reader of it (`.agents/skills/doc-hygiene-auditor/scripts/audit-docs.mjs`) |
 | Adoption immutability | manual review against the pinned digest |
 | Release order and tag reuse | The person who approves the release refuses an older version, an existing tag and a version already in the CHANGELOG; a release producer, where the repository has one, refuses them first |
 | Commit breaking markers | The Commitizen grammar in `.cz.toml` |

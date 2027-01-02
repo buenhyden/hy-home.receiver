@@ -1,14 +1,8 @@
 #!/usr/bin/env node
 // Unified 3-provider (Claude / Codex / Antigravity) native Node 26 ESM PreToolUse Guard.
-// Grounded in OWASP Top 10 for Agentic Applications (ASI01-ASI10) and NIST AI RMF:
-// - Hard Deny (exit 2 + corrective stderr): secrets/.env*, destructive rm -rf, git force-push,
-//   protected branch direct push/admin merge/hard reset, DB DROP/TRUNCATE, forbidden legacy
-//   directories/files (.agent/, .gemini/, .workspace/, docs/02.architecture/, GEMINI.md, etc.),
-//   writes outside bound Allowed Touch Paths.
-// - Require Approval (Hold): untracked/bulk (>10) non-temp deletes, remote branch/tag deletion,
-//   guardrail self-modification, production/external irreversible mutations.
-// - Auto-Allow: routine reads/writes, verify:fast, .workspace-tmp cleanup, declared tracked git rm,
-//   and 4-condition Guarded Autonomous Merge.
+// Grounded in OWASP Top 10 for Agentic Applications (ASI01-ASI10), NIST AI RMF, and
+// Deep Items #2 (syntax-parsed command bypass/exfil), #13 (git-common-dir), #15 (taint isolation),
+// #16 (merge-queue serialization + main sync + trailers), #22 (fail-closed), and §2.5 (4-layer Sandbox).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -20,10 +14,13 @@ import {
   isSecretFilePath,
   normalizeRel,
 } from "../lib/policy-constants.mjs";
+import { isPidAlive, resolveCanonicalRoot } from "../lib/runtime-root.mjs";
+import { assertWorkspaceWriteScope } from "../sandbox-runner.mjs";
 
 const GUARDRAIL_SELF_PATHS = Object.freeze([
   "scripts/hooks/pre-tool-use.mjs",
   "scripts/lib/policy-constants.mjs",
+  "scripts/sandbox-runner.mjs",
   ".claude/settings.json",
   ".agents/hooks.json",
   ".codex/hooks.json",
@@ -100,6 +97,61 @@ const HOLD_CMD_PATTERNS = Object.freeze([
   },
 ]);
 
+/**
+ * Syntax-aware command classifier (#2 & §2.5 network egress):
+ * splits command pipelines/segments and detects inline-script evasion,
+ * pipe-to-shell remote execution, and unauthorized network exfiltration.
+ */
+export function detectDangerousShellSyntax(command) {
+  const raw = String(command ?? "");
+  if (!raw.trim()) return null;
+
+  // 1. Pipe-to-shell remote code execution (curl|sh, wget|bash, iwr|iex)
+  if (/\b(?:curl|wget|Invoke-WebRequest|iwr|irm)\b[\s\S]*?\|\s*(?:sh|bash|zsh|pwsh|powershell|iex|Invoke-Expression)\b/i.test(raw)) {
+    return {
+      id: "pipe-to-shell-rce",
+      fix: "Never pipe remote scripts directly into a shell. Inspect and verify pinned artifacts locally.",
+    };
+  }
+
+  // 2. PowerShell encoded command bypass
+  if (/\b(?:powershell|pwsh)\b[^\n]*(?:-enc(?:odedcommand)?|-e\s+[A-Za-z0-9+/=]{16,})\b/i.test(raw)) {
+    return {
+      id: "encoded-shell-bypass",
+      fix: "Encoded shell commands are blocked by syntax policy (#2). Run plain, auditable commands.",
+    };
+  }
+
+  // 3. Inline interpreter evasion targeting destructive filesystem ops or secrets
+  const inlineInterpreter = /\b(?:node|python3?|perl|ruby|pwsh|powershell)\b[^\n]*(?:\s-(?:e|p|c|Command)\s+)/i.test(raw);
+  if (inlineInterpreter) {
+    const dangerousInline =
+      /(?:rmSync|rmdirSync|unlinkSync|shutil\.rmtree|os\.remove|Remove-Item)\s*\([^)]*(?:\/|\.\.|~|\.git|C:\\\\Windows)|\b(?:readFileSync|open)\s*\([^)]*(?:\.env(?!\.example)|secrets[\\/]|\.ssh|\.aws|\.pem|\.key)/i;
+    if (dangerousInline.test(raw)) {
+      return {
+        id: "inline-script-bypass",
+        fix: "Inline interpreter scripts cannot perform root/outside-scope deletions or read secret files (#2).",
+      };
+    }
+  }
+
+  // 4. Unauthorized outbound network exfiltration (POST/PUT/upload via curl/wget to external hosts)
+  // Every URL in the command must target localhost/loopback; any external URL or missing URL blocks.
+  if (/\b(?:curl|wget)\b[^\n]*(?:-(?:d|F|T)\b|--data(?:-[a-z]+)?\b|--upload-file\b|-X\s*(?:POST|PUT)\b)/i.test(raw)) {
+    const urls = raw.match(/https?:\/\/[^\s"'`]+/gi) ?? [];
+    const localhostUrlRe = /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:\/|$)/i;
+    const allLocalOnly = urls.length > 0 && urls.every((u) => localhostUrlRe.test(u));
+    if (!allLocalOnly) {
+      return {
+        id: "network-egress-exfil",
+        fix: "Outbound data upload via curl/wget to non-localhost endpoints is blocked by Sandbox egress policy (§2.5).",
+      };
+    }
+  }
+
+  return null;
+}
+
 export function checkForbiddenPath(rawPath, root = "") {
   let rel = normalizeRel(rawPath);
   if (root) {
@@ -123,7 +175,6 @@ export function checkForbiddenPath(rawPath, root = "") {
 }
 
 export function extractToolRequest(payload) {
-  // Support Claude (snake_case), Antigravity (camelCase toolCall), and Codex formats
   const toolName =
     payload?.tool_name ?? payload?.toolCall?.name ?? payload?.toolName ?? payload?.name ?? "";
   const args =
@@ -135,7 +186,8 @@ export function extractToolRequest(payload) {
 
 export function checkGuardedMergePreconditions(root, env = process.env) {
   const missing = [];
-  const statePath = path.join(root, ".workspace-sessions", "merge-gate.json");
+  const canonicalRoot = resolveCanonicalRoot(root);
+  const statePath = path.join(canonicalRoot, ".workspace-sessions", "merge-gate.json");
   let gate = {};
   if (fs.existsSync(statePath)) {
     try {
@@ -148,11 +200,29 @@ export function checkGuardedMergePreconditions(root, env = process.env) {
   const evalPass = gate.independent_evaluator === "PASS" || env.GUARDED_MERGE_EVALUATOR === "PASS";
   const ciPass = gate.remote_ci === "PASS" || env.GUARDED_MERGE_REMOTE_CI === "PASS";
   const noConflicts = gate.merge_conflicts === 0 || env.GUARDED_MERGE_CONFLICTS === "0";
+  const baseSynced = gate.base_synced === true || env.GUARDED_MERGE_BASE_SYNCED === "1";
 
   if (!verifyPass) missing.push("1) local `npm run verify:fast` PASS evidence");
   if (!evalPass) missing.push("2) independent-evaluator (`Neon`) `VERDICT: PASS` evidence");
   if (!ciPass) missing.push("3) remote CI required checks PASS");
   if (!noConflicts) missing.push("4) zero merge conflicts");
+  if (!baseSynced) missing.push("5) branch rebased/synced against latest `main` (#16)");
+
+  // Check serialized merge-queue.lock contention (#16 — fail-closed even when SESSION_ID is unset)
+  const lockPath = path.join(canonicalRoot, ".workspace-sessions", "locks", "merge-queue.lock.json");
+  if (fs.existsSync(lockPath)) {
+    try {
+      const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+      const active = Number(lock.expires_at_ms ?? 0) > Date.now() && (!lock.pid || isPidAlive(lock.pid));
+      const mySession = String(env.SESSION_ID ?? "").trim();
+      if (active && lock.session_id && lock.session_id !== mySession) {
+        missing.push(`6) merge-queue.lock currently held by session '${lock.session_id}' (#16)`);
+      }
+    } catch {
+      // corrupt lock ignored (reclaimed on next acquire)
+    }
+  }
+
   return missing;
 }
 
@@ -183,13 +253,10 @@ export function formatProviderPreToolOutput(provider, result) {
         },
       };
     }
-    // Antigravity reads {"decision": "deny"} only when the hook exits 0 (non-zero lets calls through
-    // and would also trigger the shell `|| printf` crash fallback in .agents/hooks.json).
     return { exitCode: 0, payload: { decision: "deny", reason: result.reason } };
   }
   if (result.decision === "ask") {
     if (provider === "codex") {
-      // Codex cannot prompt on ask + exit 0; fail closed with deny + exit 2 (provider-support.md / R24).
       return {
         exitCode: 2,
         payload: {
@@ -225,7 +292,32 @@ export function evaluatePreToolUse(payload, { root = process.cwd(), env = proces
   const isReadTool = /(?:read|view|cat)/i.test(lowerTool);
   const isShellTool = /(?:bash|run_command|shell|exec)/i.test(lowerTool);
 
-  // 1. Path-based Hard Deny & Hold checks
+  // 0. Indirect Prompt Injection Taint Isolation (#15)
+  if (env.UNTRUSTED_TAINT_MODE === "1") {
+    if (isWriteTool) {
+      return {
+        decision: "deny",
+        exitCode: 2,
+        rule: "untrusted-taint-isolation",
+        reason: "[BLOCKED: untrusted-taint-isolation] Write tools are Hard Denied while processing untrusted external content (#15). Return structured data to the clean parent context first.",
+      };
+    }
+    if (
+      isShellTool &&
+      /(?:\b(?:git\s+(?:push|commit|merge|add|checkout|reset)|gh\s+pr|rm|Remove-Item|del|mv|cp|tee|Set-Content|Out-File|Add-Content|New-Item|mkdir|touch|curl|wget|Invoke-WebRequest|iwr|irm)\b|(?:^|[^0-9])>>?(?!&)|(?:writeFileSync|appendFileSync|unlinkSync|rmSync))/i.test(
+        command,
+      )
+    ) {
+      return {
+        decision: "deny",
+        exitCode: 2,
+        rule: "untrusted-taint-isolation",
+        reason: "[BLOCKED: untrusted-taint-isolation] Mutating, file-writing, or network shell commands are Hard Denied in untrusted taint mode (#15).",
+      };
+    }
+  }
+
+  // 1. Path-based Hard Deny, Sandbox Boundary (§2.5) & Hold checks
   if (targetPath) {
     if (isSecretFilePath(targetPath)) {
       return {
@@ -243,6 +335,15 @@ export function evaluatePreToolUse(payload, { root = process.cwd(), env = proces
           exitCode: 2,
           rule: "forbidden-legacy-path",
           reason: `[BLOCKED: forbidden-legacy-path] ${forbidden} Use .agents/ and AGENTS.md/CLAUDE.md instead.`,
+        };
+      }
+      const sandboxScope = assertWorkspaceWriteScope(root, targetPath);
+      if (!sandboxScope.allowed) {
+        return {
+          decision: "deny",
+          exitCode: 2,
+          rule: sandboxScope.rule,
+          reason: `[BLOCKED: ${sandboxScope.rule}] ${sandboxScope.reason}`,
         };
       }
       const rel = normalizeRel(path.isAbsolute(targetPath) ? path.relative(root, targetPath) : targetPath);
@@ -276,9 +377,8 @@ export function evaluatePreToolUse(payload, { root = process.cwd(), env = proces
     }
   }
 
-  // 2. Command-based Hard Deny, Hold & Guarded Autonomous Merge checks
+  // 2. Command-based Hard Deny, Syntax Bypass (#2), Hold & Guarded Autonomous Merge (#16)
   if (isShellTool && command) {
-    // Allow .workspace-tmp cleanup ONLY as a single standalone command targeting .workspace-tmp (no shell metacharacters or extra args)
     const isSafeTmpCleanup = isSafeWorkspaceTmpCleanup(command);
 
     for (const rule of HARD_DENY_CMD_PATTERNS) {
@@ -295,7 +395,16 @@ export function evaluatePreToolUse(payload, { root = process.cwd(), env = proces
       }
     }
 
-    // Forbidden legacy path creation via shell command
+    const syntaxBlock = detectDangerousShellSyntax(command);
+    if (syntaxBlock) {
+      return {
+        decision: "deny",
+        exitCode: 2,
+        rule: syntaxBlock.id,
+        reason: `[BLOCKED: ${syntaxBlock.id}] Command denied by syntax-aware sandbox classifier. Fix: ${syntaxBlock.fix}`,
+      };
+    }
+
     const createsForbidden = /(?:mkdir|New-Item|touch|Set-Content|Out-File|tee|>)\s+[^\n]*(?:^|[\s"'/\\])(?:\.agent(?:[\\/]|$)|\.gemini(?:[\\/]|$)|\.cursor(?:[\\/]|$)|\.windsurf(?:[\\/]|$)|\.workspace(?:[\\/]|$)|docs\/02\.architecture|GEMINI\.md|AGENTS\.override\.md|CLAUDE\.local\.md|CODEX\.md)/i;
     if (createsForbidden.test(command)) {
       return {
@@ -306,7 +415,6 @@ export function evaluatePreToolUse(payload, { root = process.cwd(), env = proces
       };
     }
 
-    // Bulk non-temp file deletion threshold (>10 paths) check
     if (/\b(?:rm|Remove-Item|del)\b/i.test(command) && !isSafeTmpCleanup && !/\bgit\s+rm\b/i.test(command)) {
       const tokens = command.split(/\s+/).filter((t) => t && !t.startsWith("-") && !/^(?:rm|Remove-Item|del)$/i.test(t));
       if (tokens.length > 10) {
@@ -330,7 +438,6 @@ export function evaluatePreToolUse(payload, { root = process.cwd(), env = proces
       }
     }
 
-    // Guarded Autonomous Merge check (4 preconditions) when strict merge gate is enabled
     if (/\bgh\s+pr\s+merge\b/i.test(command) && env.ENFORCE_GUARDED_MERGE_FILE === "1") {
       const missing = checkGuardedMergePreconditions(root, env);
       if (missing.length > 0) {
@@ -338,7 +445,7 @@ export function evaluatePreToolUse(payload, { root = process.cwd(), env = proces
           decision: "deny",
           exitCode: 2,
           rule: "guarded-autonomous-merge",
-          reason: `[BLOCKED: guarded-autonomous-merge] Missing merge preconditions: ${missing.join("; ")}. Complete all 4 gates before merging.`,
+          reason: `[BLOCKED: guarded-autonomous-merge] Missing merge preconditions: ${missing.join("; ")}. Complete all gates before merging.`,
         };
       }
     }
@@ -370,7 +477,7 @@ if (isMain) {
       decision: "deny",
       exitCode: 2,
       rule: "invalid-hook-payload",
-      reason: "[BLOCKED: invalid-hook-payload] PreToolUse received unparseable JSON.",
+      reason: "[BLOCKED: invalid-hook-payload] PreToolUse received unparseable JSON (Fail-Closed #22).",
     };
     const formattedErr = formatProviderPreToolOutput(provider, parseDeny);
     console.error(parseDeny.reason);
@@ -378,13 +485,27 @@ if (isMain) {
     process.exit(formattedErr.exitCode);
   }
 
-  const result = evaluatePreToolUse(payload, { root, env: process.env });
-  const formatted = formatProviderPreToolOutput(provider, result);
-  if (result.decision !== "allow") {
-    console.error(result.reason);
-  }
-  console.log(JSON.stringify(formatted.payload));
-  if (formatted.exitCode !== 0) {
-    process.exit(formatted.exitCode);
+  try {
+    const result = evaluatePreToolUse(payload, { root, env: process.env });
+    const formatted = formatProviderPreToolOutput(provider, result);
+    if (result.decision !== "allow") {
+      console.error(result.reason);
+    }
+    console.log(JSON.stringify(formatted.payload));
+    if (formatted.exitCode !== 0) {
+      process.exit(formatted.exitCode);
+    }
+  } catch (err) {
+    // Fail-Closed security guarantee (#22)
+    const crashDeny = {
+      decision: "deny",
+      exitCode: 2,
+      rule: "hook-internal-error-fail-closed",
+      reason: `[BLOCKED: fail-closed] PreToolUse encountered an internal error (${err?.message ?? "unknown"}). Blocking tool execution.`,
+    };
+    const formattedCrash = formatProviderPreToolOutput(provider, crashDeny);
+    console.error(crashDeny.reason);
+    console.log(JSON.stringify(formattedCrash.payload));
+    process.exit(formattedCrash.exitCode);
   }
 }

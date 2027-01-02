@@ -4,7 +4,7 @@ version: "3.3.1"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2027-01-01"
+updated: "2027-01-03"
 scope: {"subject": "hy-home.receiver", "layer": "product"}
 ---
 # hy-home.receiver
@@ -51,8 +51,7 @@ scope: {"subject": "hy-home.receiver", "layer": "product"}
 - `docs/99.templates/`의 문서 contract, governance, reusable forms
 - `.claude/`, `.codex/`와 Antigravity(`.agents/providers/antigravity/`, `.agents/agents/`, `.agents/rules/`, `.agents/hooks.json`)의 provider-native adapter와 `scripts/` validation automation
 
-database, deployment platform, 사용자 전역 설정과 credential은 범위 밖입니다. `.workspace/**`는 분석과 dry-run 같은
-임시 산출물을 격리하며 log, token, auth file, shell history 저장소가 아닙니다.
+database, deployment platform, 사용자 전역 설정과 credential은 범위 밖입니다. `.workspace-tmp/`는 휘발성 임시 산출물을 격리하며 작업 종료 시 완전 삭제됩니다(공유 메모리는 `.workspace-memory/`, 세션 상태는 `.workspace-sessions/`).
 
 ## Getting Started
 
@@ -60,8 +59,7 @@ database, deployment platform, 사용자 전역 설정과 credential은 범위 �
 
 이 저장소의 초기화는 끝났으며 다시 실행하지 않습니다. 고른 값은 초기화 기록
 (`.agents/config/project-intake.json`)에 있습니다. Stage 01 요구사항의 초안을 프로젝트의 사실로 채우고,
-상위 문서가 승인될 때만 다음 단계의 문서를 만듭니다. 스택을 골랐다면 처음 한 번 `python scripts/project/checks.py lock`으로
-잠금 파일을 만들어 커밋합니다. 브랜치와 검사의 순서는 [CONTRIBUTING.md](CONTRIBUTING.md)를 따릅니다.
+상위 문서가 승인될 때만 다음 단계의 문서를 만듭니다. 의존성 잠금 파일은 네이티브 도구(`cargo generate-lockfile`, `npm --prefix frontend ci`)로 관리합니다. 브랜치와 검사의 순서는 [CONTRIBUTING.md](CONTRIBUTING.md)를 따릅니다.
 
 ### First Use
 
@@ -78,11 +76,7 @@ database, deployment platform, 사용자 전역 설정과 credential은 범위 �
 #### Verify
 
 
-프로젝트가 선택한 스택의 검사를 실행합니다. `bash scripts/ws.sh check`와 `bash scripts/ws.sh test`는
-`.project-template.json`의 workspace 모드에 맞는 검사를 실행합니다.
-스택도 시크릿 스캔도 고르지 않은 프로젝트에는 `check`와 `test`가 실행할 검사가 없습니다.
-
-`setup`은 사전 요건을 보고하며 도구를 설치하지 않습니다.
+프로젝트가 선택한 스택의 검사를 실행합니다. 루트 단일 빠른 검증 게이트는 `npm run verify:fast`(4계층 샌드박스 `npm run sandbox:check`, 레이아웃·루트 README·시크릿·프로젝션·영향 스택 검사 포함)이며, 전체 네이티브 하네스 테스트는 `npm run test:harness`, 지속 평가는 `npm run eval:run`으로 실행합니다.
 
 
 실제 검사 구성과 사용법은 [Workspace commands](./scripts/README.md)가 안내합니다.
@@ -125,7 +119,7 @@ database, deployment platform, 사용자 전역 설정과 credential은 범위 �
 | `docs/99.templates/` | 문서 registry, contracts, template forms |
 | `scripts/` | bootstrap, validation, security, maintenance automation |
 | `.agents/evaluations/` | 템플릿과 파생 프로젝트의 평가 자료; 정책 권한 없음 |
-| `.workspace/**` | 분석과 dry-run 같은 임시 산출물을 위한 무시되는 격리 작업 공간 (추적되는 색인 없음) |
+| `.workspace-tmp/`, `.workspace-memory/`, `.workspace-sessions/` | 3대 런타임 폴더 (휘발성 임시 산출물·3사 공유 메모리·세션 수명/잠금; `.gitignore` 격리, `git-common-dir` 최상위 루트 단일 바인딩) |
 
 #### Canonical Entry Points
 
