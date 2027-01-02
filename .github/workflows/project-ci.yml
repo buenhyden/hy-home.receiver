@@ -69,12 +69,7 @@ jobs:
           PR_HEAD_REF: ${{ github.head_ref }}
           PR_BASE_REF: ${{ github.base_ref }}
           PR_UPDATED_AT: ${{ github.event.pull_request.updated_at }}
-        run: |
-          if [ -f .base/scripts/dependency-bot-pr.mjs ]; then
-            node .base/scripts/dependency-bot-pr.mjs
-          else
-            python3 -I .base/scripts/lib/dependency_bot_pr.py
-          fi
+        run: node .base/scripts/dependency-bot-pr.mjs
       - name: Provider projection drift check
         run: node scripts/render-projections.mjs --check
       - name: PR Review Triage Summary and Title Check

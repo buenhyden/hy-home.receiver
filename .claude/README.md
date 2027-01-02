@@ -1,10 +1,10 @@
 ---
 title: "Claude Runtime Surface"
-version: "2.2.11"
+version: "2.3.0"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2027-01-01"
+updated: "2027-01-02"
 scope: {"subject": "hy-home.receiver provider support", "layer": "provider"}
 ---
 # Claude Runtime Surface
@@ -13,8 +13,8 @@ scope: {"subject": "hy-home.receiver provider support", "layer": "provider"}
 
 ### Purpose and Readers
 
-이 디렉터리는 tracked 상태인 Claude-native settings, provider-local 세션 훅,
-정규 Stage 00 역할별 하나의 얇은(thin) 어댑터, 공통 Skill별 하나의 생성된
+이 디렉터리는 tracked 상태인 Claude-native settings, 공용 훅(`scripts/hooks/*.mjs`) 연결 설정,
+경로 범위 규칙(`rules/`), 정규 Stage 00 역할별 하나의 얇은(thin) 어댑터, 공통 Skill별 하나의 생성된
 entrypoint를 담고 있습니다.
 
 #### Audience
@@ -24,9 +24,8 @@ Claude-native 동작을 변경하는 유지 관리자, 그리고 Claude 런타�
 ### Inputs and Outputs
 
 여기서 소유하는 것은 [role-projections.json](./role-projections.json),
-`settings.json`, `hooks/**`, `agents/*.md`, 그리고
-생성된 `skills/*/SKILL.md` entrypoint입니다. 루트 `CLAUDE.md`는 공통 진입점 `AGENTS.md`,
-bootstrap과 승인 정책을 직접 import합니다. `AGENTS.md`에는 provider 전용 문법이 없습니다.
+`settings.json`, `rules/*.md`, `agents/*.md`, 그리고
+생성된 `skills/*/SKILL.md` entrypoint입니다. 공용 훅 실행기는 루트 `scripts/hooks/*.mjs`(Node 26 ESM)가 소유합니다. 루트 `CLAUDE.md`는 공통 진입점 `AGENTS.md`를 직접 import합니다. `AGENTS.md`에는 provider 전용 문법이 없습니다.
 Claude는 폴더별 `AGENTS.md`를 자동으로 읽지 않으며, 루트 `AGENTS.md`의
 규칙에 따라 작업 폴더에 가장 가까운 것을 읽습니다.
 네이티브 원본은 모델·effort·도구·Skill 설정과 선택 제한을 소유합니다.
@@ -47,8 +46,8 @@ projected(투영) 됩니다. Skill은 명시적인 사용자 invocation을 요�
 | Path | Purpose |
 | --- | --- |
 | [role-projections.json](./role-projections.json) | 모델·effort·권한·Skill 설정과 선택 제한의 단일 네이티브 원본 |
-| [settings.json](./settings.json) | Claude-native 권한(파괴적 명령·secret 파일 거부, Git 전달의 승인과 위임의 규칙은 [Approval Boundaries](../docs/00.workspace/04.quality/0001-approval-boundaries.md), 집행 한계는 [Provider Support](../.agents/governance/provider-support.md), bypass 모드 비활성화), lifecycle wiring, native auto memory 비활성화 |
-| [hooks/](./hooks/) | 세션 시작과 Git 전달 가드. 별도 UserPromptSubmit intake, 기존 수집과 편집 뒤 알림은 공용 scripts를 호출합니다. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 폴더 router는 CLAUDE.md import로 전달합니다. |
+| [settings.json](./settings.json) | Claude-native 권한(파괴적 명령·secret 파일 거부, Git 전달의 승인과 위임의 규칙은 [Approval Boundaries](../docs/00.workspace/04.quality/0001-approval-boundaries.md), 집행 한계는 [Provider Support](../.agents/governance/provider-support.md), bypass 모드 비활성화), `scripts/hooks/*.mjs` lifecycle wiring, native auto memory 비활성화 |
+| [rules/](./rules/) | 경로 범위(`paths:`) 기반 Claude-native 조건부 규칙(`frontend.md`, `rust-tauri.md`) |
 | [agents/](./agents/) | 정규 역할별 하나의 네이티브 어댑터와, 있다면 정규 역할에 대응한 작업 전용 agent |
 | [skills/](./skills/) | 공통 Skill을 읽는 explicit-call entrypoint |
 
@@ -71,7 +70,7 @@ Package가 현재 범위, 승인, 실패, 실행 증거를 보유합니다.
 
 공통 역할·class·Skill 본문은 공통 소스를, Claude 모델·도구·Skill 메타데이터는
 이 디렉터리의 native 원본을 변경합니다. 승인된 유지 관리 작업 중에만
-`python3 scripts/harness/render-provider-projections.py --write`를 사용해
+`node scripts/render-projections.mjs --write`를 사용해
 재생성합니다. `--check`는 쓰기 없이 tracked 어댑터 바이트를 비교합니다.
 정규 파일명이 역할과 Skill 멤버십을 도출하며, 인벤토리를 별도로 복사하지
 않습니다.
@@ -81,8 +80,7 @@ Package가 현재 범위, 승인, 실패, 실행 증거를 보유합니다.
 등록된 타임아웃은 15초로 유지됩니다. 훅 결과는 조치를 승인하지 않으며 Codex에
 의해 결코 재생(replay)되지 않습니다. 직접적인 shell 테스트는 네이티브 이벤트
 전달이나 신뢰(trust)를 증명하지 않습니다.
-`UserPromptSubmit`에서는 기존의 조용한 수집과 별도로
-`scripts/harness/native-request-brief.py hook --provider claude`를 호출합니다.
+`UserPromptSubmit`에서는 `scripts/hooks/session-runtime.mjs brief --provider claude`를 호출합니다.
 현재 요청 식별자와 digest만 private 파일에 두고
 [공용 브리핑 절차](../.agents/prompts/request-intake.md)를 전달합니다.
 일반 CLI 응답 경로는 `--append-system-prompt`에 현재 공용 요청 접수 절차를
@@ -140,7 +138,7 @@ native deny 규칙 아래 소유한 dummy source만 대상으로 쓰기 도구�
 ### Upstream and Downstream
 
 - 상위: 공통 [root router](../AGENTS.md)를 가져오는 [Claude root adapter](../CLAUDE.md)
-- 하위: `CLAUDE.md`와 이 폴더의 설정을 읽는 Claude Code 런타임, 그리고 `scripts/harness/render-provider-projections.py`가 생성하는 projection
+- 하위: `CLAUDE.md`와 이 폴더의 설정을 읽는 Claude Code 런타임, 그리고 `scripts/render-projections.mjs`가 생성하는 projection
 
 ### Policy and Templates
 
