@@ -1,20 +1,19 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "provider": "antigravity",
-  "model_selection": "intake",
+  "model_selection": "configured",
+  "routing_manifest": ".agents/config/harness-routing.json",
   "output": ".agents/agents",
   "classes": {
-    "reasoning": {},
-    "operations": {},
-    "implementation": {},
-    "bounded": {}
+    "frontier": { "model": "Gemini Carbon (High)", "thinking": "high" },
+    "planning": { "model": "Gemini Neon (High)", "thinking": "high" },
+    "implementation": { "model": "Gemini Helium (Medium)", "thinking": "medium" },
+    "fast": { "model": "Gemini Hydrogen (Low)", "thinking": "low" }
   },
-  "tools": {
-    "read_only": ["read_file"],
-    "writing": ["read_file", "write_file", "edit_file", "run_command"]
-  },
-  "writing_source": {
-    "provider": "claude",
-    "write_tool": "Write"
+  "roles": {
+    "code-reviewer": { "tools": ["read_file"] },
+    "independent-evaluator": { "tools": ["read_file"] },
+    "git-commit": { "tools": ["read_file"] },
+    "researcher": { "tools": ["read_file", "search_web"] }
   }
 }

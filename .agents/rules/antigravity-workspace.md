@@ -4,10 +4,12 @@ trigger: always_on
 
 # Antigravity workspace
 
-Antigravity does not load folder `AGENTS.md` files below the workspace folder. Before editing a path, read the closest folder `AGENTS.md` on that path, and follow the routes in the root `AGENTS.md`.
+Antigravity does not automatically load nested folder `AGENTS.md` files below the repository root. Before editing any path, read the closest folder `AGENTS.md` on that path (`frontend/AGENTS.md`, `src-tauri/AGENTS.md`, `modules/AGENTS.md`, etc.) and follow the root `AGENTS.md`.
 
-When you invoke a role from `.agents/agents/`, pass the `Model` its description names. Without it the role runs on this session's model. If that model is unavailable, stop and report it, as `.agents/governance/model-policy.md` requires.
+When invoking a role from `.agents/agents/`, pass the 2027.01.01 `Model` named in `.agents/config/harness-routing.json` (`Gemini Carbon (High)` / `Gemini Neon (High)` / `Gemini Helium (Medium)` / `Gemini Hydrogen (Low)`). Never create `.agent/`, `.gemini/`, `GEMINI.md`, or foreign `.py`/`.sh` scripts.
 
+- Profile: `workspace-profile.yaml`
+- Routing: `.agents/config/harness-routing.json`
 - Bootstrap: `.agents/governance/bootstrap.md`
 - Approval boundaries: `docs/00.workspace/04.quality/0001-approval-boundaries.md`
 - Request intake: `docs/00.workspace/03.process/0009-request-intake.md`

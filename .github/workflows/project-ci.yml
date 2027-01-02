@@ -1,11 +1,11 @@
-# Project CI for hy-home.receiver
+# Project CI for hy-home.receiver (100% Native Node 26 ESM + Rust 1.100.1)
 # Git strategy: github-flow (PR: main; merge: main; deploy: none)
-# Non-redundant stage separation:
-# - pull_request: pr-triage (ubuntu-latest: bot check, target-branch .cz.toml PR title check, projection drift, triage)
-#   + checks-windows (impact-filtered --stage pr checks with safe Cargo registry + uv caching; skipped on title-only edits)
-# - push (merge): merge-build (--stage merge: Build Once + built-worker verification).
-#   It uploads nothing and never caches src-tauri/target because the repository is public and bundles a private design system (SPEC-0002).
-# - workflow_dispatch: selectable mode ('pr' or 'merge') to avoid running both stages at once.
+# Non-redundant tiered separation:
+# - pull_request:
+#   1) pr-triage (ubuntu-latest): bot PR check (POL-02 high/critical filter), target-branch .cz.toml PR title check, triage
+#   2) native-harness-gate (ubuntu-latest, 0-token): layout/forbidden-path exit-2 guard, projections, doc-hygiene-auditor, 16-task evals, native harness tests
+#   3) checks-windows (windows-latest): impact-filtered --stage pr Rust + Frontend checks (safe Cargo registry cache ONLY; NEVER src-tauri/target)
+# - push (merge): merge-build (--stage merge: Build Once + built-worker verification; uploads nothing)
 name: Project CI
 on:
   pull_request:
@@ -47,16 +47,17 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          python-version: "3.14"
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
       - name: Check out the base for the bot PR and title checks
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.base.sha }}
           path: .base
-      - name: Bot PR check
+      - name: Bot PR check (POL-02 high/critical filter)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -68,16 +69,43 @@ jobs:
           PR_HEAD_REF: ${{ github.head_ref }}
           PR_BASE_REF: ${{ github.base_ref }}
           PR_UPDATED_AT: ${{ github.event.pull_request.updated_at }}
-        run: python -I .base/scripts/lib/dependency_bot_pr.py
-      - name: Provider projection drift check
         run: |
-          python -m pip install --quiet uv==0.14.0
-          uv run --python 3.14 --with pyyaml==6.0.5 scripts/harness/render-provider-projections.py --check
+          if [ -f .base/scripts/dependency-bot-pr.mjs ]; then
+            node .base/scripts/dependency-bot-pr.mjs
+          else
+            python3 -I .base/scripts/lib/dependency_bot_pr.py
+          fi
+      - name: Provider projection drift check
+        run: node scripts/render-projections.mjs --check
       - name: PR Review Triage Summary and Title Check
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           CZ_TOML: .base/.cz.toml
-        run: python scripts/project/checks.py triage
+        run: node scripts/ci-runner.mjs triage
+  native-harness-gate:
+    name: Native Harness & Docs Gate (ubuntu)
+    if: (github.event_name == 'pull_request' && github.event.action != 'edited') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'pr')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+      - name: Native layout, router, model, link, secret, and design-isolation gate
+        run: node scripts/verify-fast.mjs --harness-only
+      - name: Native Node 26 harness & skill unit tests
+        run: npm run test:harness
+      - name: Document hygiene audit (7 axes)
+        run: npm run docs:hygiene
+      - name: Deterministic 0-token Continuous Evals (16 golden tasks)
+        run: npm run eval:run
   checks-windows:
     name: Checks (windows)
     if: (github.event_name == 'pull_request' && github.event.action != 'edited') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'pr')
@@ -91,23 +119,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
           package-manager-cache: false
           registry-url: https://npm.pkg.github.com
           scope: "@buenhyden"
-      - name: Restore uv cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: uv-cache
-        with:
-          path: ~/AppData/Local/uv/cache
-          key: uv-0.14.0-${{ runner.os }}-${{ hashFiles('.agents/config/stack-profile-bindings.json', 'scripts/project/checks.py') }}
-          restore-keys: |
-            uv-0.14.0-${{ runner.os }}-
       - name: Restore Cargo registry cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cargo-cache
@@ -119,25 +136,15 @@ jobs:
           key: cargo-registry-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'src-tauri/Cargo.lock') }}
           restore-keys: |
             cargo-registry-${{ runner.os }}-
-      # uv runs the secret scan and the Python, shell, YAML and workflow linters.
-      - name: Install uv
-        run: python -m pip install uv==0.14.0
-      # The design system is private. Only this step gets the token, and it runs no code of
-      # a package, because the packages install without their scripts.
+      # The design system is private. Only this step receives NODE_AUTH_TOKEN.
       - name: Install packages (read-only package token)
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
-        run: python scripts/project/checks.py install --stage pr
+        run: node scripts/ci-runner.mjs install --stage pr
       # A failed installation must not hide what the secret scan finds.
       - name: Checks
         if: ${{ !cancelled() }}
-        run: python scripts/project/checks.py run --stage pr --installed
-      - name: Save uv cache
-        if: ${{ success() && steps.uv-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/AppData/Local/uv/cache
-          key: ${{ steps.uv-cache.outputs.cache-primary-key }}
+        run: node scripts/ci-runner.mjs run --stage pr --installed
       - name: Save Cargo registry cache
         if: ${{ success() && steps.cargo-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -159,23 +166,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
           package-manager-cache: false
           registry-url: https://npm.pkg.github.com
           scope: "@buenhyden"
-      - name: Restore uv cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: uv-cache
-        with:
-          path: ~/AppData/Local/uv/cache
-          key: uv-0.14.0-${{ runner.os }}-${{ hashFiles('.agents/config/stack-profile-bindings.json', 'scripts/project/checks.py') }}
-          restore-keys: |
-            uv-0.14.0-${{ runner.os }}-
       - name: Restore Cargo registry cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cargo-cache
@@ -187,16 +183,10 @@ jobs:
           key: cargo-registry-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'src-tauri/Cargo.lock') }}
           restore-keys: |
             cargo-registry-${{ runner.os }}-
-      # uv runs the secret scan.
-      - name: Install uv
-        run: python -m pip install uv==0.14.0
-      # The design system is private. Only this step gets the token, and it runs no code of
-      # a package, because the packages install without their scripts.
       - name: Install packages (read-only package token)
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
-        run: python scripts/project/checks.py install
-      # Compiling the CLI takes eleven minutes, so the program is kept per version.
+        run: node scripts/ci-runner.mjs install
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: tauri-cli
         with:
@@ -205,25 +195,17 @@ jobs:
       - name: Install the Tauri CLI
         if: steps.tauri-cli.outputs.cache-hit != 'true'
         run: cargo install tauri-cli --locked --version 2.13.1
-      # Saved before the build runs any code of a package.
       - name: Keep the Tauri CLI
         if: steps.tauri-cli.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cargo/bin/cargo-tauri.exe
           key: ${{ steps.tauri-cli.outputs.cache-primary-key }}
-      # A failed installation must not hide what the secret scan finds.
       - name: Merge Build (Build Once)
         if: ${{ !cancelled() }}
         env:
           USE_PREBUILT_WORKER_DIST: "1"
-        run: python scripts/project/checks.py run --stage merge --installed
-      - name: Save uv cache
-        if: ${{ success() && steps.uv-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/AppData/Local/uv/cache
-          key: ${{ steps.uv-cache.outputs.cache-primary-key }}
+        run: node scripts/ci-runner.mjs run --stage merge --installed
       # Never cache src-tauri/target here: cargo tauri build embeds frontend/dist (private design system).
       - name: Save Cargo registry cache
         if: ${{ success() && steps.cargo-cache.outputs.cache-hit != 'true' }}

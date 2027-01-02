@@ -1,10 +1,10 @@
 ---
 title: "Documentation Protocol"
-version: "21.2.0"
+version: "21.2.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-31"
+updated: "2027-01-02"
 artifact_id: "WS-PRC-0005"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -565,6 +565,6 @@ Governance Architect writes this policy. Amending it is a Stage 00 policy change
 - [Document Lifecycle](0003-document-lifecycle.md)
 - [Document Links](0004-document-links.md)
 - [Document Language and Naming](0002-document-language-and-naming.md)
-- Product design that is not implemented yet (`docs/02.architecture/README.md`)
+- Current architecture and Spec Package design (`docs/00.workspace/02.architecture/README.md`, `docs/03.specs/*/design.md`)
 - [Memory and Context](../../../.agents/governance/memory-and-context.md)
 - Stage 99 Templates (`docs/99.templates/README.md`)

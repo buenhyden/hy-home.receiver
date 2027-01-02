@@ -1,10 +1,10 @@
 ---
 title: "Project Test Surface"
-version: "1.5.0"
+version: "1.6.0"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2027-01-01"
+updated: "2027-01-02"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Project Test Surface
@@ -27,6 +27,8 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 
 - `application/`: 스택이 선언된 뒤 파생 프로젝트의 단위, 통합, 컴포넌트, 엔드투엔드
   테스트.
+- `native-harness.test.mjs`: Node 26 ESM 네이티브 하네스(레이아웃 게이트, PreToolUse 3계층 보안, Stop 자가 치유, 세션/메모리/OTel/오프로드, 16개 Golden Eval, Anti-Tampering) 검증 시험. `npm run test:harness`로 실행합니다.
+- `native-ci-and-security.test.mjs`: `ci-runner.mjs`, `dependency-bot-pr.mjs`(High/Critical 0일 우회), `eval-diff-coverage.mjs`, 네이티브 시크릿 스캔 및 `secret-scan-allowlist.json` fail-closed 검증 시험. `npm run test:harness`로 실행합니다.
 - `test_secret_scan.py`: `scripts/project/checks.py`의 비밀값 검사가 한글 파일, 나중에 지운 비밀값, 다른
   브랜치의 커밋을 놓치지 않는지 확인하는 시험. `python -m unittest discover -s tests`로 실행합니다.
 - `test_json_layout.py`: 포매터 없이 쓰는 JSON이 Oxfmt의 모양과 같은지 확인하는 시험. 실행 방법은 위와 같습니다.
@@ -52,6 +54,8 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 | [application](./application/) | reserved |
+| [native-harness.test.mjs](./native-harness.test.mjs) | Node 26 ESM 네이티브 하네스·훅·세션·메모리·Eval 단위 시험 |
+| [native-ci-and-security.test.mjs](./native-ci-and-security.test.mjs) | Node 26 ESM CI 러너·보안 봇 PR·커버리지·시크릿 스캔 단위 시험 |
 | [test_checks_impact.py](./test_checks_impact.py) | `scripts/project/checks.py` 영향 경로·dotfile 필터, `install --stage pr` 의존, push 중복 제거, PR 제목 검증 시험 |
 | [test_design_version.py](./test_design_version.py) | 디자인 시스템 버전 업그레이드 Windows npm 실행 시험 |
 | [test_json_layout.py](./test_json_layout.py) | 포매터 없는 JSON 출력 레이아웃 일치 시험 |

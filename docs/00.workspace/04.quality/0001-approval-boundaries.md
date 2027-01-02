@@ -1,10 +1,10 @@
 ---
 title: "Approval Boundaries"
-version: "5.9.0"
+version: "6.0.0"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-31"
+updated: "2027-01-02"
 artifact_id: "WS-QUA-0001"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 lifecycle: "active"
@@ -95,6 +95,14 @@ requests and merges into `main` for the work on this app that the user approved 
 requested, and a merge only after the checks of the pull request and an independent review
 have both passed. It does not cover a force push, a direct push to `main`, a tag, a release
 or the deletion of a remote branch, and it approves no Spec, policy or other content.
+
+### High-Autonomy 3-Tier Matrix (OWASP Agentic Top 10 & NIST AI RMF)
+
+Enforced natively by `scripts/hooks/pre-tool-use.mjs` and `workspace-profile.yaml` (`2027.01.3`):
+
+- **`Auto-Allow` (`Tier 0`–`Tier 2`):** Read/edit scoped workspace files, `npm run verify:fast`, `.worktrees/` branches, `git commit`, non-force `git push`, `gh pr create`/`edit`/`review`, **Guarded Autonomous Merge** (requires all 4 preconditions: local `verify:fast` PASS, `independent-evaluator` `VERDICT: PASS`, remote CI required checks PASS, and zero merge conflicts; programmatic enforcement in `pre-tool-use.mjs` activates when `ENFORCE_GUARDED_MERGE_FILE=1` is exported alongside `.workspace-sessions/merge-gate.json` or `GUARDED_MERGE_*` receipts), `.workspace-tmp/{session-id}/` auto-cleanup on stop, and declared Git-tracked `git rm`.
+- **`Require Approval` (`Tier 3 Hold`):** Untracked/unrecoverable original file deletion, bulk (`>10`) non-temp deletion outside `git rm`, tag/release creation or deletion (R24), guardrail self-modification (`scripts/hooks/pre-tool-use.mjs`, `.claude/settings.json` deny list, `.agents/hooks.json`, `.codex/hooks.json`), and production/external irreversible mutations. (Providers that cannot prompt on `ask` — notably Codex — fail closed with `deny` and `exit 2`.)
+- **`Hard Deny` (`exit 2` + corrective `stderr`):** Reading/writing/committing `.env`/`.env.*` (except `.env.example`), `secrets/**`, `*.pem`, `*.key`, `*credentials*`; destructive `rm -rf`; `git push --force`; ref deletion (`git push --delete`, `:ref`, `--prune`, R11); direct push to `main`; `gh pr merge --admin`; `git reset --hard` on `main`; DB `DROP`/`TRUNCATE`; creating forbidden legacy paths (`.agent/`, `.gemini/`, `.workspace/`, `docs/02.architecture/`, `GEMINI.md`, `AGENTS.override.md`, `CLAUDE.local.md`, `CODEX.md`).
 
 Whatever is delegated, these limits hold:
 

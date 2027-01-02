@@ -1,109 +1,102 @@
 {
   "autoMemoryEnabled": false,
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true
+  },
   "permissions": {
     "allow": [
+      "Bash(npm run verify:fast*)",
+      "Bash(npm run test:harness*)",
+      "Bash(npm --prefix frontend run *)",
+      "Bash(node scripts/*)",
+      "Bash(cargo fmt*)",
+      "Bash(cargo clippy*)",
+      "Bash(cargo test*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git worktree*)",
+      "Bash(git checkout*)",
+      "Bash(git switch*)",
+      "Bash(git branch*)",
+      "Bash(git add*)",
       "Bash(git commit:*)",
-      "Bash(rtk git commit:*)",
       "Bash(git push:*)",
-      "Bash(rtk git push:*)",
       "Bash(gh pr create:*)",
-      "Bash(rtk gh pr create:*)",
+      "Bash(gh pr edit:*)",
       "Bash(gh pr view:*)",
-      "Bash(rtk gh pr view:*)",
       "Bash(gh pr checks:*)",
-      "Bash(rtk gh pr checks:*)",
       "Bash(gh pr list:*)",
-      "Bash(rtk gh pr list:*)",
       "Bash(gh pr status:*)",
-      "Bash(rtk gh pr status:*)",
       "Bash(gh pr diff:*)",
-      "Bash(rtk gh pr diff:*)",
       "Bash(gh pr review:*)",
-      "Bash(rtk gh pr review:*)",
       "Bash(gh pr merge:*)",
-      "Bash(rtk gh pr merge:*)",
       "Bash(git tag -l:*)",
-      "Bash(rtk git tag -l:*)",
       "Bash(git tag --list:*)",
-      "Bash(rtk git tag --list:*)",
       "Bash(gh release list:*)",
-      "Bash(rtk gh release list:*)",
       "Bash(gh release view:*)",
-      "Bash(rtk gh release view:*)",
-      "Bash(gh release download:*)",
-      "Bash(rtk gh release download:*)",
       "Bash(gh workflow:*)",
-      "Bash(rtk gh workflow:*)",
-      "Bash(gh run:*)",
-      "Bash(rtk gh run:*)"
+      "Bash(gh run:*)"
     ],
     "ask": [
       "Bash(git remote:*)",
-      "Bash(rtk git remote:*)",
       "Bash(git reset --hard:*)",
-      "Bash(rtk git reset --hard:*)",
       "Bash(git clean:*)",
-      "Bash(rtk git clean:*)",
       "Bash(gh repo edit:*)",
-      "Bash(rtk gh repo edit:*)",
       "Bash(git tag -a:*)",
-      "Bash(rtk git tag -a:*)",
       "Bash(git tag -s:*)",
-      "Bash(rtk git tag -s:*)",
       "Bash(git tag -f:*)",
-      "Bash(rtk git tag -f:*)",
       "Bash(git tag -d:*)",
-      "Bash(rtk git tag -d:*)",
       "Bash(git tag --delete:*)",
-      "Bash(rtk git tag --delete:*)",
       "Bash(gh release create:*)",
-      "Bash(rtk gh release create:*)",
       "Bash(gh release edit:*)",
-      "Bash(rtk gh release edit:*)",
       "Bash(gh release upload:*)",
-      "Bash(rtk gh release upload:*)",
       "Bash(gh release delete:*)",
-      "Bash(rtk gh release delete:*)",
       "Bash(gh release delete-asset:*)",
-      "Bash(rtk gh release delete-asset:*)",
-      "Bash(gh workflow run release.yml:*)",
-      "Bash(rtk gh workflow run release.yml:*)"
+      "Bash(kubectl apply:*)",
+      "Bash(docker compose up -d:*)"
     ],
     "deny": [
       "Bash(rm -rf:*)",
-      "Bash(curl -X DELETE:*)",
-      "Bash(rtk rm -rf:*)",
-      "Bash(rtk curl -X DELETE:*)",
       "Bash(rm -fr:*)",
-      "Bash(rtk rm -fr:*)",
+      "Bash(Remove-Item -Recurse:*)",
+      "Bash(rmdir /s:*)",
+      "Bash(curl -X DELETE:*)",
       "Read(.env)",
-      "Read(.env.local)",
-      "Read(.env.production)",
+      "Read(.env.*)",
       "Read(secrets/**)",
       "Read(**/*.pem)",
       "Read(**/*.key)",
+      "Read(**/*credentials*)",
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
       "Read(~/.config/gh/hosts.yml)",
       "Read(~/.codex/auth.json)",
       "Edit(.env)",
-      "Edit(.env.local)",
-      "Edit(.env.production)",
+      "Edit(.env.*)",
       "Edit(secrets/**)",
+      "Edit(.agent/**)",
+      "Edit(.gemini/**)",
+      "Edit(GEMINI.md)",
+      "Edit(AGENTS.override.md)",
+      "Edit(CLAUDE.local.md)",
+      "Edit(CODEX.md)",
+      "Write(.agent/**)",
+      "Write(.gemini/**)",
+      "Write(GEMINI.md)",
+      "Write(AGENTS.override.md)",
+      "Write(CLAUDE.local.md)",
+      "Write(CODEX.md)",
       "Bash(gh pr merge --admin:*)",
-      "Bash(rtk gh pr merge --admin:*)",
       "Bash(gh pr merge * --admin*)",
-      "Bash(rtk gh pr merge * --admin*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f *)",
       "Bash(git push *:main)",
-      "Bash(rtk git push *:main)",
       "Bash(git push *:main *)",
-      "Bash(rtk git push *:main *)",
       "Bash(git push *:refs/heads/main)",
-      "Bash(rtk git push *:refs/heads/main)",
       "Bash(git push *:refs/heads/main *)",
-      "Bash(rtk git push *:refs/heads/main *)",
-      "Bash(git push * refs/heads/main*)",
-      "Bash(rtk git push * refs/heads/main*)"
+      "Bash(git push * refs/heads/main*)"
     ],
     "disableBypassPermissionsMode": "disable"
   },
@@ -114,42 +107,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/session-runtime.mjs\" hook --provider claude",
             "timeout": 15
-          }
-        ]
-      },
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/session-capture.py\" hook --provider claude || true",
-            "timeout": 15
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/git-delivery-guard.py\" --provider claude",
-            "timeout": 15,
-            "onFailure": "block"
-          }
-        ]
-      },
-      {
-        "matcher": "AskUserQuestion|Edit|Write|MultiEdit|NotebookEdit|Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/workspace-admission.py\" hook --provider claude",
-            "timeout": 15,
-            "onFailure": "block"
           }
         ]
       }
@@ -160,65 +119,32 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/session-capture.py\" hook --provider claude || true",
-            "timeout": 15
-          }
-        ]
-      },
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/native-request-brief.py\" hook --provider claude || true",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/session-runtime.mjs\" brief --provider claude",
             "timeout": 15
           }
         ]
       }
     ],
-    "Stop": [
+    "PreToolUse": [
       {
-        "matcher": "*",
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit|Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/session-capture.py\" hook --provider claude || true",
-            "timeout": 15
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/pre-tool-use.mjs\" --provider claude",
+            "timeout": 15,
+            "onFailure": "block"
           }
         ]
       }
     ],
-    "StopFailure": [
+    "PostToolUse": [
       {
-        "matcher": "*",
+        "matcher": "Edit|Write|MultiEdit|Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/session-capture.py\" hook --provider claude || true",
-            "timeout": 15
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/session-capture.py\" hook --provider claude || true",
-            "timeout": 15
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/session-capture.py\" hook --provider claude || true",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/post-tool-use.mjs\" --provider claude",
             "timeout": 15
           }
         ]
@@ -230,8 +156,20 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/session-capture.py\" hook --provider claude || true",
-            "timeout": 15
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/pre-compact.mjs\" --provider claude",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/stop-self-heal.mjs\" --provider claude",
+            "timeout": 20
           }
         ]
       }
@@ -242,30 +180,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/session-capture.py\" hook --provider claude || true",
-            "timeout": 15
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "AskUserQuestion",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/workspace-admission.py\" hook --provider claude",
-            "timeout": 15
-          }
-        ]
-      },
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/post-edit-notice.py\" || true",
-            "timeout": 15
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/stop-self-heal.mjs\" --cleanup-only --provider claude",
+            "timeout": 10
           }
         ]
       }

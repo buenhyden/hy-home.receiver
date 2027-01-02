@@ -402,6 +402,116 @@
       ]
     },
     {
+      "profile_id": "harness-node",
+      "enabled": true,
+      "languages": [
+        "javascript"
+      ],
+      "surfaces": [
+        "application"
+      ],
+      "package_root": ".",
+      "manifests": [
+        "package.json",
+        "workspace-profile.yaml"
+      ],
+      "lockfiles": [],
+      "source_paths": [
+        "scripts/",
+        ".agents/"
+      ],
+      "test_paths": [
+        "tests/"
+      ],
+      "dependency_profile_ids": [],
+      "toolchain": {
+        "node": "26"
+      },
+      "install": [],
+      "checks": [
+        {
+          "check_id": "harness-verify-fast",
+          "stages": [
+            "edit",
+            "commit",
+            "pr"
+          ],
+          "impact_paths": [
+            "package.json",
+            "workspace-profile.yaml",
+            "AGENTS.md",
+            "CLAUDE.md",
+            "scripts/**/*.mjs",
+            ".agents/**",
+            ".claude/**",
+            ".codex/**",
+            "docs/**/*.md",
+            "docs/**/*.mmd"
+          ],
+          "argv": [
+            "@node",
+            "scripts/verify-fast.mjs",
+            "--harness-only"
+          ],
+          "cwd": ".",
+          "timeout_seconds": 120,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "harness-node-test",
+          "stages": [
+            "push",
+            "pr"
+          ],
+          "impact_paths": [
+            "package.json",
+            "workspace-profile.yaml",
+            "scripts/**/*.mjs",
+            "tests/**/*.test.mjs",
+            ".agents/**",
+            ".claude/**",
+            ".codex/**",
+            ".github/dependency-policy.json",
+            ".cz.toml"
+          ],
+          "argv": [
+            "@node",
+            "--test",
+            "tests/native-harness.test.mjs",
+            "tests/native-ci-and-security.test.mjs",
+            ".agents/skills/doc-hygiene-auditor/scripts/audit-docs.test.mjs",
+            ".agents/skills/template-feedback/scripts/template-feedback.test.mjs",
+            ".agents/skills/request-codification-review/scripts/codify-requests.test.mjs"
+          ],
+          "cwd": ".",
+          "timeout_seconds": 120,
+          "required": true,
+          "produces": []
+        },
+        {
+          "check_id": "harness-evals",
+          "stages": [
+            "pr"
+          ],
+          "impact_paths": [
+            "scripts/**/*.mjs",
+            ".agents/evaluations/**",
+            ".agents/config/**"
+          ],
+          "argv": [
+            "@node",
+            "scripts/eval-harness.mjs"
+          ],
+          "cwd": ".",
+          "timeout_seconds": 60,
+          "required": true,
+          "produces": []
+        }
+      ],
+      "build_outputs": []
+    },
+    {
       "profile_id": "scripts",
       "enabled": true,
       "languages": [

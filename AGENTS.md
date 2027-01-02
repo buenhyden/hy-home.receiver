@@ -1,60 +1,39 @@
 # AGENTS.md
 
-> Common agent entrypoint for every provider.
+> Vendor-neutral AI agent entrypoint and static index for `hy-home.receiver`.
 
-`hy-home.receiver` is a project run as governed autonomous SDLC work.
+`hy-home.receiver` is a public Windows 11 desktop application built with **Rust 1.100.1 / Tauri 2** (`src-tauri/`, `modules/{https-client,vault-receiver,wiki}`) and **React 19 / TypeScript 7.1 / Vite 8 / Tailwind CSS 4 / Node 26 ESM** (`frontend/`, `scripts/`).
 
-## Scope
+## Repository Map & Core Commands
 
-### Allowed Scope
+- **Product surfaces (preserve 100%):**
+  - `frontend/` — React 19 UI (`@buenhyden/design-system` `console` archetype, `DESIGN.md`); read [frontend/AGENTS.md](frontend/AGENTS.md).
+  - `src-tauri/` — Tauri 2 desktop host, tray/window, Windows Credential Store, IPC; read [src-tauri/AGENTS.md](src-tauri/AGENTS.md).
+  - `modules/` — Pure Rust crates (`https-client`, `vault-receiver` golden vectors, `wiki`); read [modules/AGENTS.md](modules/AGENTS.md).
+- **Single fast verification gate:**
+  - Root fast gate (layout, routers, links, secrets, design isolation, projections, impacted lint/format/typecheck/unit): `npm run verify:fast`
+  - Full harness & skill unit tests: `npm run test:harness`
+  - Document hygiene audit: `npm run docs:hygiene`
+  - Deterministic Continuous Evals: `npm run eval:run`
+  - Weekly codification dry-run: `npm run codify:review`
+  - Rust workspace tests: `cargo test --locked -q` (in `src-tauri/`)
 
-This router covers the whole repository for every provider. The selected canonical role, the owning Spec Task and approval boundaries set who may write and where.
+## Conventions & Hard Boundaries
 
-#### Non-goals
+- **Directory & instruction file cap (enforced `exit 2`):**
+  - Only `.agents/`, `.claude/`, `.codex/` agent directories are permitted. `.agent/`, `.gemini/`, `.cursor/`, `.windsurf/`, `.workspace/`, and `docs/02.architecture/` are strictly forbidden.
+  - Only `AGENTS.md` and `CLAUDE.md` instruction files are permitted. `GEMINI.md`, `AGENTS.override.md`, `CLAUDE.local.md`, and `CODEX.md` are strictly forbidden.
+- **100% native language rule:** All product, harness, hook, skill, CI, and test scripts use **Rust** or **Node 26 ESM** only; foreign `.py`/`.sh` runtime scripts are prohibited.
+- **Runtime 3-folder layout:** Ephemeral scratch goes in `.workspace-tmp/{session-id}/` (deleted completely on Stop); durable shared memory in `.workspace-memory/`; session logs/briefs (`RB-{seq}.md`)/traces/locks in `.workspace-sessions/`.
+- **Language separation:** Human-facing docs (`docs/00.workspace/`, Stages `01`/`03` Spec·Design·Plan/`05`/`90`) default to Korean (technical terms/commands/IDs in English); AI-consumed surfaces (`.agents/**`, `.claude/**`, `.codex/**`, `AGENTS.md`, `CLAUDE.md`, `tasks.md`) are pure English.
+- **Forbidden paths & secrets:** Never read, print, or commit `.env`/`.env.*` (except `.env.example`), `secrets/**`, `*.pem`, `*.key`, `*credentials*`, or private endpoints/tokens. Preserve `SCAN_ACCEPTED` golden vector hashes byte-for-byte.
+- **High-Autonomy & Guarded Merge:** Routine edits, `verify:fast`, `.worktrees/` branches, `git commit`, non-force `git push`, PR create/edit/review, and 4-condition Guarded Autonomous Merge (`verify:fast` PASS + `independent-evaluator` `VERDICT: PASS` + remote CI PASS + 0 conflicts) run autonomously. Force push, direct push to `main`, `--admin` merge, destructive `rm -rf`, and secret access are Hard Denied (`exit 2`). Untracked/bulk (`>10`) deletes, guardrail self-modification, and production/external irreversible changes stop for explicit approval (`Tier 3 Hold`).
+- **Review feedback loop:** Any defect found twice in code review is codified immediately into a 0-token native check, skill, or rule (`request-codification-review` weekly cadence).
 
-This router states no policy of its own; policy meaning, procedures and provider differences stay with the owners under Instruction Precedence.
+## Instruction Precedence & `.agents/` Index
 
-### Instruction Precedence
-
-- Load [bootstrap](.agents/governance/bootstrap.md), check [approval boundaries](docs/00.workspace/04.quality/0001-approval-boundaries.md), and select a [canonical role](.agents/roles/README.md).
-- Resolve document identity and forms through the Stage 99 registry (`docs/99.templates/registry.json`).
-- Select an applicable procedure from the [common Skill catalog](.agents/skills/README.md) and read its linked `SKILL.md` before using it; bootstrap keeps this reading separate from native Skill invocation.
-- Provider differences, including native delegation syntax, live in the [Claude surface](.claude/README.md), the [Codex surface](.codex/README.md) and the Antigravity adapter note (`.agents/providers/antigravity/provider.md`); Antigravity loads this file and `.agents/rules/`, not the folder routers below it.
-- Precedence and edition: the current user instruction and applicable repository instructions govern; Stage 00 owns policy and Stage 99 owns forms ([Standards](docs/00.workspace/01.project/0001-standards.md#1-authority-and-precedence)). A source's current edition is its front matter `version`; a Registry form is bound by its `contract_version`.
-
-## Workflow
-
-### Intake
-
-Obligations here are pointers to the sources above and the closest folder `AGENTS.md`.
-
-### Execution
-
-- Work only inside the owning Spec Task's scope, or inside the requested change where [SDLC](docs/00.workspace/03.process/0010-sdlc.md) needs no Spec Package; the pull request body is the record of such a change.
-- Before working inside a folder, read the closest folder `AGENTS.md` on its path when one exists; it names that folder's owning role, procedure and provider projections.
-
-## Boundaries
-
-### Authority
-
-Approval boundaries state when a protected operation stops for new authorization, and postflight states what blocks completion. On a conflict or failure, stop only the affected mutation, record the blocker, current evidence, required authority and recovery trigger in the owning Task, and recover by reverting through a new commit or PR.
-
-### Secrets and External Effects
-
-A state-changing action outside the approved scope stops for user approval; a passing check never authorizes it.
-
-## Verification
-
-### Checks
-
-Run from the repository root in the environment [Environment Readiness](docs/00.workspace/05.environment/0002-environment-readiness.md) prepares.
-At a final handoff with unresolved impact, run the checks the project's selected stack provides. Exit 0 passes; any other exit or `NOT_RUN` is a failure that blocks completion under [postflight](docs/00.workspace/04.quality/0005-postflight.md). Folder routers add their folder's commands under the same rule.
-
-
-### Reporting
-
-Record actual results, checks not run and acceptance in the owning Spec Task, or in the pull request body of a change that needs none, as postflight requires.
-
-#### Handoff
-
-The owning Spec Task, or that pull request body, alone records status, blockers, approvals and evidence; memory, chat and summaries never replace it.
+- Profile & routing SSOT: [workspace-profile.yaml](workspace-profile.yaml), [harness-routing.json](.agents/config/harness-routing.json), [interaction-policy.json](.agents/config/interaction-policy.json).
+- Governance & boundaries: [bootstrap](.agents/governance/bootstrap.md), [approval boundaries](docs/00.workspace/04.quality/0001-approval-boundaries.md), [standards](docs/00.workspace/01.project/0001-standards.md).
+- Roles & skills: [canonical roles](.agents/roles/README.md) (including [independent-evaluator](.agents/roles/independent-evaluator.md)), [common skills](.agents/skills/README.md) (`doc-hygiene-auditor`, `template-feedback`, `request-codification-review`), [local skills/rules](.agents/local/README.md).
+- Templates & registry: [Stage 99 Registry](docs/99.templates/registry.json); unimplemented design lives in `docs/03.specs/####-*/design.md` ([WS-ADR-0002](docs/00.workspace/02.architecture/02.decisions/0002-design-in-the-spec-package.md)).
+- Provider surfaces: [Claude](.claude/README.md), [Codex](.codex/README.md), [Antigravity note](.agents/providers/antigravity/provider.md). Subfolder `AGENTS.md` files extend this router (`MODE: EXTENDS /AGENTS.md`) and may never weaken root security invariants.

@@ -3,11 +3,11 @@ name: "template-feedback"
 description: "Register what this repository had to improve in the files of its template as issues of the template's repository, once a week and only while the user has it switched on. Use this Skill when the session start says that a week passed without a report, when the user asks to report, send or collect improvements for the template, or when they want these reports on, off or explained."
 metadata:
   title: "Template Feedback"
-  version: "1.0.4"
+  version: "1.1.0"
   type: "governance/skill"
   status: "active"
   owner: "Infra DevOps"
-  updated: "2027-01-01"
+  updated: "2027-01-02"
 ---
 
 # Template Feedback
@@ -36,8 +36,8 @@ that a newer edition of the Skill can replace the rest.
 
 ### Steps
 
-`feedback` below means `python3 -B` and the path of this Skill's
-[script](./scripts/template-feedback.py). It sends nothing.
+`feedback` below means `node` and the path of this Skill's
+[script](./scripts/template-feedback.mjs) (self-contained Node 26 ESM with zero references to repository-root `scripts/` or `tests/`). It sends nothing.
 
 1. Read [this project](./references/project.md), which also links the policies of this
    repository on approvals and data; fill in what is still open, with the user where only
@@ -113,7 +113,7 @@ checked. The template decides about each issue.
 - `feedback` lists nothing that was reported, and its record names
   today.
 - Every new issue can be read without this repository.
-- After a change of the script, its [test](./scripts/test_template_feedback.py) passes.
+- After a change of the script, its standalone Node 26 [test](./scripts/template-feedback.test.mjs) passes (`node --test .agents/skills/template-feedback/scripts/template-feedback.test.mjs`).
 
 ### Limits
 

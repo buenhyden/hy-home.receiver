@@ -1,85 +1,63 @@
 {
-  "workspace-intake": {
+  "session-runtime": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/session-runtime.mjs\" hook --provider antigravity",
+        "timeout": 10
+      }
+    ],
     "PreInvocation": [
       {
         "type": "command",
-        "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/native-request-brief.py\" hook --provider antigravity",
+        "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/session-runtime.mjs\" brief --provider antigravity",
         "timeout": 10
       }
     ]
   },
-  "git-delivery-guard": {
+  "pre-tool-use-guard": {
     "PreToolUse": [
       {
-        "matcher": "run_command",
+        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/git-delivery-guard.py\" --provider antigravity || printf '%s' '{\"decision\": \"deny\", \"reason\": \"git-delivery-guard could not run\"}'",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/pre-tool-use.mjs\" --provider antigravity || printf '%s' '{\"decision\": \"deny\", \"reason\": \"pre-tool-use guard could not run\"}'",
             "timeout": 15
           }
         ]
       }
     ]
   },
-  "workspace-admission": {
-    "PreToolUse": [
+  "post-tool-use": {
+    "PostToolUse": [
       {
         "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/workspace-admission.py\" hook --provider antigravity",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "ask_question",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/workspace-admission.py\" hook --provider antigravity",
-            "timeout": 10
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/post-tool-use.mjs\" --provider antigravity",
+            "timeout": 15
           }
         ]
       }
     ]
   },
-  "session-capture": {
-    "SessionStart": [
+  "pre-compact": {
+    "PreCompact": [
       {
         "type": "command",
-        "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/session-capture.py\" hook --provider antigravity",
-        "timeout": 5
+        "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/pre-compact.mjs\" --provider antigravity",
+        "timeout": 10
       }
-    ],
-    "PreInvocation": [
-      {
-        "type": "command",
-        "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/session-capture.py\" hook --provider antigravity",
-        "timeout": 5
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/session-capture.py\" hook --provider antigravity",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
+    ]
+  },
+  "stop-self-heal": {
     "Stop": [
       {
         "type": "command",
-        "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/harness/session-capture.py\" hook --provider antigravity",
-        "timeout": 5
+        "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/stop-self-heal.mjs\" --provider antigravity",
+        "timeout": 20
       }
     ]
   }

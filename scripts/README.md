@@ -1,10 +1,10 @@
 ---
 title: "Scripts & Utilities"
-version: "3.10.45"
+version: "3.10.46"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2027-01-01"
+updated: "2027-01-02"
 scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 ---
 # Scripts & Utilities
@@ -57,6 +57,17 @@ scope: {"subject": "hy-home.receiver", "layer": "workspace"}
 | :---------------- | :-------------------------------------------------------------------------------------------- |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
+| [verify-fast.mjs](./verify-fast.mjs) | Node 26 ESM 루트 빠른 검증 게이트(`npm run verify:fast`) |
+| [ci-runner.mjs](./ci-runner.mjs) | Node 26 ESM CI·커밋·PR 트리아지·영향 경로 기반 검사 실행기 |
+| [dependency-bot-pr.mjs](./dependency-bot-pr.mjs) | 의존성 봇 PR 검증기(High/Critical 0일 우회, `automerge: false`) |
+| [eval-diff-coverage.mjs](./eval-diff-coverage.mjs) | 리스크 가중 PR Diff Coverage 평가기(Rust LCOV + Vitest V8) |
+| [render-projections.mjs](./render-projections.mjs) | Antigravity·Claude·Codex 프로바이더 투영 생성 및 드리프트 검사 |
+| [anti-tampering.mjs](./anti-tampering.mjs) | 테스트 무력화·린트 우회·외부 런타임 스크립트 주입 탐지기 |
+| [eval-harness.mjs](./eval-harness.mjs) | 16개 도메인 Golden Eval 지속 평가 러너 및 회귀 비교기 |
+| [worktree-runner.mjs](./worktree-runner.mjs) | 크로스-OS `.worktrees/` 병렬 실행기(`max_parallel_agents` 강제) |
+| [clean-workspace-tmp.mjs](./clean-workspace-tmp.mjs) | `.workspace-tmp/` 세션 및 루트 디렉터리 완전 삭제 유틸리티 |
+| [install-git-hooks.mjs](./install-git-hooks.mjs) | 네이티브 Node 26 Git 훅 설치 유틸리티 |
+| [hooks/](./hooks/) | Antigravity·Claude·Codex 공통 세션·가드레일·자가 치유 훅 러너 |
 | [ws.sh](./ws.sh)           | 유일한 워크스페이스 진입점(entry point).                                                          |
 | [lib/](./lib/)            | 공유 모듈. 진입점이 아니며, 직접 호출되지 않습니다.                                                  |
 | [setup/](./setup/)          | 워크스페이스 라이프사이클: 환경 설정, 부트스트랩, 릴리스 준비.                                    |

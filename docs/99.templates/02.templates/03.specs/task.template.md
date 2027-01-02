@@ -21,6 +21,19 @@ lifecycle: "draft"
 
 <!-- Author prompt: State one independently reviewable outcome, small enough for one context, its boundary, the direct Plan work unit and acceptance criteria. Add H4 Related Documents with navigation links. -->
 
+#### Atomic Task Contract (8 Mandatory Fields)
+
+| Field | Value |
+| --- | --- |
+| Status | `draft` |
+| Risk Tier | `Tier 1` |
+| Depends On | `none` |
+| Design Ref | `docs/03.specs/{{SPEC_SLUG}}/design.md#component-design-and-interfaces` |
+| Context Inputs | Explicit minimal read-only files (`<= 200KB`) |
+| Allowed Touch Paths | Explicit file/folder globs (`**/*` strictly forbidden) |
+| Deterministic Verify Command | `npm run verify:fast` |
+| Done Criteria | All automated checks exit `0` and independent-evaluator returns `VERDICT: PASS` |
+
 ### Inputs and Authority
 
 #### Ownership

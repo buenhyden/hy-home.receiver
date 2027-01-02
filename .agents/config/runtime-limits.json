@@ -1,0 +1,18 @@
+{
+  "schema_version": "2027.01.3",
+  "max_parallel_agents": 2,
+  "output_offload_bytes": 32768,
+  "subagent_summary_max_tokens": 2000,
+  "compaction_threshold_ratio": 0.8,
+  "stop_self_heal": {
+    "max_retries": 2,
+    "timeout_seconds": 15,
+    "abort_on_identical_failure_hash": true
+  },
+  "default_budget": {
+    "max_steps": 150,
+    "max_wall_time_sec": 3600,
+    "max_tokens": 300000,
+    "max_cost_usd": 10.0
+  }
+}

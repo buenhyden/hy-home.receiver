@@ -1,0 +1,2 @@
+name: doc-hygiene-auditor
+description: Audit repository docs across 7 hygiene axes and SDD traceability using native Node 26 ESM scripts.

@@ -1,10 +1,10 @@
 ---
 title: "Model Policy & Reasoning Effort"
-version: "5.2.3"
+version: "5.3.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2027-01-01"
+updated: "2027-01-02"
 scope: {"subject": "hy-home.receiver agent execution", "layer": "agent"}
 ---
 # Model Policy & Reasoning Effort
@@ -151,10 +151,9 @@ cannot waive review independence, required evidence or a security check.
 
 #### Verification
 
-Use `python3 scripts/harness/render-provider-projections.py --check`
+Use `node scripts/render-projections.mjs --check`
 for changed projection inputs.
-Confirm that each configured adapter matches its role's native class and
-permission source, and that intake output retains no upstream concrete choices.
+Confirm that each configured adapter matches its role's 2027.01.01 4-tier routing in `.agents/config/harness-routing.json` (`frontier`/`planning`/`implementation`/`fast`) and permission source, with zero pre-2027 legacy model identifiers. When introducing a newer model generation, re-evaluate overly prescriptive prompt constraints against `npm run eval:run` (freedom recalibration).
 Apply [Quality Standards](../../docs/00.workspace/04.quality/0006-quality-standards.md) to retained and refreshed
 observations; static success does not establish account access or enforcement.
 Record support, access, invocation, effort/tools, fallback approval, failures
